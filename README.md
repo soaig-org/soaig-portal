@@ -7,9 +7,10 @@
 
 # soaig-portal
 
-Admin portal of [Soaig](https://github.com/soaig-org/soaig-core), the open source API gateway. It shows the gateways and their traffic as it happens, and it edits their configuration.
+Admin portal of [Soaig](https://soaig.org), the native, minimalist and open source AI gateway. It shows the gateways and their traffic as it happens, and it edits their configuration.
 
-> **In development.** No version of the control plane includes the portal yet. Ideas are welcome on [Discord](https://discord.gg/WNWESv4jex).
+> [!WARNING]
+> Soaig 0.1 is there to try, not ready for production yet, and it does not include the portal. The next version of the [control plane](https://github.com/soaig-org/soaig-core) will.
 
 ## What it does
 
@@ -42,6 +43,8 @@ To use another control plane, run `SOAIG_ADMIN_URL=https://… npm run dev`.
 
 The hooks check the format and the secrets of each commit ([gitleaks](https://github.com/gitleaks/gitleaks) if it is installed), its message, and the types and unit tests before a push. The structure of the code and its rules are in [`AGENTS.md`](AGENTS.md).
 
+For questions and ideas, join [Discord](https://discord.gg/WNWESv4jex). To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md). To report a vulnerability, follow the [security policy](https://github.com/soaig-org/.github/blob/main/SECURITY.md).
+
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache 2.0](LICENSE)
