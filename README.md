@@ -7,7 +7,13 @@
 
 # soaig-portal
 
+[![Product: Soaig](https://img.shields.io/badge/product-Soaig-1B1F3B)](https://soaig.org)
+[![CI](https://github.com/soaig-org/soaig-portal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/soaig-org/soaig-portal/actions/workflows/ci.yml?query=branch%3Amain)
+[![TypeScript coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsoaig-org%2Fsoaig-portal%2Fbadges%2FTypeScript.json)](https://github.com/soaig-org/soaig-portal/actions/workflows/badges.yml)
+
 Admin portal of [Soaig](https://soaig.org), the native, minimalist and open source AI gateway. It shows the gateways and their traffic as it happens, and it edits their configuration.
+
+[Documentation](https://soaig.org/docs/) · [Roadmap](https://soaig.org/roadmap/) · [Discord](https://discord.gg/WNWESv4jex) · [All repositories](https://github.com/soaig-org)
 
 > [!WARNING]
 > Soaig 0.1 is there to try, not ready for production yet, and it does not include the portal. The next version of the [control plane](https://github.com/soaig-org/soaig-core) will.
@@ -43,7 +49,7 @@ To use another control plane, run `SOAIG_ADMIN_URL=https://… npm run dev`.
 
 The hooks check the format and the secrets of each commit ([gitleaks](https://github.com/gitleaks/gitleaks) if it is installed), its message, and the types and unit tests before a push. The structure of the code and its rules are in [`AGENTS.md`](AGENTS.md).
 
-For questions and ideas, join [Discord](https://discord.gg/WNWESv4jex). To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md). To report a vulnerability, follow the [security policy](https://github.com/soaig-org/.github/blob/main/SECURITY.md).
+To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md). To report a vulnerability, follow the [security policy](https://github.com/soaig-org/.github/blob/main/SECURITY.md).
 
 ## License
 
