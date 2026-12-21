@@ -7,14 +7,41 @@
 
 # soaig-portal
 
-Admin portal of [Soaig](https://github.com/soaig-org), the open source API gateway.
+Admin portal of [Soaig](https://github.com/soaig-org/soaig-core), the open source API gateway. It shows the gateways and their traffic as it happens, and it edits their configuration.
 
-**Not started yet.** The portal comes after the first version of the gateway. The work happens in [soaig-core](https://github.com/soaig-org/soaig-core) for now. Ideas are welcome on [Discord](https://discord.gg/WNWESv4jex).
+> **In development.** No version of the control plane includes the portal yet. Ideas are welcome on [Discord](https://discord.gg/WNWESv4jex).
 
-What is decided:
+## What it does
 
-- The portal is a pure client of the Admin API, whose contract is [`api/openapi.yaml`](https://github.com/soaig-org/soaig-core/blob/main/api/openapi.yaml). It has no privileged access.
-- It is optional. The control plane serves its static files, and a setting turns it off.
-- Plugin forms are generated from the JSON Schema of each plugin.
+- **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds.
+- **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here.
+- **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
+- **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.
 
-Licensed under the [Apache License 2.0](LICENSE).
+The portal is a pure client of the [Admin API](https://github.com/soaig-org/soaig-core/blob/main/api/openapi.yaml): it has no access of its own, and everything it does can be done without it. It signs in with the administrator token, which the browser tab forgets when it is closed. There are no user accounts and no roles yet.
+
+## Develop
+
+You need Node.js 22 or later, and Docker.
+
+```bash
+npm install       # also installs the Git hooks
+tools/stack.sh    # starts a control plane and a gateway
+npm run dev       # http://localhost:8002/portal/
+```
+
+The token to sign in is `SOAIG_ADMIN_TOKEN` in the `.env` file that `tools/stack.sh` creates. `tools/stack.sh down --volumes` removes everything.
+
+To use another control plane, run `SOAIG_ADMIN_URL=https://… npm run dev`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run fix` | Formats and lints the code with [Biome](https://biomejs.dev) |
+| `npm test` | Unit tests, with their coverage |
+| `npm run build && npm run e2e` | Tests the built portal in a browser, on the real control plane and gateway |
+
+The hooks check the format and the secrets of each commit ([gitleaks](https://github.com/gitleaks/gitleaks) if it is installed), its message, and the types and unit tests before a push. The structure of the code and its rules are in [`AGENTS.md`](AGENTS.md).
+
+## License
+
+[Apache License 2.0](LICENSE)

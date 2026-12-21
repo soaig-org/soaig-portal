@@ -1,0 +1,53 @@
+# Soaig portal, instructions for coding agents
+
+This repository holds the admin portal of [Soaig](https://github.com/soaig-org/soaig-core), a minimalist, open source gateway. It is a static application (React, TypeScript, Vite) that the control plane serves under `/portal/`, and a pure client of the Admin API. The contract is `api/openapi.yaml` in soaig-core.
+
+## Structure
+
+| Folder | Content |
+| --- | --- |
+| `src/api/` | Client of the Admin API, its types, the session |
+| `src/app/` | Frame of the pages, router, sign in, command palette, theme |
+| `src/fleet/` | Gateways and their traffic |
+| `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
+| `src/forms/` | Form generated from a JSON Schema |
+| `src/configuration/` | A whole workspace as one file |
+| `src/workspaces/` | Workspaces |
+| `src/i18n/` | Translations, `fr.schemas.ts` for the texts of the JSON Schemas |
+| `src/ui/`, `src/styles/` | Shared components, styles. `site.css` holds what comes from soaig.org |
+| `src/testing/` | Fake Admin API and helpers of the unit tests |
+| `e2e/` | Tests in a browser, on a real control plane and gateway |
+| `tools/` | Development stack, check of the commit messages |
+
+## Commands
+
+```bash
+npm run dev                     # portal on http://localhost:8002/portal/
+tools/stack.sh                  # control plane and gateway, in Docker
+npm run fix                     # format and lint
+npm run typecheck
+npm test                        # unit tests and coverage
+npm run build && npm run e2e    # needs the stack
+```
+
+## Rules of this repository
+
+- The portal only uses the public Admin API. What it needs and does not find there is first added to the contract, in soaig-core.
+- A form never knows a plugin: everything comes from its JSON Schema.
+- The control plane serves the portal with a strict Content Security Policy: no inline script or `style` element, nothing loaded from another host.
+- A text is written in English in `t("…")`, with its French translation in the same commit. The tests find the missing ones.
+- Colors come from the variables in `src/styles/base.css`, which hold the light and the dark value. Violet and pink are lights, never the color of a text, except in code.
+- Every screen works with the keyboard and passes the axe checks, in both themes.
+- Coverage stays above 95%. Never lower a threshold, disable a rule or skip a test to pass.
+
+## Rules of every Soaig repository
+
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `type: subject` or `type(scope): subject`, 72 characters at most. Types: feat, fix, docs, test, refactor, perf, build, ci, chore. One subject for each commit.
+- **Branches**: `main` only changes through a pull request whose checks pass. Never force push to it.
+- **Hooks**: run `lefthook install` once. Do not bypass them with `--no-verify`.
+- **Clean code**: small functions with one purpose, names that explain, no dead code. A comment says why, not what.
+- **Tests** come with the code, and a bug fix comes with a test that fails without it.
+- **Minimalism**: prefer less code, and add a dependency only when there is no reasonable way without it.
+- **Security**: never commit a secret, not even for tests. Certificates and development tokens are generated on the machine, and [gitleaks](https://github.com/gitleaks/gitleaks) checks every commit. GitHub Actions are pinned by commit SHA, with the smallest permissions.
+- **Documentation** is in simple English, changes with the code, and never announces what does not exist or a number that was not measured.
+- **License**: Apache 2.0. Do not add code under an incompatible one.
