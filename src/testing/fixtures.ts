@@ -1,0 +1,137 @@
+import type { Gateway, JsonSchema, Kind, PluginManifest, StoredObject } from "../api/types";
+
+/** Short versions of the schemas of soaig-core, with one field of each sort. */
+export const SCHEMAS: Record<Kind, JsonSchema> = {
+  services: {
+    type: "object",
+    required: ["name", "host"],
+    properties: {
+      name: { type: "string" },
+      protocol: { enum: ["http", "https"], default: "http" },
+      host: {
+        type: "string",
+        description: "Host name of the API. It is also the Host header and the TLS name.",
+      },
+      port: { type: "integer", minimum: 1, maximum: 65535 },
+      upstream: { type: "string" },
+    },
+  },
+  routes: {
+    type: "object",
+    required: ["name", "service"],
+    properties: {
+      name: { type: "string" },
+      service: { type: "string" },
+      paths: { type: "array", items: { type: "string" } },
+      headers: { type: "object", additionalProperties: { type: "array", items: { type: "string" } } },
+      strip_path: { type: "boolean", default: true },
+    },
+  },
+  upstreams: {
+    type: "object",
+    required: ["name", "targets"],
+    properties: {
+      name: { type: "string" },
+      targets: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["host", "port"],
+          properties: { host: { type: "string" }, port: { type: "integer" } },
+        },
+      },
+      health_check: { type: "object", properties: { path: { type: "string", default: "/" } } },
+    },
+  },
+  consumers: {
+    type: "object",
+    required: ["name"],
+    properties: {
+      name: { type: "string" },
+      groups: { type: "array", items: { type: "string" }, default: [] },
+    },
+  },
+  keys: {
+    type: "object",
+    required: ["name", "consumer", "sha256"],
+    properties: {
+      name: { type: "string" },
+      consumer: { type: "string" },
+      sha256: { type: "string" },
+      expires_at: { type: "string", format: "date-time" },
+    },
+  },
+  plugins: {
+    type: "object",
+    required: ["name", "plugin"],
+    properties: {
+      name: { type: "string" },
+      plugin: { type: "string" },
+      enabled: { type: "boolean", default: true },
+      service: { type: "string" },
+      route: { type: "string" },
+      consumer: { type: "string" },
+      config: { type: "object", default: {} },
+    },
+  },
+};
+
+export const MANIFESTS: PluginManifest[] = [
+  {
+    name: "rate-limiting",
+    version: "0.1.0",
+    summary: "Limits requests per second, minute, hour or day.",
+    category: "traffic",
+    scopes: ["global", "service", "route", "consumer"],
+    schema: {
+      type: "object",
+      required: ["limits"],
+      properties: {
+        limits: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["window", "limit"],
+            properties: { window: { enum: ["second", "day"] }, limit: { type: "integer", minimum: 1 } },
+          },
+        },
+      },
+    },
+  },
+  {
+    name: "ping",
+    version: "1.0.0",
+    scopes: ["global", "route"],
+    schema: { type: "object", properties: {} },
+  },
+];
+
+export function stored(name: string, fields: Record<string, unknown> = {}): StoredObject {
+  const date = "2026-12-21T12:00:00Z";
+  return { id: `id-${name}`, workspace: "default", created_at: date, updated_at: date, name, ...fields };
+}
+
+export function gateway(fields: Partial<Gateway> = {}): Gateway {
+  return {
+    name: "gateway-1",
+    state: "healthy",
+    agent_version: "0.1.0",
+    snapshot_version: 7,
+    first_seen_at: "2026-12-21T12:00:00Z",
+    last_seen_at: "2026-12-21T12:00:00Z",
+    status: {
+      version: "0.1.0",
+      started_at: 1797854400,
+      workers: 4,
+      connections_active: 12,
+      requests: { "1xx": 0, "2xx": 1000, "3xx": 0, "4xx": 0, "5xx": 0 },
+      shared_memory: { soaig_metrics: 0.25, custom: 0.5 },
+      plugins: { jwt: "0.1.0", acl: "0.1.0" },
+      targets: [
+        { upstream: "orders", target: "10.0.0.1:80", healthy: true },
+        { upstream: "orders", target: "10.0.0.2:80", healthy: false },
+      ],
+    },
+    ...fields,
+  };
+}

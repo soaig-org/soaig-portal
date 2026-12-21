@@ -1,0 +1,211 @@
+/**
+ * French for the texts of soaig-core: fields, descriptions and plugins. They come from its JSON Schemas at
+ * run time. A text that changed there is shown in English until it is translated here again.
+ */
+export const frSchemas: Record<string, string> = {
+  // Fields
+  "Accept client id": "Accepter l’identifiant du client",
+  Algorithms: "Algorithmes",
+  Allow: "Autoriser",
+  Audiences: "Audiences",
+  "Batch size": "Taille des lots",
+  By: "Compter par",
+  Config: "Réglages",
+  "Connect timeout": "Délai de connexion",
+  "Consumer claim": "Claim du consumer",
+  "Consumer required": "Consumer obligatoire",
+  Credentials: "Identifiants",
+  "Custom id": "Identifiant externe",
+  Deny: "Refuser",
+  Echo: "Renvoyer",
+  Enabled: "Activé",
+  Endpoint: "Adresse du collecteur",
+  "Expires at": "Expire le",
+  "Exposed headers": "En-têtes exposés",
+  "Flush interval": "Intervalle d’envoi",
+  Groups: "Groupes",
+  "Header name": "Nom de l’en-tête",
+  "Header names": "Noms des en-têtes",
+  Headers: "En-têtes",
+  "Health check": "Contrôle de santé",
+  "Healthy after": "Rétablie après",
+  "Hide credentials": "Masquer les identifiants",
+  "Hide headers": "Masquer les en-têtes",
+  Host: "Hôte",
+  Hosts: "Hôtes",
+  Interval: "Intervalle",
+  Issuer: "Émetteur",
+  "Jwks uri": "Adresse JWKS",
+  Leeway: "Tolérance",
+  Limit: "Limite",
+  Limits: "Limites",
+  "Max age": "Durée maximale",
+  "Max bytes": "Taille maximale",
+  Methods: "Méthodes",
+  Origins: "Origines",
+  Path: "Chemin",
+  Paths: "Chemins",
+  "Per consumer": "Par consumer",
+  "Preserve host": "Conserver l’hôte",
+  Port: "Port",
+  Priority: "Priorité",
+  Protocol: "Protocole",
+  "Public key": "Clé publique",
+  Query: "Paramètres d’URL",
+  "Query names": "Noms des paramètres",
+  "Read timeout": "Délai de lecture",
+  Remove: "Retirer",
+  Retries: "Nouvelles tentatives",
+  Route: "Route",
+  "Sampling ratio": "Part échantillonnée",
+  "Service name": "Nom du service",
+  Set: "Définir",
+  Shared: "Partagé",
+  "Strip path": "Retirer le chemin",
+  Targets: "Cibles",
+  Timeout: "Délai",
+  "Unhealthy after": "En panne après",
+  Url: "Adresse",
+  Weight: "Poids",
+  Window: "Fenêtre",
+  "Write timeout": "Délai d’écriture",
+
+  // Descriptions of the objects
+  "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
+  "Host name of the API. It is also the Host header and the TLS name.":
+    "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",
+  "Defaults to 80 for http and 443 for https.": "Par défaut, 80 en http et 443 en https.",
+  "Prefix added to every request path.": "Préfixe ajouté au chemin de chaque requête.",
+  "Upstream that provides the addresses. Without it, requests go to host.":
+    "Upstream qui fournit les adresses. Sans lui, les requêtes vont vers l’hôte.",
+  "Other attempts after a connection failure.": "Autres tentatives après un échec de connexion.",
+  "Milliseconds.": "En millisecondes.",
+  "Consumer that owns the key.": "Consumer à qui appartient la clé.",
+  "Service that receives the requests.": "Service qui reçoit les requêtes.",
+  "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
+  "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
+  "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
+  "Chooses between routes with the same host and path. The highest wins.":
+    "Départage les routes de même hôte et de même chemin. La plus haute l’emporte.",
+  "Remove the matched prefix before calling the service.":
+    "Retire le préfixe reconnu avant d’appeler le service.",
+  "Send the Host header of the client.": "Transmet l’en-tête Host du client.",
+  "Share of the traffic. 0 drains the target.": "Part du trafic. 0 vide la cible.",
+  "Requests sent by each gateway to its targets. A target that fails them gets no traffic. When all of them fail, they all get traffic again.":
+    "Requêtes envoyées par chaque gateway à ses cibles. Une cible qui échoue ne reçoit plus de trafic. Quand toutes échouent, elles en reçoivent toutes à nouveau.",
+  "Name for the Host header and the certificate. By default, the host of the target.":
+    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible.",
+  "Any status below 400 is a success.": "Tout statut inférieur à 400 est un succès.",
+  "Seconds between two checks.": "Secondes entre deux contrôles.",
+  "Seconds to connect, then to wait for the answer.":
+    "Secondes pour se connecter, puis pour attendre la réponse.",
+  "Successes in a row before a target gets traffic again.":
+    "Succès de suite avant qu’une cible reçoive à nouveau du trafic.",
+  "Failures in a row before a target loses its traffic.":
+    "Échecs de suite avant qu’une cible perde son trafic.",
+  "Identifier of the consumer in your own systems, unique in the workspace. The jwt plugin finds consumers by it.":
+    "Identifiant du consumer dans vos systèmes, unique dans le workspace. Le plugin jwt s’en sert pour retrouver les consumers.",
+  "Limits the plugin to a service.": "Limite le plugin à un service.",
+  "Limits the plugin to a route.": "Limite le plugin à une route.",
+  "Limits the plugin to a consumer. Can be combined with a service or a route.":
+    "Limite le plugin à un consumer. Se combine avec un service ou une route.",
+
+  // Plugins
+  authentication: "authentification",
+  authorization: "autorisation",
+  observability: "observabilité",
+  security: "sécurité",
+  traffic: "trafic",
+  transformation: "transformation",
+  other: "autres",
+  "Allows or denies consumers according to their groups.":
+    "Autorise ou refuse les consumers selon leurs groupes.",
+  "Adds an identifier to follow a request across services.":
+    "Ajoute un identifiant pour suivre une requête d’un service à l’autre.",
+  "Lets browsers call an API from another origin.":
+    "Permet aux navigateurs d’appeler une API depuis une autre origine.",
+  "Sends an entry for each request to an HTTP server, in batches.":
+    "Envoie une entrée par requête à un serveur HTTP, par lots.",
+  "Allows or denies clients according to their address.":
+    "Autorise ou refuse les clients selon leur adresse.",
+  "Identifies the consumer from a signed token, such as those of an OpenID Connect provider.":
+    "Identifie le consumer par un jeton signé, comme ceux d’un fournisseur OpenID Connect.",
+  "Identifies the consumer from an API key.": "Identifie le consumer par une clé d’API.",
+  "Sends traces to an OpenTelemetry collector.": "Envoie des traces à un collecteur OpenTelemetry.",
+  "Exposes request metrics to Prometheus.": "Expose les métriques des requêtes à Prometheus.",
+  "Limits requests per second, minute, hour or day.":
+    "Limite les requêtes par seconde, minute, heure ou jour.",
+  "Refuses requests whose body is too large.": "Refuse les requêtes dont le corps est trop volumineux.",
+  "Changes the headers and the query of requests.": "Modifie les en-têtes et les paramètres des requêtes.",
+  "Changes the headers of responses.": "Modifie les en-têtes des réponses.",
+
+  // Settings of the plugins
+  "Address that receives the entries, as a JSON array in a POST request.":
+    "Adresse qui reçoit les entrées, en tableau JSON dans une requête POST.",
+  "Headers to send, such as Authorization.": "En-têtes à envoyer, comme Authorization.",
+  "Largest number of entries sent together.": "Nombre maximal d’entrées envoyées ensemble.",
+  "Seconds to wait for more entries before sending.": "Secondes d’attente d’autres entrées avant l’envoi.",
+  "Add a consumer label. Each consumer creates new series: avoid it with thousands of consumers.":
+    "Ajoute un label consumer. Chaque consumer crée de nouvelles séries : à éviter avec des milliers de consumers.",
+  "Header names ignore case.": "Les noms d’en-tête ignorent la casse.",
+  "Headers to remove.": "En-têtes à retirer.",
+  "Headers to add or replace.": "En-têtes à ajouter ou à remplacer.",
+  "Largest request body, in bytes. The gateway refuses anything above SOAIG_MAX_BODY_SIZE in any case.":
+    "Taille maximale du corps des requêtes, en octets. La gateway refuse de toute façon ce qui dépasse SOAIG_MAX_BODY_SIZE.",
+  "Headers that may carry the key, in order.": "En-têtes qui peuvent porter la clé, dans l’ordre.",
+  "Query parameters that may carry the key. Off by default, because URLs end up in logs.":
+    "Paramètres d’URL qui peuvent porter la clé. Désactivé par défaut, car les URL finissent dans les journaux.",
+  "Remove the key before calling the upstream.": "Retire la clé avant d’appeler l’upstream.",
+  "Expected value of the iss claim.": "Valeur attendue du claim iss.",
+  "Address of the public keys of the issuer, a JSON Web Key Set.":
+    "Adresse des clés publiques de l’émetteur, un JSON Web Key Set.",
+  "Public key of the issuer in PEM format, when it has no key set.":
+    "Clé publique de l’émetteur au format PEM, quand il n’a pas de JWKS.",
+  "Accepted signatures. Shared secrets are not supported.":
+    "Signatures acceptées. Les secrets partagés ne sont pas pris en charge.",
+  "The aud claim must hold one of these values. Set it when the issuer serves several APIs.":
+    "Le claim aud doit contenir l’une de ces valeurs. À remplir quand l’émetteur sert plusieurs API.",
+  "Claim compared with the custom_id of the consumers.": "Claim comparé au custom_id des consumers.",
+  "Refuse valid tokens that match no consumer.":
+    "Refuse les jetons valides qui ne correspondent à aucun consumer.",
+  "Seconds of clock difference to accept.": "Écart d’horloge accepté, en secondes.",
+  "Remove the token before calling the upstream.": "Retire le jeton avant d’appeler l’upstream.",
+  "OTLP/HTTP address for traces, such as http://collector:4318/v1/traces.":
+    "Adresse OTLP/HTTP des traces, comme http://collector:4318/v1/traces.",
+  "Name of the gateway in the traces.": "Nom de la gateway dans les traces.",
+  "Share of the traces to record. A trace started by the client keeps its own decision.":
+    "Part des traces à enregistrer. Une trace commencée par le client garde sa propre décision.",
+  "Only these addresses may pass, such as 192.0.2.7 or 10.0.0.0/8.":
+    "Seules ces adresses peuvent passer, comme 192.0.2.7 ou 10.0.0.0/8.",
+  "These addresses are refused, even if they are allowed above.":
+    "Ces adresses sont refusées, même si elles sont autorisées au-dessus.",
+  "Keep the identifier sent by the client when it is well formed.":
+    "Garde l’identifiant envoyé par le client quand il est bien formé.",
+  "Send the identifier back to the client.": "Renvoie l’identifiant au client.",
+  "Every limit applies: 10 per second and 10,000 per day, for instance.":
+    "Toutes les limites s’appliquent : 10 par seconde et 10 000 par jour, par exemple.",
+  "What is counted. Requests without consumer or without the header are counted per IP address.":
+    "Ce qui est compté. Les requêtes sans consumer ou sans l’en-tête sont comptées par adresse IP.",
+  "Header to count by, when `by` is `header`.":
+    "En-tête par lequel compter, quand le compte se fait par « header ».",
+  "Count the requests of all gateways together, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway counts alone. The limit can be passed by the requests of a quarter of a second.":
+    "Compte ensemble les requêtes de toutes les gateways, avec le Redis de SOAIG_REDIS_URL. Sans lui, ou quand il est en panne, chaque gateway compte seule. La limite peut être dépassée des requêtes d’un quart de seconde.",
+  "Do not send the RateLimit headers.": "N’envoie pas les en-têtes RateLimit.",
+  "Only consumers in one of these groups may pass.":
+    "Seuls les consumers de l’un de ces groupes peuvent passer.",
+  "Consumers in one of these groups are refused, even if they are allowed above.":
+    "Les consumers de l’un de ces groupes sont refusés, même s’ils sont autorisés au-dessus.",
+  "Headers to add or replace. The gateway writes some of them itself, such as Host and X-Forwarded-For: those are refused.":
+    "En-têtes à ajouter ou à remplacer. La gateway écrit elle-même certains d’entre eux, comme Host et X-Forwarded-For : ceux-là sont refusés.",
+  "Parameters to remove.": "Paramètres à retirer.",
+  "Parameters to add or replace.": "Paramètres à ajouter ou à remplacer.",
+  "Allowed origins, such as https://app.example.com, or * for any.":
+    "Origines autorisées, comme https://app.example.com, ou * pour toutes.",
+  "Allowed request headers. By default, the headers that the browser asks for.":
+    "En-têtes de requête autorisés. Par défaut, ceux que le navigateur demande.",
+  "Response headers that scripts may read.": "En-têtes de réponse que les scripts peuvent lire.",
+  "Allow cookies and authorization. Not allowed together with the * origin.":
+    "Autorise les cookies et l’authentification. Incompatible avec l’origine *.",
+  "Seconds a browser may cache the preflight answer.":
+    "Secondes pendant lesquelles un navigateur peut garder la réponse de pré-vérification.",
+};

@@ -1,0 +1,234 @@
+/* Data. */
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+caption {
+  padding: 0.75rem 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+tbody > tr > * {
+  border-top: 1px solid var(--line);
+}
+
+tbody tr:hover,
+thead tr {
+  background: var(--raised);
+}
+
+thead th {
+  padding-block: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 600;
+}
+
+tbody th a {
+  color: var(--text);
+  text-decoration-color: var(--control-line);
+  text-underline-offset: 0.2em;
+}
+
+tbody th a:hover {
+  color: var(--accent);
+}
+
+/* A gateway, as the diagrams of the site draw it. */
+tbody th .gateway-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.55rem;
+  color: var(--on-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--ink);
+  border: 2px solid var(--orange);
+  border-radius: 0.6rem;
+  box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
+}
+
+tr:has(.gateway-node) > * {
+  vertical-align: middle;
+}
+
+tbody th .gateway-node:hover {
+  color: var(--orange);
+}
+
+.gateway-node img {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+td code {
+  overflow-wrap: anywhere;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A text after a number needs more room than between two texts. */
+.numeric + :not(.numeric) {
+  padding-left: 1.5rem;
+}
+
+.row-actions {
+  text-align: right;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.05rem 0.6rem;
+  color: var(--tone);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--tone-background);
+  border-radius: 2rem;
+}
+
+.good {
+  --tone: var(--good);
+  --tone-background: var(--good-background);
+}
+
+.warning {
+  --tone: var(--warning);
+  --tone-background: var(--warning-background);
+}
+
+.critical {
+  --tone: var(--critical);
+  --tone-background: var(--critical-background);
+}
+
+.notice {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  color: var(--tone);
+  background: var(--tone-background);
+  border-radius: var(--radius);
+}
+
+.notice strong {
+  font-weight: 600;
+}
+
+.notice ul {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+  color: var(--text);
+}
+
+.notice li code {
+  margin-right: 0.35rem;
+}
+
+.notice pre {
+  white-space: pre-wrap;
+}
+
+.loading {
+  color: var(--text-soft);
+}
+
+.empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 4rem 1rem;
+  text-align: center;
+  background:
+    linear-gradient(var(--raised), var(--raised)) padding-box,
+    var(--gradient) border-box;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  box-shadow: var(--violet-glow);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.columns {
+  columns: 20rem;
+  column-gap: 0.75rem;
+}
+
+.columns .card {
+  margin-bottom: 0.75rem;
+  break-inside: avoid;
+}
+
+.card {
+  padding: 1rem 1.1rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.card h2 {
+  margin-bottom: 0.6rem;
+}
+
+.facts > div,
+.lines li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  color: var(--text-soft);
+}
+
+.changes li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.usage {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 0.3rem 0;
+}
+
+.usage meter {
+  grid-column: 1 / -1;
+  width: 100%;
+}

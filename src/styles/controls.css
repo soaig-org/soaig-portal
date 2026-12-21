@@ -1,0 +1,108 @@
+/* Controls. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.35rem 1rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--control-line);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--orange);
+}
+
+.button.primary {
+  color: var(--ink);
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.button.primary:enabled {
+  box-shadow: 0 0 1.75rem rgb(255 159 69 / 35%);
+}
+
+.button.primary:hover {
+  background: #ffb56e;
+  border-color: #ffb56e;
+}
+
+.button.danger {
+  color: var(--critical);
+}
+
+.button.danger:hover {
+  border-color: var(--critical);
+}
+
+.button.small {
+  min-height: 1.9rem;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  color: var(--text-soft);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: var(--critical);
+}
+
+main :is(input:not([type="checkbox"]), select, textarea),
+.sign-in input,
+dialog input {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  color: var(--text);
+  font: inherit;
+  background: var(--background);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+}
+
+main :is(.field, .declaration) textarea {
+  font: 0.8125rem / 1.6 var(--mono);
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--text-soft);
+  opacity: 0.85;
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+main .search {
+  max-width: 22rem;
+  margin-bottom: 1rem;
+}

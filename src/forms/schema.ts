@@ -1,0 +1,85 @@
+import type { JsonSchema, Problem } from "../api/types";
+
+/** The controls that a form can show. */
+export type Widget =
+  | "checkbox"
+  | "checkboxes"
+  | "date"
+  | "group"
+  | "json"
+  | "list"
+  | "number"
+  | "pairs"
+  | "rows"
+  | "select"
+  | "text"
+  | "textarea";
+
+/** Chooses the control of a value. What no control can edit falls back to its JSON. */
+export function widgetOf(schema: JsonSchema): Widget {
+  if (schema.enum) return "select";
+  switch (schema.type) {
+    case "boolean":
+      return "checkbox";
+    case "integer":
+    case "number":
+      return "number";
+    case "string":
+      if (schema.format === "date-time") return "date";
+      // Certificates and keys are the only values of several lines.
+      return schema.pattern?.startsWith("^-----BEGIN") ? "textarea" : "text";
+    case "array":
+      if (schema.items?.enum) return "checkboxes";
+      if (schema.items?.type === "string") return "list";
+      return schema.items?.type === "object" ? "rows" : "json";
+    case "object":
+      if (schema.properties) return "group";
+      return isPairs(schema.additionalProperties) ? "pairs" : "json";
+    default:
+      return "json";
+  }
+}
+
+function isPairs(values: JsonSchema["additionalProperties"]): boolean {
+  if (typeof values !== "object") return false;
+  return values.type === "string" || (values.type === "array" && values.items?.type === "string");
+}
+
+/** An optional group without default changes the behavior by its presence: it is switched on and off. */
+export function isSwitchable(schema: JsonSchema, required: boolean): boolean {
+  return widgetOf(schema) === "group" && !required && schema.default === undefined;
+}
+
+/** Turns "strip_path" into "Strip path". */
+export function labelOf(property: string): string {
+  const words = property.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The value to start from when a required value is added. */
+export function emptyValue(schema: JsonSchema): unknown {
+  if (schema.type !== "object") return undefined;
+  const value: Record<string, unknown> = {};
+  for (const name of schema.required ?? []) {
+    const property = schema.properties?.[name];
+    if (property?.enum) value[name] = property.default ?? property.enum[0];
+  }
+  return value;
+}
+
+/** A copy of an object with one property changed, or removed when its value is undefined. */
+export function withProperty(object: Record<string, unknown>, name: string, value: unknown) {
+  const { [name]: _, ...others } = object;
+  if (value === undefined) return others;
+  // Keeps the order of the properties, which is visible in the YAML.
+  return name in object ? { ...object, [name]: value } : { ...others, [name]: value };
+}
+
+export function joinPath(...segments: (string | number)[]): string {
+  return segments.filter((segment) => segment !== "").join(".");
+}
+
+/** The messages of the Admin API about one field. */
+export function problemsAt(problems: Problem[], path: string): string[] {
+  return problems.filter((problem) => problem.path === path).map((problem) => problem.message);
+}

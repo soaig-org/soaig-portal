@@ -1,0 +1,211 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { describe, expect, it } from "vitest";
+import type { JsonSchema, Problem } from "../api/types";
+import { I18nProvider } from "../i18n";
+import { FormContext, type Reference } from "./FormContext";
+import { SchemaField } from "./SchemaField";
+
+interface Options {
+  value?: unknown;
+  required?: boolean;
+  problems?: Problem[];
+  references?: Record<string, Reference>;
+}
+
+/** Shows a field called "Field" and gives access to its current value. */
+function show(schema: JsonSchema, { value, required, problems = [], references = {} }: Options = {}) {
+  const current = { value };
+  const Form = () => {
+    const [state, setState] = useState(value);
+    current.value = state;
+    return (
+      <FormContext value={{ problems, references }}>
+        <SchemaField
+          schema={schema}
+          value={state}
+          onChange={setState}
+          path="field"
+          label="Field"
+          required={required}
+        />
+      </FormContext>
+    );
+  };
+  render(<Form />, { wrapper: I18nProvider });
+  return { user: userEvent.setup(), current };
+}
+
+describe("text", () => {
+  it("removes the value when it is emptied", async () => {
+    const { user, current } = show({ type: "string" }, { value: "a" });
+    await user.type(screen.getByLabelText(/Field/), "b");
+    expect(current.value).toBe("ab");
+    await user.clear(screen.getByLabelText(/Field/));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("shows the default value, the help and the problems", () => {
+    show(
+      { type: "string", default: "/", description: "Some help." },
+      { problems: [{ path: "field", message: "is wrong" }] },
+    );
+    const input = screen.getByPlaceholderText("/");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    const notes = document.getElementById(input.getAttribute("aria-describedby") ?? "");
+    expect(notes?.textContent).toBe("Some help.is wrong");
+  });
+
+  it("accepts several lines for a certificate", async () => {
+    const { user, current } = show({ type: "string", pattern: "^-----BEGIN" });
+    await user.type(screen.getByLabelText(/Field/), "a{Enter}b");
+    expect(current.value).toBe("a\nb");
+  });
+});
+
+it("edits a number", async () => {
+  const { user, current } = show({ type: "number", minimum: 0, maximum: 1 });
+  await user.type(screen.getByRole("spinbutton"), "0.5");
+  expect(current.value).toBe(0.5);
+  await user.clear(screen.getByRole("spinbutton"));
+  expect(current.value).toBeUndefined();
+});
+
+it("edits a date in the time zone of the browser", () => {
+  const { current } = show({ type: "string", format: "date-time" }, { value: "2027-01-01T00:00:00Z" });
+  const input = screen.getByLabelText(/Field/) as HTMLInputElement;
+  expect(new Date(input.value).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+  fireEvent.change(input, { target: { value: "2027-06-01T10:00" } });
+  expect(current.value).toBe(new Date("2027-06-01T10:00").toISOString());
+  fireEvent.change(input, { target: { value: "" } });
+  expect(current.value).toBeUndefined();
+});
+
+describe("choice", () => {
+  it("selects a value, or none", async () => {
+    const { user, current } = show({ enum: ["a", "b"] });
+    await user.selectOptions(screen.getByRole("combobox"), "b");
+    expect(current.value).toBe("b");
+    await user.selectOptions(screen.getByRole("combobox"), "None");
+    expect(current.value).toBeUndefined();
+  });
+
+  it("proposes the objects to refer to, and keeps a value that is gone", () => {
+    show(
+      { type: "string" },
+      { value: "old", required: true, references: { field: { options: ["orders"] } } },
+    );
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Choose…",
+      "old",
+      "orders",
+    ]);
+  });
+
+  it("switches a boolean from its default value", async () => {
+    const { user, current } = show({ type: "boolean", default: true });
+    await user.click(screen.getByRole("checkbox", { checked: true }));
+    expect(current.value).toBe(false);
+  });
+
+  it("checks several values", async () => {
+    const { user, current } = show({ type: "array", items: { enum: ["a", "b"] }, default: ["a"] });
+    await user.click(screen.getByLabelText("b"));
+    expect(current.value).toEqual(["a", "b"]);
+    await user.click(screen.getByLabelText("a"));
+    await user.click(screen.getByLabelText("b"));
+    expect(current.value).toBeUndefined();
+  });
+});
+
+describe("list of texts", () => {
+  const schema: JsonSchema = { type: "array", items: { type: "string" } };
+
+  it("adds with Enter, a comma, or by leaving the field", async () => {
+    const { user, current } = show(schema);
+    await user.type(screen.getByRole("textbox"), "a{Enter}b,a{Enter}c");
+    await user.tab();
+    expect(current.value).toEqual(["a", "b", "c"]);
+  });
+
+  it("removes with the button or Backspace", async () => {
+    const { user, current } = show(schema, { value: ["a", "b"] });
+    await user.click(screen.getByRole("button", { name: "Remove a" }));
+    expect(current.value).toEqual(["b"]);
+    await user.type(screen.getByRole("textbox"), "{Backspace}");
+    expect(current.value).toBeUndefined();
+  });
+});
+
+describe("rows", () => {
+  const schema: JsonSchema = {
+    type: "array",
+    items: { type: "object", required: ["host"], properties: { host: { type: "string" } } },
+  };
+
+  it("adds, edits and removes objects", async () => {
+    const { user, current } = show(schema);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.type(screen.getByLabelText("Host"), "a");
+    expect(current.value).toEqual([{ host: "a" }]);
+    await user.click(screen.getByRole("button", { name: "Remove row 1" }));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("starts with one row when the list is required", () => {
+    show(schema, { required: true });
+    expect(screen.getByLabelText("Host")).toBeTruthy();
+  });
+});
+
+describe("pairs", () => {
+  it("edits names and values", async () => {
+    const { user, current } = show(
+      { type: "object", additionalProperties: { type: "string" } },
+      { value: { "X-Team": "a" } },
+    );
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    const inputs = screen.getAllByRole("textbox");
+    await user.type(inputs[2] as HTMLElement, "X-Env");
+    await user.type(inputs[3] as HTMLElement, "prod, eu");
+    expect(current.value).toEqual({ "X-Team": "a", "X-Env": "prod, eu" });
+    await user.click(screen.getByRole("button", { name: "Remove row 2" }));
+    await user.click(screen.getByRole("button", { name: "Remove row 1" }));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("splits the values when a name accepts several", async () => {
+    const { user, current } = show({
+      type: "object",
+      additionalProperties: { type: "array", items: { type: "string" } },
+    });
+    const [name, values] = screen.getAllByRole("textbox") as [HTMLElement, HTMLElement];
+    await user.type(name, "X-Env");
+    await user.type(values, "prod, eu");
+    expect(current.value).toEqual({ "X-Env": ["prod", "eu"] });
+  });
+});
+
+it("switches an optional group on and off", async () => {
+  const { user, current } = show({ type: "object", properties: { path: { type: "string", default: "/" } } });
+  expect(screen.queryByLabelText("Path")).toBeNull();
+  await user.click(screen.getByLabelText("Field"));
+  await user.type(screen.getByLabelText("Path"), "/health");
+  expect(current.value).toEqual({ path: "/health" });
+  await user.click(screen.getByLabelText("Field"));
+  expect(current.value).toBeUndefined();
+});
+
+it("edits as JSON what has no control", () => {
+  const { current } = show({ type: "object" }, { value: { a: 1 } });
+  const input = screen.getByLabelText(/Field/) as HTMLTextAreaElement;
+  fireEvent.change(input, { target: { value: "{" } });
+  expect(input.validationMessage).toBe("This is not valid JSON.");
+  expect(current.value).toEqual({ a: 1 });
+  fireEvent.change(input, { target: { value: '{"b":2}' } });
+  expect(input.validationMessage).toBe("");
+  expect(current.value).toEqual({ b: 2 });
+  fireEvent.change(input, { target: { value: " " } });
+  expect(current.value).toBeUndefined();
+});

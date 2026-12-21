@@ -1,0 +1,193 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { FakeAdminApi } from "../testing/fakeAdminApi";
+import { openPortal } from "../testing/openPortal";
+
+const lastBody = (api: FakeAdminApi) => JSON.parse(api.bodies.at(-1) ?? "null");
+
+describe("ListPage", () => {
+  it.each([
+    ["services", "http://orders.internal:8080"],
+    ["routes", "/orders"],
+    ["upstreams", "10.0.0.1:80"],
+    ["consumers", "partners"],
+    ["keys", "Never"],
+    ["plugins", "rate-limiting"],
+  ])("sums up the %s", async (kind, text) => {
+    openPortal(`w/default/${kind}`);
+    expect(await screen.findByText(text)).toBeTruthy();
+  });
+
+  it("searches in every field", async () => {
+    const { user } = openPortal("w/default/routes");
+    await user.type(await screen.findByRole("searchbox"), "/ord");
+    expect(screen.getByRole("link", { name: "orders" })).toBeTruthy();
+    await user.type(screen.getByRole("searchbox"), "zzz");
+    expect(screen.getByText("Nothing matches “/ordzzz”.")).toBeTruthy();
+  });
+
+  it("proposes to create the first object", async () => {
+    const api = new FakeAdminApi();
+    api.objects.upstreams = [];
+    openPortal("w/default/upstreams", api);
+    expect(await screen.findByText("Nothing here yet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "New upstream" })).toBeTruthy();
+  });
+
+  it("shows why the list is missing", async () => {
+    const api = new FakeAdminApi();
+    api.fail("GET /v1/workspaces/default/routes?limit=1000", 404, "This object does not exist.");
+    openPortal("w/default/routes", api);
+    expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+  });
+});
+
+describe("NewPage", () => {
+  it("creates an object and opens it", async () => {
+    const { api, user } = openPortal("w/default/services/+new");
+    await user.type(await screen.findByLabelText("Name"), "billing");
+    await user.type(screen.getByLabelText("Host"), "billing.internal");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    expect(await screen.findByRole("heading", { name: "billing" })).toBeTruthy();
+    expect(screen.getByText(/billing is created/)).toBeTruthy();
+    expect(lastBody(api)).toEqual({ name: "billing", host: "billing.internal" });
+  });
+
+  it("shows the problems on the fields and keeps the document", async () => {
+    const { api, user } = openPortal("w/default/services/+new");
+    const problems = [{ entity: "service/a", path: "host", message: "is not a host" }];
+    api.fail("POST /v1/workspaces/default/services", 422, "The configuration is not valid.", problems);
+    await user.type(await screen.findByLabelText("Name"), "a");
+    await user.type(screen.getByLabelText("Host"), "!");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
+    expect(screen.getByLabelText("Host").getAttribute("aria-invalid")).toBe("true");
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("a");
+  });
+
+  it("fills in the object that it was opened from", async () => {
+    openPortal("w/default/routes/+new?service=orders");
+    expect(((await screen.findByLabelText("Service")) as HTMLSelectElement).value).toBe("orders");
+  });
+
+  it("shows a generated key once", async () => {
+    const { api, user } = openPortal("w/default/keys/+new?consumer=mobile-app");
+    await user.type(await screen.findByLabelText("Name"), "second");
+    expect(screen.queryByLabelText(/Sha256/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    expect(await screen.findByText("soaig_secret")).toBeTruthy();
+    expect(lastBody(api)).toEqual({ consumer: "mobile-app", name: "second" });
+    await user.click(screen.getByRole("button", { name: "I have copied it" }));
+    expect(await screen.findByRole("heading", { name: "second" })).toBeTruthy();
+    expect(screen.queryByText("soaig_secret")).toBeNull();
+  });
+
+  it("creates a plugin from the catalog, with its own settings", async () => {
+    const { api, user } = openPortal("w/default/plugins/+new?route=orders");
+    await user.click(await screen.findByRole("button", { name: /rate-limiting/ }));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("orders-rate-limiting");
+    await user.type(screen.getByLabelText("Limit"), "5");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await screen.findByRole("heading", { name: "orders-rate-limiting" });
+    expect(lastBody(api)).toEqual({
+      name: "orders-rate-limiting",
+      route: "orders",
+      plugin: "rate-limiting",
+      config: { limits: [{ window: "second", limit: 5 }] },
+    });
+  });
+
+  it("only shows the scopes and the settings that a plugin has", async () => {
+    const { user } = openPortal("w/default/plugins/+new");
+    await user.click(await screen.findByRole("button", { name: "ping" }));
+    expect(screen.getByLabelText(/Route/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Consumer/)).toBeNull();
+    expect(screen.queryByText("Config")).toBeNull();
+  });
+});
+
+describe("EditPage", () => {
+  it("replaces the document", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    const host = await screen.findByLabelText("Host");
+    expect(screen.queryByLabelText("Name")).toBeNull();
+    await user.clear(host);
+    await user.type(host, "new.internal");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/orders is saved/)).toBeTruthy();
+    expect(api.requests).toContain("PUT /v1/workspaces/default/services/orders");
+    expect(lastBody(api)).toMatchObject({ name: "orders", host: "new.internal" });
+    expect(lastBody(api)).not.toHaveProperty("id");
+  });
+
+  it("warns before closing the tab with unsaved changes", async () => {
+    const { user } = openPortal("w/default/services/orders");
+    const leave = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    const host = await screen.findByLabelText("Host");
+    expect(leave()).toBe(false);
+    await user.type(host, "x");
+    expect(leave()).toBe(true);
+  });
+
+  it("lists the objects that refer to this one", async () => {
+    openPortal("w/default/services/orders");
+    const routes = (await screen.findByRole("heading", { name: "Routes" })).closest("section") as HTMLElement;
+    expect(await within(routes).findByRole("link", { name: "orders" })).toBeTruthy();
+    const create = within(routes).getByRole("link", { name: "New route" });
+    expect(create.getAttribute("href")).toBe("/portal/w/default/routes/+new?service=orders");
+  });
+
+  it("deletes after a confirmation", async () => {
+    const { api, user } = openPortal("w/default/plugins/orders-quota");
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/that API becomes open/)).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("orders-quota is deleted.")).toBeTruthy();
+    expect(api.objects.plugins).toEqual([]);
+    expect(location.pathname).toBe("/portal/w/default/plugins");
+  });
+
+  it("explains why an object cannot be deleted", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    const problems = [{ entity: "route/orders", message: "service does not exist" }];
+    api.fail(
+      "DELETE /v1/workspaces/default/services/orders",
+      422,
+      "The configuration is not valid.",
+      problems,
+    );
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("route/orders")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("says that an object does not exist", async () => {
+    openPortal("w/default/services/unknown");
+    expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+  });
+});
+
+describe("CodePanel", () => {
+  it("shows the YAML and the call to the API, and copies them", async () => {
+    const { user } = openPortal("w/default/consumers/mobile-app");
+    const panel = await screen.findByRole("complementary", { name: "The same in code" });
+    expect(panel.textContent).toContain("consumers:\n  - name: mobile-app");
+    await user.click(within(panel).getByRole("button", { name: "curl" }));
+    expect(panel.textContent).toContain("/v1/workspaces/default/consumers/mobile-app");
+    await user.click(within(panel).getByRole("button", { name: "Copy" }));
+    expect(await within(panel).findByText("Copied")).toBeTruthy();
+    expect(await navigator.clipboard.readText()).toContain("curl -X PUT");
+  });
+
+  it("proposes to select the text without access to the clipboard", async () => {
+    const { user } = openPortal("w/default/consumers/mobile-app");
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    await user.click(await screen.findByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(screen.getByText("Select the text to copy it")).toBeTruthy());
+  });
+});

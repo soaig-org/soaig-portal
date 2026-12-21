@@ -1,0 +1,152 @@
+import type { ReactNode } from "react";
+import type { Gateway, GatewayStatus } from "../api/types";
+import { useI18n } from "../i18n";
+import { Badge } from "../ui/Badge";
+import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
+import { PageHeader } from "../ui/PageHeader";
+import { useFleet } from "./FleetProvider";
+import { StateBadge } from "./StateBadge";
+import { TrafficChart } from "./TrafficChart";
+import { totalRequests } from "./traffic";
+
+const MEMORY_ZONES: Record<string, string> = {
+  soaig_control: "Control",
+  soaig_counters: "Quota counters",
+  soaig_health: "Health checks",
+  soaig_metrics: "Metrics",
+};
+
+export function GatewayPage({ name }: { name: string }) {
+  const { t } = useI18n();
+  const { gateways, traffic, error } = useFleet();
+  const gateway = gateways?.items.find((candidate) => candidate.name === name);
+
+  const points = traffic.points.flatMap(({ at, gateways: rates }) => {
+    const rate = rates[name];
+    return rate ? [{ at, ...rate }] : [];
+  });
+
+  return (
+    <>
+      <PageHeader title={name} parent={{ label: t("Fleet"), to: { page: "fleet" } }}>
+        {gateway && <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />}
+      </PageHeader>
+      {error && <ErrorNotice error={error} />}
+      {!gateways && !error && <Loading />}
+      {gateways && !gateway && <Notice tone="warning">{t("This gateway is not known.")}</Notice>}
+      {gateway && (
+        <>
+          {gateway.last_error && (
+            <Notice tone="critical" title={t("This gateway refused the last configuration")}>
+              <pre>{gateway.last_error}</pre>
+            </Notice>
+          )}
+          <section className="band lights">
+            <h2>{t("Requests per second")}</h2>
+            <TrafficChart points={points} />
+          </section>
+          <div className="columns">
+            <Facts gateway={gateway} />
+            <Memory usage={gateway.status?.shared_memory} />
+            <Targets targets={gateway.status?.targets} />
+            <Plugins versions={gateway.status?.plugins} />
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Facts({ gateway }: { gateway: Gateway }) {
+  const { t, number, date, ago } = useI18n();
+  const status = gateway.status ?? {};
+  const facts: [string, ReactNode][] = [
+    [t("Version of Soaig"), status.version ?? gateway.agent_version ?? "–"],
+    [t("Configuration"), t("version {version}", { version: gateway.snapshot_version })],
+    [t("Last report"), ago(gateway.last_seen_at)],
+    [t("Started"), status.started_at ? date(new Date(status.started_at * 1000).toISOString()) : "–"],
+    [t("Workers"), status.workers ?? "–"],
+    [t("Open connections"), number(status.connections_active ?? 0)],
+    [t("Requests since the start"), number(totalRequests(status))],
+    ...Object.entries(status.requests ?? {}).map(([name, count]): [string, ReactNode] => [
+      name,
+      number(count),
+    ]),
+  ];
+  return (
+    <Card title={t("State")}>
+      <dl className="facts">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+function Memory({ usage = {} }: { usage?: GatewayStatus["shared_memory"] }) {
+  const { t, number } = useI18n();
+  return (
+    <Card title={t("Shared memory")}>
+      {Object.entries(usage).map(([zone, share]) => {
+        const label = t(MEMORY_ZONES[zone] ?? zone);
+        return (
+          <div key={zone} className="usage">
+            <span>{label}</span>
+            <span>{number(share, { style: "percent", maximumFractionDigits: 1 })}</span>
+            <meter aria-label={label} value={share} high={0.8} optimum={0} />
+          </div>
+        );
+      })}
+    </Card>
+  );
+}
+
+function Targets({ targets = [] }: Pick<GatewayStatus, "targets">) {
+  const { t } = useI18n();
+  return (
+    <Card title={t("Health of the targets")}>
+      {targets.length === 0 && <p className="hint">{t("No upstream has a health check.")}</p>}
+      <ul className="lines">
+        {targets.map(({ upstream, target, healthy }) => (
+          <li key={`${upstream} ${target}`}>
+            <span>
+              {upstream} <code>{target}</code>
+            </span>
+            <Badge tone={healthy ? "good" : "critical"}>{t(healthy ? "Healthy" : "Unhealthy")}</Badge>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function Plugins({ versions = {} }: { versions?: GatewayStatus["plugins"] }) {
+  const { t } = useI18n();
+  return (
+    <Card title={t("Installed plugins")}>
+      <ul className="lines">
+        {Object.entries(versions)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([name, version]) => (
+            <li key={name}>
+              <code>{name}</code>
+              <span>{version}</span>
+            </li>
+          ))}
+      </ul>
+    </Card>
+  );
+}

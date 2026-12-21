@@ -1,0 +1,57 @@
+/* Small windows. */
+
+@media (max-width: 70rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .code-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 52rem) {
+  .shell {
+    display: block;
+  }
+
+  .sidebar {
+    z-index: 1;
+    height: auto;
+    max-height: 100vh;
+    padding-block: 0.75rem;
+  }
+
+  .sidebar:not([data-open="true"]) > :not(.brand) {
+    display: none;
+  }
+
+  .menu-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .figures {
+    gap: 1rem 2rem;
+  }
+
+  .sign-in {
+    grid-template-columns: minmax(0, 26rem);
+  }
+
+  .brand-name {
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights::before {
+    animation: none;
+  }
+}

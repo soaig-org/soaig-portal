@@ -1,0 +1,28 @@
+/** Outlines on a grid of 24, drawn for the portal. */
+const PATHS = {
+  close: "M6 6l12 12M18 6L6 18",
+  configuration: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
+  consumers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  fleet: "M3 12h4l3-7 4 14 3-7h4",
+  keys: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h9M18 12v4M15 12v3",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  plugins: "M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3",
+  plus: "M12 5v14M5 12h14",
+  routes:
+    "M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5",
+  services: "M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01",
+  upstreams: "M3 12h5M8 12c5 0 4-6 9-6h4M8 12c5 0 4 6 9 6h4M8 12h13",
+  workspaces: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
