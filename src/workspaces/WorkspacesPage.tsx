@@ -6,10 +6,7 @@ import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
-import { useWorkspaces } from "./WorkspacesProvider";
-
-/** The control plane protects this one. */
-const DEFAULT_WORKSPACE = "default";
+import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
 
 export function WorkspacesPage() {
   const { t, date } = useI18n();

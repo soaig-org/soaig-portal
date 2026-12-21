@@ -43,3 +43,11 @@ it("remembers the last workspace on the other pages", async () => {
   const link = await screen.findByRole("link", { name: "Services" });
   expect(link.getAttribute("href")).toBe("/portal/w/staging/services");
 });
+
+it("goes back to the default workspace when the last one is gone", async () => {
+  localStorage.setItem("soaig.workspace", "deleted");
+  openPortal();
+  await screen.findByRole("option", { name: "staging" });
+  const link = screen.getByRole("link", { name: "Services" });
+  expect(link.getAttribute("href")).toBe("/portal/w/default/services");
+});

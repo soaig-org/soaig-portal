@@ -6,6 +6,9 @@ import { useRoute } from "../app/router";
 
 const WORKSPACE_KEY = "soaig.workspace";
 
+/** The control plane creates it, and never deletes it. */
+export const DEFAULT_WORKSPACE = "default";
+
 interface Workspaces {
   /** Absent until they are loaded. */
   workspaces?: Workspace[];
@@ -23,11 +26,18 @@ export function WorkspacesProvider({ children }: { children: ReactNode }) {
   const { data: workspaces, error, reload } = useResource("workspaces", () => api.workspaces());
 
   const visited = "workspace" in route ? route.workspace : undefined;
-  const current = visited ?? localStorage.getItem(WORKSPACE_KEY) ?? "default";
+  const current = visited ?? lastVisited(workspaces);
   useEffect(() => localStorage.setItem(WORKSPACE_KEY, current), [current]);
 
   const value = useMemo(() => ({ workspaces, error, current, reload }), [workspaces, error, current, reload]);
   return <WorkspacesContext value={value}>{children}</WorkspacesContext>;
+}
+
+/** The last workspace visited, unless it was deleted since. */
+function lastVisited(workspaces?: Workspace[]): string {
+  const last = localStorage.getItem(WORKSPACE_KEY) ?? DEFAULT_WORKSPACE;
+  const exists = !workspaces || workspaces.some(({ name }) => name === last);
+  return exists ? last : DEFAULT_WORKSPACE;
 }
 
 export function useWorkspaces(): Workspaces {

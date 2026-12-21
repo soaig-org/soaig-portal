@@ -34,8 +34,9 @@ export function ObjectForm({
 
   useWarningBeforeLeaving(document !== initial);
 
-  const problems = error instanceof ApiError ? error.problems : [];
-  const form = useMemo(() => ({ problems, references }), [problems, references]);
+  const form = useMemo(() => {
+    return { problems: error instanceof ApiError ? error.problems : [], references };
+  }, [error, references]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
