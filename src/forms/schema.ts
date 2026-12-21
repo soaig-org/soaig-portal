@@ -26,8 +26,7 @@ export function widgetOf(schema: JsonSchema): Widget {
       return "number";
     case "string":
       if (schema.format === "date-time") return "date";
-      // Certificates and keys are the only values of several lines.
-      return schema.pattern?.startsWith("^-----BEGIN") ? "textarea" : "text";
+      return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
       if (schema.items?.enum) return "checkboxes";
       if (schema.items?.type === "string") return "list";
@@ -38,6 +37,11 @@ export function widgetOf(schema: JsonSchema): Widget {
     default:
       return "json";
   }
+}
+
+/** A certificate, a key, or a string that the schema describes as a document. */
+function hasSeveralLines({ pattern, contentMediaType }: JsonSchema): boolean {
+  return contentMediaType !== undefined || Boolean(pattern?.startsWith("^-----BEGIN"));
 }
 
 function isPairs(values: JsonSchema["additionalProperties"]): boolean {

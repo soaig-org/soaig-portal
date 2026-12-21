@@ -101,6 +101,7 @@ export interface JsonSchema {
   maximum?: number;
   minLength?: number;
   maxLength?: number;
+  contentMediaType?: string;
   items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
   required?: string[];

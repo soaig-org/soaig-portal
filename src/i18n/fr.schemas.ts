@@ -9,6 +9,7 @@ export const frSchemas: Record<string, string> = {
   Allow: "Autoriser",
   Audiences: "Audiences",
   "Batch size": "Taille des lots",
+  Body: "Corps",
   By: "Compter par",
   Config: "Réglages",
   "Connect timeout": "Délai de connexion",
@@ -16,6 +17,7 @@ export const frSchemas: Record<string, string> = {
   "Consumer required": "Consumer obligatoire",
   Credentials: "Identifiants",
   "Custom id": "Identifiant externe",
+  Delay: "Délai",
   Deny: "Refuser",
   Echo: "Renvoyer",
   Enabled: "Activé",
@@ -61,6 +63,7 @@ export const frSchemas: Record<string, string> = {
   "Service name": "Nom du service",
   Set: "Définir",
   Shared: "Partagé",
+  Status: "Statut",
   "Strip path": "Retirer le chemin",
   Targets: "Cibles",
   Timeout: "Délai",
@@ -208,4 +211,12 @@ export const frSchemas: Record<string, string> = {
     "Autorise les cookies et l’authentification. Incompatible avec l’origine *.",
   "Seconds a browser may cache the preflight answer.":
     "Secondes pendant lesquelles un navigateur peut garder la réponse de pré-vérification.",
+  "Answers with a fixed response, without calling the service.":
+    "Répond toujours la même chose, sans appeler le service.",
+  "Response headers. With a body, Content-Type is application/json unless it is set here.":
+    "En-têtes de la réponse. Avec un corps, Content-Type vaut application/json s’il n’est pas donné ici.",
+  "Text of the response, sent as it is and ended by a line break.":
+    "Texte de la réponse, envoyé tel quel et terminé par un saut de ligne.",
+  "Milliseconds to wait before the answer, to imitate a slow service.":
+    "Millisecondes d’attente avant la réponse, pour imiter un service lent.",
 };

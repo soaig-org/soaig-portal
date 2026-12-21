@@ -17,6 +17,7 @@ describe("widgetOf", () => {
     ["checkbox", { type: "boolean" }],
     ["number", { type: "integer" }],
     ["text", { type: "string", pattern: "^/" }],
+    ["textarea", { type: "string", contentMediaType: "text/plain" }],
     ["textarea", { type: "string", pattern: "^-----BEGIN PUBLIC KEY-----" }],
     ["date", { type: "string", format: "date-time" }],
     ["checkboxes", { type: "array", items: { enum: ["a"] } }],
