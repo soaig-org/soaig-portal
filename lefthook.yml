@@ -1,0 +1,26 @@
+# Git hooks, installed by `npm install`. CI runs the same checks. Gitleaks is
+# skipped here when it is not on the machine, and CI has the last word.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+      skip:
+        - run: "! command -v gitleaks"
+    - name: format and lint
+      glob: "*.{ts,tsx,css,json,html}"
+      run: npx biome check --no-errors-on-unmatched {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: tools/check-commit-message.sh {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: types
+      run: npm run typecheck
+    - name: unit tests
+      run: npm test
