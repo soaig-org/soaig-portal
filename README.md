@@ -9,7 +9,7 @@
 
 Admin portal of [Soaig](https://github.com/soaig-org), the open source API gateway.
 
-**Not started yet.** The portal comes after the first version of the gateway. The work happens in [soaig-core](https://github.com/soaig-org/soaig-core) for now.
+**Not started yet.** The portal comes after the first version of the gateway. The work happens in [soaig-core](https://github.com/soaig-org/soaig-core) for now. Ideas are welcome on [Discord](https://discord.gg/WNWESv4jex).
 
 What is decided:
 
