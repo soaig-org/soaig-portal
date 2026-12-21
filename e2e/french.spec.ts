@@ -1,0 +1,31 @@
+import { type JsonSchema, KINDS, type PluginManifest } from "../src/api/types";
+import { labelOf } from "../src/forms/schema";
+import { fr } from "../src/i18n/fr";
+import { adminApi, expect, test } from "./fixtures";
+
+/** Fields that no form shows. */
+const HIDDEN = ["plugin", "sha256"];
+
+function textsOf(schema: JsonSchema): string[] {
+  return Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
+    if (HIDDEN.includes(name)) return [];
+    const { description = labelOf(name), items = {} } = property;
+    return [labelOf(name), description, ...textsOf(property), ...textsOf(items)];
+  });
+}
+
+test("the schemas of the control plane are translated", async () => {
+  const schemas: JsonSchema[] = await Promise.all(
+    KINDS.map((kind) => adminApi("GET", `/schemas/${kind.slice(0, -1)}.json`)),
+  );
+  const { items: plugins }: { items: PluginManifest[] } = await adminApi("GET", "/v1/plugins");
+  const texts = [
+    ...[...schemas, ...plugins.map(({ schema }) => schema)].flatMap(textsOf),
+    ...plugins.flatMap(({ summary = "", category = "" }) => [summary, category]),
+  ];
+  // The settings of a plugin replace this description.
+  const missing = new Set(
+    texts.filter((text) => !(text in fr) && text !== "Checked against the schema of the plugin."),
+  );
+  expect([...missing]).toEqual([]);
+});
