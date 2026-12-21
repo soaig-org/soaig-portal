@@ -1,0 +1,56 @@
+/* Sign in. */
+
+.sign-in {
+  --text-soft: #c9cee8;
+  display: grid;
+  grid-template-columns: minmax(0, 32rem) minmax(0, 23rem);
+  gap: 2.5rem 5rem;
+  place-content: center;
+  align-items: center;
+  max-width: none;
+  min-height: 100vh;
+  color-scheme: dark;
+}
+
+.brand-name {
+  margin-bottom: 2.5rem;
+  font-size: 1.375rem;
+}
+
+.brand-name img {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.welcome h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  line-height: 1.06;
+}
+
+.welcome h1 .glow {
+  display: block;
+}
+
+.welcome > p:last-child {
+  max-width: 42ch;
+  color: var(--text-soft);
+  font-size: 1.0625rem;
+}
+
+.sign-in form {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.75rem;
+  background: rgb(23 26 51 / 85%);
+  border: 1px solid var(--violet-line);
+  border-radius: 1rem;
+}
+
+.sign-in label {
+  font-weight: 500;
+}
+
+.sign-in .button {
+  margin-top: 0.75rem;
+}

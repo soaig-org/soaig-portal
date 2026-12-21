@@ -1,0 +1,227 @@
+/* Frame. */
+
+.shell {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  left: -100vw;
+  padding: 0.5rem 1rem;
+  color: var(--ink);
+  background: var(--orange);
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+.sidebar {
+  --accent: var(--orange);
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100vh;
+  padding: 1.25rem 0.75rem 1rem;
+  overflow-y: auto;
+  color: var(--on-ink-soft);
+  background: radial-gradient(24rem 16rem at 0% 0%, rgb(255 159 69 / 14%), transparent 70%), var(--ink);
+  border-right: 1px solid var(--ink-line);
+  color-scheme: dark;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+}
+
+.brand a,
+.brand-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--on-ink);
+  font:
+    400 1.0625rem / 1 "Unbounded Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand img,
+.brand-name img {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.sidebar button,
+.sidebar select {
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu-button {
+  display: none;
+}
+
+.sidebar .palette-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  background: var(--ink-raised);
+  border-radius: var(--radius);
+}
+
+.palette-button kbd {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+.palette-button:hover,
+.sidebar nav a:hover,
+.preferences > :hover {
+  color: var(--on-ink);
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 1rem;
+}
+
+.sidebar nav ul a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.sidebar nav ul a[aria-current] {
+  color: var(--on-ink);
+  background: var(--ink-raised);
+  box-shadow: inset 0.19rem 0 var(--orange);
+}
+
+.sidebar nav ul a[aria-current] .icon {
+  color: var(--orange);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem;
+  padding: 1rem 0.6rem 0;
+  font-size: 0.8125rem;
+  border-top: 1px solid var(--ink-line);
+}
+
+.workspace a {
+  color: inherit;
+}
+
+.workspace select {
+  grid-column: 1 / -1;
+  padding: 0.4rem;
+  color: var(--on-ink);
+  font-size: 0.9375rem;
+  background: var(--ink);
+  border: 1px solid #5a628e;
+  border-radius: var(--radius);
+}
+
+.configuration-state {
+  display: grid;
+  margin-top: auto;
+  padding: 0.25rem 0.6rem 0.25rem 1.35rem;
+  font-size: 0.8125rem;
+  position: relative;
+}
+
+.configuration-state::before {
+  content: "";
+  position: absolute;
+  top: 0.65rem;
+  left: 0.6rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--orange);
+  border-radius: 50%;
+}
+
+.configuration-state[data-complete="true"]::before {
+  background: #7fe3ae;
+}
+
+.configuration-state strong {
+  color: var(--on-ink);
+  font-weight: 500;
+}
+
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding: 0.75rem 0.35rem 0;
+  font-size: 0.8125rem;
+  border-top: 1px solid var(--ink-line);
+}
+
+.preferences > * {
+  padding: 0.15rem;
+}
+
+.preferences select {
+  max-width: 7.5rem;
+}
+
+.preferences option {
+  background: var(--ink);
+}
+
+main {
+  width: 100%;
+  max-width: 82rem;
+  padding: 2rem 2.5rem 4rem;
+  outline: 0;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header .parent {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.summary {
+  max-width: 80ch;
+  margin: -0.75rem 0 1.5rem;
+  color: var(--text-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

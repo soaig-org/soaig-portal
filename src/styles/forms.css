@@ -1,0 +1,299 @@
+/* Forms. */
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.editor form,
+.editor .group {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+fieldset {
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+.notes:empty {
+  display: none;
+}
+
+.field > label:not(.check),
+.field > legend {
+  font-weight: 500;
+}
+
+.field > legend {
+  margin-bottom: 0.35rem;
+}
+
+.optional,
+.hint {
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.problem {
+  color: var(--critical);
+  font-size: 0.8125rem;
+}
+
+main .field [aria-invalid] {
+  border-color: var(--critical);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 500;
+}
+
+.group {
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid var(--line);
+}
+
+/* A floating legend is a cell of the grid, like the fields. */
+.group > legend {
+  float: left;
+}
+
+.group > legend + .notes {
+  margin-top: -1rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.choices .check {
+  font-weight: 400;
+}
+
+.list-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+}
+
+.list-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main .list-input input {
+  flex: 1;
+  min-width: 6rem;
+  min-height: 1.65rem;
+  padding: 0 0.35rem;
+  border: 0;
+  outline: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0 0.15rem 0 0.55rem;
+  font: 0.8125rem / 1.65rem var(--mono);
+  background: var(--raised);
+  border-radius: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--text-soft);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.rows,
+.pairs {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.row,
+.pair {
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
+  width: 100%;
+}
+
+.row .field {
+  flex: 1;
+}
+
+.row > .icon-button {
+  margin-top: 1.75rem;
+}
+
+.form-footer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.code-panel {
+  position: sticky;
+  top: 2rem;
+}
+
+.code-header {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.4rem 0.6rem 0.4rem 4.5rem;
+  border-bottom: 1px solid var(--ink-line);
+}
+
+.code-header .tab {
+  padding: 0.2rem 0.7rem;
+  color: var(--on-ink-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  background: transparent;
+  border: 0;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.code-header .tab[aria-pressed="true"] {
+  color: var(--on-ink);
+  background: var(--ink-raised);
+}
+
+.code-header .button {
+  margin-left: auto;
+}
+
+.code-panel pre {
+  max-height: 70vh;
+  padding: 1rem 1.1rem;
+  overflow: auto;
+  line-height: 1.65;
+}
+
+.related {
+  margin-top: 2.75rem;
+}
+
+.related header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.catalog {
+  margin-bottom: 2rem;
+}
+
+.catalog h2 {
+  margin-bottom: 0.6rem;
+}
+
+.catalog h2::first-letter {
+  text-transform: uppercase;
+}
+
+/* A plugin is a dark card, as in the path of a request on the site. */
+.catalog .card {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  color: var(--on-ink-soft);
+  font: inherit;
+  text-align: left;
+  background: var(--ink);
+  border-color: #9c86ff;
+  box-shadow: 0 0.5rem 1.75rem -0.5rem rgb(124 98 255 / 45%);
+  cursor: pointer;
+}
+
+.catalog .card:hover {
+  border-color: var(--orange);
+}
+
+.catalog .card strong {
+  color: #ffc078;
+  font: 500 0.875rem / 1.5 var(--mono);
+}
+
+.catalog .card span {
+  font-size: 0.875rem;
+}
+
+.declaration {
+  margin-bottom: 0.75rem;
+  padding-top: 2.4rem;
+}
+
+main .declaration textarea {
+  display: block;
+  height: 55vh;
+  padding: 0.5rem 1.1rem 1rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 1rem;
+}
+
+.declaration .button {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+}
+
+.changes {
+  max-width: 40rem;
+  margin: 1rem 0;
+}
+
+.inline-form {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 28rem;
+  margin-top: 2rem;
+}
+
+.inline-form > label {
+  font-weight: 500;
+}
+
+.inline-form > div:last-child {
+  display: flex;
+  gap: 0.5rem;
+}

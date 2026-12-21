@@ -1,0 +1,55 @@
+# A control plane and a gateway to develop and test the portal, started by
+# tools/stack.sh. They only listen on this computer.
+name: soaig-portal
+
+services:
+  # Creates the certificates of the channel between the two planes.
+  certificates:
+    image: &gateway ltoinel/soaig-gateway:0.1.0
+    user: root
+    entrypoint: [sh, -c]
+    command:
+      - |
+        [ -f /tls/gateway-1/tls.crt ] || soaigctl certs --dir /tls --host control-plane --data-plane gateway-1
+        chown -R 65532:65532 /tls
+    volumes: [tls:/tls]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: soaig
+      POSTGRES_PASSWORD: "${SOAIG_POSTGRES_PASSWORD:?run tools/stack.sh}"
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U soaig -h 127.0.0.1"]
+      interval: 1s
+      retries: 30
+
+  control-plane:
+    image: ltoinel/soaig-control-plane:0.1.0
+    user: "65532:65532"
+    ports: ["127.0.0.1:8001:8001"]
+    environment:
+      SOAIG_DATABASE_URL: "postgres://soaig:${SOAIG_POSTGRES_PASSWORD}@postgres:5432/soaig?sslmode=disable"
+      SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?run tools/stack.sh}"
+      SOAIG_TLS_DIR: /tls/control-plane
+    volumes: [tls:/tls:ro]
+    depends_on:
+      certificates: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+
+  gateway:
+    image: *gateway
+    user: "65532:65532"
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SOAIG_CONTROL_PLANE: control-plane:8005
+      SOAIG_TLS_DIR: /tls/gateway-1
+      SOAIG_WORKERS: "2"
+    volumes: [tls:/tls:ro]
+    depends_on:
+      control-plane: { condition: service_healthy }
+
+volumes:
+  postgres:
+  tls:

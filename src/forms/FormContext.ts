@@ -1,0 +1,18 @@
+import { createContext, useContext } from "react";
+import type { Problem } from "../api/types";
+
+/** A field whose value is the name of another object, or of a plugin. */
+export interface Reference {
+  options: string[];
+}
+
+export interface FormContextValue {
+  /** What the Admin API refused. */
+  problems: Problem[];
+  /** Fields to choose from a list, by path. */
+  references: Record<string, Reference>;
+}
+
+export const FormContext = createContext<FormContextValue>({ problems: [], references: {} });
+
+export const useFormContext = () => useContext(FormContext);

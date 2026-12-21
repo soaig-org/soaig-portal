@@ -1,0 +1,87 @@
+/* What the portal shares with soaig.org: the lights, the gradient and the terminal. */
+
+/* Soft lights that drift over a fine grid of dots, like the home page of the site. */
+.lights {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.lights::before,
+.lights::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Larger than the band, which cuts it: its edges never show while it moves. */
+.lights::before {
+  inset: -4rem;
+  background:
+    radial-gradient(42rem 27rem at 74% 42%, rgb(124 98 255 / 42%), transparent 70%),
+    radial-gradient(32rem 21rem at 88% 88%, rgb(255 122 156 / 24%), transparent 70%),
+    radial-gradient(35rem 22rem at 12% 0%, rgb(255 159 69 / 20%), transparent 70%);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+.lights::after {
+  background: radial-gradient(rgb(255 255 255 / 16%) 1px, transparent 1px) 0 0 / 1.6rem 1.6rem;
+  mask-image: radial-gradient(60% 75% at 60% 45%, #000, transparent);
+}
+
+@keyframes drift {
+  from {
+    opacity: 0.75;
+    transform: translate3d(-2%, -2%, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+.glow {
+  color: transparent;
+  background: var(--gradient);
+  background-clip: text;
+}
+
+/* Code in a dark terminal, in both themes. */
+.terminal {
+  --accent: var(--orange);
+  position: relative;
+  color: #e3e6f6;
+  background:
+    radial-gradient(circle, #ff7a9c 0 0.25rem, transparent 0.28rem) 0.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
+    radial-gradient(circle, #ff9f45 0 0.25rem, transparent 0.28rem) 1.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
+    radial-gradient(circle, #9c86ff 0 0.25rem, transparent 0.28rem) 2.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
+    var(--ink);
+  border: 1px solid var(--violet-line);
+  border-radius: 1rem;
+  box-shadow: var(--violet-glow);
+  color-scheme: dark;
+}
+
+.terminal .string {
+  color: #ffc078;
+}
+
+.terminal .constant {
+  color: #b7a6ff;
+}
+
+.terminal .button {
+  color: var(--on-ink-soft);
+  background: var(--ink);
+  border-color: transparent;
+}
+
+.terminal .button:hover {
+  color: var(--on-ink);
+  border-color: var(--orange);
+}

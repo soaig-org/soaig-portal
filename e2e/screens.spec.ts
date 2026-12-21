@@ -1,0 +1,72 @@
+import AxeBuilder from "@axe-core/playwright";
+import { adminApi, expect, signIn, test } from "./fixtures";
+
+const declaration = {
+  format: "soaig/v1",
+  upstreams: [
+    { name: "pool", targets: [{ host: "gateway", port: 8100 }], health_check: { path: "/health" } },
+  ],
+  services: [{ name: "orders", host: "gateway", upstream: "pool" }],
+  routes: [
+    { name: "orders", service: "orders", hosts: ["screens.example.com"], headers: { "X-Env": ["test"] } },
+  ],
+  consumers: [{ name: "app", groups: ["partners"] }],
+  plugins: [{ name: "cors", plugin: "cors", route: "orders", config: { origins: ["*"] } }],
+};
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace }) => {
+    test.slow();
+    await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+    await page.emulateMedia({ colorScheme });
+    const check = async (screen: string) => {
+      await expect(page.getByText("Loading…")).toHaveCount(0);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations, screen).toEqual([]);
+    };
+
+    await page.goto("");
+    await check("sign in");
+    await signIn(page);
+    // Two reports of the gateway draw the chart.
+    await expect(page.getByRole("slider")).toBeVisible({ timeout: 40_000 });
+    await check("fleet");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await check("command palette");
+
+    for (const path of [
+      "gateways/gateway-1",
+      "workspaces",
+      `w/${workspace}/services`,
+      `w/${workspace}/services/orders`,
+      `w/${workspace}/routes/orders`,
+      `w/${workspace}/upstreams/pool`,
+      `w/${workspace}/consumers/app`,
+      `w/${workspace}/keys`,
+      `w/${workspace}/keys/+new`,
+      `w/${workspace}/plugins/+new`,
+      `w/${workspace}/plugins/cors`,
+      `w/${workspace}/+configuration`,
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await check(path);
+    }
+  });
+}
+
+test("fits a phone", async ({ page, workspace }) => {
+  await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await signIn(page);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Routes" }).click();
+  await expect(page.getByRole("heading", { name: "Routes" })).toBeVisible();
+  for (const path of ["", `w/${workspace}/upstreams/pool`, `w/${workspace}/+configuration`]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});

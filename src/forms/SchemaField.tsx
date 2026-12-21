@@ -1,0 +1,318 @@
+import { type ReactNode, useId } from "react";
+import type { JsonSchema } from "../api/types";
+import { useI18n } from "../i18n";
+import { useFormContext } from "./FormContext";
+import { JsonInput } from "./JsonInput";
+import { ListInput } from "./ListInput";
+import { PairsInput } from "./PairsInput";
+import { RowsInput } from "./RowsInput";
+import { emptyValue, isSwitchable, joinPath, labelOf, problemsAt, widgetOf, withProperty } from "./schema";
+
+export interface FieldProps {
+  schema: JsonSchema;
+  value: unknown;
+  /** undefined removes the value: the Admin API then applies the default one. */
+  onChange(value: unknown): void;
+  /** Dotted path from the root of the document, as in the problems of the Admin API. */
+  path: string;
+  label: string;
+  required?: boolean;
+}
+
+/** Edits any value described by a JSON Schema. */
+export function SchemaField(props: FieldProps) {
+  const { references } = useFormContext();
+  const widget = widgetOf(props.schema);
+  if (props.path in references) return <SelectField {...props} options={references[props.path]?.options} />;
+  if (widget === "select") return <SelectField {...props} />;
+  if (widget === "checkbox") return <CheckboxField {...props} />;
+  if (widget === "group") return <GroupField {...props} />;
+  if (widget === "checkboxes") return <CheckboxesField {...props} />;
+  if (widget === "rows") return <RowsField {...props} />;
+  return <InputField {...props} />;
+}
+
+/** Shows a field for each property of an object. */
+export function PropertyFields({ schema, value, onChange, path }: Omit<FieldProps, "label" | "required">) {
+  const object = (value ?? {}) as Record<string, unknown>;
+  return Object.entries(schema.properties ?? {}).map(([name, property]) => (
+    <SchemaField
+      key={name}
+      schema={property}
+      value={object[name]}
+      onChange={(next) => onChange(withProperty(object, name, next))}
+      path={joinPath(path, name)}
+      label={labelOf(name)}
+      required={schema.required?.includes(name)}
+    />
+  ));
+}
+
+interface DescribedProps {
+  schema: JsonSchema;
+  path: string;
+  id: string;
+}
+
+/** The help and the problems of a field, linked to it by their identifier. */
+function Notes({ schema, path, id }: DescribedProps) {
+  const { t } = useI18n();
+  const messages = problemsAt(useFormContext().problems, path);
+  return (
+    <div id={`${id}-notes`} className="notes">
+      {schema.description && <p className="hint">{t(schema.description)}</p>}
+      {messages.map((message) => (
+        <p key={message} className="problem">
+          {message}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function useField(path: string) {
+  const id = useId();
+  const invalid = problemsAt(useFormContext().problems, path).length > 0;
+  return { id, attributes: { id, "aria-describedby": `${id}-notes`, "aria-invalid": invalid || undefined } };
+}
+
+interface LabelProps extends Pick<FieldProps, "schema" | "required"> {
+  id: string;
+  children: ReactNode;
+}
+
+function Label({ schema, required, id, children }: LabelProps) {
+  const { t } = useI18n();
+  return (
+    <label htmlFor={id}>
+      {children}
+      {!required && schema.default === undefined && <span className="optional"> {t("optional")}</span>}
+    </label>
+  );
+}
+
+function InputField({ schema, value, onChange, path, label, required }: FieldProps) {
+  const { t } = useI18n();
+  const { id, attributes } = useField(path);
+  const placeholder = schema.default === undefined ? undefined : String(schema.default);
+  const text = (value ?? "") as string | number;
+  const changeText = (next: string) => onChange(next === "" ? undefined : next);
+
+  const input = () => {
+    switch (widgetOf(schema)) {
+      case "number":
+        return (
+          <input
+            {...attributes}
+            type="number"
+            required={required}
+            value={text}
+            placeholder={placeholder}
+            min={schema.minimum}
+            max={schema.maximum}
+            step={schema.type === "integer" ? 1 : "any"}
+            onChange={(e) => onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)}
+          />
+        );
+      case "date":
+        return (
+          <input
+            {...attributes}
+            type="datetime-local"
+            required={required}
+            value={toLocalInput(value as string | undefined)}
+            onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : undefined)}
+          />
+        );
+      case "textarea":
+        return (
+          <textarea
+            {...attributes}
+            required={required}
+            rows={6}
+            spellCheck={false}
+            value={text}
+            onChange={(e) => changeText(e.target.value)}
+          />
+        );
+      case "list":
+        return (
+          <ListInput
+            {...attributes}
+            value={(value ?? schema.default ?? []) as string[]}
+            onChange={onChange}
+            required={required}
+          />
+        );
+      case "pairs":
+        return (
+          <PairsInput
+            {...attributes}
+            schema={schema}
+            value={(value ?? {}) as Record<string, string | string[]>}
+            onChange={onChange}
+          />
+        );
+      case "json":
+        return <JsonInput {...attributes} value={value} onChange={onChange} required={required} />;
+      default:
+        return (
+          <input
+            {...attributes}
+            type="text"
+            required={required}
+            value={text}
+            placeholder={placeholder}
+            maxLength={schema.maxLength}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => changeText(e.target.value)}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="field">
+      <Label schema={schema} required={required} id={id}>
+        {t(label)}
+      </Label>
+      {input()}
+      <Notes schema={schema} path={path} id={id} />
+    </div>
+  );
+}
+
+/** The value of a datetime-local input is in the time zone of the browser. */
+function toLocalInput(value: string | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function SelectField({
+  schema,
+  value,
+  onChange,
+  path,
+  label,
+  required,
+  ...props
+}: FieldProps & { options?: string[] }) {
+  const { t } = useI18n();
+  const { id, attributes } = useField(path);
+  const options = props.options ?? (schema.enum ?? []).map(String);
+  const selected = String(value ?? schema.default ?? "");
+  // A value that is no longer offered stays visible.
+  const known = selected === "" || options.includes(selected);
+  return (
+    <div className="field">
+      <Label schema={schema} required={required} id={id}>
+        {t(label)}
+      </Label>
+      <select
+        {...attributes}
+        required={required}
+        value={selected}
+        onChange={(e) => onChange(e.target.value || undefined)}
+      >
+        {schema.default === undefined && <option value="">{required ? t("Choose…") : t("None")}</option>}
+        {!known && <option>{selected}</option>}
+        {options.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+      <Notes schema={schema} path={path} id={id} />
+    </div>
+  );
+}
+
+function CheckboxField({ schema, value, onChange, path, label }: FieldProps) {
+  const { t } = useI18n();
+  const { id, attributes } = useField(path);
+  return (
+    <div className="field">
+      <label className="check">
+        <input
+          {...attributes}
+          type="checkbox"
+          checked={Boolean(value ?? schema.default)}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        {t(label)}
+      </label>
+      <Notes schema={schema} path={path} id={id} />
+    </div>
+  );
+}
+
+function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
+  const { t } = useI18n();
+  const { id } = useField(path);
+  const options = (schema.items?.enum ?? []).map(String);
+  const selected = (value ?? schema.default ?? []) as string[];
+  const toggle = (option: string) => {
+    const next = options.filter((o) => selected.includes(o) !== (o === option));
+    onChange(next.length > 0 ? next : undefined);
+  };
+  return (
+    <fieldset className="field" aria-describedby={`${id}-notes`}>
+      <legend>{t(label)}</legend>
+      <div className="choices">
+        {options.map((option) => (
+          <label key={option} className="check">
+            <input type="checkbox" checked={selected.includes(option)} onChange={() => toggle(option)} />
+            {option}
+          </label>
+        ))}
+      </div>
+      <Notes schema={schema} path={path} id={id} />
+    </fieldset>
+  );
+}
+
+function RowsField({ schema, value, onChange, path, label, required }: FieldProps) {
+  const { t } = useI18n();
+  const { id } = useField(path);
+  const items = schema.items ?? {};
+  return (
+    <fieldset className="field" aria-describedby={`${id}-notes`}>
+      <legend>{t(label)}</legend>
+      <Notes schema={schema} path={path} id={id} />
+      <RowsInput
+        items={items}
+        // A required list starts with a row to fill in.
+        value={(value ?? (required ? [emptyValue(items)] : [])) as unknown[]}
+        onChange={(rows) => onChange(rows.length === 0 && !required ? undefined : rows)}
+        path={path}
+      />
+    </fieldset>
+  );
+}
+
+function GroupField({ schema, value, onChange, path, label, required = false }: FieldProps) {
+  const { t } = useI18n();
+  const { id } = useField(path);
+  const switchable = isSwitchable(schema, required);
+  const shown = !switchable || value !== undefined;
+  return (
+    <fieldset className="field group" aria-describedby={`${id}-notes`}>
+      <legend>
+        {switchable ? (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={shown}
+              onChange={(e) => onChange(e.target.checked ? {} : undefined)}
+            />
+            {t(label)}
+          </label>
+        ) : (
+          t(label)
+        )}
+      </legend>
+      <Notes schema={schema} path={path} id={id} />
+      {shown && <PropertyFields schema={schema} value={value} onChange={onChange} path={path} />}
+    </fieldset>
+  );
+}

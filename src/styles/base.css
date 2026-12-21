@@ -1,0 +1,105 @@
+/* Ink and orange, as on soaig.org. Each color holds its light and its dark value. */
+:root {
+  color-scheme: light dark;
+  --ink: #0b0d1c;
+  --ink-raised: #171a33;
+  --on-ink: #ffffff;
+  --on-ink-soft: #b4bada;
+  --ink-line: rgb(255 255 255 / 12%);
+  --orange: #ff9f45;
+  --gradient: linear-gradient(100deg, #ff9f45, #ff7a9c 50%, #9c86ff);
+  --violet-line: rgb(156 134 255 / 35%);
+  --violet-glow: 0 1.25rem 4rem -1.25rem rgb(124 98 255 / 40%);
+
+  --background: light-dark(#ffffff, #0b0d1c);
+  --raised: light-dark(#f8f7ff, #171a33);
+  --text: light-dark(#0b0d1c, #edeffa);
+  --text-soft: light-dark(#565d80, #a3aacb);
+  --line: light-dark(#e2e2f0, #2a2f52);
+  --control-line: light-dark(#8a90ad, #636b97);
+  --accent: light-dark(#b45309, #f7a654);
+
+  --good: light-dark(#14653a, #7fe3ae);
+  --good-background: light-dark(#e2f5ea, #12352b);
+  --warning: light-dark(#8a4b00, #ffc078);
+  --warning-background: light-dark(#fff0dc, #3b2a16);
+  --critical: light-dark(#b3203a, #ff9aa8);
+  --critical-background: light-dark(#fdebee, #401b29);
+
+  --radius: 0.5rem;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
+  font:
+    400 0.9375rem / 1.5 "Geist Variable",
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+pre,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.0625rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
