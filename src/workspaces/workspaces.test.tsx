@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
+import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
 it("creates a workspace", async () => {
@@ -42,6 +43,19 @@ it("remembers the last workspace on the other pages", async () => {
   openPortal();
   const link = await screen.findByRole("link", { name: "Services" });
   expect(link.getAttribute("href")).toBe("/portal/w/staging/services");
+});
+
+it("opens a workspace that the user may read", async () => {
+  const api = new FakeAdminApi();
+  api.workspaces = ["staging"];
+  api.signInAs({ name: "carol", administrator: false, roles: { staging: "viewer" } });
+  openPortal("workspaces", api);
+  await screen.findByRole("link", { name: "staging" });
+  expect(screen.getByRole("link", { name: "Services" }).getAttribute("href")).toBe(
+    "/portal/w/staging/services",
+  );
+  expect(screen.queryByLabelText("New workspace")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete staging" })).toBeNull();
 });
 
 it("goes back to the default workspace when the last one is gone", async () => {

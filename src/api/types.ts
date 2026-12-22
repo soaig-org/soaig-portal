@@ -5,6 +5,77 @@ export const KINDS = ["services", "routes", "upstreams", "consumers", "keys", "p
 /** A collection of a workspace, as named in URLs and in declarative files. */
 export type Kind = (typeof KINDS)[number];
 
+export type Role = "viewer" | "editor";
+
+/** What someone may do. An administrator may do everything, and needs no role. */
+export interface Rights {
+  administrator: boolean;
+  /** Role by workspace. EVERY_WORKSPACE gives the one of the workspaces that are not listed. */
+  roles: Record<string, Role>;
+}
+
+export const EVERY_WORKSPACE = "*";
+
+/** Who the portal speaks for. */
+export interface Me extends Rights {
+  name: string;
+  /** End of the session. Absent for SOAIG_ADMIN_TOKEN, which is not a user. */
+  expires_at?: string;
+}
+
+export interface User extends Rights {
+  name: string;
+  created_at: string;
+  updated_at: string;
+  last_seen_at?: string;
+}
+
+/** A personal token, for scripts. */
+export interface Token {
+  name: string;
+  created_at: string;
+  expires_at: string;
+}
+
+/** The kinds of objects that the audit log follows, as it names them. */
+export const AUDITED_KINDS = [
+  "service",
+  "route",
+  "upstream",
+  "consumer",
+  "key",
+  "plugin",
+  "workspace",
+  "user",
+] as const;
+export type AuditedKind = (typeof AUDITED_KINDS)[number];
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  author: string;
+  action: Change["action"];
+  /** Absent when a user changed. */
+  workspace?: string;
+  kind: AuditedKind;
+  name: string;
+  before?: ObjectDocument;
+  after?: ObjectDocument;
+}
+
+export interface AuditFilter {
+  workspace?: string;
+  kind?: string;
+  name?: string;
+  author?: string;
+}
+
+export interface AuditPage {
+  items: AuditEntry[];
+  /** Where the next page starts. Absent on the last one. */
+  next?: number;
+}
+
 /** An object as its author writes it. Its fields are described by the JSON Schema of its kind. */
 export type ObjectDocument = Record<string, unknown>;
 

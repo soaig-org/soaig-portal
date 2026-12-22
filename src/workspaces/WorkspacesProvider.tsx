@@ -33,11 +33,11 @@ export function WorkspacesProvider({ children }: { children: ReactNode }) {
   return <WorkspacesContext value={value}>{children}</WorkspacesContext>;
 }
 
-/** The last workspace visited, unless it was deleted since. */
+/** The last workspace visited, or another one when it is out of reach: deleted, or without a role in it. */
 function lastVisited(workspaces?: Workspace[]): string {
   const last = localStorage.getItem(WORKSPACE_KEY) ?? DEFAULT_WORKSPACE;
-  const exists = !workspaces || workspaces.some(({ name }) => name === last);
-  return exists ? last : DEFAULT_WORKSPACE;
+  const names = workspaces?.map(({ name }) => name) ?? [last];
+  return [last, DEFAULT_WORKSPACE].find((name) => names.includes(name)) ?? names[0] ?? DEFAULT_WORKSPACE;
 }
 
 export function useWorkspaces(): Workspaces {

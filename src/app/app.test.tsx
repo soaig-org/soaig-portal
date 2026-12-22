@@ -1,29 +1,67 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { FakeAdminApi, TOKEN } from "../testing/fakeAdminApi";
+import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { App } from "./App";
 
 describe("session", () => {
-  it("opens with the right token and closes on demand", async () => {
-    new FakeAdminApi();
+  function openDoor() {
+    const api = new FakeAdminApi();
     render(<App />);
-    const user = userEvent.setup();
+    return { api, user: userEvent.setup() };
+  }
+
+  it("opens with a name and a password, and closes on demand", async () => {
+    const { api, user } = openDoor();
+    await user.type(screen.getByLabelText("Name"), "alice");
+    await user.type(screen.getByLabelText("Password"), "wrong{Enter}");
+    expect(await screen.findByText("The name or the password is wrong.")).toBeTruthy();
+    await user.clear(screen.getByLabelText("Password"));
+    await user.type(screen.getByLabelText("Password"), `${PASSWORD}{Enter}`);
+    expect(await screen.findByRole("link", { name: "My account, alice" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(sessionStorage.length).toBe(0);
+    expect(api.requests).toContain("DELETE /v1/session");
+  });
+
+  it("opens with the administrator token", async () => {
+    const { user } = openDoor();
+    await user.click(screen.getByRole("button", { name: "Sign in with the administrator token" }));
     await user.type(screen.getByLabelText("Administrator token"), "wrong{Enter}");
     expect(await screen.findByText("This token is not the one of the control plane.")).toBeTruthy();
     await user.clear(screen.getByLabelText("Administrator token"));
     await user.type(screen.getByLabelText("Administrator token"), `${TOKEN}{Enter}`);
-    await user.click(await screen.findByRole("button", { name: "Sign out" }));
-    expect(screen.getByLabelText("Administrator token")).toBeTruthy();
-    expect(sessionStorage.length).toBe(0);
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
   });
 
-  it("explains a failure that is not about the token", async () => {
+  it("closes even when the control plane does not answer", async () => {
+    const { api, user } = openPortal();
+    api.fail("DELETE /v1/session", 503, "Not now.");
+    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it.each(["name and password", "administrator token"])("explains a failure with the %s", async (way) => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError()));
     render(<App />);
-    await userEvent.type(screen.getByLabelText("Administrator token"), "a{Enter}");
+    if (way === "administrator token") {
+      await userEvent.click(screen.getByRole("button", { name: /administrator token/ }));
+      await userEvent.type(screen.getByLabelText("Administrator token"), "a{Enter}");
+    } else {
+      await userEvent.type(screen.getByLabelText("Name"), "a");
+      await userEvent.type(screen.getByLabelText("Password"), "a{Enter}");
+    }
     expect(await screen.findByText("The control plane does not answer.")).toBeTruthy();
+  });
+
+  it("does not show the portal without the rights of the caller", async () => {
+    const api = new FakeAdminApi();
+    api.fail("GET /v1/me", 500, "Something failed.");
+    openPortal("", api);
+    expect(await screen.findByText("Something failed.")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
   it("ends when the token is no longer accepted", async () => {

@@ -210,6 +210,10 @@ main .list-input input {
   margin-top: 2.75rem;
 }
 
+.related .summary {
+  margin: 0.25rem 0 0.75rem;
+}
+
 .related header {
   display: flex;
   align-items: center;
@@ -296,4 +300,50 @@ main .declaration textarea {
 .inline-form > div:last-child {
   display: flex;
   gap: 0.5rem;
+}
+
+/* Forms that no JSON Schema describes. */
+
+.small-form {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 28rem;
+  margin-top: 1.25rem;
+}
+
+.small-form > :is(.field, .roles, .notice) {
+  width: 100%;
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.roles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.roles > legend {
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.roles > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1.25rem;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Kind } from "../api/types";
 import { useResource } from "../api/useResource";
@@ -14,11 +15,12 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
   const { t } = useI18n();
   const api = useApi();
   const { data: objects, error } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
+  const { mayEdit } = useAccount();
   const [search, setSearch] = useState("");
 
   const { title, create, summary } = KIND_DESCRIPTIONS[kind];
   const createRoute: Route = { page: "new", workspace, kind };
-  const createLink = (
+  const createLink = mayEdit(workspace) && (
     <Link to={createRoute} className="button primary">
       <Icon name="plus" /> {t(create)}
     </Link>

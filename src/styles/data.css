@@ -138,7 +138,8 @@ td code {
   border-radius: var(--radius);
 }
 
-.notice strong {
+.notice > strong {
+  display: block;
   font-weight: 600;
 }
 
@@ -231,4 +232,22 @@ td code {
 .usage meter {
   grid-column: 1 / -1;
   width: 100%;
+}
+
+.neutral {
+  --tone: var(--text);
+  --tone-background: var(--raised);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.differences {
+  max-height: 55vh;
+  margin-top: 0.75rem;
+}
+
+.differences td {
+  overflow-wrap: anywhere;
 }

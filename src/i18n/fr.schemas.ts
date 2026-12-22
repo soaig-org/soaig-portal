@@ -42,7 +42,10 @@ export const frSchemas: Record<string, string> = {
   Limit: "Limite",
   Limits: "Limites",
   "Max age": "Durée maximale",
+  "Max body size": "Taille maximale du corps",
+  "Max body bytes": "Taille maximale des corps",
   "Max bytes": "Taille maximale",
+  Hide: "Masquer",
   Methods: "Méthodes",
   Origins: "Origines",
   Path: "Chemin",
@@ -83,6 +86,8 @@ export const frSchemas: Record<string, string> = {
     "Upstream qui fournit les adresses. Sans lui, les requêtes vont vers l’hôte.",
   "Other attempts after a connection failure.": "Autres tentatives après un échec de connexion.",
   "Milliseconds.": "En millisecondes.",
+  "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case.":
+    "Taille maximale du corps des requêtes, en octets. Sans elle, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas.",
   "Consumer that owns the key.": "Consumer à qui appartient la clé.",
   "Service that receives the requests.": "Service qui reçoit les requêtes.",
   "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
@@ -153,8 +158,8 @@ export const frSchemas: Record<string, string> = {
   "Header names ignore case.": "Les noms d’en-tête ignorent la casse.",
   "Headers to remove.": "En-têtes à retirer.",
   "Headers to add or replace.": "En-têtes à ajouter ou à remplacer.",
-  "Largest request body, in bytes. The gateway refuses anything above SOAIG_MAX_BODY_SIZE in any case.":
-    "Taille maximale du corps des requêtes, en octets. La gateway refuse de toute façon ce qui dépasse SOAIG_MAX_BODY_SIZE.",
+  "Largest request body, in bytes. The limit of the service, max_body_size, applies in any case.":
+    "Taille maximale du corps des requêtes, en octets. La limite du service, max_body_size, s’applique de toute façon.",
   "Headers that may carry the key, in order.": "En-têtes qui peuvent porter la clé, dans l’ordre.",
   "Query parameters that may carry the key. Off by default, because URLs end up in logs.":
     "Paramètres d’URL qui peuvent porter la clé. Désactivé par défaut, car les URL finissent dans les journaux.",
@@ -219,4 +224,14 @@ export const frSchemas: Record<string, string> = {
     "Texte de la réponse, envoyé tel quel et terminé par un saut de ligne.",
   "Milliseconds to wait before the answer, to imitate a slow service.":
     "Millisecondes d’attente avant la réponse, pour imiter un service lent.",
+
+  // Fluent Bit
+  "Sends each request and its response, with headers and bodies, to Fluent Bit.":
+    "Envoie chaque requête et sa réponse, avec en-têtes et corps, à Fluent Bit.",
+  "Address of the HTTP input of Fluent Bit, such as http://fluent-bit:9880/soaig. The path becomes the tag.":
+    "Adresse de l’entrée HTTP de Fluent Bit, comme http://fluent-bit:9880/soaig. Le chemin devient le tag.",
+  "Longest part of each body to send, in bytes. The rest is cut. 0 sends no body.":
+    "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
+  "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
+    "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey et token.",
 };

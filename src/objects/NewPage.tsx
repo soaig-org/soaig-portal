@@ -6,12 +6,12 @@ import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { SecretDialog } from "../ui/SecretDialog";
 import { useToast } from "../ui/Toast";
 import { formReferences, formSchema, suggestedName } from "./formSchema";
 import { KIND_DESCRIPTIONS } from "./kinds";
 import { ObjectForm } from "./ObjectForm";
 import { PluginCatalog } from "./PluginCatalog";
-import { SecretDialog } from "./SecretDialog";
 import { useFormResources } from "./useFormResources";
 
 interface NewPageProps {
@@ -75,7 +75,13 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
         <PluginCatalog manifests={resources.manifests} onChoose={setPlugin} />
       )}
       {resources && !mustChoosePlugin && renderForm()}
-      {created && <SecretDialog secret={String(created.key)} onClose={() => open(created)} />}
+      {created && (
+        <SecretDialog
+          title={t("Copy this key now")}
+          secret={String(created.key)}
+          onClose={() => open(created)}
+        />
+      )}
     </>
   );
 }

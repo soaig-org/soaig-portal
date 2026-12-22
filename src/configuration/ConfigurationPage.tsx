@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Change } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
-import { Badge, type Tone } from "../ui/Badge";
+import { ActionBadge } from "../ui/ActionBadge";
 import { CopyButton } from "../ui/CopyButton";
-import { ErrorNotice, Loading } from "../ui/Feedback";
+import { ErrorNotice, Loading, ReadOnlyNotice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { exportWorkspace } from "./declaration";
@@ -42,6 +43,7 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
   const api = useApi();
   const notify = useToast();
   const { refresh } = useFleet();
+  const readOnly = !useAccount().mayEdit(workspace);
   const [yaml, setYaml] = useState(saved);
   // Only a text that was reviewed can be applied: any edit asks for a new review.
   const [changes, setChanges] = useState<Change[]>();
@@ -70,10 +72,12 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
 
   return (
     <>
+      {readOnly && <ReadOnlyNotice />}
       <div className="declaration terminal">
         <textarea
           aria-label={t("Declarative file")}
           spellCheck={false}
+          readOnly={readOnly}
           value={yaml}
           onChange={(e) => {
             setYaml(e.target.value);
@@ -89,38 +93,39 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
       </p>
       {error && <ErrorNotice error={error} />}
       {changes && <ChangeList changes={changes} />}
-      <div className="form-footer">
-        {changes && changes.length > 0 ? (
-          <button type="button" className="button primary" disabled={busy} onClick={apply}>
-            {t("Apply these changes")}
-          </button>
-        ) : (
-          <button type="button" className="button primary" disabled={busy || yaml === saved} onClick={review}>
-            {t("Review the changes")}
-          </button>
-        )}
-        {yaml !== saved && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              setYaml(saved);
-              setChanges(undefined);
-            }}
-          >
-            {t("Undo my edits")}
-          </button>
-        )}
-      </div>
+      {!readOnly && (
+        <div className="form-footer">
+          {changes && changes.length > 0 ? (
+            <button type="button" className="button primary" disabled={busy} onClick={apply}>
+              {t("Apply these changes")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="button primary"
+              disabled={busy || yaml === saved}
+              onClick={review}
+            >
+              {t("Review the changes")}
+            </button>
+          )}
+          {yaml !== saved && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setYaml(saved);
+                setChanges(undefined);
+              }}
+            >
+              {t("Undo my edits")}
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }
-
-const ACTIONS: Record<Change["action"], { label: string; tone: Tone }> = {
-  create: { label: "Create", tone: "good" },
-  update: { label: "Change", tone: "warning" },
-  delete: { label: "Delete", tone: "critical" },
-};
 
 function ChangeList({ changes }: { changes: Change[] }) {
   const { t } = useI18n();
@@ -132,7 +137,7 @@ function ChangeList({ changes }: { changes: Change[] }) {
           <code>
             {kind}/{name}
           </code>
-          <Badge tone={ACTIONS[action].tone}>{t(ACTIONS[action].label)}</Badge>
+          <ActionBadge action={action} />
         </li>
       ))}
     </ul>

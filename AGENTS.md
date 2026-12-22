@@ -13,6 +13,8 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/forms/` | Form generated from a JSON Schema |
 | `src/configuration/` | A whole workspace as one file |
 | `src/workspaces/` | Workspaces |
+| `src/account/` | Who is signed in, their rights, password and tokens |
+| `src/users/`, `src/audit/` | Users and their roles, audit log |
 | `src/i18n/` | Translations, `fr.schemas.ts` for the texts of the JSON Schemas |
 | `src/ui/`, `src/styles/` | Shared components, styles. `site.css` holds what comes from soaig.org |
 | `src/testing/` | Fake Admin API and helpers of the unit tests |

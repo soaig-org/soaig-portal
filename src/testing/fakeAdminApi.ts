@@ -1,8 +1,23 @@
 import { vi } from "vitest";
-import { type Change, type Gateway, KINDS, type Kind, type StoredObject } from "../api/types";
+import {
+  type AuditEntry,
+  type Change,
+  type Gateway,
+  KINDS,
+  type Kind,
+  type Me,
+  type StoredObject,
+  type Token,
+  type User,
+} from "../api/types";
 import { gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
+export const PASSWORD = "a long password";
+
+const DATE = "2026-12-21T12:00:00Z";
+const DATES = { created_at: DATE, updated_at: DATE };
+const AUDIT_PAGE = 2;
 
 interface Failure {
   status: number;
@@ -25,6 +40,13 @@ export class FakeAdminApi {
     ],
   };
   changes: Change[] = [];
+  me: Me = { name: "admin-token", administrator: true, roles: {} };
+  users: User[] = [
+    { name: "alice", administrator: false, roles: { "*": "viewer", staging: "editor" }, ...DATES },
+    { name: "bob", administrator: true, roles: {}, ...DATES, last_seen_at: DATE },
+  ];
+  tokens: Token[] = [{ name: "ci", created_at: DATE, expires_at: "2027-06-01T00:00:00Z" }];
+  auditLog: AuditEntry[] = [];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -49,6 +71,7 @@ export class FakeAdminApi {
       this.failures.delete(request);
       return Response.json(failure.body, { status: failure.status });
     }
+    if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
       const message = "A valid administrator token is required.";
       return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
@@ -56,9 +79,29 @@ export class FakeAdminApi {
     return this.answer(method, new URL(path, "http://admin"), String(body ?? ""));
   }
 
-  private answer(method: string, { pathname }: URL, body: string): Response {
-    const created = "2026-12-21T12:00:00Z";
-    if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: created });
+  private openSession({ name, password }: { name: string; password: string }): Response {
+    const user = this.users.find((candidate) => candidate.name === name);
+    if (user && password === PASSWORD) {
+      this.signInAs(user);
+      return Response.json({ token: TOKEN });
+    }
+    const message = "The name or the password is wrong.";
+    return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
+  }
+
+  /** The token of the tests becomes the one of a user. */
+  signInAs({ name, administrator, roles }: Omit<Me, "expires_at">) {
+    this.me = { name, administrator, roles, expires_at: "2026-12-22T00:00:00Z" };
+  }
+
+  private answer(method: string, url: URL, body: string): Response {
+    const { pathname } = url;
+    if (pathname.startsWith("/v1/me/tokens")) return this.answerTokens(method, body);
+    if (pathname.startsWith("/v1/users")) return this.answerUsers(method, pathname.split("/")[3], body);
+    if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
+    if (pathname === "/v1/me") return Response.json(this.me);
+    if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
+    if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
     if (pathname === "/v1/data-planes")
       return Response.json({ items: this.gateways, snapshot_version: this.version });
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
@@ -70,7 +113,7 @@ export class FakeAdminApi {
     const [, , , workspace = "", collection, name] = pathname.split("/").map(decodeURIComponent);
     if (!workspace) {
       if (method === "POST") this.workspaces.push(JSON.parse(body).name);
-      return Response.json({ items: this.workspaces.map((name) => ({ name, created_at: created })) });
+      return Response.json({ items: this.workspaces.map((name) => ({ name, created_at: DATE })) });
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
@@ -78,6 +121,38 @@ export class FakeAdminApi {
     }
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
+  }
+
+  private answerTokens(method: string, body: string): Response {
+    if (method === "GET") return Response.json({ items: this.tokens });
+    if (method === "DELETE") {
+      this.tokens = [];
+      return new Response(null, { status: 204 });
+    }
+    const token = { created_at: DATE, ...JSON.parse(body) };
+    this.tokens.push(token);
+    return Response.json({ ...token, token: "soaig_token" });
+  }
+
+  private answerUsers(method: string, name: string | undefined, body: string): Response {
+    if (method === "GET") {
+      return Response.json(name ? this.users.find((user) => user.name === name) : { items: this.users });
+    }
+    const others = this.users.filter((user) => user.name !== name);
+    if (method === "DELETE") {
+      this.users = others;
+      return new Response(null, { status: 204 });
+    }
+    const user = { name, ...JSON.parse(body), ...DATES };
+    this.users = [...others, user];
+    return Response.json(user);
+  }
+
+  private answerAudit(query: URLSearchParams): Response {
+    const before = Number(query.get("before") ?? Number.POSITIVE_INFINITY);
+    const found = this.auditLog.filter(({ id }) => id < before);
+    const items = found.slice(0, AUDIT_PAGE);
+    return Response.json({ items, next: found.length > AUDIT_PAGE ? items.at(-1)?.id : undefined });
   }
 
   private answerObjects(method: string, kind: Kind, name: string | undefined, body: string): Response {

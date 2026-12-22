@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { useAccount } from "../account/AccountProvider";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
@@ -7,6 +8,7 @@ import { SessionProvider, useApi, useSession } from "./session";
 
 it.each([
   ["useSession", useSession],
+  ["useAccount", useAccount],
   ["useI18n", useI18n],
   ["useFleet", useFleet],
   ["useWorkspaces", useWorkspaces],

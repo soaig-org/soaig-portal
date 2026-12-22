@@ -1,10 +1,11 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { ApiError } from "../api/client";
 import type { JsonSchema, Kind, ObjectDocument } from "../api/types";
 import { FormContext, type Reference } from "../forms/FormContext";
 import { PropertyFields } from "../forms/SchemaField";
 import { useI18n } from "../i18n";
-import { ErrorNotice } from "../ui/Feedback";
+import { ErrorNotice, ReadOnlyNotice } from "../ui/Feedback";
 import { CodePanel } from "./CodePanel";
 
 interface ObjectFormProps {
@@ -28,6 +29,7 @@ export function ObjectForm({
   onSave,
 }: ObjectFormProps) {
   const { t } = useI18n();
+  const readOnly = !useAccount().mayEdit(workspace);
   const [document, setDocument] = useState(initial);
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
@@ -54,19 +56,24 @@ export function ObjectForm({
     <div className="editor">
       <form onSubmit={submit}>
         {error && <ErrorNotice error={error} />}
-        <FormContext value={form}>
-          <PropertyFields
-            schema={schema}
-            value={document}
-            onChange={(next) => setDocument(next as ObjectDocument)}
-            path=""
-          />
-        </FormContext>
-        <div className="form-footer">
-          <button type="submit" className="button primary" disabled={busy}>
-            {t(submitLabel)}
-          </button>
-        </div>
+        {readOnly && <ReadOnlyNotice />}
+        <fieldset className="fields" disabled={readOnly}>
+          <FormContext value={form}>
+            <PropertyFields
+              schema={schema}
+              value={document}
+              onChange={(next) => setDocument(next as ObjectDocument)}
+              path=""
+            />
+          </FormContext>
+        </fieldset>
+        {!readOnly && (
+          <div className="form-footer">
+            <button type="submit" className="button primary" disabled={busy}>
+              {t(submitLabel)}
+            </button>
+          </div>
+        )}
       </form>
       <CodePanel workspace={workspace} kind={kind} document={document} />
     </div>

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useSession } from "../api/session";
 import { KINDS } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
@@ -64,10 +65,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
 const isMac = () => navigator.userAgent.includes("Mac");
 
+const USER_PAGES: Route["page"][] = ["users", "user", "new-user"];
+
 function Navigation({ onNavigate }: { onNavigate(): void }) {
   const { t } = useI18n();
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
+  const { administrator } = useAccount();
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
@@ -92,6 +96,10 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           "Configuration",
           route.page === "configuration",
         )}
+      </ul>
+      <ul className="administration">
+        {administrator && item({ page: "users" }, "users", "Users", USER_PAGES.includes(route.page))}
+        {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}
       </ul>
     </nav>
   );
@@ -153,6 +161,7 @@ const THEME_LABELS: Record<Theme, string> = {
 function Preferences() {
   const { t, language, setLanguage } = useI18n();
   const { signOut } = useSession();
+  const { name } = useAccount();
   const [theme, setTheme] = useState(savedTheme);
   return (
     <div className="preferences">
@@ -182,6 +191,9 @@ function Preferences() {
           </option>
         ))}
       </select>
+      <Link to={{ page: "account" }} aria-label={t("My account, {name}", { name })}>
+        {name}
+      </Link>
       <button type="button" onClick={signOut}>
         {t("Sign out")}
       </button>
