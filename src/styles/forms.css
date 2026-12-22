@@ -42,12 +42,14 @@ legend {
 
 .optional,
 .hint {
+  overflow-wrap: anywhere;
   color: var(--text-soft);
   font-size: 0.8125rem;
   font-weight: 400;
 }
 
 .problem {
+  overflow-wrap: anywhere;
   color: var(--critical);
   font-size: 0.8125rem;
 }
