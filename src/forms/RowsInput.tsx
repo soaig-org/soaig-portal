@@ -5,7 +5,7 @@ import { Icon } from "../ui/Icon";
 import { PropertyFields } from "./SchemaField";
 import { emptyValue, joinPath } from "./schema";
 
-const MAX_FIELDS_SIDE_BY_SIDE = 4;
+const MAX_FIELDS_SIDE_BY_SIDE = 3;
 
 interface RowsInputProps {
   /** Schema of one row. */

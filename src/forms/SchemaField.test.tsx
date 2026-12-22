@@ -212,7 +212,7 @@ it("edits as JSON what has no control", () => {
 
 describe("rows of many fields", () => {
   const text: JsonSchema = { type: "string" };
-  const properties = { name: text, path: text, method: text, body: text, note: text };
+  const properties = { name: text, path: text, method: text, body: text };
   const schema: JsonSchema = { type: "array", items: { type: "object", required: ["path"], properties } };
   const rowOf = (title: string) => screen.getByText(title).closest("details") as HTMLDetailsElement;
 
