@@ -28,7 +28,7 @@ services:
   control-plane:
     # The portal needs clusters, single sign-on and the activity, which no release has yet.
     build:
-      context: https://github.com/soaig-org/soaig-core.git#dd1a03d98c9cd162b0bdc02db868f232c01e13d5
+      context: https://github.com/soaig-org/soaig-core.git#95281f09c515ba851a97c74ea3c9624548f1868f
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
     ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
