@@ -218,8 +218,25 @@ main {
 }
 
 .page-header .parent {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
   color: var(--text-soft);
   font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.page-header .parent .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  /* Lines the chevron up with the title. */
+  margin-left: -0.25rem;
+}
+
+.page-header .parent:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .summary {

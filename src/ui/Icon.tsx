@@ -1,6 +1,7 @@
 /** Outlines on a grid of 24, drawn for the portal. */
 const PATHS = {
   audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7v5l3 3",
+  back: "M15 5l-7 7 7 7",
   close: "M6 6l12 12M18 6L6 18",
   clusters:
     "M12 3l4 2.3v4.6l-4 2.3-4-2.3V5.3zM7 12l4 2.3v4.6L7 21.2l-4-2.3v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z",

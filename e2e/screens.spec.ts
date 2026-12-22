@@ -122,3 +122,13 @@ test("does not cut the button that copies a new key", async ({ page, workspace }
   });
   expect(lines).toBe(1);
 });
+
+test("closes the command palette with a click beside it", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: /^Go to/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("heading").click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toHaveCount(0);
+});
