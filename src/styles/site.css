@@ -85,3 +85,43 @@
   color: var(--on-ink);
   border-color: var(--orange);
 }
+
+/* The logo of a plugin: a line of light on ink. */
+.plugin-logo {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.25rem;
+  background: var(--ink-raised);
+  border: 1px solid var(--violet-line);
+  border-radius: 0.55rem;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.catalog .plugin-logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem;
+  border-radius: 0.75rem;
+}
+
+.page-header h1 {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.page-header .plugin-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.3rem;
+}
+
+.plugin {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+}

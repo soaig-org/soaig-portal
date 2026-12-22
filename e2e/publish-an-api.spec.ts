@@ -40,7 +40,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
   });
 
   await test.step("plugin off, then on again", async () => {
-    await page.getByRole("link", { name: "Plugins" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Plugins" }).click();
     const protection = page.getByRole("switch", { name: "Turn on health-key-auth" });
     await protection.click();
     await expect(protection).not.toBeChecked();

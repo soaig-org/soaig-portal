@@ -9,6 +9,7 @@ import { useI18n } from "../i18n";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { PluginLogo } from "../ui/PluginLogo";
 import { useToast } from "../ui/Toast";
 import { documentOf } from "./document";
 import { formReferences, formSchema } from "./formSchema";
@@ -31,6 +32,8 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
   const collection = { page: "list", workspace, kind } as const;
   const error = object.error ?? form.error;
   const initial = useMemo(() => object.data && documentOf(object.data), [object.data]);
+
+  const plugin = initial?.plugin as string | undefined;
 
   const save = async (document: ObjectDocument) => {
     // Saving replaces the whole object: it must not undo what someone else just did.
@@ -72,7 +75,11 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
 
   return (
     <>
-      <PageHeader title={name} parent={{ label: t(title), to: collection }}>
+      <PageHeader
+        title={name}
+        parent={{ label: t(title), to: collection }}
+        logo={plugin && <PluginLogo plugin={plugin} />}
+      >
         <Link to={{ page: "audit", filter: { workspace, kind: kind.slice(0, -1), name } }} className="button">
           {t("History")}
         </Link>
@@ -82,7 +89,7 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
           </button>
         )}
       </PageHeader>
-      {typeof initial?.plugin === "string" && <p className="summary">{initial.plugin}</p>}
+      {plugin && <p className="summary">{plugin}</p>}
       {error && <ErrorNotice error={error} />}
       {!error && !(initial && form.data) && <Loading />}
       {renderForm()}

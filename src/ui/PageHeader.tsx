@@ -5,11 +5,12 @@ interface PageHeaderProps {
   title: string;
   /** The page above this one. */
   parent?: { label: string; to: Route };
+  logo?: ReactNode;
   /** Actions, or a state. */
   children?: ReactNode;
 }
 
-export function PageHeader({ title, parent, children }: PageHeaderProps) {
+export function PageHeader({ title, parent, logo, children }: PageHeaderProps) {
   useEffect(() => {
     document.title = `${title} · Soaig`;
   }, [title]);
@@ -22,7 +23,10 @@ export function PageHeader({ title, parent, children }: PageHeaderProps) {
             {parent.label}
           </Link>
         )}
-        <h1>{title}</h1>
+        <h1>
+          {logo}
+          {title}
+        </h1>
       </div>
       <div className="actions">{children}</div>
     </header>

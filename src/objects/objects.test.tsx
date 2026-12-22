@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
+import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
 const lastBody = (api: FakeAdminApi) => JSON.parse(api.bodies.at(-1) ?? "null");
 
@@ -142,6 +143,14 @@ describe("NewPage", () => {
       plugin: "rate-limiting",
       config: { limits: [{ window: "second", limit: 5 }] },
     });
+  });
+
+  it("gives each plugin a logo, and a plug to those that it does not know", async () => {
+    openPortal("w/default/plugins/+new");
+    const drawing = async (name: RegExp) =>
+      (await screen.findByRole("button", { name })).querySelector("path")?.getAttribute("d");
+    expect(await drawing(/rate-limiting/)).toBe(PLUGIN_DRAWINGS.get("rate-limiting")?.tint);
+    expect(await drawing(/ping/)).toBe(DEFAULT_DRAWING.tint);
   });
 
   it("only shows the scopes and the settings that a plugin has", async () => {
