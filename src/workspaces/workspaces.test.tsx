@@ -56,6 +56,7 @@ it("opens a workspace that the user may read", async () => {
   );
   expect(screen.queryByLabelText("New workspace")).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete staging" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Hosts of staging" })).toBeNull();
 });
 
 it("goes back to the default workspace when the last one is gone", async () => {
@@ -64,4 +65,67 @@ it("goes back to the default workspace when the last one is gone", async () => {
   await screen.findByRole("option", { name: "staging" });
   const link = screen.getByRole("link", { name: "Services" });
   expect(link.getAttribute("href")).toBe("/portal/w/default/services");
+});
+
+it("limits a workspace to some hosts, then removes the limit", async () => {
+  const { api, user } = openPortal("workspaces");
+  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
+  expect(screen.queryByLabelText("Hosts")).toBeNull();
+  await user.click(screen.getByLabelText("Only serve some hosts"));
+  await user.type(
+    screen.getByLabelText("Hosts"),
+    "staging.example.com{Enter}*.staging.example.com, staging.example.com",
+  );
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(
+    await screen.findByRole("cell", { name: "staging.example.com, *.staging.example.com" }),
+  ).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(api.requests).toContain("PUT /v1/workspaces/staging");
+  expect(api.hosts.staging).toEqual(["staging.example.com", "*.staging.example.com"]);
+
+  await user.click(screen.getByRole("button", { name: "Hosts of staging" }));
+  await user.click(screen.getByLabelText("Only serve some hosts"));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.getAllByRole("cell", { name: "Any host" })).toHaveLength(2));
+  expect(api.hosts.staging).toBeNull();
+});
+
+it("keeps an empty list apart from no limit", async () => {
+  const api = new FakeAdminApi();
+  api.hosts = { staging: ["staging.example.com"] };
+  const { user } = openPortal("workspaces", api);
+  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
+  await user.clear(screen.getByLabelText("Hosts"));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("cell", { name: "None" })).toBeTruthy();
+  expect(api.hosts.staging).toEqual([]);
+});
+
+it("explains which route prevents a limit", async () => {
+  const { api, user } = openPortal("workspaces");
+  const message = 'the workspace "default" may not serve api.example.com, which is reserved';
+  api.fail("PUT /v1/workspaces/staging", 422, "The configuration is not valid.", [
+    { entity: "route/orders", path: "hosts.0", message },
+  ]);
+  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText(new RegExp(message))).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("tells the author of a route which hosts are allowed", async () => {
+  const api = new FakeAdminApi();
+  api.hosts = { default: ["shop.example.com"] };
+  api.signInAs({ name: "carol", administrator: false, roles: { "*": "editor" } });
+  openPortal("w/default/routes/+new", api);
+  expect(await screen.findByText(/limits this workspace to these hosts: shop.example.com/)).toBeTruthy();
+});
+
+it("tells when a workspace may not have any route", async () => {
+  const api = new FakeAdminApi();
+  api.hosts = { default: [] };
+  openPortal("w/default/routes/+new", api);
+  expect(await screen.findByText(/it cannot have a route/)).toBeTruthy();
 });

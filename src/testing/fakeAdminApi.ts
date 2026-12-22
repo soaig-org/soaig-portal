@@ -33,6 +33,8 @@ export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
   workspaces = ["default", "staging"];
+  /** Hosts of the workspaces that have a limit. */
+  hosts: Record<string, string[] | null> = {};
   objects: Record<Kind, StoredObject[]> = {
     services: [stored("orders", { protocol: "http", host: "orders.internal", port: 8080, path: "/" })],
     routes: [stored("orders", { service: "orders", paths: ["/orders"], strip_path: true })],
@@ -148,7 +150,13 @@ export class FakeAdminApi {
     const [, , , workspace = "", collection, name] = pathname.split("/").map(decodeURIComponent);
     if (!workspace) {
       if (method === "POST") this.workspaces.push(JSON.parse(body).name);
-      return Response.json({ items: this.workspaces.map((name) => ({ name, created_at: DATE })) });
+      return Response.json({
+        items: this.workspaces.map((name) => ({ name, hosts: this.hosts[name] ?? null, created_at: DATE })),
+      });
+    }
+    if (!collection && method === "PUT") {
+      this.hosts[workspace] = JSON.parse(body).hosts;
+      return Response.json({ name: workspace, hosts: this.hosts[workspace], created_at: DATE });
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);

@@ -25,6 +25,15 @@ dialog .actions {
   margin-top: 1.25rem;
 }
 
+dialog .small-form {
+  max-width: none;
+}
+
+dialog .small-form > .actions {
+  justify-self: end;
+  margin-top: 0;
+}
+
 .secret {
   display: flex;
   gap: 0.75rem;

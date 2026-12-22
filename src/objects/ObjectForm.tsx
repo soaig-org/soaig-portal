@@ -7,6 +7,7 @@ import { PropertyFields } from "../forms/SchemaField";
 import { useI18n } from "../i18n";
 import { ErrorNotice, ReadOnlyNotice } from "../ui/Feedback";
 import { CodePanel } from "./CodePanel";
+import { HostLimit } from "./HostLimit";
 
 interface ObjectFormProps {
   workspace: string;
@@ -57,6 +58,7 @@ export function ObjectForm({
       <form onSubmit={submit}>
         {error && <ErrorNotice error={error} />}
         {readOnly && <ReadOnlyNotice />}
+        {kind === "routes" && <HostLimit workspace={workspace} />}
         <fieldset className="fields" disabled={readOnly}>
           <FormContext value={form}>
             <PropertyFields
