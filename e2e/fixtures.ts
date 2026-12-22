@@ -17,6 +17,18 @@ export async function adminApi(method: string, path: string, body?: unknown, tok
   return response.status === 204 ? undefined : response.json();
 }
 
+/**
+ * Waits until every worker of the gateways runs the last configuration. The first
+ * answer that shows a change only tells that one of them does.
+ */
+export async function gatewaysUpToDate() {
+  const states = async () => {
+    const { items } = await adminApi("GET", "/v1/data-planes");
+    return items.map(({ state }: { state: string }) => state).filter((state: string) => state !== "offline");
+  };
+  await expect.poll(states, { timeout: 15_000 }).toEqual(["healthy"]);
+}
+
 export async function signIn(page: Page) {
   await page.goto("");
   await page.getByRole("button", { name: "Sign in with the administrator token" }).click();

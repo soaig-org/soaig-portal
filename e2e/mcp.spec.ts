@@ -1,4 +1,4 @@
-import { adminApi, expect, signIn, test } from "./fixtures";
+import { adminApi, expect, gatewaysUpToDate, signIn, test } from "./fixtures";
 
 const GATEWAY = "http://localhost:8000";
 
@@ -57,6 +57,7 @@ test("offers an API to agents, from its OpenAPI document", async ({ page, worksp
   const namesOfTheTools = async () =>
     (await askMcp(url, "tools/list"))?.tools.map(({ name }: { name: string }) => name);
   await expect.poll(namesOfTheTools, { timeout: 15_000 }).toEqual(["getHealth"]);
+  await gatewaysUpToDate();
   expect(await askMcp(url, "tools/call", { name: "getHealth", arguments: {} })).toMatchObject({
     content: [{ type: "text" }],
   });
