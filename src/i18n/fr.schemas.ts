@@ -5,12 +5,17 @@
 export const frSchemas: Record<string, string> = {
   // Fields
   "Accept client id": "Accepter l’identifiant du client",
+  "Alert at": "Seuil d’alerte",
   Algorithms: "Algorithmes",
+  Aliases: "Alias",
   Allow: "Autoriser",
   Audiences: "Audiences",
   "Batch size": "Taille des lots",
   Body: "Corps",
+  Budgets: "Budgets",
   By: "Compter par",
+  "Cache write": "Écriture du cache",
+  "Cached input": "Entrée lue du cache",
   Config: "Réglages",
   "Connect timeout": "Délai de connexion",
   "Consumer claim": "Claim du consumer",
@@ -22,9 +27,11 @@ export const frSchemas: Record<string, string> = {
   Echo: "Renvoyer",
   Enabled: "Activé",
   Endpoint: "Adresse du collecteur",
+  "Expected output": "Sortie prévue",
   "Expires at": "Expire le",
   "Exposed headers": "En-têtes exposés",
   "Flush interval": "Intervalle d’envoi",
+  Format: "Format",
   Groups: "Groupes",
   "Header name": "Nom de l’en-tête",
   "Header names": "Noms des en-têtes",
@@ -35,6 +42,7 @@ export const frSchemas: Record<string, string> = {
   "Hide headers": "Masquer les en-têtes",
   Host: "Hôte",
   Hosts: "Hôtes",
+  Input: "Entrée",
   Interval: "Intervalle",
   Issuer: "Émetteur",
   "Jwks uri": "Adresse JWKS",
@@ -46,8 +54,13 @@ export const frSchemas: Record<string, string> = {
   "Max body bytes": "Taille maximale des corps",
   "Max bytes": "Taille maximale",
   Hide: "Masquer",
+  "Max calls": "Nombre maximal d’appels",
+  "Max repeats": "Nombre maximal de répétitions",
+  "Max tokens": "Nombre maximal de tokens",
   Methods: "Méthodes",
+  Models: "Modèles",
   Origins: "Origines",
+  Output: "Sortie",
   Path: "Chemin",
   Paths: "Chemins",
   "Per consumer": "Par consumer",
@@ -63,16 +76,22 @@ export const frSchemas: Record<string, string> = {
   Retries: "Nouvelles tentatives",
   Route: "Route",
   "Sampling ratio": "Part échantillonnée",
+  Secret: "Secret",
   "Service name": "Nom du service",
+  "Session header": "En-tête de session",
+  "Session ttl": "Durée d’une session",
   Set: "Définir",
   Shared: "Partagé",
   Status: "Statut",
+  "Stream usage": "Consommation des flux",
   "Strip path": "Retirer le chemin",
   Targets: "Cibles",
   Timeout: "Délai",
+  Tokens: "Tokens",
   "Unhealthy after": "En panne après",
   Url: "Adresse",
   Weight: "Poids",
+  Weights: "Poids",
   Window: "Fenêtre",
   "Write timeout": "Délai d’écriture",
 
@@ -133,9 +152,9 @@ export const frSchemas: Record<string, string> = {
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
 
   // Plugins
+  AI: "IA",
   authentication: "authentification",
   authorization: "autorisation",
-  AI: "IA",
   observability: "observabilité",
   security: "sécurité",
   traffic: "trafic",
@@ -285,4 +304,46 @@ export const frSchemas: Record<string, string> = {
     "En-têtes de requête : le nom de l’argument, puis celui de l’en-tête.",
   "Name of the argument that is sent as the JSON body.": "Nom de l’argument envoyé comme corps JSON.",
   "JSON Schema of the arguments.": "JSON Schema des arguments.",
+
+  // LLM gateway
+  "Calls an LLM provider with the key of the gateway and counts the tokens.":
+    "Appelle un fournisseur de LLM avec la clé de la gateway et compte les tokens.",
+  "Format of the provider: `anthropic` for the Messages API, `openai` for OpenAI and every service compatible with it.":
+    "Format du fournisseur : « anthropic » pour l’API Messages, « openai » pour OpenAI et tous les services compatibles.",
+  "Name of the file that holds the key of the provider, in the folder of the workspace in SOAIG_SECRETS_DIR. Leave it out for a service without key.":
+    "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR. À laisser vide pour un service sans clé.",
+  "Names that clients may use in place of the name of a model, such as `fast`.":
+    "Noms que les clients peuvent utiliser à la place du nom d’un modèle, comme « fast ».",
+  "Models that clients may call, by the name that the provider knows. Every model without it.":
+    "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
+  "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
+    "Demande la consommation des flux Chat Completions avec « stream_options ». À désactiver pour un service qui refuse ce champ.",
+  "Gives each consumer an amount of LLM tokens per day or per month.":
+    "Donne à chaque consumer un montant de tokens de LLM par jour ou par mois.",
+  "Every budget applies to each consumer. Requests without consumer are counted per IP address.":
+    "Chaque budget s’applique à chaque consumer. Les requêtes sans consumer sont comptées par adresse IP.",
+  "Each window starts at midnight, UTC.": "Chaque fenêtre commence à minuit, UTC.",
+  "How much one token of each kind counts, to follow the prices of a model.":
+    "Ce que compte un token de chaque sorte, pour suivre les prix d’un modèle.",
+  "Input read from the cache of the provider.": "Entrée lue dans le cache du fournisseur.",
+  "Input written to the cache of the provider.": "Entrée écrite dans le cache du fournisseur.",
+  "Output tokens held for a call while it runs. The real number replaces them at the end.":
+    "Tokens de sortie réservés pour un appel pendant qu’il s’exécute. Le nombre réel les remplace à la fin.",
+  "Part of a budget that writes a warning in the logs of the gateway when a consumer reaches it, such as 0.8.":
+    "Part d’un budget qui écrit un avertissement dans les journaux de la gateway quand un consumer l’atteint, comme 0.8.",
+  "Count the tokens of all gateways together, through the Redis of SOAIG_REDIS_URL. Without it, each gateway counts alone and forgets everything when it restarts.":
+    "Compte ensemble les tokens de toutes les gateways, avec le Redis de SOAIG_REDIS_URL. Sans lui, chaque gateway compte seule et oublie tout quand elle redémarre.",
+  "Stops an AI agent that loops, or whose session is too long.":
+    "Arrête un agent IA qui tourne en boucle, ou dont la session est trop longue.",
+  "Stop an agent that called the same tool with the same arguments that many times in a row. 0 turns this check off.":
+    "Arrête un agent qui a appelé ce nombre de fois de suite le même outil avec les mêmes arguments. Avec 0, ce contrôle est désactivé.",
+  "Header where the agent gives the identifier of its session. A request without it has no session limit.":
+    "En-tête où l’agent donne l’identifiant de sa session. Une requête sans cet en-tête n’a pas de limite de session.",
+  "Calls to a model that a session may make.": "Appels à un modèle qu’une session peut faire.",
+  "Tokens that a session may consume, input and output together. The call that passes the limit still ends.":
+    "Tokens qu’une session peut consommer, entrée et sortie ensemble. L’appel qui dépasse la limite se termine quand même.",
+  "Seconds after the first call of a session when its limits start again.":
+    "Secondes après le premier appel d’une session au bout desquelles ses limites repartent de zéro.",
+  "Count the sessions of all gateways together, through the Redis of SOAIG_REDIS_URL.":
+    "Compte ensemble les sessions de toutes les gateways, avec le Redis de SOAIG_REDIS_URL.",
 };
