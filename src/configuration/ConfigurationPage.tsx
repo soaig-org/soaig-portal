@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
+import { ApiError } from "../api/client";
 import { useApi } from "../api/session";
 import type { Change } from "../api/types";
 import { useResource } from "../api/useResource";
@@ -11,6 +12,9 @@ import { ErrorNotice, Loading, ReadOnlyNotice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { exportWorkspace } from "./declaration";
+import { type PlacedProblem, parseText } from "./problems";
+import { useCheck } from "./useCheck";
+import { YamlEditor, type YamlEditorHandle } from "./YamlEditor";
 
 /** The whole workspace as text: to export it, or to change many objects at once. */
 export function ConfigurationPage({ workspace }: { workspace: string }) {
@@ -47,20 +51,35 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
   const [yaml, setYaml] = useState(saved);
   // Only a text that was reviewed can be applied: any edit asks for a new review.
   const [changes, setChanges] = useState<Change[]>();
-  const [error, setError] = useState<Error>();
+  const [failure, setFailure] = useState<Error>();
   const [busy, setBusy] = useState(false);
+  const editor = useRef<YamlEditorHandle>(null);
+  const statusId = useId();
 
+  const edited = yaml !== saved;
+  const text = useMemo(() => parseText(yaml), [yaml]);
+  const listChanges = () => api.apply(workspace, yaml, { dryRun: true });
+  const toCheck = edited && text.syntaxProblems.length === 0;
+  const check = useCheck(yaml, toCheck, listChanges);
+  const error = failure ?? (changes ? undefined : check?.error);
+  const refused = error instanceof ApiError ? error.problems : [];
+  const problems = edited ? [...text.syntaxProblems, ...refused.map(text.place)] : [];
+
+  const edit = (next: string) => {
+    setYaml(next);
+    setChanges(undefined);
+    setFailure(undefined);
+  };
   const attempt = async (action: () => Promise<void>) => {
     setBusy(true);
-    setError(undefined);
+    setFailure(undefined);
     try {
       await action();
-    } catch (failure) {
-      setError(failure as Error);
+    } catch (reason) {
+      setFailure(reason as Error);
     }
     setBusy(false);
   };
-  const listChanges = () => api.apply(workspace, yaml, { dryRun: true });
   const review = () => attempt(async () => setChanges(await listChanges()));
   const apply = () =>
     attempt(async () => {
@@ -77,28 +96,39 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
       onApplied();
     });
 
+  const status = () => {
+    if (problems.length > 0) return t("Errors to fix: {count}", { count: problems.length });
+    if (!toCheck || error) return "";
+    return check ? t("No error found.") : t("Checking…");
+  };
+
   return (
     <>
       {readOnly && <ReadOnlyNotice />}
       <div className="declaration terminal">
-        <textarea
-          aria-label={t("Declarative file")}
-          spellCheck={false}
-          readOnly={readOnly}
+        <YamlEditor
+          ref={editor}
+          label={t("Declarative file")}
           value={yaml}
-          onChange={(e) => {
-            setYaml(e.target.value);
-            setChanges(undefined);
-          }}
+          readOnly={readOnly}
+          describedBy={statusId}
+          wrongLines={new Set(problems.flatMap(({ line }) => line ?? []))}
+          onChange={edit}
         />
         <CopyButton text={yaml} />
+        <div className="editor-status">
+          <p id={statusId} role="status">
+            {status()}
+          </p>
+          <ProblemList problems={problems} onOpen={(offset, line) => editor.current?.goTo(offset, line)} />
+        </div>
       </div>
       <p className="hint">
         {t(
           "An object that you remove from a section is deleted. A section that you remove whole is left alone.",
         )}
       </p>
-      {error && <ErrorNotice error={error} />}
+      {error && problems.length === 0 && <ErrorNotice error={error} />}
       {changes && <ChangeList changes={changes} />}
       {!readOnly && (
         <div className="form-footer">
@@ -110,27 +140,47 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
             <button
               type="button"
               className="button primary"
-              disabled={busy || yaml === saved}
+              disabled={busy || !edited || problems.length > 0}
               onClick={review}
             >
               {t("Review the changes")}
             </button>
           )}
-          {yaml !== saved && (
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setYaml(saved);
-                setChanges(undefined);
-              }}
-            >
+          {edited && (
+            <button type="button" className="button" onClick={() => edit(saved)}>
               {t("Undo my edits")}
             </button>
           )}
         </div>
       )}
     </>
+  );
+}
+
+interface ProblemListProps {
+  problems: PlacedProblem[];
+  onOpen(offset: number, line: number): void;
+}
+
+function ProblemList({ problems, onOpen }: ProblemListProps) {
+  const { t } = useI18n();
+  if (problems.length === 0) return null;
+  return (
+    <ul aria-label={t("Errors")}>
+      {problems.map(({ entity, path, message, line, offset }) => (
+        <li key={`${offset} ${entity} ${path} ${message}`}>
+          {line !== undefined && offset !== undefined && (
+            <button type="button" className="link" onClick={() => onOpen(offset, line)}>
+              {t("Line {line}", { line })}
+            </button>
+          )}
+          {[entity, path].filter(Boolean).map((place) => (
+            <code key={place}>{place}</code>
+          ))}
+          <span>{message}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

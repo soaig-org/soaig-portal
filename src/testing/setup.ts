@@ -10,6 +10,8 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
 
+Element.prototype.scrollIntoView = () => {};
+
 beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
 });

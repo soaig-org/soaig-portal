@@ -84,7 +84,7 @@ dialog input {
   border-radius: var(--radius);
 }
 
-main :is(.field, .declaration) textarea {
+main .field textarea {
   font: 0.8125rem / 1.6 var(--mono);
   resize: vertical;
 }

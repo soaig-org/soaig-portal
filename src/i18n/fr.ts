@@ -190,6 +190,11 @@ export const fr: Record<string, string> = {
   "Declarative file": "Fichier déclaratif",
   "An object that you remove from a section is deleted. A section that you remove whole is left alone.":
     "Un objet retiré d’une section est supprimé. Une section retirée en entier reste telle quelle.",
+  "Checking…": "Vérification…",
+  "No error found.": "Aucune erreur trouvée.",
+  "Errors to fix: {count}": "Erreurs à corriger : {count}",
+  Errors: "Erreurs",
+  "Line {line}": "Ligne {line}",
   "Review the changes": "Voir les changements",
   "Apply these changes": "Appliquer ces changements",
   "The workspace changed since your review. Here are the changes now.":

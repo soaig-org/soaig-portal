@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
@@ -65,11 +65,56 @@ it("says that nothing changes, and undoes the edits", async () => {
   expect((await editor()).value).toBe(value);
 });
 
-it("shows what to fix in the file", async () => {
+const DRY_RUN = "PUT /v1/workspaces/default/config?dry_run=true";
+const REFUSED = "The configuration is not valid.";
+const reviewButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Review the changes" });
+
+it("shows what is not YAML at once, without the control plane", async () => {
+  const { api } = openPortal(PATH);
+  fireEvent.change(await editor(), { target: { value: "format: soaig/v1\nformat: b" } });
+  expect(screen.getByText("Errors to fix: 1")).toBeTruthy();
+  expect(screen.getByText("Map keys must be unique")).toBeTruthy();
+  expect((await editor()).getAttribute("aria-invalid")).toBe("true");
+  expect(reviewButton().disabled).toBe(true);
+  expect(api.requests).not.toContain(DRY_RUN);
+});
+
+it("checks the file while it is edited, and leads to each error", async () => {
   const { api, user } = openPortal(PATH);
-  const request = "PUT /v1/workspaces/default/config?dry_run=true";
-  api.fail(request, 422, "The configuration is not valid.", [{ path: "cats", message: "unknown section" }]);
-  fireEvent.change(await editor(), { target: { value: "cats: []" } });
-  await user.click(screen.getByRole("button", { name: "Review the changes" }));
-  expect(await screen.findByText(/unknown section/)).toBeTruthy();
+  const show = vi.spyOn(Element.prototype, "scrollIntoView");
+  api.fail(DRY_RUN, 422, REFUSED, [{ path: "cats", message: "unknown section" }]);
+  const value = "format: soaig/v1\ncats: []";
+  fireEvent.change(await editor(), { target: { value } });
+  expect(screen.getByText("Checking…")).toBeTruthy();
+  expect(await screen.findByText("unknown section", {}, { timeout: 3000 })).toBeTruthy();
+  expect(reviewButton().disabled).toBe(true);
+
+  await user.click(screen.getByRole("button", { name: "Line 2" }));
+  expect(document.activeElement).toBe(await editor());
+  expect((await editor()).selectionStart).toBe(value.indexOf("cats"));
+  expect(show).toHaveBeenCalled();
+
+  fireEvent.change(await editor(), { target: { value: "format: soaig/v1" } });
+  expect(screen.queryByText("unknown section")).toBeNull();
+  expect(await screen.findByText("No error found.", {}, { timeout: 3000 })).toBeTruthy();
+  expect(api.requests).not.toContain("PUT /v1/workspaces/default/config");
+});
+
+it("shows what to fix when the review comes before the check", async () => {
+  const { api, user } = openPortal(PATH);
+  api.fail(DRY_RUN, 422, REFUSED, [{ message: "no place" }]);
+  fireEvent.change(await editor(), { target: { value: "format: soaig/v1" } });
+  await user.click(reviewButton());
+  expect(await screen.findByText("no place")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Line/ })).toBeNull();
+});
+
+it("says when the control plane cannot check", async () => {
+  const { api, user } = openPortal(PATH);
+  api.fail(DRY_RUN, 500, "Something failed.");
+  fireEvent.change(await editor(), { target: { value: "format: soaig/v1" } });
+  expect(await screen.findByText("Something failed.", {}, { timeout: 3000 })).toBeTruthy();
+  await user.click(reviewButton());
+  expect(await screen.findByText("This file changes nothing.")).toBeTruthy();
+  expect(screen.queryByText("Something failed.")).toBeNull();
 });
