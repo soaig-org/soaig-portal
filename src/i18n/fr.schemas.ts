@@ -368,6 +368,15 @@ export const frSchemas: Record<string, string> = {
   "Number of the rule, such as 942100.": "Numéro de la règle, comme 942100.",
   "Ignore the rule only in this field, such as ARGS:comment. A * stands for any text: ARGS:json.items.*.comment.":
     "Ignore la règle seulement dans ce champ, comme ARGS:comment. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
+  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its pattern in a field.":
+    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif dans un champ.",
+  "Name of the rule in the logs.": "Nom de la règle dans les journaux.",
+  "Where to search, such as ARGS for every parameter, REQUEST_HEADERS:user-agent or REQUEST_FILENAME for the path. A * stands for any text: ARGS:json.items.*.comment.":
+    "Où chercher, comme ARGS pour tous les paramètres, REQUEST_HEADERS:user-agent ou REQUEST_FILENAME pour le chemin. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
+  "Regular expression to find, in the syntax of Go. Start with (?i) to ignore the case.":
+    "Expression régulière à trouver, dans la syntaxe de Go. Commencez par (?i) pour ignorer la casse.",
+  "Points added to the score of the request. With the default threshold, 5 is enough to make it an attack.":
+    "Points ajoutés au score de la requête. Avec le seuil par défaut, 5 suffisent pour en faire une attaque.",
   "Largest body to inspect, in bytes. The time of an inspection grows with it.":
     "Taille maximale du corps à inspecter, en octets. La durée d’une inspection augmente avec elle.",
   'In the mode "block", what happens to a body over max_body_size or with more than 1000 values. "pass" only inspects the rest of the request: an attack can hide there.':
@@ -379,6 +388,9 @@ export const frSchemas: Record<string, string> = {
   "Paranoia level": "Niveau de méfiance",
   Threshold: "Seuil",
   Exceptions: "Exceptions",
+  Rules: "Règles",
+  Pattern: "Motif",
+  Score: "Score",
   Rule: "Règle",
   "On large body": "Corps trop volumineux",
   "On failure": "En cas de panne du moteur",
