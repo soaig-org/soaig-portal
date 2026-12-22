@@ -331,4 +331,24 @@ export const fr: Record<string, string> = {
     "Écrits namespace:nom. Leurs pods rejoignent le cluster sans certificat, dans le Kubernetes du control plane.",
   "The gateways of the cluster receive these ones, and nothing else.":
     "Les gateways du cluster reçoivent ceux-là, et rien d’autre.",
+
+  // Infrastructure
+  Infrastructure: "Infrastructure",
+  "Control plane": "Control plane",
+  "Clusters and gateways": "Clusters et gateways",
+  "Workspaces and services": "Workspaces et services",
+  "Active consumers": "Consumers actifs",
+  "Without cluster": "Sans cluster",
+  "No gateway connected": "Aucune gateway connectée",
+  "No service": "Aucun service",
+  "None for 5 minutes": "Aucun depuis 5 minutes",
+  "No answer": "Pas de réponse",
+  "No traffic": "Sans trafic",
+  "Targets down: {down}/{total}": "Cibles en panne : {down}/{total}",
+  "{count} more": "{count} de plus",
+  "{name} used {services}, {ago}": "{name} a utilisé {services}, {ago}",
+  "The gateways report the answers of the last two minutes and the health checks. A service shows the last 5xx status that they saw.":
+    "Les gateways remontent les réponses des deux dernières minutes et les tests de santé. Un service montre le dernier statut 5xx qu’elles ont vu.",
+  "A consumer appears for 5 minutes after an authenticated request: HTTP has no lasting connection.":
+    "Un consumer apparaît pendant 5 minutes après une requête authentifiée : HTTP n’a pas de connexion durable.",
 };

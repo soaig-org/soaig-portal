@@ -37,6 +37,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     for (const path of [
       "gateways/gateway-1",
+      "infrastructure",
       "workspaces",
       "users",
       "users/+new",
@@ -82,7 +83,12 @@ test("fits a phone", async ({ page, workspace }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Routes" }).click();
   await expect(page.getByRole("heading", { name: "Routes" })).toBeVisible();
-  for (const path of ["", `w/${workspace}/upstreams/pool`, `w/${workspace}/+configuration`]) {
+  for (const path of [
+    "",
+    "infrastructure",
+    `w/${workspace}/upstreams/pool`,
+    `w/${workspace}/+configuration`,
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
