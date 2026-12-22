@@ -13,7 +13,7 @@ export interface Exposure {
 export interface Endpoint {
   route: string;
   url: string;
-  /** The header that proves who calls. Absent when anyone may. */
+  /** The headers that prove who calls: none when the application signs people in. Absent when anyone may. */
   credentials?: Record<string, string>;
   /** Agents send POST requests, which the route refuses. */
   refusesPost: boolean;
@@ -71,14 +71,21 @@ function covers(plugin: StoredObject, route: StoredObject): boolean {
 }
 
 function credentialsFor({ plugin, config }: StoredObject): Record<string, string> {
-  if (plugin === "jwt") return { Authorization: "Bearer YOUR_TOKEN" };
-  const { header_names: [header = "X-API-Key"] = [] } = config as { header_names?: string[] };
+  const { resource, header_names: [header = "X-API-Key"] = [] } = config as {
+    resource?: string;
+    header_names?: string[];
+  };
+  if (plugin === "jwt") return resource ? {} : { Authorization: "Bearer YOUR_TOKEN" };
   return { [header]: "YOUR_KEY" };
 }
 
 /** The configuration that most clients of MCP read. */
 export function clientConfiguration(name: string, { url, credentials }: Endpoint): string {
-  const server = { type: "http", url, ...(credentials && { headers: credentials }) };
+  const server = {
+    type: "http",
+    url,
+    ...(credentials && Object.keys(credentials).length > 0 && { headers: credentials }),
+  };
   return JSON.stringify({ mcpServers: { [name]: server } }, null, 2);
 }
 

@@ -53,6 +53,7 @@ describe("endpointsOf", () => {
     [{ plugin: "key-auth" }, { "X-API-Key": "YOUR_KEY" }],
     [{ plugin: "key-auth", route: "public", config: { header_names: ["Key"] } }, { Key: "YOUR_KEY" }],
     [{ plugin: "jwt", service: "orders" }, { Authorization: "Bearer YOUR_TOKEN" }],
+    [{ plugin: "jwt", config: { resource: "https://api.test/orders/mcp" } }, {}],
     [{ plugin: "key-auth", enabled: false }, undefined],
     [{ plugin: "key-auth", route: "private" }, undefined],
     [{ plugin: "key-auth", service: "other" }, undefined],
@@ -84,6 +85,10 @@ it("writes the configuration of a client", () => {
   expect(JSON.parse(clientConfiguration("orders", endpoint))).toEqual({
     mcpServers: { orders: { type: "http", url: "https://a.example.com/mcp" } },
   });
+  // The application signs people in: there is no header to write.
+  expect(clientConfiguration("orders", { ...endpoint, credentials: {} })).toBe(
+    clientConfiguration("orders", endpoint),
+  );
   expect(clientConfiguration("orders", { ...endpoint, credentials: { Key: "YOUR_KEY" } })).toContain(
     '"Key": "YOUR_KEY"',
   );

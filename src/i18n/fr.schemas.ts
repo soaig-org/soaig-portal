@@ -188,6 +188,10 @@ export const frSchemas: Record<string, string> = {
     "Signatures acceptées. Les secrets partagés ne sont pas pris en charge.",
   "The aud claim must hold one of these values. Set it when the issuer serves several APIs.":
     "Le claim aud doit contenir l’une de ces valeurs. À remplir quand l’émetteur sert plusieurs API.",
+  "Public address that people connect to, such as https://mcp.example.com/orders/mcp. The applications that sign people in with OAuth, such as ChatGPT and Claude, then find the issuer by themselves. Without audiences, the aud claim must hold this address.":
+    "Adresse publique à laquelle les personnes se connectent, comme https://mcp.example.com/orders/mcp. Les applications qui connectent les personnes par OAuth, comme ChatGPT et Claude, trouvent alors l’émetteur toutes seules. Sans audiences, le claim aud doit contenir cette adresse.",
+  "Scopes that these applications ask the issuer for. The gateway does not check them.":
+    "Scopes que ces applications demandent à l’émetteur. La gateway ne les vérifie pas.",
   "Claim compared with the custom_id of the consumers.": "Claim comparé au custom_id des consumers.",
   "Refuse valid tokens that match no consumer.":
     "Refuse les jetons valides qui ne correspondent à aucun consumer.",
