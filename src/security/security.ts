@@ -39,6 +39,13 @@ export function inWorkspace({ since, counts, rules, requests }: Findings, worksp
   return { since, counts: counts.filter(kept), rules: rules.filter(kept), requests: requests.filter(kept) };
 }
 
+/** What concerns one route. */
+export function onRoute(findings: Findings, workspace: string, route: string): Findings {
+  const { since, counts, rules, requests } = inWorkspace(findings, workspace);
+  const kept = (item: { route: string }) => item.route === route;
+  return { since, counts: counts.filter(kept), rules: rules.filter(kept), requests: requests.filter(kept) };
+}
+
 /** Every hour of the day, the quiet ones included. */
 export function hoursOf({ since, counts }: Findings): Hour[] {
   const start = Date.parse(since);

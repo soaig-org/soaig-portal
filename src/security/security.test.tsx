@@ -143,9 +143,6 @@ describe("the page Security", () => {
     const figure = await screen.findByText("Suspicious requests in 24 hours");
     expect(figure.nextElementSibling?.textContent).toBe("1,234");
     expect(screen.getByRole("table", { name: "Routes" }).textContent).toContain("ordersdefault1,200347");
-    const requests = within(screen.getByRole("table", { name: "Last suspicious requests" }));
-    expect(requests.getByText("Body too large")).toBeTruthy();
-    expect(requests.getByText("mobile")).toBeTruthy();
 
     const chart = screen.getByRole("slider");
     expect(chart.getAttribute("aria-valuetext")).toMatch(/1,200 let through, 34 refused/);
@@ -163,14 +160,19 @@ describe("the page Security", () => {
     expect(screen.queryByText("0 refused")).toBeNull();
   });
 
-  it("shows the start of a long list first", async () => {
+  it("only speaks of requests that were not inspected when there are some", async () => {
     const api = attacked();
-    api.findings.requests = Array.from({ length: 12 }, (_, i) => request({ request_id: `r${i}` }));
-    const { user } = openPortal("security", api);
-    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
-    expect(requests.getAllByRole("button")).toHaveLength(10);
-    await user.click(screen.getByRole("button", { name: "2 more" }));
-    expect(requests.getAllByRole("button")).toHaveLength(12);
+    api.findings.counts = [count()];
+    openPortal("security", api);
+    await screen.findByRole("table", { name: "Routes" });
+    expect(screen.queryByText("Not inspected")).toBeNull();
+  });
+
+  it("leads to what was found on a route", async () => {
+    const { user } = openPortal("security", attacked());
+    await user.click(await screen.findByRole("link", { name: "orders" }));
+    expect(location.pathname).toMatch(/security\/default\/orders$/);
+    expect(await screen.findByRole("table", { name: "Rules that match the most" })).toBeTruthy();
   });
 
   it("follows the gateways", async () => {
@@ -180,56 +182,6 @@ describe("the page Security", () => {
     api.findings.counts = [count({ requests: 5000 })];
     act(() => void vi.advanceTimersByTime(10_000));
     expect((await screen.findAllByText("5,000")).length).toBeGreaterThan(0);
-  });
-
-  it("adds an exception from a false positive", async () => {
-    const { api, user } = openPortal("security", attacked());
-    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
-    await user.click(requests.getByRole("button", { name: "Details of POST /orders" }));
-    const details = within(screen.getByRole("dialog"));
-    expect(details.getByText("7b74")).toBeTruthy();
-    // A rule of the administrator is changed in the plugin, not ignored.
-    await user.click(details.getByRole("button", { name: /^Ignore/ }));
-
-    const dialog = within(screen.getByRole("dialog", { name: "Ignore the rule 942100?" }));
-    expect(dialog.getByLabelText<HTMLInputElement>("Field").value).toBe("ARGS:json.items.*.note");
-    api.fail("PUT /v1/workspaces/default/plugins/firewall", 422, "Refused.");
-    await user.click(dialog.getByRole("button", { name: "Add the exception" }));
-    expect(await dialog.findByText("Refused.")).toBeTruthy();
-    await user.click(dialog.getByRole("button", { name: "Add the exception" }));
-
-    expect(await screen.findByText(/The rule 942100 is ignored/)).toBeTruthy();
-    expect(JSON.parse(api.bodies.at(-1) ?? "")).toEqual({
-      name: "firewall",
-      plugin: "waf",
-      route: "orders",
-      enabled: true,
-      config: { mode: "detect", exceptions: [{ rule: 942100, field: "ARGS:json.items.*.note" }] },
-    });
-    expect(await screen.findByText("Now ignored")).toBeTruthy();
-  });
-
-  it("ignores a rule everywhere, without repeating what someone else just added", async () => {
-    const { api, user } = openPortal("security", attacked());
-    await user.click(await screen.findByRole("button", { name: "Ignore the rule 942100" }));
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    await user.click(screen.getByRole("button", { name: "Ignore the rule 942100" }));
-    await user.clear(screen.getByLabelText("Field"));
-    const [firewall] = api.objects.plugins;
-    if (firewall) firewall.config = { exceptions: [{ rule: 942100 }] };
-    await user.click(screen.getByRole("button", { name: "Add the exception" }));
-    expect(await screen.findByText(/The rule 942100 is ignored/)).toBeTruthy();
-    expect(api.requests.filter((sent) => sent.startsWith("PUT"))).toEqual([]);
-  });
-
-  it("only offers an exception to those who may edit", async () => {
-    const api = attacked();
-    api.signInAs({ name: "ada", administrator: false, roles: { default: "viewer" } });
-    const { user } = openPortal("security", api);
-    await user.click(await screen.findByRole("button", { name: "Details of POST /orders" }));
-    expect(screen.queryByRole("button", { name: /^Ignore/ })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("only shows the attacks on a workspace", async () => {
@@ -261,5 +213,92 @@ describe("the page Security", () => {
     api.fail("GET /v1/findings", 500, "The control plane hit an unexpected error.");
     openPortal("security", api);
     expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
+  });
+});
+
+describe("the page of a route", () => {
+  it("shows why its requests look like attacks", async () => {
+    const api = attacked();
+    api.findings.requests.push(request({ request_id: "9d96", route: "carts", path: "/carts" }));
+    openPortal("security/default/orders", api);
+    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
+    expect(requests.getByText("Body too large")).toBeTruthy();
+    expect(requests.getByText("mobile")).toBeTruthy();
+    expect(requests.queryByText(/carts/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Open the route" }).getAttribute("href")).toMatch(
+      /w\/default\/routes\/orders$/,
+    );
+  });
+
+  it("says that nothing was found on it", async () => {
+    openPortal("security/default/carts", attacked());
+    expect(await screen.findByText("Nothing suspicious in the last 24 hours")).toBeTruthy();
+  });
+
+  it("says what failed", async () => {
+    const api = attacked();
+    api.fail("GET /v1/findings", 500, "The control plane hit an unexpected error.");
+    openPortal("security/default/orders", api);
+    expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
+  });
+
+  it("shows the start of a long list first", async () => {
+    const api = attacked();
+    api.findings.requests = Array.from({ length: 12 }, (_, i) => request({ request_id: `r${i}` }));
+    const { user } = openPortal("security/default/orders", api);
+    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
+    expect(requests.getAllByRole("button")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "7 more" }));
+    expect(requests.getAllByRole("button")).toHaveLength(12);
+  });
+
+  it("adds an exception from a false positive", async () => {
+    const { api, user } = openPortal("security/default/orders", attacked());
+    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
+    await user.click(requests.getByRole("button", { name: "Details of POST /orders" }));
+    const details = within(screen.getByRole("dialog"));
+    expect(details.getByText("7b74")).toBeTruthy();
+    // A rule of the administrator is changed in the plugin, not ignored.
+    await user.click(details.getByRole("button", { name: /^Ignore/ }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "Ignore the rule 942100?" }));
+    expect(dialog.getByLabelText<HTMLInputElement>("Field").value).toBe("ARGS:json.items.*.note");
+    api.fail("PUT /v1/workspaces/default/plugins/firewall", 422, "Refused.");
+    await user.click(dialog.getByRole("button", { name: "Add the exception" }));
+    expect(await dialog.findByText("Refused.")).toBeTruthy();
+    await user.click(dialog.getByRole("button", { name: "Add the exception" }));
+
+    expect(await screen.findByText(/The rule 942100 is ignored/)).toBeTruthy();
+    expect(JSON.parse(api.bodies.at(-1) ?? "")).toEqual({
+      name: "firewall",
+      plugin: "waf",
+      route: "orders",
+      enabled: true,
+      config: { mode: "detect", exceptions: [{ rule: 942100, field: "ARGS:json.items.*.note" }] },
+    });
+    expect(await screen.findByText("Now ignored")).toBeTruthy();
+  });
+
+  it("ignores a rule everywhere, without repeating what someone else just added", async () => {
+    const { api, user } = openPortal("security/default/orders", attacked());
+    await user.click(await screen.findByRole("button", { name: "Ignore the rule 942100" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Ignore the rule 942100" }));
+    await user.clear(screen.getByLabelText("Field"));
+    const [firewall] = api.objects.plugins;
+    if (firewall) firewall.config = { exceptions: [{ rule: 942100 }] };
+    await user.click(screen.getByRole("button", { name: "Add the exception" }));
+    expect(await screen.findByText(/The rule 942100 is ignored/)).toBeTruthy();
+    expect(api.requests.filter((sent) => sent.startsWith("PUT"))).toEqual([]);
+  });
+
+  it("only offers an exception to those who may edit", async () => {
+    const api = attacked();
+    api.signInAs({ name: "ada", administrator: false, roles: { default: "viewer" } });
+    const { user } = openPortal("security/default/orders", api);
+    await user.click(await screen.findByRole("button", { name: "Details of POST /orders" }));
+    expect(screen.queryByRole("button", { name: /^Ignore/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

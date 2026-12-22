@@ -15,6 +15,7 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
+import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
 import { PageHeader } from "../ui/PageHeader";
 import { ToastProvider } from "../ui/Toast";
@@ -71,6 +72,8 @@ function Page({ route }: { route: Route }) {
       return <InfrastructurePage workspace={route.workspace} />;
     case "security":
       return <SecurityPage workspace={route.workspace} />;
+    case "route-security":
+      return <RouteSecurityPage workspace={route.workspace} route={route.route} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":

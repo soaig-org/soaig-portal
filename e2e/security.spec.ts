@@ -29,8 +29,8 @@ test("shows an attack, then ignores a false positive", async ({ page, workspace 
   await signIn(page);
   await page.goto(`security?workspace=${workspace}`);
   // The gateway reports every 10 seconds, and the page reads as often.
-  const requests = page.getByRole("table", { name: "Last suspicious requests" });
-  await expect(requests).toContainText(`POST /${workspace}/notes`, { timeout: 30_000 });
+  const route = page.getByRole("link", { name: "notes", exact: true });
+  await expect(route).toBeVisible({ timeout: 30_000 });
 
   const check = async (screen: string) => {
     for (const colorScheme of ["light", "dark"] as const) {
@@ -39,12 +39,21 @@ test("shows an attack, then ignores a false positive", async ({ page, workspace 
       expect(violations, `${screen}, ${colorScheme}`).toEqual([]);
     }
   };
+  const fitsOnPhone = async () => {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 375, height: 700 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    if (size) await page.setViewportSize(size);
+  };
   await check("security");
-  const size = page.viewportSize();
-  await page.setViewportSize({ width: 375, height: 700 });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-  if (size) await page.setViewportSize(size);
+  await fitsOnPhone();
+
+  await route.click();
+  const requests = page.getByRole("table", { name: "Last suspicious requests" });
+  await expect(requests).toContainText(`POST /${workspace}/notes`);
+  await check("security of a route");
+  await fitsOnPhone();
 
   await requests.getByRole("button", { name: /^Details/ }).click();
   await check("details of a request");

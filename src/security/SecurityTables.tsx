@@ -5,12 +5,11 @@ import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import type { RouteSummary } from "./security";
 
-function RouteLink({ workspace, route }: { workspace: string; route: string }) {
-  return <Link to={{ page: "edit", workspace, kind: "routes", name: route }}>{route}</Link>;
-}
-
+/** The routes with something suspicious. Each one leads to what was found on it. */
 export function RouteTable({ routes }: { routes: RouteSummary[] }) {
   const { t, number } = useI18n();
+  // Rare: the column only takes room when it says something.
+  const someNotInspected = routes.some(({ notInspected }) => notInspected > 0);
   return (
     <div className="table-scroll">
       <table>
@@ -21,19 +20,19 @@ export function RouteTable({ routes }: { routes: RouteSummary[] }) {
             <th>{t("Workspace")}</th>
             <th className="numeric">{t("Let through")}</th>
             <th className="numeric">{t("Refused")}</th>
-            <th className="numeric">{t("Not inspected")}</th>
+            {someNotInspected && <th className="numeric">{t("Not inspected")}</th>}
           </tr>
         </thead>
         <tbody>
           {routes.map(({ workspace, route, passed, refused, notInspected }) => (
             <tr key={`${workspace}/${route}`}>
               <th scope="row">
-                <RouteLink workspace={workspace} route={route} />
+                <Link to={{ page: "route-security", workspace, route }}>{route}</Link>
               </th>
               <td>{workspace}</td>
               <td className="numeric">{number(passed)}</td>
               <td className="numeric">{number(refused)}</td>
-              <td className="numeric">{number(notInspected)}</td>
+              {someNotInspected && <td className="numeric">{number(notInspected)}</td>}
             </tr>
           ))}
         </tbody>
@@ -57,7 +56,6 @@ export function RuleTable({ rules, actionOf }: RuleTableProps) {
         <thead>
           <tr>
             <th>{t("Rule")}</th>
-            <th>{t("Route")}</th>
             <th>{t("Last field")}</th>
             <th className="numeric">{t("Requests")}</th>
             <td />
@@ -65,13 +63,10 @@ export function RuleTable({ rules, actionOf }: RuleTableProps) {
         </thead>
         <tbody>
           {rules.map((rule) => (
-            <tr key={`${rule.workspace}/${rule.route}/${rule.plugin_id}/${rule.id ?? rule.name}`}>
+            <tr key={`${rule.plugin_id}/${rule.id ?? rule.name}`}>
               <th scope="row">
                 {rule.message ?? rule.name} {rule.id && <code>{rule.id}</code>}
               </th>
-              <td>
-                <RouteLink {...rule} />
-              </td>
               <td>{rule.field ? <code>{rule.field}</code> : "–"}</td>
               <td className="numeric">{number(rule.requests)}</td>
               <td className="row-actions">{actionOf(rule)}</td>
@@ -104,7 +99,6 @@ export function RequestTable({ requests, onShow }: RequestTableProps) {
           <tr>
             <th>{t("Date")}</th>
             <th>{t("Request")}</th>
-            <th>{t("Route")}</th>
             <th>{t("Client")}</th>
             <th>{t("Result")}</th>
             <td />
@@ -119,9 +113,6 @@ export function RequestTable({ requests, onShow }: RequestTableProps) {
                   {request.method} {request.path}
                 </code>
                 {request.finding !== "attack" && <small> {t(FINDINGS[request.finding])}</small>}
-              </td>
-              <td>
-                <RouteLink {...request} />
               </td>
               <td>{request.consumer ?? request.client}</td>
               <td>

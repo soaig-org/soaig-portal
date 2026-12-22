@@ -1,59 +1,20 @@
-import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
-import type { FindingRequest, Findings, MatchedRule } from "../api/types";
+import type { Findings } from "../api/types";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { AttackChart } from "./AttackChart";
-import { ExceptionDialog, type FalsePositive } from "./ExceptionDialog";
-import { FirstItems } from "./FirstItems";
-import { RequestDialog } from "./RequestDialog";
-import { RequestTable, RouteTable, RuleTable } from "./SecurityTables";
-import {
-  exceptionField,
-  exceptionsOf,
-  hoursOf,
-  inWorkspace,
-  isIgnored,
-  mayIgnore,
-  routesOf,
-  WAF,
-} from "./security";
+import { RouteTable } from "./SecurityTables";
+import { hoursOf, inWorkspace, routesOf, WAF } from "./security";
 import { useSecurity } from "./useSecurity";
 
-/** The attacks of the last 24 hours, and what to do about the false ones. */
+/** The attacks of the last 24 hours, and the routes that they target. */
 export function SecurityPage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
   const { workspaces = [] } = useWorkspaces();
-  const { findings, plugins, manifest, error, reload } = useSecurity();
-  const { mayEdit } = useAccount();
-  const [shown, setShown] = useState<FindingRequest>();
-  const [target, setTarget] = useState<FalsePositive>();
-
-  const actionOf = (pluginId: string, rule: Pick<MatchedRule, "id" | "message">, field = "") => {
-    const plugin = plugins?.find(({ id }) => id === pluginId);
-    const { id, message } = rule;
-    if (!plugin || !mayEdit(plugin.workspace) || !mayIgnore(id, manifest)) return null;
-    if (isIgnored(exceptionsOf(plugin), { id, field }))
-      return <span className="hint">{t("Now ignored")}</span>;
-    const ignore = () => {
-      setShown(undefined);
-      setTarget({ plugin, id, message, field: exceptionField(field, manifest) });
-    };
-    return (
-      <button
-        type="button"
-        className="button small"
-        aria-label={t("Ignore the rule {id}", { id })}
-        onClick={ignore}
-      >
-        {t("Ignore…")}
-      </button>
-    );
-  };
-
+  const { findings, plugins, error } = useSecurity();
   const visible = findings && inWorkspace(findings, workspace);
   const isProtected = plugins?.some((plugin) => !workspace || plugin.workspace === workspace);
   return (
@@ -75,41 +36,11 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
       {visible && visible.counts.length > 0 && (
         <div className="security">
           <Summary findings={visible} />
-          <FirstItems items={routesOf(visible)}>{(routes) => <RouteTable routes={routes} />}</FirstItems>
-          <FirstItems items={visible.rules}>
-            {(rules) => (
-              <RuleTable rules={rules} actionOf={(rule) => actionOf(rule.plugin_id, rule, rule.field)} />
-            )}
-          </FirstItems>
-          <FirstItems items={visible.requests}>
-            {(requests) => <RequestTable requests={requests} onShow={setShown} />}
-          </FirstItems>
-          <p className="hint">
-            {t(
-              "The gateways keep these findings in memory for 24 hours, with the last 20 requests of each route. One that restarts forgets its own.",
-            )}
-          </p>
+          <RouteTable routes={routesOf(visible)} />
         </div>
       )}
       {visible?.counts.length === 0 && plugins && (
         <Nothing isProtected={isProtected ?? false} workspace={workspace} />
-      )}
-      {shown && (
-        <RequestDialog
-          request={shown}
-          actionOf={(rule) => actionOf(shown.plugin_id, rule, rule.fields[0])}
-          onClose={() => setShown(undefined)}
-        />
-      )}
-      {target && (
-        <ExceptionDialog
-          target={target}
-          onClose={() => setTarget(undefined)}
-          onSaved={() => {
-            setTarget(undefined);
-            reload();
-          }}
-        />
       )}
     </>
   );
@@ -120,6 +51,7 @@ function Summary({ findings }: { findings: Findings }) {
   const routes = routesOf(findings);
   const sum = (field: "passed" | "refused" | "notInspected") =>
     routes.reduce((total, route) => total + route[field], 0);
+  const notInspected = sum("notInspected");
   return (
     <section className="band lights">
       <dl className="figures">
@@ -128,17 +60,19 @@ function Summary({ findings }: { findings: Findings }) {
           <dd>{number(sum("passed") + sum("refused"))}</dd>
         </div>
         <div>
-          <dt>{t("Let through")}</dt>
+          <dt data-series="passed">{t("Let through")}</dt>
           <dd>{number(sum("passed"))}</dd>
         </div>
         <div>
-          <dt>{t("Refused")}</dt>
+          <dt data-series="refused">{t("Refused")}</dt>
           <dd>{number(sum("refused"))}</dd>
         </div>
-        <div>
-          <dt>{t("Not inspected")}</dt>
-          <dd>{number(sum("notInspected"))}</dd>
-        </div>
+        {notInspected > 0 && (
+          <div>
+            <dt>{t("Not inspected")}</dt>
+            <dd>{number(notInspected)}</dd>
+          </div>
+        )}
       </dl>
       <AttackChart hours={hoursOf(findings)} />
     </section>

@@ -34,15 +34,8 @@
   color: var(--text-soft);
 }
 
-.chart-legend {
-  display: flex;
-  gap: 1.25rem;
-  margin-bottom: 0.75rem;
-  color: var(--on-ink-soft);
-  font-size: 0.8125rem;
-}
-
-.chart-legend li::before {
+/* The figures are the legend of the chart. */
+.figures dt[data-series]::before {
   display: inline-block;
   width: 0.65rem;
   height: 0.65rem;

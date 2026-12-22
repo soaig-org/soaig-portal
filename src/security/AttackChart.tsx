@@ -27,10 +27,6 @@ export function AttackChart({ hours }: { hours: Hour[] }) {
 
   return (
     <div className="chart">
-      <ul className="chart-legend">
-        <li data-series="passed">{t("Let through")}</li>
-        <li data-series="refused">{t("Refused")}</li>
-      </ul>
       <div
         className="chart-plot chart-columns"
         role="slider"

@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { useI18n } from "../i18n";
 
-const SHOWN = 10;
+const SHOWN = 5;
 
 interface FirstItemsProps<T> {
   items: T[];

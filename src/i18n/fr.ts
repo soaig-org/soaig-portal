@@ -437,6 +437,7 @@ export const fr: Record<string, string> = {
   Result: "Résultat",
   Score: "Score",
   "Rules that match the most": "Règles les plus touchées",
+  "Open the route": "Ouvrir la route",
   "Last field": "Dernier champ",
   "Last suspicious requests": "Dernières requêtes suspectes",
   "Unreadable body": "Corps illisible",
