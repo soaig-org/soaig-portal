@@ -374,4 +374,9 @@ export const fr: Record<string, string> = {
   "Select nothing": "Ne rien choisir",
   Tool: "Outil",
   Operation: "Opération",
+  Interface: "Interface",
+  "Interface of {name}": "Interface de {name}",
+  "Table or fields": "Tableau ou fiche",
+  "With an interface, the chat applications that support MCP Apps show the answer as a table or as fields. The others show text.":
+    "Avec une interface, les applications de chat compatibles avec MCP Apps affichent la réponse en tableau ou en fiche. Les autres affichent du texte.",
 };

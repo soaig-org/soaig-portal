@@ -285,4 +285,7 @@ export const frSchemas: Record<string, string> = {
     "En-têtes de requête : le nom de l’argument, puis celui de l’en-tête.",
   "Name of the argument that is sent as the JSON body.": "Nom de l’argument envoyé comme corps JSON.",
   "JSON Schema of the arguments.": "JSON Schema des arguments.",
+  View: "Interface",
+  'Interface that chat applications with MCP Apps open for the answer: "data" shows JSON as a table or as fields. The others show text.':
+    "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : « data » affiche le JSON en tableau ou en fiche. Les autres affichent du texte.",
 };

@@ -91,6 +91,8 @@ export function pathAfterService(basePath: string, { path = "/" }: ObjectDocumen
 
 /** The tools of a newer document, with the choices already made for the ones that existed. */
 export function keepChoices(tools: McpTool[], current: McpTool[] = []): McpTool[] {
-  const choices = new Map(current.map(({ name, enabled }) => [name, enabled]));
-  return tools.map((tool) => ({ ...tool, enabled: choices.get(tool.name) ?? tool.enabled }));
+  const choices = new Map(
+    current.map(({ name, enabled, view }) => [name, { enabled, ...(view && { view }) }]),
+  );
+  return tools.map((tool) => ({ ...tool, ...choices.get(tool.name) }));
 }

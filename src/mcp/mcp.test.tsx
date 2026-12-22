@@ -102,8 +102,10 @@ it.each([
 
 it("keeps the choices made before a new document", () => {
   const tools = [tool("a", "GET", true), tool("b", "POST", false), tool("c", "GET", true)];
-  const current = [tool("a", "GET", false), tool("b", "POST", true)];
-  expect(keepChoices(tools, current).map(({ enabled }) => enabled)).toEqual([false, true, true]);
+  const current: McpTool[] = [{ ...tool("a", "GET", false), view: "data" }, tool("b", "POST", true)];
+  const kept = keepChoices(tools, current);
+  expect(kept.map(({ enabled }) => enabled)).toEqual([false, true, true]);
+  expect(kept.map(({ view }) => view)).toEqual(["data", undefined, undefined]);
 });
 
 describe("McpPage", () => {
@@ -134,6 +136,9 @@ describe("McpPage", () => {
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "createOrder" }).checked).toBe(false);
 
     await user.click(screen.getByRole("checkbox", { name: "createOrder" }));
+    await user.click(screen.getByRole("checkbox", { name: "Interface of listOrders" }));
+    await user.click(screen.getByRole("checkbox", { name: "Interface of createOrder" }));
+    await user.click(screen.getByRole("checkbox", { name: "Interface of createOrder" }));
     await user.click(screen.getByRole("button", { name: "Expose the selected tools (2)" }));
 
     expect(await screen.findByText("https://gateway.example.com/orders/mcp")).toBeTruthy();
@@ -141,6 +146,7 @@ describe("McpPage", () => {
       expect.objectContaining({ name: "orders-mcp", plugin: "mcp", service: "orders" }),
     );
     expect(savedConfig().tools.map(({ enabled }) => enabled)).toEqual([true, true]);
+    expect(savedConfig().tools.map((saved) => "view" in saved)).toEqual([true, false]);
     expect(screen.getByText("Anyone who reaches the gateway can call these tools.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Ask for a key" }).getAttribute("href")).toContain(
       "plugins/+new?plugin=key-auth&service=orders",
