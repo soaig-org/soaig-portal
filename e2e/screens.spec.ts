@@ -95,3 +95,19 @@ test("fits a phone", async ({ page, workspace }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("does not cut the button that copies a new key", async ({ page, workspace }) => {
+  await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+  await signIn(page);
+  await page.getByLabel("Language").selectOption("fr");
+  await page.goto(`w/${workspace}/keys/+new?consumer=app`);
+  await page.getByLabel("Nom", { exact: true }).fill("app-key");
+  await page.getByRole("button", { name: "Créer" }).click();
+  const label = page.getByRole("dialog").getByText("Copier", { exact: true });
+  const lines = await label.evaluate((element) => {
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    return text.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+});

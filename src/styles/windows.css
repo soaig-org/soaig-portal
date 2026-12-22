@@ -32,9 +32,13 @@ dialog .actions {
   justify-content: space-between;
   margin-top: 1rem;
   padding: 0.75rem 1rem;
-  overflow-wrap: anywhere;
   background: var(--raised);
   border-radius: var(--radius);
+}
+
+/* Only the secret may break anywhere, not the label of the button. */
+.secret code {
+  overflow-wrap: anywhere;
 }
 
 .results {
