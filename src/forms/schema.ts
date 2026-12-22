@@ -32,6 +32,8 @@ export function widgetOf(schema: JsonSchema): Widget {
       if (schema.items?.type === "string") return "list";
       return schema.items?.type === "object" ? "rows" : "json";
     case "object":
+      // It may hold anything beside the properties that it names.
+      if (schema.additionalProperties === true) return "json";
       if (schema.properties) return "group";
       return isPairs(schema.additionalProperties) ? "pairs" : "json";
     default:

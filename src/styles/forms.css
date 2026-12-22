@@ -157,6 +157,25 @@ main .list-input input {
   flex: 1;
 }
 
+.row-details {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.row-details > summary {
+  padding: 0.5rem 0.75rem;
+  font: 500 0.8125rem / 1.5 var(--mono);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.row-details > div {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
 .row > .icon-button {
   margin-top: 1.75rem;
 }

@@ -7,6 +7,8 @@ import { adminApi, expect, test } from "./fixtures";
 const HIDDEN = ["plugin", "sha256"];
 
 function textsOf(schema: JsonSchema): string[] {
+  // Written as JSON, without any field.
+  if (schema.additionalProperties === true) return [];
   return Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
     if (HIDDEN.includes(name)) return [];
     const { description = labelOf(name), items = {} } = property;
