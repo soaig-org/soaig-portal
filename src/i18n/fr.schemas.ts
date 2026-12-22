@@ -373,8 +373,8 @@ export const frSchemas: Record<string, string> = {
   "Name of the rule in the logs.": "Nom de la règle dans les journaux.",
   "Where to search, such as ARGS for every parameter, REQUEST_HEADERS:user-agent or REQUEST_FILENAME for the path. A * stands for any text: ARGS:json.items.*.comment.":
     "Où chercher, comme ARGS pour tous les paramètres, REQUEST_HEADERS:user-agent ou REQUEST_FILENAME pour le chemin. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
-  "Regular expression to find, in the syntax of Go. Start with (?i) to ignore the case.":
-    "Expression régulière à trouver, dans la syntaxe de Go. Commencez par (?i) pour ignorer la casse.",
+  "Regular expression to find, in the syntax of Go. Start with (?i) to ignore the case. Long repetitions such as {0,999} are refused.":
+    "Expression régulière à trouver, dans la syntaxe de Go. Commencez par (?i) pour ignorer la casse. Les longues répétitions comme {0,999} sont refusées.",
   "Points added to the score of the request. With the default threshold, 5 is enough to make it an attack.":
     "Points ajoutés au score de la requête. Avec le seuil par défaut, 5 suffisent pour en faire une attaque.",
   "Largest body to inspect, in bytes. The time of an inspection grows with it.":
