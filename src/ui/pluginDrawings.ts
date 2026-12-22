@@ -16,6 +16,7 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
       line: "M15.5 10l2 2 4-4",
     },
   ],
+  ["agent-guard", { tint: "M9 9h6v6H9z", line: "M19.5 7A9 9 0 1 0 21 12M20 3v4.5h-4.5" }],
   [
     "correlation-id",
     {
@@ -48,6 +49,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     { tint: "M15.5 13.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10z", line: "M12 12l-8 8M6 18l2.5 2.5M9 15l2 2" },
   ],
   [
+    "llm-proxy",
+    {
+      tint: "M4 4h16v11h-8l-5 5v-5H4z",
+      line: "M12 6.5c.4 1.9 1.1 2.6 3 3-1.9.4-2.6 1.1-3 3-.4-1.9-1.1-2.6-3-3 1.9-.4 2.6-1.1 3-3z",
+    },
+  ],
+  [
     "mock",
     {
       tint: "M5 5c4 2 10 2 14 0v7c0 5-3 8-7 8s-7-3-7-8z",
@@ -60,6 +68,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
   ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
   ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
+  [
+    "token-budget",
+    {
+      tint: "M4 6.5C4 4.6 7.6 3 12 3s8 1.6 8 3.5S16.4 10 12 10 4 8.4 4 6.5z",
+      line: "M4 6.5V12c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V6.5M4 12v5.5C4 19.4 7.6 21 12 21s8-1.6 8-3.5V12",
+    },
+  ],
 ]);
 
 /** A plug, for the plugins that the portal does not know. */
