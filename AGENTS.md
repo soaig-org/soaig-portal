@@ -9,6 +9,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/api/` | Client of the Admin API, its types, the session |
 | `src/app/` | Frame of the pages, router, sign in, command palette, theme |
 | `src/fleet/` | Gateways and their traffic |
+| `src/infrastructure/` | Map of what is deployed: its data, its layout, its drawing |
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
 | `src/forms/` | Form generated from a JSON Schema |
 | `src/configuration/` | A whole workspace as one file |

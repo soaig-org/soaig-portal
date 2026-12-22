@@ -1,4 +1,5 @@
 import type {
+  Activity,
   AuditFilter,
   AuditPage,
   Change,
@@ -65,6 +66,8 @@ export interface AdminApi {
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** Which services answer, and which consumers use them. */
+  activity(): Promise<Activity>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** JSON Schema of the objects of a kind. */
   schema(kind: Kind): Promise<JsonSchema>;
@@ -157,6 +160,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    activity: () => request("GET", "/v1/activity"),
     pluginManifests: () => items("/v1/plugins"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),

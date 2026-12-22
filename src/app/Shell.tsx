@@ -86,6 +86,12 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
       <ul>
         {item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}
         {item(
+          { page: "infrastructure" },
+          "infrastructure",
+          "Infrastructure",
+          route.page === "infrastructure",
+        )}
+        {item(
           { page: "clusters" },
           "clusters",
           "Clusters",

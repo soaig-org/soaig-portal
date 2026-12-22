@@ -136,7 +136,7 @@ describe("command palette", () => {
   it("moves with the arrows and opens with a click", async () => {
     const { user } = openPortal();
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
-    await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}");
+    await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}{ArrowDown}");
     const results = within(screen.getByRole("listbox"));
     expect(results.getByRole("option", { selected: true }).textContent).toContain("Clusters");
     await user.click(results.getByRole("option", { name: "Routes" }));

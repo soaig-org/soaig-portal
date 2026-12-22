@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import {
+  type Activity,
   type AuditEntry,
   type Change,
   type Cluster,
@@ -56,6 +57,7 @@ export class FakeAdminApi {
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
     { name: "unknown", workspaces: [], data_planes: 1 },
   ];
+  activity: Activity = { services: [], consumers: [] };
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -128,6 +130,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
     if (pathname === "/v1/data-planes")
       return Response.json({ items: this.gateways, snapshot_version: this.version });
+    if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname.startsWith("/schemas/")) {
       const kind = KINDS.find((candidate) => pathname === `/schemas/${candidate.slice(0, -1)}.json`);

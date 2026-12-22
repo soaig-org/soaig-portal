@@ -26,9 +26,9 @@ services:
       retries: 30
 
   control-plane:
-    # The portal needs clusters and single sign-on, which no release has yet.
+    # The portal needs clusters, single sign-on and the activity, which no release has yet.
     build:
-      context: https://github.com/soaig-org/soaig-core.git#e105a6e3c24bdb8525849f5fa1bb12d068e11751
+      context: https://github.com/soaig-org/soaig-core.git#dd1a03d98c9cd162b0bdc02db868f232c01e13d5
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
     ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
