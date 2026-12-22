@@ -1,0 +1,66 @@
+interface Drawing {
+  /** The part filled with a light tint. */
+  tint: string;
+  /** Other outlines. */
+  line?: string;
+}
+
+const SPARK = "M10 3c.6 3.2 1.8 4.4 5 5-3.2.6-4.4 1.8-5 5-.6-3.2-1.8-4.4-5-5 3.2-.6 4.4-1.8 5-5z";
+
+/** What each official plugin does, on a grid of 24, drawn for the portal. */
+export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
+  [
+    "acl",
+    {
+      tint: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5z",
+      line: "M15.5 10l2 2 4-4",
+    },
+  ],
+  [
+    "correlation-id",
+    {
+      tint: "M5.5 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18.5 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+      line: "M8.5 12h7M12 4v3M12 17v3",
+    },
+  ],
+  [
+    "cors",
+    {
+      tint: "M12 6.8a6 6 0 0 1 0 10.4 6 6 0 0 1 0-10.4z",
+      line: "M9 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM15 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+    },
+  ],
+  [
+    "fluent-bit",
+    { tint: "M12 3c4 4.8 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6.2 6-11z", line: "M9 14a3 3 0 0 0 3 3" },
+  ],
+  ["http-log", { tint: "M5 3h14v18H5z", line: "M9 8h.01M12 8h3M9 12h.01M12 12h3M9 16h.01M12 16h3" }],
+  ["ip-restriction", { tint: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z", line: "M9 11.5h6" }],
+  [
+    "jwt",
+    {
+      tint: "M15 7h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4z",
+      line: "M15 7H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10M9 7v10",
+    },
+  ],
+  [
+    "key-auth",
+    { tint: "M15.5 13.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10z", line: "M12 12l-8 8M6 18l2.5 2.5M9 15l2 2" },
+  ],
+  [
+    "mock",
+    {
+      tint: "M5 5c4 2 10 2 14 0v7c0 5-3 8-7 8s-7-3-7-8z",
+      line: "M9 10.5h.01M15 10.5h.01M9 14.5c2 1.8 4 1.8 6 0",
+    },
+  ],
+  ["opentelemetry", { tint: "M3 4h11v4H3zM7 10h10v4H7zM12 16h9v4h-9z" }],
+  ["prometheus", { tint: "M5 13h3v7H5zM10.5 5h3v15h-3zM16 10h3v10h-3z", line: "M3 20h18" }],
+  ["rate-limiting", { tint: "M4.5 18a9 9 0 1 1 15 0z", line: "M12 14l3.5-4.5" }],
+  ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
+  ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
+  ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
+]);
+
+/** A plug, for the plugins that the portal does not know. */
+export const DEFAULT_DRAWING: Drawing = { tint: "M6 8h12v4a6 6 0 0 1-12 0z", line: "M9 3v5M15 3v5M12 18v3" };

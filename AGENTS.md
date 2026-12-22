@@ -37,7 +37,7 @@ npm run build && npm run e2e    # needs the stack
 ## Rules of this repository
 
 - The portal only uses the public Admin API. What it needs and does not find there is first added to the contract, in soaig-core.
-- A form never knows a plugin: everything comes from its JSON Schema.
+- A form never knows a plugin: everything comes from its JSON Schema. Only the logos of the official plugins are drawn here, in `src/ui/pluginDrawings.ts`: a new one comes with its logo, and the tests in a browser find the missing ones.
 - The control plane serves the portal with a strict Content Security Policy: no inline script or `style` element, nothing loaded from another host.
 - A text is written in English in `t("…")`, with its French translation in the same commit. The tests find the missing ones.
 - Colors come from the variables in `src/styles/base.css`, which hold the light and the dark value. Violet and pink are lights, never the color of a text, except in code.

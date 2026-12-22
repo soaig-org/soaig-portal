@@ -2,10 +2,13 @@ import type { ReactNode } from "react";
 import type { Kind, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
 import type { IconName } from "../ui/Icon";
+import { PluginLogo } from "../ui/PluginLogo";
+import { PluginSwitch } from "./PluginSwitch";
 
 interface Column {
   title: string;
-  cell(object: StoredObject, i18n: I18n): ReactNode;
+  /** What it shows calls reload after a change of the object. */
+  cell(object: StoredObject, i18n: I18n, reload: () => void): ReactNode;
 }
 
 interface KindDescription {
@@ -98,9 +101,17 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     summary: "Authentication, quotas and transformations, on everything or on a part of the traffic.",
     deletion: "Requests will no longer go through this plugin. If it protects an API, that API becomes open.",
     columns: [
-      { title: "Plugin", cell: ({ plugin }) => <code>{plugin as string}</code> },
+      {
+        title: "Plugin",
+        cell: ({ plugin }) => (
+          <span className="plugin">
+            <PluginLogo plugin={plugin as string} />
+            <code>{plugin as string}</code>
+          </span>
+        ),
+      },
       { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
-      { title: "State", cell: ({ enabled }, { t }) => t(enabled ? "On" : "Off") },
+      { title: "State", cell: (plugin, _, reload) => <PluginSwitch plugin={plugin} onChange={reload} /> },
     ],
   },
 };

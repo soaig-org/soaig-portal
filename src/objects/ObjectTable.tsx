@@ -3,7 +3,14 @@ import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "./kinds";
 
-export function ObjectTable({ kind, objects }: { kind: Kind; objects: StoredObject[] }) {
+interface Props {
+  kind: Kind;
+  objects: StoredObject[];
+  /** Reads the objects again, after a change made from the table. */
+  reload(): void;
+}
+
+export function ObjectTable({ kind, objects, reload }: Props) {
   const i18n = useI18n();
   const { t, ago } = i18n;
   const { columns } = KIND_DESCRIPTIONS[kind];
@@ -28,7 +35,7 @@ export function ObjectTable({ kind, objects }: { kind: Kind; objects: StoredObje
                 </Link>
               </th>
               {columns.map(({ title, cell }) => (
-                <td key={title}>{cell(object, i18n) || "–"}</td>
+                <td key={title}>{cell(object, i18n, reload) || "–"}</td>
               ))}
               <td>{ago(object.updated_at)}</td>
             </tr>
