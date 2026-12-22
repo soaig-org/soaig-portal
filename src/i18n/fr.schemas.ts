@@ -43,7 +43,9 @@ export const frSchemas: Record<string, string> = {
   Limits: "Limites",
   "Max age": "Durée maximale",
   "Max body size": "Taille maximale du corps",
+  "Max body bytes": "Taille maximale des corps",
   "Max bytes": "Taille maximale",
+  Hide: "Masquer",
   Methods: "Méthodes",
   Origins: "Origines",
   Path: "Chemin",
@@ -222,4 +224,14 @@ export const frSchemas: Record<string, string> = {
     "Texte de la réponse, envoyé tel quel et terminé par un saut de ligne.",
   "Milliseconds to wait before the answer, to imitate a slow service.":
     "Millisecondes d’attente avant la réponse, pour imiter un service lent.",
+
+  // Fluent Bit
+  "Sends each request and its response, with headers and bodies, to Fluent Bit.":
+    "Envoie chaque requête et sa réponse, avec en-têtes et corps, à Fluent Bit.",
+  "Address of the HTTP input of Fluent Bit, such as http://fluent-bit:9880/soaig. The path becomes the tag.":
+    "Adresse de l’entrée HTTP de Fluent Bit, comme http://fluent-bit:9880/soaig. Le chemin devient le tag.",
+  "Longest part of each body to send, in bytes. The rest is cut. 0 sends no body.":
+    "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
+  "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
+    "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey et token.",
 };
