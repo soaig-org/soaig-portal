@@ -379,4 +379,30 @@ export const fr: Record<string, string> = {
   "Table or fields": "Tableau ou fiche",
   "With an interface, the chat applications that support MCP Apps show the answer as a table or as fields. The others show text.":
     "Avec une interface, les applications de chat compatibles avec MCP Apps affichent la réponse en tableau ou en fiche. Les autres affichent du texte.",
+
+  // Infrastructure
+  Infrastructure: "Infrastructure",
+  "Control plane": "Control plane",
+  "Clusters and gateways": "Clusters et gateways",
+  "Workspaces and services": "Workspaces et services",
+  "Active consumers": "Consumers actifs",
+  "Without cluster": "Sans cluster",
+  "No gateway connected": "Aucune gateway connectée",
+  "No service": "Aucun service",
+  "None for 5 minutes": "Aucun depuis 5 minutes",
+  "No answer": "Pas de réponse",
+  "No traffic": "Sans trafic",
+  "Targets down: {down}/{total}": "Cibles en panne : {down}/{total}",
+  "This map is summed up: choose a workspace to see all of it. The gateways without cluster serve every workspace.":
+    "Ce schéma est résumé : choisissez un workspace pour tout voir. Les gateways sans cluster servent tous les workspaces.",
+  "Gateways: {count}": "Gateways : {count}",
+  "Services: {count}": "Services : {count}",
+  "Consumers: {count}": "Consumers : {count}",
+  "Problems: {count}/{total}": "Problèmes : {count}/{total}",
+  "{count} more": "{count} de plus",
+  "{name} used {services}, {ago}": "{name} a utilisé {services}, {ago}",
+  "The gateways report the answers of the last two minutes and the health checks. A service shows the last 5xx status that they saw.":
+    "Les gateways remontent les réponses des deux dernières minutes et les tests de santé. Un service montre le dernier statut 5xx qu’elles ont vu.",
+  "A consumer appears for 5 minutes after an authenticated request: HTTP has no lasting connection.":
+    "Un consumer apparaît pendant 5 minutes après une requête authentifiée : HTTP n’a pas de connexion durable.",
 };

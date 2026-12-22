@@ -45,6 +45,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     for (const path of [
       "gateways/gateway-1",
+      "infrastructure",
       "workspaces",
       "users",
       "users/+new",
@@ -95,6 +96,7 @@ test("fits a phone", async ({ page, workspace }) => {
   for (const path of [
     "",
     `w/${workspace}/services/orders/+mcp`,
+    "infrastructure",
     `w/${workspace}/upstreams/pool`,
     `w/${workspace}/+configuration`,
   ]) {

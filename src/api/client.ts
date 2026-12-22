@@ -1,4 +1,5 @@
 import type {
+  Activity,
   AuditFilter,
   AuditPage,
   Change,
@@ -66,6 +67,8 @@ export interface AdminApi {
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** Which services answer, and which consumers use them. */
+  activity(): Promise<Activity>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
@@ -160,6 +163,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    activity: () => request("GET", "/v1/activity"),
     pluginManifests: () => items("/v1/plugins"),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
