@@ -284,16 +284,6 @@ main .list-input input {
   padding-top: 2.4rem;
 }
 
-main .declaration textarea {
-  display: block;
-  height: 55vh;
-  padding: 0.5rem 1.1rem 1rem;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-radius: 1rem;
-}
-
 .declaration .button {
   position: absolute;
   top: 0.4rem;

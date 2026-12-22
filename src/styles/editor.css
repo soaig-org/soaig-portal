@@ -1,0 +1,124 @@
+/* The YAML editor: a text field whose letters are transparent, above the same text in color.
+   Both have the same size, and the element around them scrolls. */
+.yaml-editor {
+  --gutter: 3.5rem;
+  display: grid;
+  height: 55vh;
+  min-height: 8rem;
+  overflow: auto;
+  scroll-padding: 2rem 2rem 2rem calc(var(--gutter) + 1rem);
+  resize: vertical;
+}
+
+/* Around the whole terminal: the numbers of the lines would cover it. */
+.declaration:has(textarea:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main .yaml-editor > :is(pre, textarea) {
+  grid-area: 1 / 1;
+  margin: 0;
+  font: 0.8125rem / 1.6 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.yaml-editor pre {
+  width: max-content;
+  min-width: 100%;
+  padding: 0.5rem 0 1rem;
+  counter-reset: line;
+}
+
+main .yaml-editor textarea {
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0 1rem var(--gutter);
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--on-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+}
+
+.yaml-editor ::selection {
+  color: transparent;
+  background: rgb(156 134 255 / 35%);
+}
+
+.yaml-editor .line {
+  height: 1lh;
+  padding-right: 2rem;
+}
+
+/* The numbers stay in view when a long line scrolls. */
+.yaml-editor .line::before {
+  content: counter(line);
+  counter-increment: line;
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  width: var(--gutter);
+  padding-right: 1rem;
+  color: var(--on-ink-soft);
+  text-align: right;
+  background: var(--ink);
+}
+
+.yaml-editor .wrong {
+  background: rgb(255 122 156 / 18%);
+}
+
+.yaml-editor .wrong::before {
+  color: var(--ink);
+  font-weight: 600;
+  background: #ff9aa8;
+}
+
+.yaml-editor .key {
+  color: #ff9ab5;
+}
+
+.yaml-editor .comment {
+  color: var(--on-ink-soft);
+}
+
+.editor-status {
+  min-height: 2.4rem;
+  padding: 0.5rem 1.1rem;
+  color: var(--on-ink-soft);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--ink-line);
+}
+
+.editor-status ul {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 10rem;
+  margin-top: 0.35rem;
+  overflow: auto;
+  color: #e3e6f6;
+}
+
+.editor-status li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  align-items: baseline;
+}
+
+.editor-status .link {
+  padding: 0;
+  color: #ff9aa8;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
