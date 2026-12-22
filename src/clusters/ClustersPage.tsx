@@ -3,6 +3,8 @@ import { useApi } from "../api/session";
 import type { Cluster } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
+import { useFleet } from "../fleet/FleetProvider";
+import { UpgradeBadge } from "../fleet/UpgradeNotice";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
@@ -42,6 +44,7 @@ export function ClustersPage() {
 
 function ClusterTable({ clusters }: { clusters: Cluster[] }) {
   const { t, number } = useI18n();
+  const gateways = useFleet().gateways?.items ?? [];
   return (
     <div className="table-scroll">
       <table>
@@ -65,7 +68,10 @@ function ClusterTable({ clusters }: { clusters: Cluster[] }) {
                   <Badge tone="warning">{t("No workspace: it serves nothing")}</Badge>
                 )}
               </td>
-              <td className="numeric">{number(data_planes)}</td>
+              <td className="numeric">
+                <UpgradeBadge gateways={gateways.filter(({ cluster }) => cluster === name)} />{" "}
+                {number(data_planes)}
+              </td>
             </tr>
           ))}
         </tbody>

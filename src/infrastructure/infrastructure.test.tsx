@@ -168,7 +168,7 @@ describe("InfrastructurePage", () => {
     expect((await rowOf("broken")).getByText("HTTP 502")).toBeTruthy();
     expect((await rowOf("weak")).getByText("Targets down: 1/3")).toBeTruthy();
     expect((await rowOf("quiet")).getByText("No traffic")).toBeTruthy();
-    expect((await rowOf("a1")).getByText("Up to date")).toBeTruthy();
+    expect((await rowOf("a1")).getByText("Synchronized")).toBeTruthy();
     expect(screen.getByRole("link", { name: "mobile-app" }).title).toMatch("mobile-app used fine, broken");
     expect(screen.getByText("Without cluster")).toBeTruthy();
     expect(screen.getByText("No gateway connected")).toBeTruthy();

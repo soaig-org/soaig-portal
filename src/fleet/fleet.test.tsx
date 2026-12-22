@@ -16,12 +16,31 @@ describe("FleetPage", () => {
     openPortal("", api);
     const row = async (name: string) =>
       (await screen.findByRole("link", { name })).closest("tr") as HTMLElement;
-    expect(within(await row("up")).getByText("Up to date")).toBeTruthy();
-    expect(within(await row("late")).getByText("Updating")).toBeTruthy();
+    expect(within(await row("up")).getByText("Synchronized")).toBeTruthy();
+    expect(within(await row("late")).getByText("Synchronizing")).toBeTruthy();
     expect(within(await row("late")).getByText("version 6 / 7")).toBeTruthy();
     expect(within(await row("stuck")).getByText("Configuration refused")).toBeTruthy();
     expect(within(await row("gone")).getByText("Offline")).toBeTruthy();
-    expect(screen.getByText("Gateways up to date: 1/3")).toBeTruthy();
+    expect(screen.getByText("Gateways synchronized: 1/3")).toBeTruthy();
+  });
+
+  it("warns about the gateways that run an older Soaig, in the cluster on screen", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [
+      gateway({ name: "pay.1", cluster: "payments", agent_version: "0.3.0", upgrade_needed: true }),
+      gateway({ name: "alone" }),
+      gateway({ name: "silent", agent_version: "" }),
+    ];
+    const { user } = openPortal("", api);
+    const old = (await screen.findByRole("link", { name: "pay.1" })).closest("tr") as HTMLElement;
+    expect(within(old).getByText("0.3.0")).toBeTruthy();
+    // Its configuration is the last one all the same.
+    expect(within(old).getByText("Synchronized")).toBeTruthy();
+    expect(screen.getAllByText("To upgrade")).toHaveLength(1);
+    expect(screen.getByText("Gateways to upgrade: 1")).toBeTruthy();
+    expect(screen.getByText(/The control plane runs Soaig 0.4.0/)).toBeTruthy();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Cluster" }), "payments");
+    expect(screen.getByText("Gateways to upgrade: 1")).toBeTruthy();
   });
 
   it("computes the traffic while it stays open", async () => {
@@ -93,6 +112,14 @@ describe("GatewayPage", () => {
     openPortal("gateways/gateway-1", api);
     expect(await screen.findByText("unknown plugin")).toBeTruthy();
     expect(screen.getByText("No upstream has a health check.")).toBeTruthy();
+  });
+
+  it("says that the gateway is to upgrade", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [gateway({ agent_version: "0.3.0", upgrade_needed: true })];
+    openPortal("gateways/gateway-1", api);
+    expect(await screen.findByText("This gateway runs an older version of Soaig")).toBeTruthy();
+    expect(screen.getByText("0.3.0")).toBeTruthy();
   });
 
   it("says that a gateway is unknown", async () => {

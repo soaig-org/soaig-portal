@@ -157,7 +157,7 @@ function ConfigurationState() {
       <span>
         {error
           ? t(error.message)
-          : t("Gateways up to date: {updated}/{online}", {
+          : t("Gateways synchronized: {updated}/{online}", {
               updated: updated.length,
               online: online.length,
             })}
