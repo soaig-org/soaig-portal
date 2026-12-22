@@ -15,7 +15,7 @@ const declaration = {
 };
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace, viewer }) => {
+  test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace, viewer, cluster }) => {
     test.slow();
     await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
     await page.emulateMedia({ colorScheme });
@@ -40,6 +40,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       "workspaces",
       "users",
       "users/+new",
+      "groups/+new",
+      "clusters",
+      "clusters/+new",
+      `clusters/${cluster}`,
       `users/${viewer.name}`,
       "account",
       `audit?workspace=${workspace}`,

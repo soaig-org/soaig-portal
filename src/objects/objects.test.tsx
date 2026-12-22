@@ -107,6 +107,18 @@ describe("NewPage", () => {
 });
 
 describe("EditPage", () => {
+  it("does not undo what someone else changed meanwhile", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    await screen.findByLabelText("Host");
+    api.objects.services = api.objects.services.map((service) => ({
+      ...service,
+      updated_at: "2026-12-21T12:00:01Z",
+    }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/Someone changed this object/)).toBeTruthy();
+    expect(api.requests).not.toContain("PUT /v1/workspaces/default/services/orders");
+  });
+
   it("replaces the document", async () => {
     const { api, user } = openPortal("w/default/services/orders");
     const host = await screen.findByLabelText("Host");

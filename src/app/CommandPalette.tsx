@@ -105,6 +105,7 @@ function useCommands(): Command[] {
 
   return [
     { label: t("Fleet"), icon: "fleet", to: { page: "fleet" } },
+    { label: t("Clusters"), icon: "clusters", to: { page: "clusters" } },
     ...KINDS.map((kind): Command => {
       const { title, icon } = KIND_DESCRIPTIONS[kind];
       return { label: t(title), icon, to: { page: "list", workspace, kind } };

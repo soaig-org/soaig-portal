@@ -186,6 +186,10 @@ export const fr: Record<string, string> = {
     "Un objet retiré d’une section est supprimé. Une section retirée en entier reste telle quelle.",
   "Review the changes": "Voir les changements",
   "Apply these changes": "Appliquer ces changements",
+  "The workspace changed since your review. Here are the changes now.":
+    "Le workspace a changé depuis votre relecture. Voici les changements à présent.",
+  "Someone changed this object since you opened it. Reload the page, then edit it again.":
+    "Quelqu’un a modifié cet objet depuis que vous l’avez ouvert. Rechargez la page, puis modifiez-le de nouveau.",
   "Undo my edits": "Annuler mes modifications",
   "This file changes nothing.": "Ce fichier ne change rien.",
   "The configuration is applied. The gateways run it within seconds.":
@@ -276,4 +280,55 @@ export const fr: Record<string, string> = {
   After: "Après",
   Close: "Fermer",
   History: "Historique",
+
+  // Identity provider
+  "Sign in with {provider}": "Se connecter avec {provider}",
+  or: "ou",
+  "The identity provider refused, or did not answer. Try again.":
+    "Le fournisseur d’identité a refusé, ou n’a pas répondu. Réessayez.",
+  "None of your groups has a role in Soaig. Ask an administrator.":
+    "Aucun de vos groupes n’a de rôle dans Soaig. Demandez à un administrateur.",
+  "Another account already has your name. Ask an administrator.":
+    "Un autre compte porte déjà votre nom. Demandez à un administrateur.",
+  "The sign in took too long, or began in another tab. Try again.":
+    "La connexion a pris trop de temps, ou a commencé dans un autre onglet. Réessayez.",
+  "The code is wrong, was used, or has expired.": "Le code est faux, déjà utilisé ou expiré.",
+  "The identity provider of your company manages this account and its rights.":
+    "Le fournisseur d’identité de votre entreprise gère ce compte et ses droits.",
+  "The identity provider manages this account. Its rights are those of its groups, read again at each sign in.":
+    "Le fournisseur d’identité gère ce compte. Ses droits sont ceux de ses groupes, relus à chaque connexion.",
+  external: "externe",
+  "Groups of {provider}": "Groupes de {provider}",
+  "New group": "Nouveau groupe",
+  "Whoever signs in with {provider} gets the rights of their groups. They add up.":
+    "Qui se connecte avec {provider} reçoit les droits de ses groupes. Ils s’additionnent.",
+  "Rights are read at the sign in: a change closes the sessions of everyone who uses the provider.":
+    "Les droits sont lus à la connexion : un changement ferme les sessions de tous ceux qui utilisent le fournisseur.",
+  "This group has no rights.": "Ce groupe n’a aucun droit.",
+  "This group already has rights.": "Ce groupe a déjà des droits.",
+  "Its members lose the rights that it gives.": "Ses membres perdent les droits qu’il donne.",
+  "Exactly as the provider sends it, slashes included.":
+    "Exactement comme le fournisseur l’envoie, barres obliques comprises.",
+
+  // Clusters
+  Clusters: "Clusters",
+  Cluster: "Cluster",
+  "Every cluster": "Tous les clusters",
+  "New cluster": "Nouveau cluster",
+  "Gateways grouped by project. Each cluster only receives the configuration of its workspaces.":
+    "Des gateways regroupées par projet. Chaque cluster ne reçoit que la configuration de ses workspaces.",
+  "No cluster yet": "Aucun cluster pour l’instant",
+  "A gateway that starts with SOAIG_CLUSTER makes its cluster appear here.":
+    "Une gateway qui démarre avec SOAIG_CLUSTER fait apparaître son cluster ici.",
+  "No workspace: it serves nothing": "Aucun workspace : il ne sert rien",
+  "Its gateways": "Ses gateways",
+  "Only a cluster whose gateways have stopped for an hour can be deleted.":
+    "Seul un cluster dont les gateways sont arrêtées depuis une heure peut être supprimé.",
+  "This cluster already exists.": "Ce cluster existe déjà.",
+  "The value of SOAIG_CLUSTER on its gateways.": "La valeur de SOAIG_CLUSTER sur ses gateways.",
+  "Kubernetes service accounts": "Comptes de service Kubernetes",
+  "Written namespace:name. Their pods join the cluster without a certificate, in the Kubernetes of the control plane.":
+    "Écrits namespace:nom. Leurs pods rejoignent le cluster sans certificat, dans le Kubernetes du control plane.",
+  "The gateways of the cluster receive these ones, and nothing else.":
+    "Les gateways du cluster reçoivent ceux-là, et rien d’autre.",
 };

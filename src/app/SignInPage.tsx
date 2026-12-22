@@ -6,11 +6,13 @@ import { ErrorNotice, Notice } from "../ui/Feedback";
 import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
+import { useSingleSignOn } from "./useSingleSignOn";
 
 export function SignInPage() {
   const { t } = useI18n();
   const [withToken, setWithToken] = useState(false);
   const Form = withToken ? TokenForm : PasswordForm;
+  const { provider, error, begin } = useSingleSignOn();
 
   return (
     <main className="sign-in lights">
@@ -24,6 +26,15 @@ export function SignInPage() {
         <p>{t("Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.")}</p>
       </div>
       <div className="door">
+        {error && <ErrorNotice error={error} />}
+        {provider && (
+          <>
+            <button type="button" className="button primary" onClick={begin}>
+              {t("Sign in with {provider}", { provider })}
+            </button>
+            <p className="or">{t("or")}</p>
+          </>
+        )}
         <Form />
         <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
           {withToken ? t("Sign in with a name and a password") : t("Sign in with the administrator token")}

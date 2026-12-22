@@ -28,7 +28,10 @@ export function GatewayPage({ name }: { name: string }) {
 
   return (
     <>
-      <PageHeader title={name} parent={{ label: t("Fleet"), to: { page: "fleet" } }}>
+      <PageHeader
+        title={name}
+        parent={{ label: t("Fleet"), to: { page: "fleet", cluster: gateway?.cluster } }}
+      >
         {gateway && <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />}
       </PageHeader>
       {error && <ErrorNotice error={error} />}

@@ -52,6 +52,32 @@ describe("FleetPage", () => {
   });
 });
 
+describe("clusters in the fleet", () => {
+  const inClusters = () => {
+    const api = new FakeAdminApi();
+    api.gateways = [gateway({ name: "pay.1", cluster: "payments" }), gateway({ name: "alone" })];
+    return api;
+  };
+
+  it("shows the gateways of one cluster, or all of them", async () => {
+    const { user } = openPortal("", inClusters());
+    const select = await screen.findByRole("combobox", { name: "Cluster" });
+    await user.selectOptions(select, "payments");
+    expect(location.search).toBe("?cluster=payments");
+    expect(screen.queryByRole("link", { name: "alone" })).toBeNull();
+    expect(screen.getByRole("link", { name: "pay.1" })).toBeTruthy();
+    expect(document.activeElement).toBe(select);
+    await user.selectOptions(select, "Every cluster");
+    expect(screen.getByRole("link", { name: "alone" })).toBeTruthy();
+  });
+
+  it("has nothing to choose without a cluster", async () => {
+    openPortal();
+    await screen.findByRole("link", { name: "gateway-1" });
+    expect(screen.queryByRole("combobox", { name: "Cluster" })).toBeNull();
+  });
+});
+
 describe("GatewayPage", () => {
   it("details a gateway", async () => {
     openPortal("gateways/gateway-1");

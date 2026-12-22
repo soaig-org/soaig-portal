@@ -2,7 +2,10 @@ import type {
   AuditFilter,
   AuditPage,
   Change,
+  Cluster,
+  ClusterDocument,
   GatewayList,
+  Group,
   JsonSchema,
   Kind,
   Me,
@@ -10,6 +13,7 @@ import type {
   PluginManifest,
   Problem,
   Rights,
+  SignInMethods,
   Snapshot,
   StoredObject,
   Token,
@@ -32,8 +36,11 @@ export class ApiError extends Error {
 }
 
 export interface AdminApi {
+  signInMethods(): Promise<SignInMethods>;
   /** Exchanges a name and a password for the token of a session. */
   openSession(name: string, password: string): Promise<{ token: string }>;
+  /** The same, with what the identity provider gave. */
+  redeemCode(code: string, verifier: string): Promise<{ token: string }>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
@@ -47,6 +54,13 @@ export interface AdminApi {
   /** Without a password, the user keeps the current one. */
   updateUser(name: string, rights: Rights, password?: string): Promise<User>;
   deleteUser(name: string): Promise<void>;
+  groups(): Promise<Group[]>;
+  saveGroup(name: string, rights: Rights): Promise<Group>;
+  deleteGroup(name: string): Promise<void>;
+  clusters(): Promise<Cluster[]>;
+  cluster(name: string): Promise<Cluster>;
+  saveCluster(name: string, document: ClusterDocument): Promise<Cluster>;
+  deleteCluster(name: string): Promise<void>;
   /** One page of the audit log, the latest changes first. */
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
@@ -110,23 +124,32 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     return found;
   }
 
-  const userPath = (name: string) => `/v1/users/${encodeURIComponent(name)}`;
+  const at = (collection: string, name: string) => `/v1/${collection}/${encodeURIComponent(name)}`;
 
   return {
+    signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
+    redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
     tokens: () => items("/v1/me/tokens"),
     createToken: (name, expiresAt) => send("POST", "/v1/me/tokens", { name, expires_at: expiresAt }),
-    deleteToken: (name) => request("DELETE", `/v1/me/tokens/${encodeURIComponent(name)}`),
+    deleteToken: (name) => request("DELETE", at("me/tokens", name)),
     users: () => everyItem("/v1/users"),
-    user: (name) => request("GET", userPath(name)),
+    user: (name) => request("GET", at("users", name)),
     createUser: (name, password, { administrator, roles }) =>
       send("POST", "/v1/users", { name, password, administrator, roles }),
     updateUser: (name, { administrator, roles }, password) =>
-      send("PUT", userPath(name), { administrator, roles, password }),
-    deleteUser: (name) => request("DELETE", userPath(name)),
+      send("PUT", at("users", name), { administrator, roles, password }),
+    deleteUser: (name) => request("DELETE", at("users", name)),
+    groups: () => items("/v1/groups"),
+    saveGroup: (name, { administrator, roles }) => send("PUT", at("groups", name), { administrator, roles }),
+    deleteGroup: (name) => request("DELETE", at("groups", name)),
+    clusters: () => items("/v1/clusters"),
+    cluster: (name) => request("GET", at("clusters", name)),
+    saveCluster: (name, document) => send("PUT", at("clusters", name), document),
+    deleteCluster: (name) => request("DELETE", at("clusters", name)),
     audit: (filter, before) =>
       request(
         "GET",
@@ -138,7 +161,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
-    deleteWorkspace: (name) => request("DELETE", `/v1/workspaces/${encodeURIComponent(name)}`),
+    deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),
     create: (workspace, kind, document) => send("POST", objectPath(workspace, kind), document),

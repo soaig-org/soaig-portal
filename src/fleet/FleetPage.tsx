@@ -1,5 +1,5 @@
 import type { Gateway } from "../api/types";
-import { Link } from "../app/router";
+import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
@@ -7,29 +7,52 @@ import logo from "../ui/soaig-logo-dark.svg";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { TrafficChart } from "./TrafficChart";
-import type { Rate } from "./traffic";
+import { type Rate, rateOf } from "./traffic";
 
-export function FleetPage() {
+export function FleetPage({ cluster }: { cluster?: string }) {
   const { t } = useI18n();
   const { gateways, traffic, error } = useFleet();
+  const points = traffic.points.map((point) => ({ at: point.at, ...rateOf(point, cluster) }));
   const rates = traffic.points.at(-1)?.gateways ?? {};
+  const items = gateways?.items.filter((gateway) => !cluster || gateway.cluster === cluster);
 
   return (
     <>
-      <PageHeader title={t("Fleet")} />
+      <PageHeader title={t("Fleet")}>
+        <ClusterSelect gateways={gateways?.items ?? []} cluster={cluster} />
+      </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!gateways && !error && <Loading />}
-      {gateways && gateways.items.length === 0 && <NoGateway />}
-      {gateways && gateways.items.length > 0 && (
+      {items?.length === 0 && <NoGateway />}
+      {gateways && items && items.length > 0 && (
         <>
           <section className="band lights">
-            <Figures gateways={gateways.items} rate={traffic.points.at(-1)?.fleet} />
-            <TrafficChart points={traffic.points.map(({ at, fleet }) => ({ at, ...fleet }))} />
+            <Figures gateways={items} rate={points.at(-1)} />
+            <TrafficChart points={points} />
           </section>
-          <GatewayTable gateways={gateways.items} rates={rates} version={gateways.snapshot_version} />
+          <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
         </>
       )}
     </>
+  );
+}
+
+/** Appears with the first cluster: most fleets have none. */
+function ClusterSelect({ gateways, cluster }: { gateways: Gateway[]; cluster?: string }) {
+  const { t } = useI18n();
+  const names = new Set([cluster, ...gateways.map((gateway) => gateway.cluster)].filter(Boolean));
+  if (names.size === 0) return null;
+  return (
+    <select
+      aria-label={t("Cluster")}
+      value={cluster ?? ""}
+      onChange={(e) => navigate({ page: "fleet", cluster: e.target.value })}
+    >
+      <option value="">{t("Every cluster")}</option>
+      {[...names].map((name) => (
+        <option key={name}>{name}</option>
+      ))}
+    </select>
   );
 }
 

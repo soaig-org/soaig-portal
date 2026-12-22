@@ -56,6 +56,12 @@
   margin-top: 0.25rem;
 }
 
+.door .or {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .door .link {
   color: var(--text-soft);
   font: inherit;

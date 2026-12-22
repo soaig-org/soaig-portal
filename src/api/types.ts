@@ -19,15 +19,42 @@ export const EVERY_WORKSPACE = "*";
 /** Who the portal speaks for. */
 export interface Me extends Rights {
   name: string;
+  /** Signed in with the identity provider, which decides of the rights. */
+  external?: boolean;
   /** End of the session. Absent for SOAIG_ADMIN_TOKEN, which is not a user. */
   expires_at?: string;
 }
 
 export interface User extends Rights {
   name: string;
+  /** Managed by the identity provider: no password, no tokens, and the rights of the groups. */
+  external?: boolean;
   created_at: string;
   updated_at: string;
   last_seen_at?: string;
+}
+
+/** A group of the identity provider, with the rights that it gives. */
+export interface Group extends Rights {
+  name: string;
+}
+
+export interface SignInMethods {
+  /** The identity provider, if any. */
+  oidc: { name: string } | null;
+}
+
+/** What a cluster of gateways receives. */
+export interface ClusterDocument {
+  workspaces: string[];
+  /** Kubernetes accounts of its pods, as `namespace:name`. Only administrators see them. */
+  service_accounts?: string[];
+}
+
+export interface Cluster extends ClusterDocument {
+  name: string;
+  /** Number of gateways that reported in the last hour. */
+  data_planes: number;
 }
 
 /** A personal token, for scripts. */
@@ -46,7 +73,9 @@ export const AUDITED_KINDS = [
   "key",
   "plugin",
   "workspace",
+  "cluster",
   "user",
+  "group",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -55,7 +84,7 @@ export interface AuditEntry {
   at: string;
   author: string;
   action: Change["action"];
-  /** Absent when a user changed. */
+  /** Absent for what belongs to none, such as a user. */
   workspace?: string;
   kind: AuditedKind;
   name: string;
@@ -144,6 +173,8 @@ export type GatewayState = "healthy" | "outdated" | "offline";
 
 export interface Gateway {
   name: string;
+  /** Absent when the gateway receives every workspace. */
+  cluster?: string;
   state: GatewayState;
   agent_version?: string;
   snapshot_version: number;

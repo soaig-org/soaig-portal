@@ -3,13 +3,18 @@ import { type AuditFilter, KINDS, type Kind } from "../api/types";
 
 /** Every screen of the portal. */
 export type Route =
-  | { page: "fleet" }
+  /** cluster only shows the gateways of this one. */
+  | { page: "fleet"; cluster?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
   | { page: "user"; name: string }
+  /** Without a name, a new one. */
+  | { page: "group"; name?: string }
+  | { page: "clusters" }
+  | { page: "cluster"; name?: string }
   | { page: "audit"; filter?: AuditFilter }
   | { page: "configuration"; workspace: string }
   | { page: "list"; workspace: string; kind: Kind }
@@ -23,6 +28,8 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const NEW = "+new";
 const CONFIGURATION = "+configuration";
 
+const PAGES = ["workspaces", "users", "clusters", "account"] as const;
+
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
   const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname;
@@ -30,14 +37,20 @@ export function parseRoute(url: string): Route {
   const notFound: Route = { page: "not-found" };
   if (rest.length > 0) return notFound;
 
-  if (section === undefined) return { page: "fleet" };
+  const cluster = searchParams.get("cluster");
+  if (section === undefined) return cluster ? { page: "fleet", cluster } : { page: "fleet" };
   if (!first) {
-    if (section === "workspaces" || section === "users" || section === "account") return { page: section };
+    const page = PAGES.find((candidate) => candidate === section);
+    if (page) return { page };
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
   if (section === "users" && first && !second)
     return first === NEW ? { page: "new-user" } : { page: "user", name: first };
   if (section === "gateways" && first && !second) return { page: "gateway", name: first };
+  if ((section === "groups" || section === "clusters") && first && !second) {
+    const page = section === "groups" ? "group" : "cluster";
+    return first === NEW ? { page } : { page, name: first };
+  }
   if (section !== "w" || !first) return notFound;
 
   const workspace = first;
@@ -56,12 +69,16 @@ export function urlOf(route: Route): string {
       return join("gateways", route.name);
     case "workspaces":
     case "users":
+    case "clusters":
     case "account":
       return join(route.page);
     case "new-user":
       return `${join("users")}/${NEW}`;
     case "user":
       return join("users", route.name);
+    case "group":
+    case "cluster":
+      return route.name ? join(`${route.page}s`, route.name) : `${join(`${route.page}s`)}/${NEW}`;
     case "audit":
       return join("audit") + queryOf(route.filter);
     case "configuration":
@@ -72,6 +89,8 @@ export function urlOf(route: Route): string {
       return `${join("w", route.workspace, route.kind)}/${NEW}${queryOf(route.preset)}`;
     case "edit":
       return join("w", route.workspace, route.kind, route.name);
+    case "fleet":
+      return `${BASE}/${queryOf(route.cluster ? { cluster: route.cluster } : {})}`;
     default:
       return `${BASE}/`;
   }

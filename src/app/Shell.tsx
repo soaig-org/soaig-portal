@@ -65,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
 const isMac = () => navigator.userAgent.includes("Mac");
 
-const USER_PAGES: Route["page"][] = ["users", "user", "new-user"];
+const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "group"];
 
 function Navigation({ onNavigate }: { onNavigate(): void }) {
   const { t } = useI18n();
@@ -83,7 +83,15 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
 
   return (
     <nav aria-label={t("Main")}>
-      <ul>{item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}</ul>
+      <ul>
+        {item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}
+        {item(
+          { page: "clusters" },
+          "clusters",
+          "Clusters",
+          route.page === "clusters" || route.page === "cluster",
+        )}
+      </ul>
       <WorkspaceSelect />
       <ul>
         {KINDS.map((kind) => {

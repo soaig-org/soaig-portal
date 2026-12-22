@@ -17,8 +17,14 @@ export function AccountPage() {
           <p className="summary">
             <RightsSummary rights={account} />
           </p>
-          <Tokens />
-          <PasswordForm />
+          {account.external ? (
+            <p>{t("The identity provider of your company manages this account and its rights.")}</p>
+          ) : (
+            <>
+              <Tokens />
+              <PasswordForm />
+            </>
+          )}
         </>
       ) : (
         <Notice tone="neutral" title={t("You use the administrator token, which belongs to nobody.")}>
