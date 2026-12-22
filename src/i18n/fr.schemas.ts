@@ -152,7 +152,7 @@ export const frSchemas: Record<string, string> = {
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
 
   // Plugins
-  ai: "IA",
+  AI: "IA",
   authentication: "authentification",
   authorization: "autorisation",
   observability: "observabilité",
