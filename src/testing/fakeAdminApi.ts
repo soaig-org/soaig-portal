@@ -11,6 +11,7 @@ import {
   type Me,
   type StoredObject,
   type Token,
+  type ToolProposal,
   type User,
 } from "../api/types";
 import { gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
@@ -57,6 +58,8 @@ export class FakeAdminApi {
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
     { name: "unknown", workspaces: [], data_planes: 1 },
   ];
+  /** What an OpenAPI document becomes, whatever its content. */
+  proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [] };
   /** Every request, as "METHOD path". */
   requests: string[] = [];
@@ -132,6 +135,7 @@ export class FakeAdminApi {
       return Response.json({ items: this.gateways, snapshot_version: this.version });
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
+    if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {
       const kind = KINDS.find((candidate) => pathname === `/schemas/${candidate.slice(0, -1)}.json`);
       return Response.json(kind && SCHEMAS[kind]);

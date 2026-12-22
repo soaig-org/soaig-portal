@@ -56,6 +56,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   [
+    "mcp",
+    {
+      tint: "M6 8h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",
+      line: "M12 8V4M9 12.5h.01M15 12.5h.01M9.5 15.8h5M1.8 12v3M22.2 12v3",
+    },
+  ],
+  [
     "mock",
     {
       tint: "M5 5c4 2 10 2 14 0v7c0 5-3 8-7 8s-7-3-7-8z",

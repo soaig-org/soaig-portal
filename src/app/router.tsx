@@ -23,21 +23,26 @@ export type Route =
   /** preset fills in some fields of the new object, such as its service. */
   | { page: "new"; workspace: string; kind: Kind; preset?: Record<string, string> }
   | { page: "edit"; workspace: string; kind: Kind; name: string }
+  /** A service offered to AI agents. */
+  | { page: "mcp"; workspace: string; service: string }
   | { page: "not-found" };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 // Names never start with a "+": these segments cannot be mistaken for one.
 const NEW = "+new";
 const CONFIGURATION = "+configuration";
+const MCP = "+mcp";
 
 const PAGES = ["workspaces", "users", "clusters", "account"] as const;
 
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
   const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname;
-  const [section, first, second, third, ...rest] = path.split("/").filter(Boolean).map(decode);
+  const [section, first, second, third, fourth, ...rest] = path.split("/").filter(Boolean).map(decode);
   const notFound: Route = { page: "not-found" };
-  if (rest.length > 0) return notFound;
+  if (section === "w" && first && second === "services" && third && fourth === MCP && rest.length === 0)
+    return { page: "mcp", workspace: first, service: third };
+  if (fourth) return notFound;
 
   const cluster = searchParams.get("cluster");
   if (section === undefined) return cluster ? { page: "fleet", cluster } : { page: "fleet" };
@@ -97,6 +102,8 @@ export function urlOf(route: Route): string {
       return `${join("w", route.workspace, route.kind)}/${NEW}${queryOf(route.preset)}`;
     case "edit":
       return join("w", route.workspace, route.kind, route.name);
+    case "mcp":
+      return `${join("w", route.workspace, "services", route.service)}/${MCP}`;
     case "fleet":
       return `${BASE}/${queryOf(route.cluster ? { cluster: route.cluster } : {})}`;
     default:

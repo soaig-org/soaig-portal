@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -208,4 +208,34 @@ it("edits as JSON what has no control", () => {
   expect(current.value).toEqual({ b: 2 });
   fireEvent.change(input, { target: { value: " " } });
   expect(current.value).toBeUndefined();
+});
+
+describe("rows of many fields", () => {
+  const text: JsonSchema = { type: "string" };
+  const properties = { name: text, path: text, method: text, body: text, note: text };
+  const schema: JsonSchema = { type: "array", items: { type: "object", required: ["path"], properties } };
+  const rowOf = (title: string) => screen.getByText(title).closest("details") as HTMLDetailsElement;
+
+  it("folds them under their name", async () => {
+    const { user, current } = show(schema, { value: [{ name: "listOrders", path: "/orders" }] });
+    expect(rowOf("listOrders").open).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(rowOf("Row 2").open).toBe(true);
+    await user.type(within(rowOf("Row 2")).getByLabelText(/Path/), "/");
+    expect(current.value).toEqual([{ name: "listOrders", path: "/orders" }, { path: "/" }]);
+  });
+
+  it("unfolds the one with a missing value", () => {
+    show(schema, { value: [{ name: "listOrders" }] });
+    fireEvent.invalid(within(rowOf("listOrders")).getByLabelText(/Path/));
+    expect(rowOf("listOrders").open).toBe(true);
+  });
+
+  it("stays as the reader left it", () => {
+    show(schema, { value: [{ name: "listOrders" }] });
+    const row = rowOf("listOrders");
+    row.open = true;
+    fireEvent(row, new Event("toggle"));
+    expect(row.open).toBe(true);
+  });
 });

@@ -11,6 +11,7 @@ import { GatewayPage } from "../fleet/GatewayPage";
 import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
 import { InfrastructurePage } from "../infrastructure/InfrastructurePage";
+import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
@@ -95,6 +96,8 @@ function Page({ route }: { route: Route }) {
       return <NewPage workspace={route.workspace} kind={route.kind} preset={route.preset} />;
     case "edit":
       return <EditPage workspace={route.workspace} kind={route.kind} name={route.name} />;
+    case "mcp":
+      return <McpPage workspace={route.workspace} service={route.service} />;
     case "not-found":
       return <NotFoundPage />;
   }

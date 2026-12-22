@@ -71,7 +71,7 @@ tbody th .gateway-node {
   box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
 }
 
-tr:has(.gateway-node, .plugin) > * {
+tr:has(.gateway-node, .plugin, .check) > * {
   vertical-align: middle;
 }
 
@@ -141,6 +141,10 @@ td code {
 .notice > strong {
   display: block;
   font-weight: 600;
+}
+
+.notice a {
+  color: inherit;
 }
 
 .notice ul {

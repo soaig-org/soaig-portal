@@ -18,6 +18,7 @@ import type {
   Snapshot,
   StoredObject,
   Token,
+  ToolProposal,
   User,
   Workspace,
 } from "./types";
@@ -69,6 +70,8 @@ export interface AdminApi {
   /** Which services answer, and which consumers use them. */
   activity(): Promise<Activity>;
   pluginManifests(): Promise<PluginManifest[]>;
+  /** The tools that an OpenAPI document describes. Nothing is stored. */
+  proposeTools(document: string): Promise<ToolProposal>;
   /** JSON Schema of the objects of a kind. */
   schema(kind: Kind): Promise<JsonSchema>;
   workspaces(): Promise<Workspace[]>;
@@ -162,6 +165,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     gateways: () => request("GET", "/v1/data-planes"),
     activity: () => request("GET", "/v1/activity"),
     pluginManifests: () => items("/v1/plugins"),
+    proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
