@@ -132,7 +132,11 @@ export class FakeAdminApi {
     if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
     if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
     if (pathname === "/v1/data-planes")
-      return Response.json({ items: this.gateways, snapshot_version: this.version });
+      return Response.json({
+        items: this.gateways,
+        snapshot_version: this.version,
+        control_plane_version: "0.4.0",
+      });
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);

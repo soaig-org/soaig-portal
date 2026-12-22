@@ -8,6 +8,7 @@ import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { TrafficChart } from "./TrafficChart";
 import { totalRequests } from "./traffic";
+import { UpgradeNotice } from "./UpgradeNotice";
 
 const MEMORY_ZONES: Record<string, string> = {
   soaig_control: "Control",
@@ -37,12 +38,18 @@ export function GatewayPage({ name }: { name: string }) {
       {error && <ErrorNotice error={error} />}
       {!gateways && !error && <Loading />}
       {gateways && !gateway && <Notice tone="warning">{t("This gateway is not known.")}</Notice>}
-      {gateway && (
+      {gateways && gateway && (
         <>
           {gateway.last_error && (
             <Notice tone="critical" title={t("This gateway refused the last configuration")}>
               <pre>{gateway.last_error}</pre>
             </Notice>
+          )}
+          {gateway.upgrade_needed && (
+            <UpgradeNotice
+              title={t("This gateway runs an older version of Soaig")}
+              version={gateways.control_plane_version}
+            />
           )}
           <section className="band lights">
             <h2>{t("Requests per second")}</h2>
@@ -73,7 +80,7 @@ function Facts({ gateway }: { gateway: Gateway }) {
   const { t, number, date, ago } = useI18n();
   const status = gateway.status ?? {};
   const facts: [string, ReactNode][] = [
-    [t("Version of Soaig"), status.version ?? gateway.agent_version ?? "–"],
+    [t("Version of Soaig"), gateway.agent_version || "–"],
     [t("Configuration"), t("version {version}", { version: gateway.snapshot_version })],
     [t("Last report"), ago(gateway.last_seen_at)],
     [t("Started"), status.started_at ? date(new Date(status.started_at * 1000).toISOString()) : "–"],
