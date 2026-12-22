@@ -42,6 +42,53 @@ describe("ListPage", () => {
   });
 });
 
+describe("PluginSwitch", () => {
+  const request = "GET /v1/workspaces/default/plugins/orders-quota";
+  const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });
+
+  it.each([
+    ["the list of plugins", "w/default/plugins"],
+    ["the route of the plugin", "w/default/routes/orders"],
+  ])("turns a plugin off and on again, from %s", async (_, path) => {
+    const { api, user } = openPortal(path);
+    const [before] = api.objects.plugins;
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
+    await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, route: "orders", config: before?.config }]);
+
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is on/)).toBeTruthy();
+    expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
+  });
+
+  it("keeps the settings that someone else saved meanwhile", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theSwitch();
+    api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, config: { limits: [] } }));
+    await user.click(await theSwitch());
+    await screen.findByText(/orders-quota is off/);
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, config: { limits: [] } }]);
+  });
+
+  it("says why nothing changed", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theSwitch();
+    api.fail(request, 404, "This object does not exist.");
+    await user.click(await theSwitch());
+    expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+    expect((await theSwitch()).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("only shows the state to a viewer", async () => {
+    const api = new FakeAdminApi();
+    api.signInAs({ name: "carol", administrator: false, roles: { default: "viewer" } });
+    openPortal("w/default/plugins", api);
+    expect(await screen.findByText("On")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+});
+
 describe("NewPage", () => {
   it("creates an object and opens it", async () => {
     const { api, user } = openPortal("w/default/services/+new");
