@@ -355,4 +355,31 @@ export const frSchemas: Record<string, string> = {
     "Secondes après le premier appel d’une session au bout desquelles ses limites repartent de zéro.",
   "Count the sessions of all gateways together, through the Redis of SOAIG_REDIS_URL.":
     "Compte ensemble les sessions de toutes les gateways, avec le Redis de SOAIG_REDIS_URL.",
+  "Detects and blocks attacks in the requests, with the rules of OWASP.":
+    "Détecte et bloque les attaques dans les requêtes, avec les règles de l’OWASP.",
+  '"detect" writes the attacks in the logs and lets them pass. "block" refuses them. Start with the first, to find the requests that look like attacks and are not.':
+    "« detect » écrit les attaques dans les journaux et les laisse passer. « block » les refuse. Commencez par le premier, pour trouver les requêtes qui ressemblent à des attaques sans en être.",
+  "How suspicious the rules are, from 1 to 4. A higher level finds more attacks, and takes more harmless requests for one.":
+    "Niveau de méfiance des règles, de 1 à 4. Un niveau plus haut trouve plus d’attaques, et se trompe plus souvent sur des requêtes sans danger.",
+  "Score that makes a request an attack. Each rule that matches adds 2 to 5 points, 5 for the most serious ones.":
+    "Score à partir duquel une requête est une attaque. Chaque règle qui correspond ajoute 2 à 5 points, 5 pour les plus graves.",
+  "Rules to ignore, because they match harmless requests. The logs give their numbers and their fields.":
+    "Règles à ignorer, car elles correspondent à des requêtes sans danger. Les journaux donnent leurs numéros et leurs champs.",
+  "Number of the rule, such as 942100.": "Numéro de la règle, comme 942100.",
+  "Ignore the rule only in this field, such as ARGS:comment. A * stands for any text: ARGS:json.items.*.comment.":
+    "Ignore la règle seulement dans ce champ, comme ARGS:comment. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
+  "Largest body to inspect, in bytes. The time of an inspection grows with it.":
+    "Taille maximale du corps à inspecter, en octets. La durée d’une inspection augmente avec elle.",
+  'In the mode "block", what happens to a body over max_body_size or with more than 1000 values. "pass" only inspects the rest of the request: an attack can hide there.':
+    "En mode « block », sort d’un corps au-delà de max_body_size ou de plus de 1000 valeurs. « pass » n’inspecte que le reste de la requête : une attaque peut s’y cacher.",
+  'In the mode "block", what happens to a request when the engine does not answer in time. "pass" lets it reach the service without inspection.':
+    "En mode « block », sort d’une requête quand le moteur ne répond pas à temps. « pass » la laisse atteindre le service sans inspection.",
+  "Milliseconds to wait for the engine.": "Millisecondes d’attente de la réponse du moteur.",
+  Mode: "Mode",
+  "Paranoia level": "Niveau de méfiance",
+  Threshold: "Seuil",
+  Exceptions: "Exceptions",
+  Rule: "Règle",
+  "On large body": "Corps trop volumineux",
+  "On failure": "En cas de panne du moteur",
 };

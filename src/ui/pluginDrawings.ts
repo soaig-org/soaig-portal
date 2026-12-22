@@ -82,6 +82,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
       line: "M4 6.5V12c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V6.5M4 12v5.5C4 19.4 7.6 21 12 21s8-1.6 8-3.5V12",
     },
   ],
+  [
+    "waf",
+    {
+      tint: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z",
+      line: "M5.3 9.5h13.4M6 14.5h12M12 4.5v5M9 9.5v5M15 9.5v5M12 14.5v5",
+    },
+  ],
 ]);
 
 /** A plug, for the plugins that the portal does not know. */
