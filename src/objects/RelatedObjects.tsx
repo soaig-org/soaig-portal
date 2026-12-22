@@ -42,7 +42,7 @@ function RelatedList({ workspace, name, kind, field }: Relation & { workspace: s
   const { t } = useI18n();
   const api = useApi();
   const { mayEdit } = useAccount();
-  const { data = [], error } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
+  const { data = [], error, reload } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
   const related = data.filter((object) => object[field] === name);
   const { title, create } = KIND_DESCRIPTIONS[kind];
   return (
@@ -56,7 +56,7 @@ function RelatedList({ workspace, name, kind, field }: Relation & { workspace: s
         )}
       </header>
       {error && <ErrorNotice error={error} />}
-      {related.length > 0 && <ObjectTable kind={kind} objects={related} />}
+      {related.length > 0 && <ObjectTable kind={kind} objects={related} reload={reload} />}
     </section>
   );
 }

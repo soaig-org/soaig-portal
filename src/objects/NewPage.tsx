@@ -6,6 +6,7 @@ import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { PluginLogo } from "../ui/PluginLogo";
 import { SecretDialog } from "../ui/SecretDialog";
 import { useToast } from "../ui/Toast";
 import { formReferences, formSchema, suggestedName } from "./formSchema";
@@ -67,6 +68,7 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
       <PageHeader
         title={manifest ? manifest.name : t(create)}
         parent={{ label: t(title), to: { page: "list", workspace, kind } }}
+        logo={manifest && <PluginLogo plugin={manifest.name} />}
       />
       {error && <ErrorNotice error={error} />}
       {!resources && !error && <Loading />}

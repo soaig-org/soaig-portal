@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
+import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
 const lastBody = (api: FakeAdminApi) => JSON.parse(api.bodies.at(-1) ?? "null");
 
@@ -39,6 +40,53 @@ describe("ListPage", () => {
     api.fail("GET /v1/workspaces/default/routes?limit=1000", 404, "This object does not exist.");
     openPortal("w/default/routes", api);
     expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+  });
+});
+
+describe("PluginSwitch", () => {
+  const request = "GET /v1/workspaces/default/plugins/orders-quota";
+  const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });
+
+  it.each([
+    ["the list of plugins", "w/default/plugins"],
+    ["the route of the plugin", "w/default/routes/orders"],
+  ])("turns a plugin off and on again, from %s", async (_, path) => {
+    const { api, user } = openPortal(path);
+    const [before] = api.objects.plugins;
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
+    await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, route: "orders", config: before?.config }]);
+
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is on/)).toBeTruthy();
+    expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
+  });
+
+  it("keeps the settings that someone else saved meanwhile", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theSwitch();
+    api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, config: { limits: [] } }));
+    await user.click(await theSwitch());
+    await screen.findByText(/orders-quota is off/);
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, config: { limits: [] } }]);
+  });
+
+  it("says why nothing changed", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theSwitch();
+    api.fail(request, 404, "This object does not exist.");
+    await user.click(await theSwitch());
+    expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+    expect((await theSwitch()).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("only shows the state to a viewer", async () => {
+    const api = new FakeAdminApi();
+    api.signInAs({ name: "carol", administrator: false, roles: { default: "viewer" } });
+    openPortal("w/default/plugins", api);
+    expect(await screen.findByText("On")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });
 
@@ -95,6 +143,14 @@ describe("NewPage", () => {
       plugin: "rate-limiting",
       config: { limits: [{ window: "second", limit: 5 }] },
     });
+  });
+
+  it("gives each plugin a logo, and a plug to those that it does not know", async () => {
+    openPortal("w/default/plugins/+new");
+    const drawing = async (name: RegExp) =>
+      (await screen.findByRole("button", { name })).querySelector("path")?.getAttribute("d");
+    expect(await drawing(/rate-limiting/)).toBe(PLUGIN_DRAWINGS.get("rate-limiting")?.tint);
+    expect(await drawing(/ping/)).toBe(DEFAULT_DRAWING.tint);
   });
 
   it("only shows the scopes and the settings that a plugin has", async () => {

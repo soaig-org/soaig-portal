@@ -14,7 +14,11 @@ import { ObjectTable } from "./ObjectTable";
 export function ListPage({ workspace, kind }: { workspace: string; kind: Kind }) {
   const { t } = useI18n();
   const api = useApi();
-  const { data: objects, error } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
+  const {
+    data: objects,
+    error,
+    reload,
+  } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
   const { mayEdit } = useAccount();
   const [search, setSearch] = useState("");
 
@@ -52,7 +56,7 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
             onChange={(e) => setSearch(e.target.value)}
           />
           {found.length > 0 ? (
-            <ObjectTable kind={kind} objects={found} />
+            <ObjectTable kind={kind} objects={found} reload={reload} />
           ) : (
             <p className="hint">{t("Nothing matches “{search}”.", { search })}</p>
           )}

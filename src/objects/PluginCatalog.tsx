@@ -1,5 +1,6 @@
 import type { PluginManifest } from "../api/types";
 import { useI18n } from "../i18n";
+import { PluginLogo } from "../ui/PluginLogo";
 
 interface PluginCatalogProps {
   manifests: PluginManifest[];
@@ -16,6 +17,7 @@ export function PluginCatalog({ manifests, onChoose }: PluginCatalogProps) {
       <div className="cards">
         {plugins.map(({ name, summary }) => (
           <button key={name} type="button" className="card" onClick={() => onChoose(name)}>
+            <PluginLogo plugin={name} />
             <strong>{name}</strong>
             {summary && <span>{t(summary)}</span>}
           </button>

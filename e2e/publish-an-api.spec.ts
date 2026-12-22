@@ -39,6 +39,17 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(401);
   });
 
+  await test.step("plugin off, then on again", async () => {
+    await page.getByRole("navigation").getByRole("link", { name: "Plugins" }).click();
+    const protection = page.getByRole("switch", { name: "Turn on health-key-auth" });
+    await protection.click();
+    await expect(protection).not.toBeChecked();
+    await expect.poll(() => status(), { timeout: 15_000 }).toBe(200);
+    await protection.click();
+    await expect(protection).toBeChecked();
+    await expect.poll(() => status(), { timeout: 15_000 }).toBe(401);
+  });
+
   await test.step("consumer and its key", async () => {
     await page.getByRole("link", { name: "Consumers" }).click();
     await page.getByRole("link", { name: "New consumer" }).click();

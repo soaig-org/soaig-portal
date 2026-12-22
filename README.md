@@ -21,7 +21,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 ## What it does
 
 - **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds.
-- **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here.
+- **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here. A switch turns a plugin off and keeps its settings.
 - **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.

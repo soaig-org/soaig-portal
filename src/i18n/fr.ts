@@ -75,6 +75,11 @@ export const fr: Record<string, string> = {
   "The same in code": "La même chose en code",
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
+  "Turn on {name}": "Activer {name}",
+  "{name} is on. The gateways apply it within seconds.":
+    "{name} est activé. Les gateways l’appliquent en quelques secondes.",
+  "{name} is off. If it protects an API, that API is now open.":
+    "{name} est désactivé. S’il protège une API, cette API est maintenant ouverte.",
   "{name} is saved. The gateways apply it within seconds.":
     "{name} est enregistré. Les gateways l’appliquent en quelques secondes.",
   "{name} is deleted.": "{name} est supprimé.",

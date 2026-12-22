@@ -71,7 +71,7 @@ tbody th .gateway-node {
   box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
 }
 
-tr:has(.gateway-node) > * {
+tr:has(.gateway-node, .plugin) > * {
   vertical-align: middle;
 }
 
