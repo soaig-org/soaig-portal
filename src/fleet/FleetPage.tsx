@@ -1,6 +1,7 @@
 import type { Gateway } from "../api/types";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
+import { Badge } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import logo from "../ui/soaig-logo-dark.svg";
@@ -8,6 +9,7 @@ import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { TrafficChart } from "./TrafficChart";
 import { type Rate, rateOf } from "./traffic";
+import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
 
 export function FleetPage({ cluster }: { cluster?: string }) {
   const { t } = useI18n();
@@ -15,6 +17,7 @@ export function FleetPage({ cluster }: { cluster?: string }) {
   const points = traffic.points.map((point) => ({ at: point.at, ...rateOf(point, cluster) }));
   const rates = traffic.points.at(-1)?.gateways ?? {};
   const items = gateways?.items.filter((gateway) => !cluster || gateway.cluster === cluster);
+  const toUpgrade = countToUpgrade(items ?? []);
 
   return (
     <>
@@ -26,6 +29,12 @@ export function FleetPage({ cluster }: { cluster?: string }) {
       {items?.length === 0 && <NoGateway />}
       {gateways && items && items.length > 0 && (
         <>
+          {toUpgrade > 0 && (
+            <UpgradeNotice
+              title={t("Gateways to upgrade: {count}", { count: toUpgrade })}
+              version={gateways.control_plane_version}
+            />
+          )}
           <section className="band lights">
             <Figures gateways={items} rate={points.at(-1)} />
             <TrafficChart points={points} />
@@ -102,7 +111,7 @@ function Figures({ gateways, rate }: { gateways: Gateway[]; rate?: Rate }) {
 interface GatewayTableProps {
   gateways: Gateway[];
   rates: Record<string, Rate>;
-  /** Version that every gateway should run. */
+  /** Version of the configuration that every gateway should run. */
   version: number;
 }
 
@@ -117,6 +126,7 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
             <th>{t("Name")}</th>
             <th>{t("State")}</th>
             <th className="numeric">{t("Configuration")}</th>
+            <th>{t("Version of Soaig")}</th>
             <th className="numeric">{t("Requests per second")}</th>
             <th className="numeric">{t("Connections")}</th>
             <th>{t("Last report")}</th>
@@ -138,6 +148,10 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
                 <td className="numeric">
                   {t("version {version}", { version: gateway.snapshot_version })}
                   {gateway.snapshot_version !== version && ` / ${version}`}
+                </td>
+                <td>
+                  {gateway.agent_version || "–"}{" "}
+                  {gateway.upgrade_needed && <Badge tone="warning">{t("To upgrade")}</Badge>}
                 </td>
                 <td className="numeric">{rate ? number(rate.total, { maximumFractionDigits: 1 }) : "–"}</td>
                 <td className="numeric">{number(gateway.status?.connections_active ?? 0)}</td>

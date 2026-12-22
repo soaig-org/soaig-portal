@@ -205,7 +205,10 @@ export interface Gateway {
   /** Absent when the gateway receives every workspace. */
   cluster?: string;
   state: GatewayState;
-  agent_version?: string;
+  /** Version of Soaig that it runs. */
+  agent_version: string;
+  /** It runs an older Soaig than the control plane. This says nothing of its configuration. */
+  upgrade_needed: boolean;
   snapshot_version: number;
   /** Why the last configuration was refused. */
   last_error?: string;
@@ -217,6 +220,8 @@ export interface Gateway {
 export interface GatewayList {
   items: Gateway[];
   snapshot_version: number;
+  /** Version of Soaig that the control plane runs. */
+  control_plane_version: string;
 }
 
 /** How a service answered to the gateways lately. */

@@ -115,12 +115,13 @@ export function gateway(fields: Partial<Gateway> = {}): Gateway {
   return {
     name: "gateway-1",
     state: "healthy",
-    agent_version: "0.1.0",
+    agent_version: "0.4.0",
+    upgrade_needed: false,
     snapshot_version: 7,
     first_seen_at: "2026-12-21T12:00:00Z",
     last_seen_at: "2026-12-21T12:00:00Z",
     status: {
-      version: "0.1.0",
+      version: "0.4.0",
       started_at: 1797854400,
       workers: 4,
       connections_active: 12,

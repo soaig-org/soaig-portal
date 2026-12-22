@@ -2,9 +2,10 @@ import type { GatewayState } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge, type Tone } from "../ui/Badge";
 
+/** About the configuration, not the version of Soaig: see UpgradeNotice. */
 const STATES: Record<GatewayState, { label: string; tone: Tone }> = {
-  healthy: { label: "Up to date", tone: "good" },
-  outdated: { label: "Updating", tone: "warning" },
+  healthy: { label: "Synchronized", tone: "good" },
+  outdated: { label: "Synchronizing", tone: "warning" },
   offline: { label: "Offline", tone: "critical" },
 };
 

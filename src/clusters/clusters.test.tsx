@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
+import { gateway } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
 
 it("lists the clusters, and those that wait for a workspace", async () => {
@@ -9,6 +10,19 @@ it("lists the clusters, and those that wait for a workspace", async () => {
     within((await screen.findByRole("link", { name })).closest("tr") as HTMLElement);
   expect((await row("payments")).getByText("staging")).toBeTruthy();
   expect((await row("unknown")).getByText("No workspace: it serves nothing")).toBeTruthy();
+});
+
+it("counts the gateways to upgrade in each cluster", async () => {
+  const api = new FakeAdminApi();
+  api.gateways = [
+    gateway({ name: "payments.1", cluster: "payments", upgrade_needed: true }),
+    gateway({ name: "payments.2", cluster: "payments" }),
+    gateway({ name: "alone", upgrade_needed: true }),
+  ];
+  openPortal("clusters", api);
+  const row = (await screen.findByRole("link", { name: "payments" })).closest("tr") as HTMLElement;
+  expect(await within(row).findByText("To upgrade: 1")).toBeTruthy();
+  expect(screen.getAllByText(/To upgrade/)).toHaveLength(1);
 });
 
 it("explains where the clusters come from", async () => {

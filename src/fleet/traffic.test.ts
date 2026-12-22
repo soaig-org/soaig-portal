@@ -25,7 +25,7 @@ function report(
 function record(...answers: Gateway[][]): Traffic {
   return answers.reduce((traffic, items) => {
     const now = Math.max(START, ...items.map((item) => Date.parse(item.last_seen_at)));
-    return recordTraffic(traffic, { items, snapshot_version: 7 }, now);
+    return recordTraffic(traffic, { items, snapshot_version: 7, control_plane_version: "0.4.0" }, now);
   }, NO_TRAFFIC);
 }
 
