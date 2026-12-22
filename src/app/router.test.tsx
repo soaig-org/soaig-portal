@@ -8,6 +8,8 @@ describe("routes", () => {
     ["/portal/workspaces", { page: "workspaces" }],
     ["/portal/account", { page: "account" }],
     ["/portal/?cluster=payments", { page: "fleet", cluster: "payments" }],
+    ["/portal/infrastructure", { page: "infrastructure" }],
+    ["/portal/infrastructure?workspace=shop", { page: "infrastructure", workspace: "shop" }],
     ["/portal/clusters", { page: "clusters" }],
     ["/portal/clusters/+new", { page: "cluster" }],
     ["/portal/clusters/payments", { page: "cluster", name: "payments" }],

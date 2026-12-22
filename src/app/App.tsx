@@ -10,6 +10,7 @@ import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
 import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
+import { InfrastructurePage } from "../infrastructure/InfrastructurePage";
 import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
@@ -55,15 +56,18 @@ function Portal() {
 }
 
 /**
- * Gives each address a fresh page, without the state of the previous one. The fleet stays the
- * same page when the cluster changes, so that the choice keeps the focus.
+ * Gives each address a fresh page, without the state of the previous one. The fleet and the
+ * infrastructure stay the same page when their filter changes, so that the choice keeps the focus.
  */
-const keyOf = (route: Route) => (route.page === "fleet" ? "fleet" : urlOf(route));
+const keyOf = (route: Route) =>
+  ["fleet", "infrastructure"].includes(route.page) ? route.page : urlOf(route);
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
     case "fleet":
       return <FleetPage cluster={route.cluster} />;
+    case "infrastructure":
+      return <InfrastructurePage workspace={route.workspace} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":

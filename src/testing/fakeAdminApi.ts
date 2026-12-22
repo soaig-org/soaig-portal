@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import {
+  type Activity,
   type AuditEntry,
   type Change,
   type Cluster,
@@ -59,6 +60,7 @@ export class FakeAdminApi {
   ];
   /** What an OpenAPI document becomes, whatever its content. */
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
+  activity: Activity = { services: [], consumers: [] };
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -131,6 +133,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
     if (pathname === "/v1/data-planes")
       return Response.json({ items: this.gateways, snapshot_version: this.version });
+    if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {

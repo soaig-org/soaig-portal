@@ -217,6 +217,33 @@ export interface GatewayList {
   snapshot_version: number;
 }
 
+/** How a service answered to the gateways lately. */
+export interface ServiceActivity {
+  workspace: string;
+  name: string;
+  state: "ok" | "degraded" | "error";
+  requests: number;
+  errors: number;
+  /** Status of the last 5xx answer, if any. */
+  last_error_status?: number;
+  /** Targets under health checks, if any. */
+  targets?: number;
+  unhealthy_targets?: number;
+}
+
+/** A consumer that sent a request in the last 5 minutes. */
+export interface ConsumerActivity {
+  workspace: string;
+  name: string;
+  services: string[];
+  last_seen_at: string;
+}
+
+export interface Activity {
+  services: ServiceActivity[];
+  consumers: ConsumerActivity[];
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];

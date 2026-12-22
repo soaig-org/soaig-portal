@@ -5,6 +5,8 @@ import { type AuditFilter, KINDS, type Kind } from "../api/types";
 export type Route =
   /** cluster only shows the gateways of this one. */
   | { page: "fleet"; cluster?: string }
+  /** workspace only shows this one, and what surrounds it. */
+  | { page: "infrastructure"; workspace?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | { page: "account" }
@@ -47,6 +49,10 @@ export function parseRoute(url: string): Route {
   if (!first) {
     const page = PAGES.find((candidate) => candidate === section);
     if (page) return { page };
+    if (section === "infrastructure") {
+      const workspace = searchParams.get("workspace");
+      return workspace ? { page: "infrastructure", workspace } : { page: "infrastructure" };
+    }
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
   if (section === "users" && first && !second)
@@ -86,6 +92,8 @@ export function urlOf(route: Route): string {
       return route.name ? join(`${route.page}s`, route.name) : `${join(`${route.page}s`)}/${NEW}`;
     case "audit":
       return join("audit") + queryOf(route.filter);
+    case "infrastructure":
+      return join("infrastructure") + queryOf(route.workspace ? { workspace: route.workspace } : {});
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
     case "list":
