@@ -5,7 +5,11 @@ name: soaig-portal
 services:
   # Creates the certificates of the channel between the two planes.
   certificates:
-    image: &gateway ltoinel/soaig-gateway:0.2.0
+    # The portal needs clusters, single sign-on and the plugin mcp, which no release has yet.
+    image: &gateway soaig-portal-gateway
+    build:
+      context: &core https://github.com/soaig-org/soaig-core.git#b73d1c6f75caacd750d41748a962ca595fae6759
+      dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
     command:
@@ -26,9 +30,8 @@ services:
       retries: 30
 
   control-plane:
-    # The portal needs clusters and single sign-on, which no release has yet.
     build:
-      context: https://github.com/soaig-org/soaig-core.git#e105a6e3c24bdb8525849f5fa1bb12d068e11751
+      context: *core
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
     ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
@@ -56,7 +59,9 @@ services:
     volumes: ["./tools/identity-provider.mjs:/identity-provider.mjs:ro"]
 
   gateway:
+    # Built for the service "certificates", that starts first.
     image: *gateway
+    pull_policy: never
     user: "65532:65532"
     ports: ["127.0.0.1:8000:8000"]
     environment:
