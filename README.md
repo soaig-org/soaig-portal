@@ -16,7 +16,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 [Documentation](https://soaig.org/docs/) · [Roadmap](https://soaig.org/roadmap/) · [Discord](https://discord.gg/WNWESv4jex) · [All repositories](https://github.com/soaig-org)
 
 > [!WARNING]
-> Soaig 0.1 is there to try, not ready for production yet, and it does not include the portal. The next version of the [control plane](https://github.com/soaig-org/soaig-core) will.
+> Soaig 0.2 is there to try, not ready for production yet. Its [control plane](https://github.com/soaig-org/soaig-core) includes the portal, without the clusters and the single sign-on: they are only in the `main` branch.
 
 ## What it does
 

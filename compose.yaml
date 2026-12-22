@@ -5,7 +5,7 @@ name: soaig-portal
 services:
   # Creates the certificates of the channel between the two planes.
   certificates:
-    image: &gateway ltoinel/soaig-gateway:0.1.0
+    image: &gateway ltoinel/soaig-gateway:0.2.0
     user: root
     entrypoint: [sh, -c]
     command:
@@ -28,7 +28,7 @@ services:
   control-plane:
     # The portal needs clusters and single sign-on, which no release has yet.
     build:
-      context: https://github.com/soaig-org/soaig-core.git#6f34436f59dceec9410940577693ab21c875bd31
+      context: https://github.com/soaig-org/soaig-core.git#130953a4562b357202ad60ec971b6c00223d0373
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
     ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
