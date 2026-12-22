@@ -66,7 +66,7 @@ function ObjectLink({ entry }: { entry: AuditEntry }) {
 }
 
 function routeOf({ kind, name, workspace }: AuditEntry): Route | undefined {
-  if (kind === "user") return { page: "user", name };
+  if (kind === "user" || kind === "group" || kind === "cluster") return { page: kind, name };
   const collection = KINDS.find((candidate) => candidate === `${kind}s`);
   return collection && workspace ? { page: "edit", workspace, kind: collection, name } : undefined;
 }

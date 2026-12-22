@@ -1,0 +1,49 @@
+import { useEffect, useEffectEvent, useState } from "react";
+import { createAdminApi } from "../api/client";
+import { useSession } from "../api/session";
+import { prepareSignIn, takeAnswer } from "../api/singleSignOn";
+import { useResource } from "../api/useResource";
+
+const REFUSED = "The identity provider refused, or did not answer. Try again.";
+
+/** Reasons in the address, when the control plane sends the person back. */
+const REASONS: Record<string, string> = {
+  provider_refused: REFUSED,
+  no_role: "None of your groups has a role in Soaig. Ask an administrator.",
+  name_taken: "Another account already has your name. Ask an administrator.",
+  expired: "The sign in took too long, or began in another tab. Try again.",
+};
+
+interface SingleSignOn {
+  /** Name of the identity provider, if the control plane has one. */
+  provider?: string;
+  error?: Error;
+  begin(): Promise<void>;
+}
+
+/** Signs in with the identity provider: leaves the portal, then finishes when the person comes back. */
+export function useSingleSignOn(): SingleSignOn {
+  const { signIn } = useSession();
+  const { data: methods } = useResource("methods", () => createAdminApi().signInMethods());
+  const [error, setError] = useState<Error>();
+
+  const finish = useEffectEvent(async () => {
+    const answer = takeAnswer();
+    if (!answer) return;
+    if ("error" in answer) {
+      setError(new Error(REASONS[answer.error] ?? REFUSED));
+      return;
+    }
+    try {
+      signIn((await createAdminApi().redeemCode(answer.code, answer.verifier)).token);
+    } catch (failure) {
+      setError(failure as Error);
+    }
+  });
+  useEffect(() => {
+    finish();
+  }, []);
+
+  const begin = async () => location.assign(await prepareSignIn());
+  return { provider: methods?.oidc?.name, error, begin };
+}

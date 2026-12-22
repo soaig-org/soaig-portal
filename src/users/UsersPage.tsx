@@ -1,7 +1,9 @@
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
+import { Groups } from "../groups/Groups";
 import { useI18n } from "../i18n";
+import { Badge } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { Icon } from "../ui/Icon";
 import { PageHeader } from "../ui/PageHeader";
@@ -44,7 +46,8 @@ export function UsersPage() {
               {users.map((user) => (
                 <tr key={user.name}>
                   <th scope="row">
-                    <Link to={{ page: "user", name: user.name }}>{user.name}</Link>
+                    <Link to={{ page: "user", name: user.name }}>{user.name}</Link>{" "}
+                    {user.external && <Badge tone="neutral">{t("external")}</Badge>}
                   </th>
                   <td>
                     <RightsSummary rights={user} />
@@ -56,6 +59,7 @@ export function UsersPage() {
           </table>
         </div>
       )}
+      <Groups />
     </>
   );
 }

@@ -138,7 +138,7 @@ describe("command palette", () => {
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
     await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}");
     const results = within(screen.getByRole("listbox"));
-    expect(results.getByRole("option", { selected: true }).textContent).toContain("Services");
+    expect(results.getByRole("option", { selected: true }).textContent).toContain("Clusters");
     await user.click(results.getByRole("option", { name: "Routes" }));
     expect(location.pathname).toBe("/portal/w/default/routes");
   });

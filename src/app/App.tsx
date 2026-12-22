@@ -2,10 +2,13 @@ import { AccountPage } from "../account/AccountPage";
 import { AccountProvider } from "../account/AccountProvider";
 import { SessionProvider, useSession } from "../api/session";
 import { AuditPage } from "../audit/AuditPage";
+import { ClusterPage } from "../clusters/ClusterPage";
+import { ClustersPage } from "../clusters/ClustersPage";
 import { ConfigurationPage } from "../configuration/ConfigurationPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
+import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
@@ -41,8 +44,7 @@ function Portal() {
         <FleetProvider>
           <ToastProvider>
             <Shell>
-              {/* The key gives each address a fresh page, without the state of the previous one. */}
-              <Page key={urlOf(route)} route={route} />
+              <Page key={keyOf(route)} route={route} />
             </Shell>
           </ToastProvider>
         </FleetProvider>
@@ -51,10 +53,16 @@ function Portal() {
   );
 }
 
+/**
+ * Gives each address a fresh page, without the state of the previous one. The fleet stays the
+ * same page when the cluster changes, so that the choice keeps the focus.
+ */
+const keyOf = (route: Route) => (route.page === "fleet" ? "fleet" : urlOf(route));
+
 function Page({ route }: { route: Route }) {
   switch (route.page) {
     case "fleet":
-      return <FleetPage />;
+      return <FleetPage cluster={route.cluster} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":
@@ -67,6 +75,12 @@ function Page({ route }: { route: Route }) {
       return <NewUserPage />;
     case "user":
       return <UserPage name={route.name} />;
+    case "group":
+      return <GroupPage name={route.name} />;
+    case "clusters":
+      return <ClustersPage />;
+    case "cluster":
+      return <ClusterPage name={route.name} />;
     case "audit":
       return <AuditPage filter={route.filter} />;
     case "configuration":

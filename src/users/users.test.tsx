@@ -60,6 +60,17 @@ it("applies at once a change of one's own rights", async () => {
   await waitFor(() => expect(navigation.queryByRole("link", { name: "Users" })).toBeNull());
 });
 
+it("only shows the rights of a user of the identity provider", async () => {
+  const api = new FakeAdminApi();
+  api.users = api.users.map((user) => ({ ...user, external: user.name === "alice" }));
+  const { user } = openPortal("users", api);
+  expect(await screen.findByText("external")).toBeTruthy();
+  await user.click(screen.getByRole("link", { name: "alice" }));
+  expect(await screen.findByText(/Its rights are those of its groups/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+});
+
 it("deletes a user", async () => {
   const { user } = openPortal("users/alice");
   await user.click(await screen.findByRole("button", { name: "Delete" }));

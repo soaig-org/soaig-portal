@@ -12,6 +12,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { useSubmit } from "../ui/useSubmit";
 import { RightsFields } from "./RightsFields";
+import { RightsSummary } from "./RightsSummary";
 
 export function UserPage({ name }: { name: string }) {
   const { t } = useI18n();
@@ -40,7 +41,19 @@ export function UserPage({ name }: { name: string }) {
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!user && !error && <Loading />}
-      {user && <UserForm user={user} />}
+      {user?.external && (
+        <>
+          <p>
+            <RightsSummary rights={user} />
+          </p>
+          <p className="hint">
+            {t(
+              "The identity provider manages this account. Its rights are those of its groups, read again at each sign in.",
+            )}
+          </p>
+        </>
+      )}
+      {user && !user.external && <UserForm user={user} />}
       {isDeleting && (
         <DeleteDialog
           name={name}

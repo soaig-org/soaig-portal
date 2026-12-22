@@ -1,10 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Rights } from "../api/types";
+import type { Me } from "../api/types";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
-function openAs(rights: Partial<Rights>, path: string) {
+function openAs(rights: Partial<Me>, path: string) {
   const api = new FakeAdminApi();
   api.signInAs({ name: "alice", administrator: false, roles: {}, ...rights });
   return openPortal(path, api);
@@ -25,6 +25,13 @@ describe("account", () => {
     await user.click(screen.getByRole("button", { name: "Change my password" }));
     expect(await screen.findByText(/Your password is changed/)).toBeTruthy();
     expect(api.bodies).toEqual(['{"current":"the old password","new":"the new password"}']);
+  });
+
+  it("leaves an account of the identity provider to it", async () => {
+    openAs({ external: true, administrator: true }, "account");
+    expect(await screen.findByText(/identity provider of your company/)).toBeTruthy();
+    expect(screen.queryByLabelText("Current password")).toBeNull();
+    expect(screen.queryByText("Personal tokens")).toBeNull();
   });
 
   it("shows why a password is refused", async () => {

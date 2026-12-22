@@ -2,7 +2,9 @@ import { vi } from "vitest";
 import {
   type AuditEntry,
   type Change,
+  type Cluster,
   type Gateway,
+  type Group,
   KINDS,
   type Kind,
   type Me,
@@ -47,6 +49,13 @@ export class FakeAdminApi {
   ];
   tokens: Token[] = [{ name: "ci", created_at: DATE, expires_at: "2027-06-01T00:00:00Z" }];
   auditLog: AuditEntry[] = [];
+  /** Name of the identity provider, if any. */
+  provider?: string;
+  groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
+  clusters: Cluster[] = [
+    { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
+    { name: "unknown", workspaces: [], data_planes: 1 },
+  ];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -71,6 +80,9 @@ export class FakeAdminApi {
       this.failures.delete(request);
       return Response.json(failure.body, { status: failure.status });
     }
+    if (request === "GET /v1/session/methods") {
+      return Response.json({ password: true, oidc: this.provider ? { name: this.provider } : null });
+    }
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
       const message = "A valid administrator token is required.";
@@ -79,7 +91,11 @@ export class FakeAdminApi {
     return this.answer(method, new URL(path, "http://admin"), String(body ?? ""));
   }
 
-  private openSession({ name, password }: { name: string; password: string }): Response {
+  private openSession({ name, password, code }: Record<string, string>): Response {
+    if (code === "good") {
+      this.signInAs({ name: "ada@example.com", administrator: true, roles: {}, external: true });
+      return Response.json({ token: TOKEN });
+    }
     const user = this.users.find((candidate) => candidate.name === name);
     if (user && password === PASSWORD) {
       this.signInAs(user);
@@ -90,14 +106,22 @@ export class FakeAdminApi {
   }
 
   /** The token of the tests becomes the one of a user. */
-  signInAs({ name, administrator, roles }: Omit<Me, "expires_at">) {
-    this.me = { name, administrator, roles, expires_at: "2026-12-22T00:00:00Z" };
+  signInAs({ name, administrator, roles, external = false }: Omit<Me, "expires_at">) {
+    this.me = { name, administrator, roles, external, expires_at: "2026-12-22T00:00:00Z" };
   }
 
   private answer(method: string, url: URL, body: string): Response {
     const { pathname } = url;
     if (pathname.startsWith("/v1/me/tokens")) return this.answerTokens(method, body);
     if (pathname.startsWith("/v1/users")) return this.answerUsers(method, pathname.split("/")[3], body);
+    if (pathname.startsWith("/v1/groups")) {
+      this.groups = change(this.groups, method, pathname, body);
+      return answerCollection(this.groups, pathname);
+    }
+    if (pathname.startsWith("/v1/clusters")) {
+      this.clusters = change(this.clusters, method, pathname, body);
+      return answerCollection(this.clusters, pathname);
+    }
     if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
     if (pathname === "/v1/me") return Response.json(this.me);
     if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
@@ -174,4 +198,19 @@ export class FakeAdminApi {
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
   }
+}
+
+const nameIn = (path: string) => decodeURIComponent(path.split("/")[3] ?? "");
+
+/** What a PUT or a DELETE makes of a collection such as the groups. */
+function change<T extends { name: string }>(items: T[], method: string, path: string, body: string): T[] {
+  const name = nameIn(path);
+  const others = items.filter((item) => item.name !== name);
+  if (method === "PUT") return [...others, { data_planes: 0, ...JSON.parse(body), name }];
+  return method === "DELETE" ? others : items;
+}
+
+function answerCollection(items: { name: string }[], path: string): Response {
+  const name = nameIn(path);
+  return Response.json(name ? (items.find((item) => item.name === name) ?? {}) : { items });
 }

@@ -26,20 +26,34 @@ services:
       retries: 30
 
   control-plane:
-    # The portal needs accounts and the audit log, which no release has yet.
+    # The portal needs clusters and single sign-on, which no release has yet.
     build:
-      context: https://github.com/soaig-org/soaig-core.git#930dd512e710a7422ffb6a0a5fc6fdbd50a2174b
+      context: https://github.com/soaig-org/soaig-core.git#6f34436f59dceec9410940577693ab21c875bd31
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
-    ports: ["127.0.0.1:8001:8001"]
+    ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
     environment:
       SOAIG_DATABASE_URL: "postgres://soaig:${SOAIG_POSTGRES_PASSWORD}@postgres:5432/soaig?sslmode=disable"
       SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?run tools/stack.sh}"
       SOAIG_TLS_DIR: /tls/control-plane
+      SOAIG_PUBLIC_URL: http://localhost:8002
+      SOAIG_OIDC_ISSUER: http://localhost:9000
+      SOAIG_OIDC_NAME: Company
+      SOAIG_OIDC_CLIENT_ID: soaig
+      SOAIG_OIDC_CLIENT_SECRET: ignored # by this provider
     volumes: [tls:/tls:ro]
     depends_on:
       certificates: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
+
+  # It shares the network of the control plane, so that both the browser and the
+  # control plane reach it at the same address: http://localhost:9000
+  identity-provider:
+    image: node:24-alpine
+    user: "65532:65532"
+    network_mode: service:control-plane
+    command: [node, /identity-provider.mjs]
+    volumes: ["./tools/identity-provider.mjs:/identity-provider.mjs:ro"]
 
   gateway:
     image: *gateway

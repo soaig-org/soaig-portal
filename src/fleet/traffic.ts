@@ -7,10 +7,14 @@ export interface Rate {
   errors: number;
 }
 
+interface GatewayRate extends Rate {
+  cluster?: string;
+}
+
 export interface TrafficPoint {
   at: number;
   fleet: Rate;
-  gateways: Record<string, Rate>;
+  gateways: Record<string, GatewayRate>;
 }
 
 /** What the portal has seen of the traffic since it was opened. */
@@ -38,16 +42,18 @@ const SHORTEST_INTERVAL = 9_000;
 /** Adds what the Admin API just answered. Counters only grow, so rates come from two reports. */
 export function recordTraffic(traffic: Traffic, { items }: GatewayList, now: number): Traffic {
   const reports: Record<string, Report> = {};
-  const gateways: Record<string, Rate> = {};
+  const gateways: Record<string, GatewayRate> = {};
   for (const gateway of items) {
     const report = nextReport(traffic.reports[gateway.name], gateway);
     if (!report) continue;
     reports[gateway.name] = report;
-    if (report.rate && gateway.state !== "offline") gateways[gateway.name] = report.rate;
+    if (report.rate && gateway.state !== "offline") {
+      gateways[gateway.name] = { ...report.rate, cluster: gateway.cluster };
+    }
   }
   const rates = Object.values(gateways);
   if (rates.length === 0) return { points: traffic.points, reports };
-  const point = { at: now, gateways, fleet: { total: sum(rates, "total"), errors: sum(rates, "errors") } };
+  const point = { at: now, gateways, fleet: sum(rates) };
   return { points: [...traffic.points.filter(({ at }) => at > now - HISTORY), point], reports };
 }
 
@@ -73,7 +79,15 @@ function nextReport(last: Report | undefined, { status, last_seen_at }: Gateway)
   return report;
 }
 
-const sum = (rates: Rate[], key: keyof Rate) => rates.reduce((total, rate) => total + rate[key], 0);
+const sum = (rates: Rate[]): Rate => ({
+  total: rates.reduce((total, rate) => total + rate.total, 0),
+  errors: rates.reduce((errors, rate) => errors + rate.errors, 0),
+});
+
+/** The traffic of one cluster, also from the gateways that have left since, or of the fleet. */
+export function rateOf({ fleet, gateways }: TrafficPoint, cluster?: string): Rate {
+  return cluster ? sum(Object.values(gateways).filter((rate) => rate.cluster === cluster)) : fleet;
+}
 
 /** Requests since the start of the gateway. */
 export function totalRequests(status: GatewayStatus): number {

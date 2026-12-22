@@ -7,6 +7,12 @@ describe("routes", () => {
     ["/portal/", { page: "fleet" }],
     ["/portal/workspaces", { page: "workspaces" }],
     ["/portal/account", { page: "account" }],
+    ["/portal/?cluster=payments", { page: "fleet", cluster: "payments" }],
+    ["/portal/clusters", { page: "clusters" }],
+    ["/portal/clusters/+new", { page: "cluster" }],
+    ["/portal/clusters/payments", { page: "cluster", name: "payments" }],
+    ["/portal/groups/+new", { page: "group" }],
+    ["/portal/groups/%2Fteam%2Fadmin", { page: "group", name: "/team/admin" }],
     ["/portal/users", { page: "users" }],
     ["/portal/users/+new", { page: "new-user" }],
     ["/portal/users/alice", { page: "user", name: "alice" }],
@@ -31,6 +37,8 @@ describe("routes", () => {
     "/portal/w/a/keys/b/c",
     "/portal/gateways/a/b",
     "/portal/users/a/b",
+    "/portal/groups",
+    "/portal/clusters/a/b",
     "/portal/audit/a",
   ])("%s is not found", (url) => expect(parseRoute(url)).toEqual({ page: "not-found" }));
 

@@ -47,14 +47,17 @@ interface Fixtures {
   workspace: string;
   /** Reads the workspace of the test, and nothing else. */
   viewer: TestUser;
+  /** A cluster that serves the workspace of the test, without gateway. */
+  cluster: string;
   /** Fails the test when the browser reports an error, such as a refusal of the security policy. */
   noBrowserError: undefined;
 }
 
 export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright requires this form
-  workspace: async ({}, use, { testId }) => {
-    const name = `e2e-${testId}`;
+  workspace: async ({}, use) => {
+    // The audit log never forgets: each run needs its own name.
+    const name = `e2e-${randomUUID()}`;
     await adminApi("POST", "/v1/workspaces", { name });
     await use(name);
     const nothing = { services: [], routes: [], upstreams: [], consumers: [], keys: [], plugins: [] };
@@ -65,11 +68,17 @@ export const test = base.extend<Fixtures>({
     });
     await adminApi("DELETE", `/v1/workspaces/${name}`);
   },
-  viewer: async ({ workspace }, use, { testId }) => {
-    const user = { name: `viewer-${testId}`, password: randomUUID() };
+  viewer: async ({ workspace }, use) => {
+    const user = { name: `viewer-${workspace}`, password: randomUUID() };
     await adminApi("POST", "/v1/users", { ...user, roles: { [workspace]: "viewer" } });
     await use(user);
     await adminApi("DELETE", `/v1/users/${user.name}`);
+  },
+  cluster: async ({ workspace }, use) => {
+    const path = `/v1/clusters/${workspace}`;
+    await adminApi("PUT", path, { workspaces: [workspace] });
+    await use(workspace);
+    await adminApi("DELETE", path);
   },
   noBrowserError: [
     async ({ page }, use) => {
@@ -77,7 +86,7 @@ export const test = base.extend<Fixtures>({
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
         // The browser also reports the refusals of the Admin API, which are part of the tests.
-        const isRefusal = message.text().includes("status of 422");
+        const isRefusal = /status of (401|422)/.test(message.text());
         if (message.type() === "error" && !isRefusal) errors.push(message.text());
       });
       await use(undefined);
