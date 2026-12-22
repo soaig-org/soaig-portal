@@ -80,6 +80,11 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
         parent={{ label: t(title), to: collection }}
         logo={plugin && <PluginLogo plugin={plugin} />}
       >
+        {kind === "services" && (
+          <Link to={{ page: "mcp", workspace, service: name }} className="button">
+            {t("Expose as MCP")}
+          </Link>
+        )}
         <Link to={{ page: "audit", filter: { workspace, kind: kind.slice(0, -1), name } }} className="button">
           {t("History")}
         </Link>

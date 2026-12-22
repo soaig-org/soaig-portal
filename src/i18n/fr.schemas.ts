@@ -135,6 +135,7 @@ export const frSchemas: Record<string, string> = {
   // Plugins
   authentication: "authentification",
   authorization: "autorisation",
+  AI: "IA",
   observability: "observabilité",
   security: "sécurité",
   traffic: "trafic",
@@ -248,4 +249,40 @@ export const frSchemas: Record<string, string> = {
     "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
   "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
     "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey et token.",
+
+  // MCP
+  "Base path": "Chemin de base",
+  Instructions: "Instructions",
+  "Allowed origins": "Origines autorisées",
+  "Max response size": "Taille maximale des réponses",
+  Tools: "Outils",
+  Description: "Description",
+  Method: "Méthode",
+  "Input schema": "Schéma des arguments",
+  "Offers the operations of an API as tools for AI agents, over MCP.":
+    "Offre les opérations d’une API comme outils aux agents IA, par MCP.",
+  "Where agents connect, after the path of the route: /orders/mcp for the route /orders.":
+    "Là où les agents se connectent, après le chemin de la route : /orders/mcp pour la route /orders.",
+  "Path of the service that comes before the path of every tool.":
+    "Chemin du service, placé avant le chemin de chaque outil.",
+  "Advice for the agents on how to use the tools.": "Conseils aux agents sur l’usage des outils.",
+  "Websites whose pages may connect, such as https://app.example.com. The others are refused. Agents that do not run in a browser are not concerned.":
+    "Sites web dont les pages peuvent se connecter, comme https://app.example.com. Les autres sont refusés. Les agents qui ne tournent pas dans un navigateur ne sont pas concernés.",
+  "Largest answer of the service that a tool returns, in bytes. The gateway keeps it in memory.":
+    "Plus grande réponse du service qu’un outil renvoie, en octets. La gateway la garde en mémoire.",
+  'Operations of the API that agents may call. "soaigctl tools" and the portal write them from an OpenAPI document.':
+    "Opérations de l’API que les agents peuvent appeler. « soaigctl tools » et le portail les écrivent à partir d’un document OpenAPI.",
+  "Unique name. When two tools share one, the first is used.":
+    "Nom unique. Si deux outils ont le même, le premier est utilisé.",
+  "Agents only see the enabled tools.": "Les agents ne voient que les outils activés.",
+  "What the tool does and when to use it. The model chooses its tools with this text.":
+    "Ce que fait l’outil et quand s’en servir. Le modèle choisit ses outils avec ce texte.",
+  "Path of the operation. An argument goes between braces: /orders/{id}.":
+    "Chemin de l’opération. Un argument se met entre accolades : /orders/{id}.",
+  "Query parameters: the name of the argument, then the one of the parameter.":
+    "Paramètres d’URL : le nom de l’argument, puis celui du paramètre.",
+  "Request headers: the name of the argument, then the one of the header.":
+    "En-têtes de requête : le nom de l’argument, puis celui de l’en-tête.",
+  "Name of the argument that is sent as the JSON body.": "Nom de l’argument envoyé comme corps JSON.",
+  "JSON Schema of the arguments.": "JSON Schema des arguments.",
 };

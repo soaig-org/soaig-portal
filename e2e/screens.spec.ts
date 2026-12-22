@@ -11,7 +11,15 @@ const declaration = {
     { name: "orders", service: "orders", hosts: ["screens.example.com"], headers: { "X-Env": ["test"] } },
   ],
   consumers: [{ name: "app", groups: ["partners"] }],
-  plugins: [{ name: "cors", plugin: "cors", route: "orders", config: { origins: ["*"] } }],
+  plugins: [
+    { name: "cors", plugin: "cors", route: "orders", config: { origins: ["*"] } },
+    {
+      name: "orders-mcp",
+      plugin: "mcp",
+      service: "orders",
+      config: { tools: [{ name: "listOrders", description: "Lists the orders.", path: "/orders" }] },
+    },
+  ],
 };
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -49,6 +57,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `audit?workspace=${workspace}`,
       `w/${workspace}/services`,
       `w/${workspace}/services/orders`,
+      `w/${workspace}/services/orders/+mcp`,
       `w/${workspace}/routes/orders`,
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
@@ -56,6 +65,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/keys/+new`,
       `w/${workspace}/plugins/+new`,
       `w/${workspace}/plugins/cors`,
+      `w/${workspace}/plugins/orders-mcp`,
       `w/${workspace}/+configuration`,
     ]) {
       await page.goto(path);
@@ -82,7 +92,12 @@ test("fits a phone", async ({ page, workspace }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Routes" }).click();
   await expect(page.getByRole("heading", { name: "Routes" })).toBeVisible();
-  for (const path of ["", `w/${workspace}/upstreams/pool`, `w/${workspace}/+configuration`]) {
+  for (const path of [
+    "",
+    `w/${workspace}/services/orders/+mcp`,
+    `w/${workspace}/upstreams/pool`,
+    `w/${workspace}/+configuration`,
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

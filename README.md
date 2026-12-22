@@ -16,13 +16,14 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 [Documentation](https://soaig.org/docs/) · [Roadmap](https://soaig.org/roadmap/) · [Discord](https://discord.gg/WNWESv4jex) · [All repositories](https://github.com/soaig-org)
 
 > [!WARNING]
-> Soaig 0.2 is there to try, not ready for production yet. Its [control plane](https://github.com/soaig-org/soaig-core) includes the portal, without the clusters and the single sign-on: they are only in the `main` branch.
+> Soaig 0.2 is there to try, not ready for production yet. Its [control plane](https://github.com/soaig-org/soaig-core) includes the portal, without the clusters, the single sign-on and the MCP tools: they are only in the `main` branch.
 
 ## What it does
 
 - **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds.
 - **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here. A switch turns a plugin off and keeps its settings.
 - **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
+- **AI agents**: give the OpenAPI document of a service, choose the operations, and the gateway offers them as MCP tools. The page then shows how to connect an agent.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.
 - **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.

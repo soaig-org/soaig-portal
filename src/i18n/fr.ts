@@ -60,6 +60,7 @@ export const fr: Record<string, string> = {
   "Delete {name}?": "Supprimer {name} ?",
   Add: "Ajouter",
   "Remove {name}": "Retirer {name}",
+  "Row {number}": "Ligne {number}",
   "Remove row {number}": "Retirer la ligne {number}",
   Copy: "Copier",
   Copied: "Copié",
@@ -336,4 +337,41 @@ export const fr: Record<string, string> = {
     "Écrits namespace:nom. Leurs pods rejoignent le cluster sans certificat, dans le Kubernetes du control plane.",
   "The gateways of the cluster receive these ones, and nothing else.":
     "Les gateways du cluster reçoivent ceux-là, et rien d’autre.",
+
+  // Services offered to AI agents
+  "Expose as MCP": "Exposer en MCP",
+  "{name} for AI agents": "{name} pour les agents IA",
+  "Agents discover the operations of this API and call them over MCP, the Model Context Protocol. Keys, quotas and logs apply as for any request.":
+    "Les agents découvrent les opérations de cette API et les appellent par MCP, le Model Context Protocol. Clés, quotas et journaux s’appliquent comme pour toute requête.",
+  "Connect an agent": "Connecter un agent",
+  "Tools and settings": "Outils et réglages",
+  "Anyone who reaches the gateway can call these tools.":
+    "Toute personne qui atteint la gateway peut appeler ces outils.",
+  "Ask for a key": "Demander une clé",
+  "No route leads to this service yet.": "Aucune route ne mène encore à ce service.",
+  Addresses: "Adresses",
+  "Replace {host} by the address of your gateway.": "Remplacez {host} par l’adresse de votre gateway.",
+  "Configuration of the agent": "Configuration de l’agent",
+  "The route {route} refuses POST requests. Agents need them: add POST to its methods.":
+    "La route {route} refuse les requêtes POST. Les agents en ont besoin : ajoutez POST à ses méthodes.",
+  "The route {route} keeps its path when it calls the service. The path of each tool comes after it.":
+    "La route {route} garde son chemin quand elle appelle le service. Le chemin de chaque outil vient après.",
+  "Update the tools": "Mettre à jour les outils",
+  "Choose the tools": "Choisir les outils",
+  "Give a newer OpenAPI document. The tools that you turned on or off stay so.":
+    "Donnez un document OpenAPI plus récent. Les outils que vous avez activés ou désactivés le restent.",
+  "Give the OpenAPI document of the API: each operation becomes a tool.":
+    "Donnez le document OpenAPI de l’API : chaque opération devient un outil.",
+  "OpenAPI file, in YAML or JSON": "Fichier OpenAPI, en YAML ou en JSON",
+  "Or paste it here": "Ou collez-le ici",
+  "Read the operations": "Lire les opérations",
+  "Agents can use {name} within seconds.": "Les agents peuvent utiliser {name} dans quelques secondes.",
+  "Expose the selected tools ({count})": "Exposer les outils choisis ({count})",
+  "Operations that cannot be tools: {count}": "Opérations qui ne peuvent pas être des outils : {count}",
+  "Only the operations that read are selected. The others can change data: choose them with care.":
+    "Seules les opérations de lecture sont choisies. Les autres peuvent modifier des données : choisissez-les avec soin.",
+  "Select everything": "Tout choisir",
+  "Select nothing": "Ne rien choisir",
+  Tool: "Outil",
+  Operation: "Opération",
 };

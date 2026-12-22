@@ -16,6 +16,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/account/` | Who is signed in, their rights, password and tokens |
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
+| `src/mcp/` | Services offered to AI agents, from their OpenAPI document |
 | `src/i18n/` | Translations, `fr.schemas.ts` for the texts of the JSON Schemas |
 | `src/ui/`, `src/styles/` | Shared components, styles. `site.css` holds what comes from soaig.org |
 | `src/testing/` | Fake Admin API and helpers of the unit tests |

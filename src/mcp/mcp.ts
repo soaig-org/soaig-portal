@@ -1,0 +1,96 @@
+import type { McpTool, ObjectDocument, StoredObject } from "../api/types";
+
+/** Everything that decides how agents reach a service. */
+export interface Exposure {
+  service: StoredObject;
+  routes: StoredObject[];
+  /** The enabled plugins that ask who calls, on any route. */
+  protections: StoredObject[];
+  /** The plugin that offers the service to agents, if any. */
+  binding?: StoredObject;
+}
+
+export interface Endpoint {
+  route: string;
+  url: string;
+  /** The header that proves who calls. Absent when anyone may. */
+  credentials?: Record<string, string>;
+  /** Agents send POST requests, which the route refuses. */
+  refusesPost: boolean;
+  /** The service receives the path of the route too. */
+  keepsPath: boolean;
+}
+
+/** Shown when a route accepts any host: only the reader knows the address of the gateway. */
+export const EXAMPLE_HOST = "gateway.example.com";
+
+const AUTHENTICATION = ["key-auth", "jwt"];
+
+export function exposureOf(
+  service: StoredObject,
+  everyRoute: StoredObject[],
+  plugins: StoredObject[],
+): Exposure {
+  const routes = everyRoute.filter((route) => route.service === service.name);
+  const isHere = ({ service: name, route }: StoredObject) =>
+    name === service.name || routes.some((candidate) => candidate.name === route);
+  return {
+    service,
+    routes,
+    protections: plugins.filter(({ plugin, enabled }) => enabled && AUTHENTICATION.includes(String(plugin))),
+    binding: plugins.find((candidate) => candidate.plugin === "mcp" && isHere(candidate)),
+  };
+}
+
+/** Where agents connect: one address for each route that the plugin covers. */
+export function endpointsOf({ routes, protections, binding }: Exposure): Endpoint[] {
+  const { path = "/mcp" } = (binding?.config ?? {}) as { path?: string };
+  return routes
+    .filter(({ name }) => !binding?.route || binding.route === name)
+    .map((route) => {
+      const host = (route.hosts as string[] | undefined)?.[0] ?? EXAMPLE_HOST;
+      const prefix = ((route.paths as string[] | undefined)?.[0] ?? "").replace(/\/$/, "");
+      const methods = route.methods as string[] | undefined;
+      const protection = protections.find((plugin) => covers(plugin, route));
+      return {
+        route: route.name,
+        url: `https://${host}${prefix}${path}`,
+        credentials: protection && credentialsFor(protection),
+        refusesPost: Boolean(methods && !methods.includes("POST")),
+        keepsPath: route.strip_path === false && prefix !== "",
+      };
+    });
+}
+
+function covers(plugin: StoredObject, route: StoredObject): boolean {
+  return (
+    (!plugin.route || plugin.route === route.name) &&
+    (!plugin.service || plugin.service === route.service) &&
+    !plugin.consumer
+  );
+}
+
+function credentialsFor({ plugin, config }: StoredObject): Record<string, string> {
+  if (plugin === "jwt") return { Authorization: "Bearer YOUR_TOKEN" };
+  const { header_names: [header = "X-API-Key"] = [] } = config as { header_names?: string[] };
+  return { [header]: "YOUR_KEY" };
+}
+
+/** The configuration that most clients of MCP read. */
+export function clientConfiguration(name: string, { url, credentials }: Endpoint): string {
+  const server = { type: "http", url, ...(credentials && { headers: credentials }) };
+  return JSON.stringify({ mcpServers: { [name]: server } }, null, 2);
+}
+
+/** The gateway already adds the path of the service: it is not repeated before each tool. */
+export function pathAfterService(basePath: string, { path = "/" }: ObjectDocument): string {
+  const prefix = String(path).replace(/\/$/, "");
+  const isUnderIt = basePath === prefix || basePath.startsWith(`${prefix}/`);
+  return (isUnderIt ? basePath.slice(prefix.length) : basePath) || "/";
+}
+
+/** The tools of a newer document, with the choices already made for the ones that existed. */
+export function keepChoices(tools: McpTool[], current: McpTool[] = []): McpTool[] {
+  const choices = new Map(current.map(({ name, enabled }) => [name, enabled]));
+  return tools.map((tool) => ({ ...tool, enabled: choices.get(tool.name) ?? tool.enabled }));
+}

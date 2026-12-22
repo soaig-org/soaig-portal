@@ -138,6 +138,33 @@ export interface PluginManifest {
   schema: JsonSchema;
 }
 
+/** An operation of an API that agents may call. The plugin `mcp` describes the other fields. */
+export interface McpTool {
+  name: string;
+  enabled: boolean;
+  description: string;
+  method: string;
+  path: string;
+}
+
+/** The part of the settings of the plugin `mcp` that comes from an OpenAPI document. */
+export interface McpConfig {
+  /** Path that comes before the one of every tool. */
+  base_path: string;
+  tools: McpTool[];
+}
+
+export interface SkippedOperation {
+  method: string;
+  path: string;
+  reason: string;
+}
+
+/** What the Admin API makes of an OpenAPI document. */
+export interface ToolProposal extends McpConfig {
+  skipped: SkippedOperation[];
+}
+
 export interface Change {
   action: "create" | "update" | "delete";
   kind: string;
