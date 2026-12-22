@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
@@ -12,6 +13,7 @@ export function WorkspacesPage() {
   const { t, date } = useI18n();
   const api = useApi();
   const notify = useToast();
+  const { administrator } = useAccount();
   const { workspaces, error, reload } = useWorkspaces();
   const [deleting, setDeleting] = useState<string>();
 
@@ -46,7 +48,7 @@ export function WorkspacesPage() {
                   </th>
                   <td>{date(created_at)}</td>
                   <td className="row-actions">
-                    {name !== DEFAULT_WORKSPACE && (
+                    {administrator && name !== DEFAULT_WORKSPACE && (
                       <button
                         type="button"
                         className="button small"
@@ -63,7 +65,7 @@ export function WorkspacesPage() {
           </table>
         </div>
       )}
-      <CreateWorkspace onCreated={reload} />
+      {administrator && <CreateWorkspace onCreated={reload} />}
       {deleting && (
         <DeleteDialog
           name={deleting}

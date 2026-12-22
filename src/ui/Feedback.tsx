@@ -21,6 +21,11 @@ export function Notice({ tone, title, children }: { tone: Tone; title?: string; 
   );
 }
 
+export function ReadOnlyNotice() {
+  const { t } = useI18n();
+  return <Notice tone="neutral">{t("You may read this workspace, not change it.")}</Notice>;
+}
+
 /** Says what failed, with everything there is to fix. */
 export function ErrorNotice({ error }: { error: Error }) {
   const { t } = useI18n();

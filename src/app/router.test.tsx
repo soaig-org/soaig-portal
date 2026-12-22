@@ -6,6 +6,11 @@ describe("routes", () => {
   it.each<[string, Route]>([
     ["/portal/", { page: "fleet" }],
     ["/portal/workspaces", { page: "workspaces" }],
+    ["/portal/account", { page: "account" }],
+    ["/portal/users", { page: "users" }],
+    ["/portal/users/+new", { page: "new-user" }],
+    ["/portal/users/alice", { page: "user", name: "alice" }],
+    ["/portal/audit?kind=route&name=a+b", { page: "audit", filter: { kind: "route", name: "a b" } }],
     ["/portal/gateways/eu%2F1", { page: "gateway", name: "eu/1" }],
     ["/portal/w/default/+configuration", { page: "configuration", workspace: "default" }],
     ["/portal/w/default/routes", { page: "list", workspace: "default", kind: "routes" }],
@@ -25,6 +30,8 @@ describe("routes", () => {
     "/portal/w/default/cats",
     "/portal/w/a/keys/b/c",
     "/portal/gateways/a/b",
+    "/portal/users/a/b",
+    "/portal/audit/a",
   ])("%s is not found", (url) => expect(parseRoute(url)).toEqual({ page: "not-found" }));
 
   it("accepts an address that is not well encoded", () => {

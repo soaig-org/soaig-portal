@@ -1,11 +1,16 @@
 import { type AnchorHTMLAttributes, type MouseEvent, useMemo, useSyncExternalStore } from "react";
-import { KINDS, type Kind } from "../api/types";
+import { type AuditFilter, KINDS, type Kind } from "../api/types";
 
 /** Every screen of the portal. */
 export type Route =
   | { page: "fleet" }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
+  | { page: "account" }
+  | { page: "users" }
+  | { page: "new-user" }
+  | { page: "user"; name: string }
+  | { page: "audit"; filter?: AuditFilter }
   | { page: "configuration"; workspace: string }
   | { page: "list"; workspace: string; kind: Kind }
   /** preset fills in some fields of the new object, such as its service. */
@@ -14,7 +19,7 @@ export type Route =
   | { page: "not-found" };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-// Names of objects never start with a "+": these segments cannot be mistaken for one.
+// Names never start with a "+": these segments cannot be mistaken for one.
 const NEW = "+new";
 const CONFIGURATION = "+configuration";
 
@@ -26,7 +31,12 @@ export function parseRoute(url: string): Route {
   if (rest.length > 0) return notFound;
 
   if (section === undefined) return { page: "fleet" };
-  if (section === "workspaces" && !first) return { page: "workspaces" };
+  if (!first) {
+    if (section === "workspaces" || section === "users" || section === "account") return { page: section };
+    if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
+  }
+  if (section === "users" && first && !second)
+    return first === NEW ? { page: "new-user" } : { page: "user", name: first };
   if (section === "gateways" && first && !second) return { page: "gateway", name: first };
   if (section !== "w" || !first) return notFound;
 
@@ -45,20 +55,31 @@ export function urlOf(route: Route): string {
     case "gateway":
       return join("gateways", route.name);
     case "workspaces":
-      return join("workspaces");
+    case "users":
+    case "account":
+      return join(route.page);
+    case "new-user":
+      return `${join("users")}/${NEW}`;
+    case "user":
+      return join("users", route.name);
+    case "audit":
+      return join("audit") + queryOf(route.filter);
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
     case "list":
       return join("w", route.workspace, route.kind);
-    case "new": {
-      const query = new URLSearchParams(route.preset).toString();
-      return `${join("w", route.workspace, route.kind)}/${NEW}${query && `?${query}`}`;
-    }
+    case "new":
+      return `${join("w", route.workspace, route.kind)}/${NEW}${queryOf(route.preset)}`;
     case "edit":
       return join("w", route.workspace, route.kind, route.name);
     default:
       return `${BASE}/`;
   }
+}
+
+function queryOf(parameters: object = {}): string {
+  const query = new URLSearchParams(Object.entries(parameters)).toString();
+  return query && `?${query}`;
 }
 
 function decode(segment: string): string {

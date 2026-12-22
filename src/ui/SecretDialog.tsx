@@ -1,12 +1,18 @@
 import { useI18n } from "../i18n";
-import { CopyButton } from "../ui/CopyButton";
-import { Dialog } from "../ui/Dialog";
+import { CopyButton } from "./CopyButton";
+import { Dialog } from "./Dialog";
 
-/** Shows a generated API key, once. */
-export function SecretDialog({ secret, onClose }: { secret: string; onClose(): void }) {
+interface SecretDialogProps {
+  title: string;
+  secret: string;
+  onClose(): void;
+}
+
+/** Shows a generated secret, once. */
+export function SecretDialog({ title, secret, onClose }: SecretDialogProps) {
   const { t } = useI18n();
   return (
-    <Dialog title={t("Copy this key now")} onClose={onClose}>
+    <Dialog title={title} onClose={onClose}>
       <p>{t("Soaig only keeps a hash of it: nobody will be able to read it again.")}</p>
       <p className="secret">
         <code>{secret}</code>

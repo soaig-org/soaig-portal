@@ -1,3 +1,4 @@
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Kind } from "../api/types";
 import { useResource } from "../api/useResource";
@@ -40,6 +41,7 @@ export function RelatedObjects({ workspace, kind, name }: { workspace: string; k
 function RelatedList({ workspace, name, kind, field }: Relation & { workspace: string; name: string }) {
   const { t } = useI18n();
   const api = useApi();
+  const { mayEdit } = useAccount();
   const { data = [], error } = useResource(`${workspace}/${kind}`, () => api.list(workspace, kind));
   const related = data.filter((object) => object[field] === name);
   const { title, create } = KIND_DESCRIPTIONS[kind];
@@ -47,9 +49,11 @@ function RelatedList({ workspace, name, kind, field }: Relation & { workspace: s
     <section className="related">
       <header>
         <h2>{t(title)}</h2>
-        <Link to={{ page: "new", workspace, kind, preset: { [field]: name } }} className="button small">
-          <Icon name="plus" /> {t(create)}
-        </Link>
+        {mayEdit(workspace) && (
+          <Link to={{ page: "new", workspace, kind, preset: { [field]: name } }} className="button small">
+            <Icon name="plus" /> {t(create)}
+          </Link>
+        )}
       </header>
       {error && <ErrorNotice error={error} />}
       {related.length > 0 && <ObjectTable kind={kind} objects={related} />}

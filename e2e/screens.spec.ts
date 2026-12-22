@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { adminApi, expect, signIn, test } from "./fixtures";
+import { adminApi, expect, signIn, signInAs, test } from "./fixtures";
 
 const declaration = {
   format: "soaig/v1",
@@ -15,7 +15,7 @@ const declaration = {
 };
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace }) => {
+  test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace, viewer }) => {
     test.slow();
     await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
     await page.emulateMedia({ colorScheme });
@@ -38,6 +38,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of [
       "gateways/gateway-1",
       "workspaces",
+      "users",
+      "users/+new",
+      `users/${viewer.name}`,
+      "account",
+      `audit?workspace=${workspace}`,
       `w/${workspace}/services`,
       `w/${workspace}/services/orders`,
       `w/${workspace}/routes/orders`,
@@ -52,6 +57,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
+    }
+    await page.goto(`audit?workspace=${workspace}`);
+    await page.getByRole("button", { name: "Details of route/orders" }).click();
+    await check("details of a change");
+
+    await signInAs(page, viewer);
+    for (const path of ["account", `w/${workspace}/routes/orders`, `w/${workspace}/+configuration`]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await check(`${path}, for a viewer`);
     }
   });
 }

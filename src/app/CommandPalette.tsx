@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useId, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { KINDS } from "../api/types";
 import { useResource } from "../api/useResource";
@@ -96,6 +97,7 @@ function useCommands(): Command[] {
   const { t } = useI18n();
   const api = useApi();
   const { gateways } = useFleet();
+  const { administrator, mayEdit } = useAccount();
   const { workspaces = [], current: workspace } = useWorkspaces();
   const { data: objects = [] } = useResource(workspace, () =>
     Promise.all(KINDS.map(async (kind) => ({ kind, items: await api.list(workspace, kind) }))),
@@ -109,7 +111,10 @@ function useCommands(): Command[] {
     }),
     { label: t("Configuration"), icon: "configuration", to: { page: "configuration", workspace } },
     { label: t("Workspaces"), icon: "workspaces", to: { page: "workspaces" } },
-    ...KINDS.map((kind): Command => {
+    { label: t("Audit log"), icon: "audit", to: { page: "audit" } },
+    ...(administrator ? [{ label: t("Users"), icon: "users", to: { page: "users" } } as const] : []),
+    { label: t("My account"), icon: "consumers", to: { page: "account" } },
+    ...(mayEdit(workspace) ? KINDS : []).map((kind): Command => {
       return { label: t(KIND_DESCRIPTIONS[kind].create), icon: "plus", to: { page: "new", workspace, kind } };
     }),
     ...objects.flatMap(({ kind, items }) =>

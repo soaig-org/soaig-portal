@@ -1,4 +1,7 @@
+import { AccountPage } from "../account/AccountPage";
+import { AccountProvider } from "../account/AccountProvider";
 import { SessionProvider, useSession } from "../api/session";
+import { AuditPage } from "../audit/AuditPage";
 import { ConfigurationPage } from "../configuration/ConfigurationPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
@@ -9,6 +12,9 @@ import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
 import { PageHeader } from "../ui/PageHeader";
 import { ToastProvider } from "../ui/Toast";
+import { NewUserPage } from "../users/NewUserPage";
+import { UserPage } from "../users/UserPage";
+import { UsersPage } from "../users/UsersPage";
 import { WorkspacesPage } from "../workspaces/WorkspacesPage";
 import { WorkspacesProvider } from "../workspaces/WorkspacesProvider";
 import { Link, type Route, urlOf, useRoute } from "./router";
@@ -30,16 +36,18 @@ function Portal() {
   const route = useRoute();
   if (!api) return <SignInPage />;
   return (
-    <WorkspacesProvider>
-      <FleetProvider>
-        <ToastProvider>
-          <Shell>
-            {/* The key gives each address a fresh page, without the state of the previous one. */}
-            <Page key={urlOf(route)} route={route} />
-          </Shell>
-        </ToastProvider>
-      </FleetProvider>
-    </WorkspacesProvider>
+    <AccountProvider>
+      <WorkspacesProvider>
+        <FleetProvider>
+          <ToastProvider>
+            <Shell>
+              {/* The key gives each address a fresh page, without the state of the previous one. */}
+              <Page key={urlOf(route)} route={route} />
+            </Shell>
+          </ToastProvider>
+        </FleetProvider>
+      </WorkspacesProvider>
+    </AccountProvider>
   );
 }
 
@@ -51,6 +59,16 @@ function Page({ route }: { route: Route }) {
       return <GatewayPage name={route.name} />;
     case "workspaces":
       return <WorkspacesPage />;
+    case "account":
+      return <AccountPage />;
+    case "users":
+      return <UsersPage />;
+    case "new-user":
+      return <NewUserPage />;
+    case "user":
+      return <UserPage name={route.name} />;
+    case "audit":
+      return <AuditPage filter={route.filter} />;
     case "configuration":
       return <ConfigurationPage workspace={route.workspace} />;
     case "list":

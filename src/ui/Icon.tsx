@@ -1,5 +1,6 @@
 /** Outlines on a grid of 24, drawn for the portal. */
 const PATHS = {
+  audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7v5l3 3",
   close: "M6 6l12 12M18 6L6 18",
   configuration: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   consumers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
@@ -14,6 +15,8 @@ const PATHS = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5",
   services: "M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01",
   upstreams: "M3 12h5M8 12c5 0 4-6 9-6h4M8 12c5 0 4 6 9 6h4M8 12h13",
+  users:
+    "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3-5.2 6.5-5.2s5.9 1.8 6.5 5.2M16 4.3a3.5 3.5 0 0 1 0 6.4M18 15.3c1.9.7 3.1 2.3 3.5 4.7",
   workspaces: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
 } as const;
 

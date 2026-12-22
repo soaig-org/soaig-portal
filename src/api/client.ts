@@ -1,13 +1,19 @@
 import type {
+  AuditFilter,
+  AuditPage,
   Change,
   GatewayList,
   JsonSchema,
   Kind,
+  Me,
   ObjectDocument,
   PluginManifest,
   Problem,
+  Rights,
   Snapshot,
   StoredObject,
+  Token,
+  User,
   Workspace,
 } from "./types";
 
@@ -26,6 +32,23 @@ export class ApiError extends Error {
 }
 
 export interface AdminApi {
+  /** Exchanges a name and a password for the token of a session. */
+  openSession(name: string, password: string): Promise<{ token: string }>;
+  closeSession(): Promise<void>;
+  me(): Promise<Me>;
+  changePassword(current: string, next: string): Promise<void>;
+  tokens(): Promise<Token[]>;
+  /** Only this answer holds the value of the token. */
+  createToken(name: string, expiresAt: string): Promise<Token & { token: string }>;
+  deleteToken(name: string): Promise<void>;
+  users(): Promise<User[]>;
+  user(name: string): Promise<User>;
+  createUser(name: string, password: string, rights: Rights): Promise<User>;
+  /** Without a password, the user keeps the current one. */
+  updateUser(name: string, rights: Rights, password?: string): Promise<User>;
+  deleteUser(name: string): Promise<void>;
+  /** One page of the audit log, the latest changes first. */
+  audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
   pluginManifests(): Promise<PluginManifest[]>;
@@ -52,11 +75,11 @@ export function objectPath(workspace: string, kind: Kind, name?: string): string
 
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
- * onUnauthorized is called when the token is refused.
+ * It needs no token to open a session. onUnauthorized is called when the token is refused.
  */
-export function createAdminApi(token: string, onUnauthorized: () => void = () => {}): AdminApi {
+export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
   async function request<T>(method: string, path: string, body?: string, contentType = "application/json") {
-    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
     try {
@@ -69,35 +92,57 @@ export function createAdminApi(token: string, onUnauthorized: () => void = () =>
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
 
+  const send = <T>(method: string, path: string, document: unknown) =>
+    request<T>(method, path, JSON.stringify(document));
+
   const items = async <T>(path: string) => (await request<{ items: T[] }>("GET", path)).items;
 
+  /** Follows the pages of a collection to the last one. */
+  async function everyItem<T>(path: string): Promise<T[]> {
+    const found: T[] = [];
+    let after: string | undefined;
+    do {
+      const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(after && { after }) });
+      const page = await request<{ items: T[]; next?: string }>("GET", `${path}?${query}`);
+      found.push(...page.items);
+      after = page.next;
+    } while (after);
+    return found;
+  }
+
+  const userPath = (name: string) => `/v1/users/${encodeURIComponent(name)}`;
+
   return {
+    openSession: (name, password) => send("POST", "/v1/session", { name, password }),
+    closeSession: () => request("DELETE", "/v1/session"),
+    me: () => request("GET", "/v1/me"),
+    changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
+    tokens: () => items("/v1/me/tokens"),
+    createToken: (name, expiresAt) => send("POST", "/v1/me/tokens", { name, expires_at: expiresAt }),
+    deleteToken: (name) => request("DELETE", `/v1/me/tokens/${encodeURIComponent(name)}`),
+    users: () => everyItem("/v1/users"),
+    user: (name) => request("GET", userPath(name)),
+    createUser: (name, password, { administrator, roles }) =>
+      send("POST", "/v1/users", { name, password, administrator, roles }),
+    updateUser: (name, { administrator, roles }, password) =>
+      send("PUT", userPath(name), { administrator, roles, password }),
+    deleteUser: (name) => request("DELETE", userPath(name)),
+    audit: (filter, before) =>
+      request(
+        "GET",
+        `/v1/audit?${new URLSearchParams({ ...filter, ...(before && { before: String(before) }) })}`,
+      ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
     pluginManifests: () => items("/v1/plugins"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),
-    createWorkspace: (name) => request("POST", "/v1/workspaces", JSON.stringify({ name })),
+    createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
     deleteWorkspace: (name) => request("DELETE", `/v1/workspaces/${encodeURIComponent(name)}`),
-    async list(workspace, kind) {
-      const objects: StoredObject[] = [];
-      let after: string | undefined;
-      do {
-        const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(after && { after }) });
-        const page = await request<{ items: StoredObject[]; next?: string }>(
-          "GET",
-          `${objectPath(workspace, kind)}?${query}`,
-        );
-        objects.push(...page.items);
-        after = page.next;
-      } while (after);
-      return objects;
-    },
+    list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),
-    create: (workspace, kind, document) =>
-      request("POST", objectPath(workspace, kind), JSON.stringify(document)),
-    replace: (workspace, kind, name, document) =>
-      request("PUT", objectPath(workspace, kind, name), JSON.stringify(document)),
+    create: (workspace, kind, document) => send("POST", objectPath(workspace, kind), document),
+    replace: (workspace, kind, name, document) => send("PUT", objectPath(workspace, kind, name), document),
     delete: (workspace, kind, name) => request("DELETE", objectPath(workspace, kind, name)),
     async apply(workspace, yaml, { dryRun }) {
       const path = `/v1/workspaces/${encodeURIComponent(workspace)}/config${dryRun ? "?dry_run=true" : ""}`;

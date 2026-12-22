@@ -27,8 +27,13 @@ export const fr: Record<string, string> = {
 
   // Sign in
   "Administrator token": "Jeton d’administrateur",
-  "The value of SOAIG_ADMIN_TOKEN on the control plane. This tab forgets it when it is closed.":
-    "La valeur de SOAIG_ADMIN_TOKEN sur le control plane. Cet onglet l’oublie à sa fermeture.",
+  "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
+    "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
+  "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
+  "Sign in with a name and a password": "Se connecter avec un nom et un mot de passe",
+  "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
+  "Too many wrong passwords. Try again in a minute.":
+    "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
   "All your APIs.": "Toutes vos API.",
   "One door.": "Une seule porte.",
@@ -186,11 +191,89 @@ export const fr: Record<string, string> = {
   "The configuration is applied. The gateways run it within seconds.":
     "La configuration est appliquée. Les gateways l’utilisent d’ici quelques secondes.",
   Changes: "Changements",
-  Change: "Modifier",
+  Creation: "Création",
+  Change: "Modification",
+  Deletion: "Suppression",
 
   // Workspaces
   "Each one has its own objects, to isolate teams or environments.":
     "Chacun a ses propres objets, pour isoler des équipes ou des environnements.",
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
+
+  // Account
+  "My account": "Mon compte",
+  "My account, {name}": "Mon compte, {name}",
+  "You may read this workspace, not change it.": "Vous pouvez lire ce workspace, pas le modifier.",
+  "You use the administrator token, which belongs to nobody.":
+    "Vous utilisez le jeton d’administrateur, qui n’appartient à personne.",
+  "Create a user for each person: the audit log then tells who changed what.":
+    "Créez un utilisateur par personne : le journal d’audit dit alors qui a changé quoi.",
+  Password: "Mot de passe",
+  "Current password": "Mot de passe actuel",
+  "New password": "Nouveau mot de passe",
+  "12 characters or more.": "12 caractères ou plus.",
+  "Change my password": "Changer mon mot de passe",
+  "Your password is changed. Your other sessions are closed.":
+    "Votre mot de passe est changé. Vos autres sessions sont fermées.",
+  "Personal tokens": "Jetons personnels",
+  "For soaigctl and your scripts. They have the same rights as you.":
+    "Pour soaigctl et vos scripts. Ils ont les mêmes droits que vous.",
+  "Name of the token": "Nom du jeton",
+  "Expires on": "Expire le",
+  "Create a token": "Créer un jeton",
+  "Copy this token now": "Copiez ce jeton maintenant",
+  "What uses this token stops working.": "Ce qui utilise ce jeton cesse de fonctionner.",
+
+  // Users
+  Users: "Utilisateurs",
+  "New user": "Nouvel utilisateur",
+  "Who signs in, and what they may do in each workspace.":
+    "Qui se connecte, avec quels droits dans chaque workspace.",
+  "No users yet": "Aucun utilisateur pour l’instant",
+  "Create yours, and keep the administrator token for emergencies.":
+    "Créez le vôtre, et gardez le jeton d’administrateur pour les urgences.",
+  Rights: "Droits",
+  "Last sign in": "Dernière connexion",
+  Administrator: "Administrateur",
+  "Does everything, in every workspace, and manages the users.":
+    "Peut tout faire, dans tous les workspaces, et gère les utilisateurs.",
+  Roles: "Rôles",
+  Viewer: "Lecteur",
+  Editor: "Éditeur",
+  "A viewer reads, an editor also changes. The role in a workspace replaces the general one.":
+    "Un lecteur lit, un éditeur modifie aussi. Le rôle dans un workspace remplace le rôle général.",
+  "Every workspace": "Tous les workspaces",
+  "every workspace": "tous les workspaces",
+  "{workspace}: {role}": "{workspace} : {role}",
+  "No role: this user sees no workspace.": "Aucun rôle : cet utilisateur ne voit aucun workspace.",
+  "{name} is created. Give them their password: they can change it.":
+    "{name} est créé. Transmettez-lui son mot de passe : il pourra être changé.",
+  "{name} is saved.": "{name} est enregistré.",
+  "Their changes": "Ses changements",
+  "Their sessions and their tokens stop working now.":
+    "Ses sessions et ses jetons cessent de fonctionner tout de suite.",
+  "New password, if they lost it": "Nouveau mot de passe, en cas d’oubli",
+
+  // Audit log
+  "Audit log": "Journal d’audit",
+  "Who changed what, and when. Nobody can edit it.":
+    "Qui a changé quoi, et quand. Personne ne peut le modifier.",
+  "No change matches.": "Aucun changement ne correspond.",
+  "Show older changes": "Voir les changements plus anciens",
+  "All of them": "Tous",
+  Kind: "Type",
+  Author: "Auteur",
+  Filter: "Filtrer",
+  Date: "Date",
+  Action: "Action",
+  Object: "Objet",
+  Details: "Détails",
+  "Details of {name}": "Détails de {name}",
+  "{author}, {date}": "{author}, {date}",
+  Field: "Champ",
+  Before: "Avant",
+  After: "Après",
+  Close: "Fermer",
+  History: "Historique",
 };

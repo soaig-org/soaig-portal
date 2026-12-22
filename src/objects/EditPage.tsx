@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Kind, ObjectDocument } from "../api/types";
 import { useResource } from "../api/useResource";
-import { navigate } from "../app/router";
+import { Link, navigate } from "../app/router";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { DeleteDialog } from "../ui/DeleteDialog";
@@ -21,6 +22,7 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
   const api = useApi();
   const notify = useToast();
   const { refresh } = useFleet();
+  const { mayEdit } = useAccount();
   const form = useFormResources(workspace, kind);
   const object = useResource(`${workspace}/${kind}/${name}`, () => api.get(workspace, kind, name));
   const [isDeleting, setIsDeleting] = useState(false);
@@ -65,7 +67,10 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
   return (
     <>
       <PageHeader title={name} parent={{ label: t(title), to: collection }}>
-        {object.data && (
+        <Link to={{ page: "audit", filter: { workspace, kind: kind.slice(0, -1), name } }} className="button">
+          {t("History")}
+        </Link>
+        {object.data && mayEdit(workspace) && (
           <button type="button" className="button danger" onClick={() => setIsDeleting(true)}>
             {t("Delete")}
           </button>

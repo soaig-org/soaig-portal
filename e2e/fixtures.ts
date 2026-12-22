@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { test as base, expect, type Page } from "@playwright/test";
 
 const ADMIN_API = process.env.SOAIG_ADMIN_URL ?? "http://localhost:8001";
@@ -6,10 +7,10 @@ process.loadEnvFile(".env");
 const TOKEN = process.env.SOAIG_ADMIN_TOKEN ?? "";
 
 /** Calls the Admin API without the portal, to prepare and to check. */
-export async function adminApi(method: string, path: string, body?: unknown) {
+export async function adminApi(method: string, path: string, body?: unknown, token = TOKEN) {
   const response = await fetch(`${ADMIN_API}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
@@ -18,14 +19,34 @@ export async function adminApi(method: string, path: string, body?: unknown) {
 
 export async function signIn(page: Page) {
   await page.goto("");
+  await page.getByRole("button", { name: "Sign in with the administrator token" }).click();
   await page.getByLabel("Administrator token").fill(TOKEN);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Fleet" })).toBeVisible();
+}
+
+/** A user that only exists during the test. */
+interface TestUser {
+  name: string;
+  password: string;
+}
+
+/** Opens a session with a name and a password, instead of the current one if any. */
+export async function signInAs(page: Page, { name, password }: TestUser) {
+  await page.goto("");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Fleet" })).toBeVisible();
 }
 
 interface Fixtures {
   /** A workspace that only exists during the test. */
   workspace: string;
+  /** Reads the workspace of the test, and nothing else. */
+  viewer: TestUser;
   /** Fails the test when the browser reports an error, such as a refusal of the security policy. */
   noBrowserError: undefined;
 }
@@ -43,6 +64,12 @@ export const test = base.extend<Fixtures>({
       ...nothing,
     });
     await adminApi("DELETE", `/v1/workspaces/${name}`);
+  },
+  viewer: async ({ workspace }, use, { testId }) => {
+    const user = { name: `viewer-${testId}`, password: randomUUID() };
+    await adminApi("POST", "/v1/users", { ...user, roles: { [workspace]: "viewer" } });
+    await use(user);
+    await adminApi("DELETE", `/v1/users/${user.name}`);
   },
   noBrowserError: [
     async ({ page }, use) => {
