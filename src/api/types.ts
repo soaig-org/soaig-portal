@@ -145,6 +145,8 @@ export interface McpTool {
   description: string;
   method: string;
   path: string;
+  /** The interface that chat applications open for the answer. Without it, they show text. */
+  view?: "data";
 }
 
 /** The part of the settings of the plugin `mcp` that comes from an OpenAPI document. */

@@ -48,8 +48,9 @@ test("offers an API to agents, from its OpenAPI document", async ({ page, worksp
   const file = { name: "health.yaml", mimeType: "application/yaml", buffer: Buffer.from(DOCUMENT) };
   await page.getByLabel("OpenAPI file, in YAML or JSON").setInputFiles(file);
   await page.getByRole("button", { name: "Read the operations" }).click();
-  await expect(page.getByRole("checkbox", { name: "getHealth" })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "deleteHealth" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "getHealth", exact: true })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "deleteHealth", exact: true })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: "Interface of getHealth" }).check();
   await page.getByRole("button", { name: "Expose the selected tools (1)" }).click();
   await expect(page.getByText(`https://gateway.example.com/${workspace}/mcp`, { exact: true })).toBeVisible();
 
@@ -59,6 +60,9 @@ test("offers an API to agents, from its OpenAPI document", async ({ page, worksp
   expect(await askMcp(url, "tools/call", { name: "getHealth", arguments: {} })).toMatchObject({
     content: [{ type: "text" }],
   });
+
+  const [resource] = (await askMcp(url, "resources/list")).resources;
+  expect(resource).toMatchObject({ mimeType: "text/html;profile=mcp-app" });
 
   await page.getByRole("switch", { name: "Turn on health-mcp" }).click();
   await expect.poll(namesOfTheTools, { timeout: 15_000 }).toBeUndefined();

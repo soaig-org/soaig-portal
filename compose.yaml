@@ -8,7 +8,7 @@ services:
     # The portal needs clusters, single sign-on and the plugin mcp, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#c9c16f8133f42fc43cce43a57b44691a80254c1a
+      context: &core https://github.com/soaig-org/soaig-core.git#0e62f23a87a241d0536b42ee284f07bb14aea2da
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]

@@ -6,6 +6,10 @@ interface ToolTableProps {
   onChange(tools: McpTool[]): void;
 }
 
+function withView({ view: _, ...tool }: McpTool, shown: boolean): McpTool {
+  return shown ? { ...tool, view: "data" } : tool;
+}
+
 /** The operations of an API, to choose the ones that agents may call. */
 export function ToolTable({ tools, onChange }: ToolTableProps) {
   const { t } = useI18n();
@@ -14,6 +18,11 @@ export function ToolTable({ tools, onChange }: ToolTableProps) {
     <>
       <p className="hint">
         {t("Only the operations that read are selected. The others can change data: choose them with care.")}
+      </p>
+      <p className="hint">
+        {t(
+          "With an interface, the chat applications that support MCP Apps show the answer as a table or as fields. The others show text.",
+        )}
       </p>
       <div className="tool-actions">
         <button type="button" className="button small" onClick={() => enableAll(true)}>
@@ -30,6 +39,7 @@ export function ToolTable({ tools, onChange }: ToolTableProps) {
               <th>{t("Tool")}</th>
               <th>{t("Operation")}</th>
               <th>{t("Description")}</th>
+              <th>{t("Interface")}</th>
             </tr>
           </thead>
           <tbody>
@@ -51,6 +61,17 @@ export function ToolTable({ tools, onChange }: ToolTableProps) {
                   </code>
                 </td>
                 <td>{tool.description}</td>
+                <td>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      aria-label={t("Interface of {name}", { name: tool.name })}
+                      checked={tool.view === "data"}
+                      onChange={(e) => onChange(tools.with(index, withView(tool, e.target.checked)))}
+                    />
+                    {t("Table or fields")}
+                  </label>
+                </td>
               </tr>
             ))}
           </tbody>
