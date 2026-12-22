@@ -86,6 +86,20 @@ export const frSchemas: Record<string, string> = {
     "Upstream qui fournit les adresses. Sans lui, les requêtes vont vers l’hôte.",
   "Other attempts after a connection failure.": "Autres tentatives après un échec de connexion.",
   "Milliseconds.": "En millisecondes.",
+  "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST or a PATCH that was already sent is never repeated.":
+    "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST ou un PATCH déjà envoyé n’est jamais répété.",
+  "Milliseconds to connect, for each attempt.": "Millisecondes pour se connecter, à chaque tentative.",
+  "Milliseconds between two writes of the request, for each attempt.":
+    "Millisecondes entre deux écritures de la requête, à chaque tentative.",
+  "Milliseconds without any byte of the answer, for each attempt.":
+    "Millisecondes sans aucun octet de la réponse, à chaque tentative.",
+  "Replaces the retries of the service.": "Remplace les tentatives du service.",
+  "Milliseconds. Replaces the connect_timeout of the service.":
+    "En millisecondes. Remplace le connect_timeout du service.",
+  "Milliseconds. Replaces the write_timeout of the service.":
+    "En millisecondes. Remplace le write_timeout du service.",
+  "Milliseconds. Replaces the read_timeout of the service.":
+    "En millisecondes. Remplace le read_timeout du service.",
   "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case.":
     "Taille maximale du corps des requêtes, en octets. Sans elle, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas.",
   "Consumer that owns the key.": "Consumer à qui appartient la clé.",
