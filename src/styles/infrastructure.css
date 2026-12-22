@@ -54,17 +54,23 @@
   stroke: var(--critical);
 }
 
+.map > svg:where([data-crowded="true"]) path:not(.critical) {
+  opacity: 0.45;
+}
+
 .map > svg path[data-faded="true"] {
   opacity: 0.2;
 }
 
 .map > svg path[data-strong="true"] {
+  opacity: 1;
   stroke-width: 3;
 }
 
 .map-group,
 .map-control-plane,
-.map-consumers {
+.map-consumer,
+.map > p {
   position: absolute;
 }
 
@@ -102,8 +108,14 @@
   font-weight: 600;
 }
 
+/* The names need the room that the counts take. */
+.map-group:not([data-level="details"]) h3 {
+  font-size: 0.8125rem;
+}
+
 .map li,
-.map p {
+.map p,
+.map-consumer {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -116,6 +128,15 @@
   color: var(--on-ink-soft);
 }
 
+.map h3 > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--on-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.map h3 > .badge,
 .map li > .badge {
   flex: none;
   margin-left: auto;

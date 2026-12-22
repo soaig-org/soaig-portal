@@ -60,10 +60,10 @@ describe("layOut", () => {
   });
 
   it("cuts long lists, and connects their last row", () => {
-    const names = Array.from({ length: 12 }, (_, i) => `s${i}`);
-    const activity = { services: [], consumers: [consumer("a", ["s10"]), consumer("b", ["s11"])] };
+    const names = Array.from({ length: 24 }, (_, i) => `s${i}`);
+    const activity = { services: [], consumers: [consumer("a", ["s22"]), consumer("b", ["s23"])] };
     const layout = layOut(describeInfrastructure({ ...sources, services: { shop: names }, activity }));
-    expect(layout.workspaces[0]?.rows.others).toBe(4);
+    expect(layout.workspaces.groups[0]?.rows.others).toBe(4);
     const starts = layout.connections
       .filter(({ from }) => from.startsWith("service"))
       .map((c) => c.path.split("C")[0]);
@@ -76,12 +76,70 @@ describe("layOut", () => {
   });
 
   it("never overlaps two groups", () => {
-    const { clusters, height } = layOut(describeInfrastructure(sources));
+    const layout = layOut(describeInfrastructure(sources));
+    const { groups: clusters } = layout.clusters;
     for (const [i, { y }] of clusters.slice(1).entries()) {
       expect(y).toBeGreaterThan((clusters[i]?.y ?? 0) + (clusters[i]?.height ?? 0));
     }
     const last = clusters.at(-1);
-    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(height);
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(layout.height);
+  });
+});
+
+describe("layOut of a large infrastructure", () => {
+  const many = <T,>(count: number, make: (index: number) => T) =>
+    Array.from({ length: count }, (_, index) => make(index));
+  /** Workspaces of ten services, each with its cluster and its consumer. The failing ones have five services down. */
+  const large = (count: number, failing: number[]) => {
+    const names = many(count, (i) => `w${i}`);
+    const down = failing.flatMap((w) =>
+      many(5, (i) => service(`s${i}`, { workspace: `w${w}`, state: "error" })),
+    );
+    return layOut(
+      describeInfrastructure({
+        gateways: [
+          ...names.map((name) => gateway({ name: `c-${name}.1`, cluster: `c-${name}` })),
+          gateway({ name: "alone" }),
+        ],
+        // In the opposite order: the layout puts them back in front of their workspace.
+        clusters: names
+          .toReversed()
+          .map((name) => ({ name: `c-${name}`, workspaces: [name], data_planes: 1 })),
+        services: Object.fromEntries(names.map((name) => [name, many(10, (i) => `s${i}`)])),
+        activity: {
+          services: down,
+          consumers: names.map((name) => consumer(`user-of-${name}`, ["s1"], name)),
+        },
+      }),
+    );
+  };
+
+  it("only keeps the services in trouble when all of them do not fit", () => {
+    const { workspaces, height } = large(8, [3]);
+    expect(height).toBeLessThanOrEqual(900);
+    expect(workspaces.groups.map(({ rows }) => rows.items.length)).toEqual([0, 0, 0, 3, 0, 0, 0, 0]);
+    expect(workspaces.groups[3]?.rows.others).toBe(2);
+  });
+
+  it("only counts them when these do not fit either", () => {
+    const { workspaces } = large(12, [0, 1, 2, 3, 4, 5]);
+    expect(workspaces.groups.every(({ level }) => level === "summary")).toBe(true);
+    expect(workspaces.groups[0]?.problems).toHaveLength(5);
+  });
+
+  it("keeps the groups in trouble when it leaves some out", () => {
+    const { workspaces } = large(60, [59]);
+    expect(workspaces.groups).toHaveLength(40);
+    expect(workspaces.others).toBe(20);
+    expect(workspaces.groups.at(-1)?.group.name).toBe("w59");
+  });
+
+  it("puts the clusters and the consumers in front of their workspace", () => {
+    const { connections, consumers, clusters } = large(12, []);
+    expect(clusters.groups.slice(0, 3).map(({ group }) => group.name)).toEqual(["c-w0", "c-w1", "c-w2"]);
+    expect(consumers.rows.map(({ workspace }) => workspace).slice(0, 3)).toEqual(["w0", "w1", "w2"]);
+    // The gateways without cluster would add one curve for each workspace.
+    expect(connections).toHaveLength(13 + 12 + 12);
   });
 });
 
@@ -131,6 +189,29 @@ describe("InfrastructurePage", () => {
     expect(strong()).toBe(0);
   });
 
+  it("sums up what does not fit, and opens the map of a workspace", async () => {
+    const api = deployed();
+    api.workspaces = Array.from({ length: 45 }, (_, i) => `w${i}`);
+    api.activity = {
+      services: api.workspaces.map((workspace) => service("weak", { workspace, state: "degraded" })),
+      consumers: [
+        consumer("a", ["fine"], "w1"),
+        consumer("b", ["fine"], "w1"),
+        consumer("c", ["fine"], "w2"),
+      ],
+    };
+    const { user } = openPortal("infrastructure", api);
+    expect(await screen.findByText(/^This map is summed up/)).toBeTruthy();
+    expect(screen.getAllByText("Problems: 1/4")).toHaveLength(40);
+    expect(screen.getByRole("link", { name: "5 more" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Consumers: 2" }).title).toMatch(/^a used .*\nb used/);
+    expect(screen.getByRole("link", { name: "c" })).toBeTruthy();
+    await user.click(screen.getByRole("link", { name: "w1" }));
+    expect(location.search).toBe("?workspace=w1");
+    expect(await screen.findByRole("link", { name: "fine" })).toBeTruthy();
+    expect(screen.queryByText(/^This map is summed up/)).toBeNull();
+  });
+
   it("chooses a workspace", async () => {
     const api = deployed();
     api.workspaces = ["default", "staging"];
@@ -151,7 +232,7 @@ describe("InfrastructurePage", () => {
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(screen.getByText("HTTP 502")).toBeTruthy();
     api.activity = { services: [], consumers: [] };
-    api.objects.services = Array.from({ length: 9 }, (_, i) => stored(`new-${i}`));
+    api.objects.services = Array.from({ length: 21 }, (_, i) => stored(`new-${i}`));
     api.version = 8;
     await act(() => vi.advanceTimersByTimeAsync(5_100));
     expect(screen.queryByText("HTTP 502")).toBeNull();

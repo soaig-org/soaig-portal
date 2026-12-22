@@ -350,6 +350,12 @@ export const fr: Record<string, string> = {
   "No answer": "Pas de réponse",
   "No traffic": "Sans trafic",
   "Targets down: {down}/{total}": "Cibles en panne : {down}/{total}",
+  "This map is summed up: choose a workspace to see all of it. The gateways without cluster serve every workspace.":
+    "Ce schéma est résumé : choisissez un workspace pour tout voir. Les gateways sans cluster servent tous les workspaces.",
+  "Gateways: {count}": "Gateways : {count}",
+  "Services: {count}": "Services : {count}",
+  "Consumers: {count}": "Consumers : {count}",
+  "Problems: {count}/{total}": "Problèmes : {count}/{total}",
   "{count} more": "{count} de plus",
   "{name} used {services}, {ago}": "{name} a utilisé {services}, {ago}",
   "The gateways report the answers of the last two minutes and the health checks. A service shows the last 5xx status that they saw.":

@@ -10,6 +10,7 @@ import { useInfrastructure } from "./useInfrastructure";
 export function InfrastructurePage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
   const { sources, error } = useInfrastructure();
+  const layout = sources && layOut(describeInfrastructure(sources, workspace));
   return (
     <>
       <PageHeader title={t("Infrastructure")}>
@@ -26,9 +27,16 @@ export function InfrastructurePage({ workspace }: { workspace?: string }) {
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!sources && !error && <Loading />}
-      {sources && (
+      {layout && (
         <>
-          <InfrastructureMap layout={layOut(describeInfrastructure(sources, workspace))} />
+          <InfrastructureMap layout={layout} />
+          {layout.dense && (
+            <p className="hint">
+              {t(
+                "This map is summed up: choose a workspace to see all of it. The gateways without cluster serve every workspace.",
+              )}
+            </p>
+          )}
           <p className="hint">
             {t(
               "The gateways report the answers of the last two minutes and the health checks. A service shows the last 5xx status that they saw.",
