@@ -242,6 +242,10 @@ td code {
   width: 100%;
 }
 
+.usage small {
+  grid-column: 1 / -1;
+}
+
 .neutral {
   --tone: var(--text);
   --tone-background: var(--raised);
