@@ -101,6 +101,27 @@ export const frSchemas: Record<string, string> = {
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
     "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",
+  // Since the gRPC services, in the version 0.4.0.
+  "How the gateway calls the API. The ones that end in s use TLS. WebSocket works with http and https.":
+    "Comment la gateway appelle l’API. Ceux qui se terminent par s utilisent TLS. WebSocket fonctionne avec http et https.",
+  "Defaults to 80 for http and grpc, 443 for https and grpcs.":
+    "Par défaut, 80 en http et grpc, 443 en https et grpcs.",
+  "Prefix added to every request path. A gRPC service has none.":
+    "Préfixe ajouté au chemin de chaque requête. Un service gRPC n’en a pas.",
+  "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST, a PATCH or a gRPC call that was already sent is never repeated.":
+    "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST, un PATCH ou un appel gRPC déjà envoyé n’est jamais répété.",
+  "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case. Not for gRPC, whose servers limit the size of the messages.":
+    "Plus grand corps de requête, en octets. Sans lui, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas. Sans objet pour gRPC, dont les serveurs limitent la taille des messages.",
+  "Milliseconds without any byte of the answer, for each attempt. Raise it for the gRPC streams and the WebSocket connections that stay silent.":
+    "Millisecondes sans aucun octet de la réponse, pour chaque tentative. À augmenter pour les flux gRPC et les connexions WebSocket qui restent silencieux.",
+  "Path prefixes, matched on segment boundaries. For gRPC, /package.Service or /package.Service/Method.":
+    "Préfixes de chemin, comparés segment par segment. Pour gRPC, /package.Service ou /package.Service/Methode.",
+  "Remove the matched prefix before calling the service. No effect on gRPC, whose paths name the methods.":
+    "Retirer le préfixe trouvé avant d’appeler le service. Sans effet sur gRPC, dont les chemins nomment les méthodes.",
+  "With grpc and grpcs, the targets must offer the service grpc.health.v1.Health of gRPC.":
+    "Avec grpc et grpcs, les cibles doivent offrir le service grpc.health.v1.Health de gRPC.",
+  "Any status below 400 is a success. Not used for gRPC.":
+    "Tout statut inférieur à 400 est un succès. Pas utilisé pour gRPC.",
   "Defaults to 80 for http and 443 for https.": "Par défaut, 80 en http et 443 en https.",
   "Prefix added to every request path.": "Préfixe ajouté au chemin de chaque requête.",
   "Upstream that provides the addresses. Without it, requests go to host.":
