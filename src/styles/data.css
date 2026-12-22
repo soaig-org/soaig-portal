@@ -115,6 +115,10 @@ td code {
   border-radius: 2rem;
 }
 
+.badge-link:not(:hover) {
+  text-decoration: none;
+}
+
 .good {
   --tone: var(--good);
   --tone-background: var(--good-background);
@@ -254,4 +258,17 @@ td code {
 
 .differences td {
   overflow-wrap: anywhere;
+}
+
+/* The workspaces of the home page, above its gateways. */
+.overviews {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-bottom: 1.5rem;
+}
+
+.overviews > .table-scroll,
+.overviews > .notice {
+  width: 100%;
 }

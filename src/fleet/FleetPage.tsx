@@ -4,6 +4,7 @@ import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import logo from "../ui/soaig-logo-dark.svg";
+import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { TrafficChart } from "./TrafficChart";
@@ -30,6 +31,7 @@ export function FleetPage({ cluster }: { cluster?: string }) {
             <Figures gateways={items} rate={points.at(-1)} />
             <TrafficChart points={points} />
           </section>
+          <WorkspaceOverviews cluster={cluster} />
           <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
         </>
       )}

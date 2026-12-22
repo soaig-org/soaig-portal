@@ -20,7 +20,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 
 ## What it does
 
-- **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds.
+- **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds. Each workspace has its line too: its services in trouble, its requests, its errors and its active consumers.
 - **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here. A switch turns a plugin off and keeps its settings.
 - **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
 - **AI agents**: give the OpenAPI document of a service, choose the operations, and the gateway offers them as MCP tools. A tool can have an interface, that chat applications with MCP Apps show in the conversation. The page then shows how to connect an agent.
