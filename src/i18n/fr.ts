@@ -419,4 +419,49 @@ export const fr: Record<string, string> = {
     "Les gateways remontent les réponses des deux dernières minutes et les tests de santé. Un service montre le dernier statut 5xx qu’elles ont vu.",
   "A consumer appears for 5 minutes after an authenticated request: HTTP has no lasting connection.":
     "Un consumer apparaît pendant 5 minutes après une requête authentifiée : HTTP n’a pas de connexion durable.",
+
+  // Security
+  Security: "Sécurité",
+  "Suspicious requests in 24 hours": "Requêtes suspectes en 24 heures",
+  "Suspicious requests by hour": "Requêtes suspectes par heure",
+  "Let through": "Laissées passer",
+  Refused: "Refusées",
+  Passed: "Laissée passer",
+  Blocked: "Refusée",
+  "Not inspected": "Non inspectées",
+  "{count} let through": "{count} laissées passer",
+  "{count} refused": "{count} refusées",
+  now: "maintenant",
+  Client: "Client",
+  Request: "Requête",
+  Result: "Résultat",
+  Score: "Score",
+  "Rules that match the most": "Règles les plus touchées",
+  "Last field": "Dernier champ",
+  "Last suspicious requests": "Dernières requêtes suspectes",
+  "Unreadable body": "Corps illisible",
+  "Body too large": "Corps trop gros",
+  "Engine without answer": "Moteur sans réponse",
+  "Ignore…": "Ignorer…",
+  "Ignore the rule {id}": "Ignorer la règle {id}",
+  "Ignore the rule {id}?": "Ignorer la règle {id} ?",
+  "Now ignored": "Désormais ignorée",
+  "Add the exception": "Ajouter l’exception",
+  "The rule is only ignored in this field. A * stands for any text. Leave it empty to ignore the rule in the whole request.":
+    "La règle n’est ignorée que dans ce champ. Un * remplace n’importe quel texte. Laissez vide pour ignorer la règle dans toute la requête.",
+  "{name} will not look for this attack there any more, on every route that it protects. Only do it for requests that you know.":
+    "{name} n’y cherchera plus cette attaque, sur toutes les routes qu’il protège. Ne le faites que pour des requêtes que vous connaissez.",
+  "The rule {id} is ignored. The gateways apply it within seconds.":
+    "La règle {id} est ignorée. Les gateways l’appliquent en quelques secondes.",
+  "Identifier in the logs": "Identifiant dans les journaux",
+  "The gateways never send the values of the fields.": "Les gateways n’envoient jamais la valeur des champs.",
+  "The gateways keep these findings in memory for 24 hours, with the last 20 requests of each route. One that restarts forgets its own.":
+    "Les gateways gardent ces résultats en mémoire pendant 24 heures, avec les 20 dernières requêtes de chaque route. Celle qui redémarre oublie les siens.",
+  "Nothing suspicious in the last 24 hours": "Rien de suspect depuis 24 heures",
+  "The gateways report what the plugin waf finds within 10 seconds.":
+    "Les gateways remontent ce que le plugin waf trouve en 10 secondes au plus.",
+  "No route looks for attacks": "Aucune route ne cherche les attaques",
+  "The plugin waf finds them with the rules of OWASP. It only detects at first, and refuses nothing.":
+    "Le plugin waf les trouve avec les règles de l’OWASP. Au départ, il détecte seulement et ne refuse rien.",
+  "Turn on the plugin waf": "Activer le plugin waf",
 };

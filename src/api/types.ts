@@ -251,6 +251,65 @@ export interface Activity {
   consumers: ConsumerActivity[];
 }
 
+/** `attack` and `unreadable` are suspicious. The others say that the request was not inspected to the end. */
+export type FindingName = "attack" | "unreadable" | "incomplete" | "failed";
+
+/** Requests of a route during an hour. */
+export interface FindingCount {
+  workspace: string;
+  route: string;
+  /** Start of the hour. */
+  at: string;
+  finding: FindingName;
+  refused: boolean;
+  requests: number;
+}
+
+/** A rule that found something. One of the administrator has a name, the others a number and a message. */
+export interface MatchedRule {
+  id?: number;
+  name?: string;
+  message?: string;
+  /** Where it matched, such as `ARGS:comment`. */
+  fields: string[];
+}
+
+export interface FindingRule extends Omit<MatchedRule, "fields"> {
+  workspace: string;
+  route: string;
+  /** The plugin that applies it. */
+  plugin_id: string;
+  /** One of the fields where it matched last. */
+  field?: string;
+  requests: number;
+  last_seen_at: string;
+}
+
+export interface FindingRequest {
+  workspace: string;
+  route: string;
+  plugin_id: string;
+  at: string;
+  request_id: string;
+  method: string;
+  path: string;
+  client: string;
+  consumer?: string;
+  finding: FindingName;
+  refused: boolean;
+  score: number;
+  rules: MatchedRule[];
+}
+
+/** What the gateways found suspicious in the last 24 hours. */
+export interface Findings {
+  /** Start of the oldest hour. */
+  since: string;
+  counts: FindingCount[];
+  rules: FindingRule[];
+  requests: FindingRequest[];
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];

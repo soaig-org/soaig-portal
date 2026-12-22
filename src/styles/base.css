@@ -7,6 +7,9 @@
   --on-ink-soft: #b4bada;
   --ink-line: rgb(255 255 255 / 12%);
   --orange: #ff9f45;
+  /* Two series side by side on ink: told apart by everyone, and as bright as each other. */
+  --chart-orange: #e07b1a;
+  --chart-violet: #8b73f5;
   --gradient: linear-gradient(100deg, #ff9f45, #ff7a9c 50%, #9c86ff);
   --violet-line: rgb(156 134 255 / 35%);
   --violet-glow: 0 1.25rem 4rem -1.25rem rgb(124 98 255 / 40%);

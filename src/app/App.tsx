@@ -15,6 +15,7 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
+import { SecurityPage } from "../security/SecurityPage";
 import { PageHeader } from "../ui/PageHeader";
 import { ToastProvider } from "../ui/Toast";
 import { NewUserPage } from "../users/NewUserPage";
@@ -56,11 +57,11 @@ function Portal() {
 }
 
 /**
- * Gives each address a fresh page, without the state of the previous one. The fleet and the
- * infrastructure stay the same page when their filter changes, so that the choice keeps the focus.
+ * Gives each address a fresh page, without the state of the previous one. The pages with a filter
+ * stay the same when it changes, so that the choice keeps the focus.
  */
 const keyOf = (route: Route) =>
-  ["fleet", "infrastructure"].includes(route.page) ? route.page : urlOf(route);
+  ["fleet", "infrastructure", "security"].includes(route.page) ? route.page : urlOf(route);
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -68,6 +69,8 @@ function Page({ route }: { route: Route }) {
       return <FleetPage cluster={route.cluster} />;
     case "infrastructure":
       return <InfrastructurePage workspace={route.workspace} />;
+    case "security":
+      return <SecurityPage workspace={route.workspace} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":
