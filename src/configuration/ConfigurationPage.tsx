@@ -60,9 +60,16 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
     }
     setBusy(false);
   };
-  const review = () => attempt(async () => setChanges(await api.apply(workspace, yaml, { dryRun: true })));
+  const listChanges = () => api.apply(workspace, yaml, { dryRun: true });
+  const review = () => attempt(async () => setChanges(await listChanges()));
   const apply = () =>
     attempt(async () => {
+      // Someone else may have changed the workspace since the review.
+      const current = await listChanges();
+      if (JSON.stringify(current) !== JSON.stringify(changes)) {
+        setChanges(current);
+        throw new Error("The workspace changed since your review. Here are the changes now.");
+      }
       await api.apply(workspace, yaml, { dryRun: false });
       setChanges(undefined);
       refresh();

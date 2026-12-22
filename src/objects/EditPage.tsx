@@ -33,6 +33,12 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
   const initial = useMemo(() => object.data && documentOf(object.data), [object.data]);
 
   const save = async (document: ObjectDocument) => {
+    // Saving replaces the whole object: it must not undo what someone else just did.
+    const current = await api.get(workspace, kind, name);
+    if (current.updated_at !== object.data?.updated_at)
+      throw new Error(
+        "Someone changed this object since you opened it. Reload the page, then edit it again.",
+      );
     await api.replace(workspace, kind, name, document);
     refresh();
     object.reload();

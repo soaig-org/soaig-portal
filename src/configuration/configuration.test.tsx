@@ -29,6 +29,22 @@ it("reviews the changes before applying them", async () => {
   expect(api.requests).toContain("PUT /v1/workspaces/default/config");
 });
 
+it("asks for a new review when the workspace changed in between", async () => {
+  const { api, user } = openPortal(PATH);
+  api.changes = [{ action: "create", kind: "route", name: "mine" }];
+  fireEvent.change(await editor(), { target: { value: "a" } });
+  await user.click(screen.getByRole("button", { name: "Review the changes" }));
+  await screen.findByText("route/mine");
+
+  api.changes = [...api.changes, { action: "delete", kind: "route", name: "theirs" }];
+  await user.click(screen.getByRole("button", { name: "Apply these changes" }));
+  expect(await screen.findByText(/The workspace changed since your review/)).toBeTruthy();
+  expect(screen.getByText("route/theirs")).toBeTruthy();
+  expect(api.requests).not.toContain("PUT /v1/workspaces/default/config");
+  await user.click(screen.getByRole("button", { name: "Apply these changes" }));
+  expect(await screen.findByText(/The configuration is applied/)).toBeTruthy();
+});
+
 it("asks for a new review after an edit", async () => {
   const { api, user } = openPortal(PATH);
   api.changes = [{ action: "create", kind: "route", name: "a" }];

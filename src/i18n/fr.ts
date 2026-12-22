@@ -186,6 +186,10 @@ export const fr: Record<string, string> = {
     "Un objet retiré d’une section est supprimé. Une section retirée en entier reste telle quelle.",
   "Review the changes": "Voir les changements",
   "Apply these changes": "Appliquer ces changements",
+  "The workspace changed since your review. Here are the changes now.":
+    "Le workspace a changé depuis votre relecture. Voici les changements à présent.",
+  "Someone changed this object since you opened it. Reload the page, then edit it again.":
+    "Quelqu’un a modifié cet objet depuis que vous l’avez ouvert. Rechargez la page, puis modifiez-le de nouveau.",
   "Undo my edits": "Annuler mes modifications",
   "This file changes nothing.": "Ce fichier ne change rien.",
   "The configuration is applied. The gateways run it within seconds.":
