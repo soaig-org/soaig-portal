@@ -280,3 +280,15 @@ td code {
 .overviews > .notice {
   width: 100%;
 }
+
+/* The start of a long list. */
+.first-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.first-items > .table-scroll {
+  width: 100%;
+}

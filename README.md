@@ -25,6 +25,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 - **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
 - **AI agents**: give the OpenAPI document of a service, choose the operations, and the gateway offers them as MCP tools. A tool can have an interface, that chat applications with MCP Apps show in the conversation. The page then shows how to connect an agent.
 - **Infrastructure**: a map of the control plane, the clusters and their gateways, the workspaces and their services, and the active consumers. Each service shows OK or its last HTTP error.
+- **Quotas**: the tokens that each consumer used of its quota, the closest to their limit first.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.
 - **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.

@@ -327,6 +327,22 @@ export interface Findings {
   requests: FindingRequest[];
 }
 
+/** What a consumer used of an amount of tokens, in the current window. */
+export interface TokenBudget {
+  workspace: string;
+  consumer: string;
+  /** The plugin that sets it. */
+  plugin_id: string;
+  window: "day" | "month";
+  limit: number;
+  used: number;
+  remaining: number;
+  resets_at: string;
+  /** The gateways count together. Otherwise, each one applies the limit alone. */
+  shared: boolean;
+  last_used_at: string;
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];

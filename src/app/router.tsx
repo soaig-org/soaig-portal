@@ -11,6 +11,8 @@ export type Route =
   | { page: "security"; workspace?: string }
   /** What was found on one route. */
   | { page: "route-security"; workspace: string; route: string }
+  /** workspace only shows the consumers of this one. */
+  | { page: "quotas"; workspace?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | { page: "account" }
@@ -39,7 +41,7 @@ const MCP = "+mcp";
 
 const PAGES = ["workspaces", "users", "clusters", "account"] as const;
 /** Those that may only show one workspace. */
-const FILTERED_PAGES = ["infrastructure", "security"] as const;
+const FILTERED_PAGES = ["infrastructure", "security", "quotas"] as const;
 
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
@@ -103,6 +105,7 @@ export function urlOf(route: Route): string {
       return join("audit") + queryOf(route.filter);
     case "infrastructure":
     case "security":
+    case "quotas":
       return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
     case "route-security":
       return join("security", route.workspace, route.route);

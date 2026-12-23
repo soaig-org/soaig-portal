@@ -1,0 +1,29 @@
+/* Quotas. */
+
+.quotas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.quotas .band {
+  margin-bottom: 0;
+}
+
+.quotas .figures {
+  margin-bottom: 0.4rem;
+}
+
+.quotas .field {
+  max-width: 20rem;
+}
+
+.quotas .usage {
+  min-width: 13rem;
+  margin: 0;
+}
+
+/* Beside the button that sets a quota. */
+main .page-header select:has(~ .button) {
+  width: auto;
+}
