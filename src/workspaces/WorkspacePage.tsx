@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
+import { AlertsForm } from "../alerts/AlertsForm";
 import { useApi } from "../api/session";
 import { Link, navigate, type Route, type Tab } from "../app/router";
 import { useI18n } from "../i18n";
@@ -18,7 +19,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
-  const { administrator } = useAccount();
+  const { administrator, mayEdit } = useAccount();
   const { workspaces, error, reload } = useWorkspaces();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -48,6 +49,9 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           { label: t("Plugins"), to: at(), isCurrent: tab === undefined },
           { label: t("Domains"), to: at("domains"), isCurrent: tab === "domains" },
           { label: t("Allowed plugins"), to: at("allowed-plugins"), isCurrent: tab === "allowed-plugins" },
+          ...(mayEdit(name)
+            ? [{ label: t("Email alerts"), to: at("alerts"), isCurrent: tab === "alerts" }]
+            : []),
         ]}
       />
       {error && <ErrorNotice error={error} />}
@@ -73,6 +77,14 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
             notify(t("The plugins of {name} are saved.", { name }));
           }}
         />
+      )}
+      {workspace && tab === "alerts" && (
+        <>
+          <p className="summary">
+            {t("One email when a problem of this workspace starts, and one when it ends.")}
+          </p>
+          <AlertsForm workspace={name} />
+        </>
       )}
       {isDeleting && (
         <DeleteDialog

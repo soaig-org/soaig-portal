@@ -701,6 +701,30 @@ export const fr: Record<string, string> = {
   "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.":
     "Ils comptent ce que d’autres plugins refusent. Sur les mêmes routes, activez waf en mode « block », ou une limite par adresse si « refusals » a un nombre.",
 
+  // Alerts
+  "Email alerts": "Alertes par email",
+  "One email when a problem starts, one when it ends, for every workspace and the control plane.":
+    "Un email quand un problème commence, un autre quand il finit, pour tous les workspaces et le control plane.",
+  "Each workspace also has its own addresses.": "Chaque workspace a aussi ses propres adresses.",
+  "One email when a problem of this workspace starts, and one when it ends.":
+    "Un email quand un problème de ce workspace commence, et un autre quand il finit.",
+  "No email leaves for now.": "Aucun email ne part pour l’instant.",
+  "Set SOAIG_SMTP_SERVER on the control plane, the server that sends the emails.":
+    "Définissez SOAIG_SMTP_SERVER sur le control plane : c’est le serveur qui envoie les emails.",
+  "Email addresses": "Adresses email",
+  "One per line. A new address receives a first email. Without any, no email is sent.":
+    "Une par ligne. Une nouvelle adresse reçoit un premier email. Sans adresse, aucun email n’est envoyé.",
+  "What is worth an email": "Ce qui mérite un email",
+  "Critical problems": "Les problèmes critiques",
+  "A service fails, or a cluster has no gateway left.":
+    "Un service est en panne, ou un cluster n’a plus de gateway.",
+  "Warnings too": "Les avertissements aussi",
+  "An attack, a gateway that stops or saturates, wrong passwords.":
+    "Une attaque, une gateway qui s’arrête ou sature, des mots de passe faux.",
+  "A quota nearly used up, a gateway to upgrade, a new administrator.":
+    "Un quota presque épuisé, une gateway à mettre à jour, un nouvel administrateur.",
+  "The alerts are saved.": "Les alertes sont enregistrées.",
+
   // Quotas
   Quotas: "Quotas",
   "Token quotas": "Quotas de tokens",

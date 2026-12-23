@@ -1,5 +1,6 @@
 import { AccountPage } from "../account/AccountPage";
 import { AccountProvider } from "../account/AccountProvider";
+import { AlertsPage } from "../alerts/AlertsPage";
 import { SessionProvider, useSession } from "../api/session";
 import { AuditPage } from "../audit/AuditPage";
 import { ClusterPage } from "../clusters/ClusterPage";
@@ -94,6 +95,8 @@ function Page({ route }: { route: Route }) {
       return <WorkspacesPage />;
     case "workspace":
       return <WorkspacePage name={route.workspace} tab={route.tab} plugin={route.plugin} />;
+    case "alerts":
+      return <AlertsPage />;
     case "account":
       return <AccountPage />;
     case "users":

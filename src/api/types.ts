@@ -80,6 +80,21 @@ export interface Token {
   scope?: TokenScope;
 }
 
+/** How bad a problem is, the worst first. */
+export type Severity = "critical" | "warning" | "info";
+
+export interface AlertsDocument {
+  addresses: string[];
+  /** The lowest one that is worth an email. */
+  min_severity: Severity;
+}
+
+/** Who receives the problems by email. */
+export interface Alerts extends AlertsDocument {
+  /** False when the control plane has no server to send them. */
+  enabled: boolean;
+}
+
 /** The kinds of objects that the audit log follows, as it names them. */
 export const AUDITED_KINDS = [
   "service",
@@ -93,6 +108,7 @@ export const AUDITED_KINDS = [
   "user",
   "group",
   "ban",
+  "alerts",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 

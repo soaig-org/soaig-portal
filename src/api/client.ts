@@ -1,5 +1,7 @@
 import type {
   Activity,
+  Alerts,
+  AlertsDocument,
   AuditFilter,
   AuditPage,
   Ban,
@@ -100,6 +102,9 @@ export interface AdminApi {
   tryFilter(filter: string, input?: string): Promise<FilterOutcome>;
   /** JSON Schema of the objects of a kind. */
   schema(kind: Kind): Promise<JsonSchema>;
+  /** Who receives the problems of a workspace. Without it, those of all of them and of the control plane. */
+  alerts(workspace?: string): Promise<Alerts>;
+  saveAlerts(document: AlertsDocument, workspace?: string): Promise<Alerts>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
@@ -170,6 +175,9 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
 
   const at = (collection: string, name: string) => `/v1/${collection}/${encodeURIComponent(name)}`;
 
+  const alertsOf = (workspace?: string) =>
+    workspace ? `${at("workspaces", workspace)}/alerts` : "/v1/alerts";
+
   return {
     signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
@@ -213,6 +221,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
+    alerts: (workspace) => request("GET", alertsOf(workspace)),
+    saveAlerts: (document, workspace) => send("PUT", alertsOf(workspace), document),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
     limitWorkspace: (name, limits) => send("PUT", at("workspaces", name), limits),

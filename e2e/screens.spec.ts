@@ -74,6 +74,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/routes/orders?tab=plugins&plugin=cors`,
       `w/${workspace}/routes/orders?tab=plugins&plugin=%2Bnew`,
       `workspaces/${workspace}`,
+      `workspaces/${workspace}?tab=alerts`,
+      "alerts",
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,

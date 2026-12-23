@@ -27,6 +27,7 @@ describe("routes", () => {
     ["/portal/clusters/payments", { page: "cluster", name: "payments" }],
     ["/portal/groups/+new", { page: "group" }],
     ["/portal/groups/%2Fteam%2Fadmin", { page: "group", name: "/team/admin" }],
+    ["/portal/alerts", { page: "alerts" }],
     ["/portal/users", { page: "users" }],
     ["/portal/users/+new", { page: "new-user" }],
     ["/portal/users/alice", { page: "user", name: "alice" }],

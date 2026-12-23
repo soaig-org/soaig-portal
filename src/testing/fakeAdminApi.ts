@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import {
   type Activity,
+  type Alerts,
   type AuditEntry,
   type Ban,
   type Change,
@@ -81,6 +82,8 @@ export class FakeAdminApi {
   countries: CountryTraffic[] = [];
   /** By month, the latest first. */
   costs: Record<string, Cost[]> = {};
+  /** Who receives the problems, by path. */
+  alerts: Record<string, Alerts> = {};
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -147,6 +150,7 @@ export class FakeAdminApi {
       this.clusters = change(this.clusters, method, pathname, body);
       return answerCollection(this.clusters, pathname);
     }
+    if (pathname.endsWith("/alerts")) return this.answerAlerts(method, pathname, body);
     if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
     if (pathname === "/v1/me") return Response.json(this.me);
     if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
@@ -222,6 +226,12 @@ export class FakeAdminApi {
     const token = { created_at: DATE, ...JSON.parse(body) };
     this.tokens.push(token);
     return Response.json({ ...token, token: "soaig_token" });
+  }
+
+  private answerAlerts(method: string, path: string, body: string): Response {
+    const current = this.alerts[path] ?? { enabled: true, addresses: [], min_severity: "warning" };
+    this.alerts[path] = method === "PUT" ? { ...current, ...JSON.parse(body) } : current;
+    return Response.json(this.alerts[path]);
   }
 
   private answerUsers(method: string, name: string | undefined, body: string): Response {
