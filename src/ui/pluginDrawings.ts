@@ -56,6 +56,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     { tint: "M15.5 13.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10z", line: "M12 12l-8 8M6 18l2.5 2.5M9 15l2 2" },
   ],
   [
+    "llm-cache",
+    {
+      tint: "M3 5h18v11h-8l-4 4v-4H3z",
+      line: "M8.5 10.5a3.5 3.5 0 0 1 6.3-2.1M15.5 6.5v2.4h-2.4M15.5 10.5a3.5 3.5 0 0 1-6.3 2.1",
+    },
+  ],
+  [
     "llm-proxy",
     {
       tint: "M4 4h16v11h-8l-5 5v-5H4z",

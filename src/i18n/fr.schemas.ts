@@ -449,6 +449,16 @@ export const frSchemas: Record<string, string> = {
   "Raise this number to forget everything kept until now, on every gateway.":
     "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu’ici, sur toutes les gateways.",
 
+  // Cache of the answers of models
+  "Gives again the answer of a model to a request that is exactly the same, without paying for it twice.":
+    "Redonne la réponse d’un modèle à une requête exactement identique, sans la payer deux fois.",
+  "Seconds to keep an answer, up to a week.":
+    "Secondes pendant lesquelles garder une réponse, une semaine au plus.",
+  "Keep the answers of each client apart: by consumer, or by IP address without one. Turn it off to share them between everyone who sends the same request.":
+    "Sépare les réponses de chaque client : par consumer, ou par adresse IP sans consumer. À désactiver pour les partager entre tous ceux qui envoient la même requête.",
+  "Share the answers between the gateways, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway keeps its own.":
+    "Partage les réponses entre les gateways, par le Redis de SOAIG_REDIS_URL. Sans lui, ou pendant une panne, chaque gateway garde les siennes.",
+
   // Services of others
   "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
     "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",
