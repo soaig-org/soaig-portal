@@ -47,8 +47,8 @@ export function Tokens() {
               {tokens.map(({ name, created_at, expires_at }) => (
                 <tr key={name}>
                   <th scope="row">{name}</th>
-                  <td>{date(created_at)}</td>
-                  <td>{date(expires_at)}</td>
+                  <td className="nowrap">{date(created_at)}</td>
+                  <td className="nowrap">{date(expires_at)}</td>
                   <td className="row-actions">
                     <button
                       type="button"
