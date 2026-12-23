@@ -12,6 +12,7 @@ describe("routes", () => {
     ["/portal/infrastructure?workspace=shop", { page: "infrastructure", workspace: "shop" }],
     ["/portal/security", { page: "security" }],
     ["/portal/security?workspace=shop", { page: "security", workspace: "shop" }],
+    ["/portal/bans?workspace=shop", { page: "bans", workspace: "shop" }],
     ["/portal/security/shop/orders%2Fv1", { page: "route-security", workspace: "shop", route: "orders/v1" }],
     ["/portal/quotas", { page: "quotas" }],
     ["/portal/quotas?workspace=shop", { page: "quotas", workspace: "shop" }],

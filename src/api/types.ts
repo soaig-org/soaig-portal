@@ -76,6 +76,7 @@ export const AUDITED_KINDS = [
   "cluster",
   "user",
   "group",
+  "ban",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -284,7 +285,7 @@ export interface Activity {
 }
 
 /** `attack` and `unreadable` are suspicious. The others say that the request was not inspected to the end. */
-export type FindingName = "attack" | "unreadable" | "incomplete" | "failed";
+export type FindingName = "attack" | "unreadable" | "incomplete" | "failed" | "banned";
 
 /** Requests of a route during an hour. */
 export interface FindingCount {
@@ -331,6 +332,22 @@ export interface FindingRequest {
   refused: boolean;
   score: number;
   rules: MatchedRule[];
+}
+
+/** An address that a workspace refuses for a while, after several attacks. */
+export interface Ban {
+  workspace: string;
+  /** An IPv6 client is banned with its network, such as `2001:db8:1:2::/64`. */
+  address: string;
+  /** Where the last attack arrived. */
+  route: string;
+  attacks: number;
+  /** What AbuseIPDB says of the address, from 0 to 100, if it was asked. */
+  abuse_score?: number;
+  /** How many bans the address had lately, with this one. */
+  bans: number;
+  banned_at: string;
+  expires_at: string;
 }
 
 /** What the gateways found suspicious in the last 24 hours. */
