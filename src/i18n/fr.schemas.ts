@@ -415,4 +415,38 @@ export const frSchemas: Record<string, string> = {
   Rule: "Règle",
   "On large body": "Corps trop volumineux",
   "On failure": "En cas de panne du moteur",
+
+  // Services of others
+  "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
+    "Appelle un service avec un compte qui reste dans la gateway, par token d’API, mot de passe ou OAuth 2.0.",
+  "Name of the file that holds the API token, the password of `username` or the client secret of `oauth2`, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token d’API, le mot de passe de « username » ou le secret client de « oauth2 », dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the credentials.": "En-tête qui porte les identifiants.",
+  "Word before the token in the header, such as `Token`. By default `Bearer` in the header Authorization, and nothing in another one. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête, comme « Token ». Par défaut « Bearer » dans l’en-tête Authorization, et rien dans un autre. « none » pour le token seul.",
+  "Query parameter that carries the token, in place of the header. Prefer the header: addresses end up in logs.":
+    "Paramètre d’URL qui porte le token, à la place de l’en-tête. Préférez l’en-tête : les adresses finissent dans les journaux.",
+  "Name of the account, for a service that asks for a name and a password (HTTP Basic).":
+    "Nom du compte, pour un service qui demande un nom et un mot de passe (HTTP Basic).",
+  "Obtain an access token with the grant `client_credentials`, and renew it before it expires.":
+    "Obtient un jeton d’accès avec le grant « client_credentials », et le renouvelle avant son expiration.",
+  "Address that gives the tokens.": "Adresse qui délivre les jetons.",
+  "Identifier of the application, given by the service.":
+    "Identifiant de l’application, donné par le service.",
+  "Where the token address expects the identifier and the secret: `header` for HTTP Basic, `body` for the fields of the form.":
+    "Où l’adresse des jetons attend l’identifiant et le secret : « header » pour HTTP Basic, « body » pour les champs du formulaire.",
+  "Rights to ask for.": "Droits à demander.",
+  "Other fields that the token address needs, such as `audience`.":
+    "Autres champs que demande l’adresse des jetons, comme « audience ».",
+  "Do not tell the service the address of the client nor the name of the consumer. Turn it off for a service of your own.":
+    "Ne donne au service ni l’adresse du client ni le nom du consumer. À désactiver pour un service à vous.",
+  Scheme: "Préfixe",
+  Header: "En-tête",
+  Username: "Nom du compte",
+  Oauth2: "OAuth 2.0",
+  "Token url": "Adresse des jetons",
+  "Client id": "Identifiant de l’application",
+  "Client authentication": "Authentification de l’application",
+  Parameters: "Paramètres",
+  "Hide client": "Masquer le client",
 };
