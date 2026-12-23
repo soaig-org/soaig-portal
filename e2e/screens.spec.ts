@@ -136,3 +136,13 @@ test("closes the command palette with a click beside it", async ({ page }) => {
   await page.mouse.click(5, 5);
   await expect(dialog).toHaveCount(0);
 });
+
+test("saves with one click when the text being typed makes the form grow", async ({ page, workspace }) => {
+  await signIn(page);
+  await page.goto(`w/${workspace}/plugins/+new?plugin=acl`);
+  await page
+    .getByLabel("Allow optional")
+    .fill("customers partners employees administrators contractors auditors");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("acl is created")).toBeVisible();
+});

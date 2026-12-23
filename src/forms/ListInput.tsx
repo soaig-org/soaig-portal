@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, type KeyboardEvent, useState } from "react";
+import { type InputHTMLAttributes, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
 
@@ -7,10 +7,31 @@ interface ListInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "va
   onChange(value: string[] | undefined): void;
 }
 
+/** Tells whether the main button of the mouse is held down, anywhere in the page. */
+function useIsPressed() {
+  const isPressed = useRef(false);
+  useEffect(() => {
+    const press = (event: MouseEvent) => {
+      isPressed.current = event.button === 0;
+    };
+    const release = () => {
+      isPressed.current = false;
+    };
+    window.addEventListener("mousedown", press, true);
+    window.addEventListener("mouseup", release, true);
+    return () => {
+      window.removeEventListener("mousedown", press, true);
+      window.removeEventListener("mouseup", release, true);
+    };
+  }, []);
+  return isPressed;
+}
+
 /** Edits a list of short texts. Enter, a comma or leaving the field adds what was typed. */
 export function ListInput({ value, onChange, required, ...attributes }: ListInputProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
+  const isPressed = useIsPressed();
 
   const change = (next: string[]) => onChange(next.length > 0 ? next : undefined);
 
@@ -20,6 +41,12 @@ export function ListInput({ value, onChange, required, ...attributes }: ListInpu
       .filter((item, i, all) => item && !value.includes(item) && all.indexOf(item) === i);
     if (added.length > 0) change([...value, ...added]);
     setDraft("");
+  };
+
+  // A new item can move the button being pressed away from the mouse, which loses the click: wait for the release.
+  const onBlur = () => {
+    if (isPressed.current) window.addEventListener("mouseup", add, { once: true });
+    else add();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -54,7 +81,7 @@ export function ListInput({ value, onChange, required, ...attributes }: ListInpu
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={onKeyDown}
-        onBlur={add}
+        onBlur={onBlur}
       />
     </div>
   );
