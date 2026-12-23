@@ -5,6 +5,7 @@ import { useApi } from "../api/session";
 import { Link, navigate, type Route, type Tab } from "../app/router";
 import { useI18n } from "../i18n";
 import { PluginsTab } from "../plugins/PluginsTab";
+import { StatusPageTab } from "../statusPage/StatusPageTab";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
@@ -52,6 +53,9 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           ...(mayEdit(name)
             ? [{ label: t("Email alerts"), to: at("alerts"), isCurrent: tab === "alerts" }]
             : []),
+          ...(administrator
+            ? [{ label: t("Status page"), to: at("status-page"), isCurrent: tab === "status-page" }]
+            : []),
         ]}
       />
       {error && <ErrorNotice error={error} />}
@@ -86,6 +90,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           <AlertsForm workspace={name} />
         </>
       )}
+      {workspace && tab === "status-page" && <StatusPageTab workspace={name} />}
       {isDeleting && (
         <DeleteDialog
           name={name}

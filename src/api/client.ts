@@ -25,6 +25,8 @@ import type {
   Rights,
   SignInMethods,
   Snapshot,
+  StatusPage,
+  StatusPageDocument,
   StoredObject,
   Token,
   TokenBudget,
@@ -105,6 +107,11 @@ export interface AdminApi {
   /** Who receives the problems of a workspace. Without it, those of all of them and of the control plane. */
   alerts(workspace?: string): Promise<Alerts>;
   saveAlerts(document: AlertsDocument, workspace?: string): Promise<Alerts>;
+  /** Fails with status 404 when none is published. */
+  statusPage(workspace: string): Promise<StatusPage>;
+  /** A page that exists keeps its link. */
+  saveStatusPage(workspace: string, document: StatusPageDocument): Promise<StatusPage>;
+  deleteStatusPage(workspace: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
@@ -177,6 +184,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
 
   const alertsOf = (workspace?: string) =>
     workspace ? `${at("workspaces", workspace)}/alerts` : "/v1/alerts";
+  const statusPageOf = (workspace: string) => `${at("workspaces", workspace)}/status-page`;
 
   return {
     signInMethods: () => request("GET", "/v1/session/methods"),
@@ -223,6 +231,9 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     alerts: (workspace) => request("GET", alertsOf(workspace)),
     saveAlerts: (document, workspace) => send("PUT", alertsOf(workspace), document),
+    statusPage: (workspace) => request("GET", statusPageOf(workspace)),
+    saveStatusPage: (workspace, document) => send("PUT", statusPageOf(workspace), document),
+    deleteStatusPage: (workspace) => request("DELETE", statusPageOf(workspace)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
     limitWorkspace: (name, limits) => send("PUT", at("workspaces", name), limits),

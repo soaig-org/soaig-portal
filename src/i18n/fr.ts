@@ -750,6 +750,31 @@ export const fr: Record<string, string> = {
     "Un quota presque épuisé, une gateway à mettre à jour, un nouvel administrateur.",
   "The alerts are saved.": "Les alertes sont enregistrées.",
 
+  // Status page
+  "Status page": "Page de statut",
+  "A public page with the state of the services that you choose, their availability and their outages over 30 days. It never shows addresses, traffic or attacks.":
+    "Une page publique avec l’état des services que vous choisissez, leur disponibilité et leurs pannes sur 30 jours. Elle ne montre jamais d’adresses, de trafic ni d’attaques.",
+  "The status page is published.": "La page de statut est publiée.",
+  "The page does not answer for now.": "La page ne répond pas pour l’instant.",
+  "Set SOAIG_MONITORING=on on the control plane, so that it looks for outages.":
+    "Définissez SOAIG_MONITORING=on sur le control plane, pour qu’il cherche les pannes.",
+  "Link to share": "Lien à partager",
+  "Anybody who has this link reads the page, without signing in.":
+    "Toute personne qui a ce lien lit la page, sans se connecter.",
+  "Delete the page": "Supprimer la page",
+  "the status page": "la page de statut",
+  "Its link never works again. If you publish a page later, it gets another link.":
+    "Son lien ne fonctionnera plus jamais. Une page publiée plus tard aura un autre lien.",
+  "This workspace has no service yet.": "Ce workspace n’a pas encore de service.",
+  "Title of the page": "Titre de la page",
+  "The name that your users know.": "Le nom que vos utilisateurs connaissent.",
+  "Time zone": "Fuseau horaire",
+  Publish: "Publier",
+  "Services to show": "Services à montrer",
+  "Give each one a name that your users understand.":
+    "Donnez à chacun un nom que vos utilisateurs comprennent.",
+  "Public name of {name}": "Nom public de {name}",
+
   // Quotas
   Quotas: "Quotas",
   "Token quotas": "Quotas de tokens",

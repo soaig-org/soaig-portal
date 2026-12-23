@@ -46,7 +46,11 @@ dialog .small-form > .actions {
 }
 
 /* Only the secret may break anywhere, not the label of the button. */
-.secret code {
+.secret + * {
+  margin-top: 0.75rem;
+}
+
+.secret :is(code, a) {
   overflow-wrap: anywhere;
 }
 

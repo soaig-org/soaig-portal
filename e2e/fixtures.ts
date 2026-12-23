@@ -99,7 +99,9 @@ export const test = base.extend<Fixtures>({
       page.on("console", (message) => {
         // The browser also reports the refusals of the Admin API, which are part of the tests.
         const isRefusal = /status of (401|422)/.test(message.text());
-        if (message.type() === "error" && !isRefusal) errors.push(message.text());
+        // How the Admin API says that a workspace has no status page yet.
+        const isNoneYet = message.location().url.endsWith("/status-page");
+        if (message.type() === "error" && !isRefusal && !isNoneYet) errors.push(message.text());
       });
       await use(undefined);
       expect(errors).toEqual([]);
