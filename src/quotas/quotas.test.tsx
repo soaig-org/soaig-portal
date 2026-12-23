@@ -61,7 +61,7 @@ describe("the page Quotas", () => {
     );
     const rows = within(await table()).getAllByRole("row");
     expect(rows[1]?.textContent).toMatch(/^bob Used updefaultThis month1,200 of 1,000120%0Jan 1, 2027/);
-    expect(rows[2]?.textContent).toMatch(/^ann NearlydefaultThis day996.6 of 1,00099%/);
+    expect(rows[2]?.textContent).toMatch(/^ann NearlydefaultToday996.6 of 1,00099%/);
     expect(rows[3]?.textContent).toMatch(/^ann defaultThis month10 of 1,0001%990.*–/);
     expect(screen.getByRole("meter", { name: "Consumption of bob, This month" })).toBeTruthy();
     expect(screen.getByText("Quotas used up").nextElementSibling?.textContent).toBe("1");
