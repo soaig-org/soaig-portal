@@ -4,11 +4,19 @@ test("keeps the hosts of a workspace away from the others", async ({ page, works
   const host = `${workspace}.example.com`;
   await signIn(page);
   await page.goto("workspaces");
-  await page.getByRole("button", { name: `Hosts of ${workspace}` }).click();
-  await page.getByLabel("Only serve some hosts").check();
-  await page.getByLabel("Hosts", { exact: true }).fill(host);
+  await page.getByRole("button", { name: `Domains of ${workspace}` }).click();
+  await page.getByLabel("Specific domains").check();
+  await page.getByLabel("Domains", { exact: true }).fill(host);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("cell", { name: host })).toBeVisible();
+
+  // This route follows its workspace, so it needs no host.
+  await adminApi("POST", `/v1/workspaces/${workspace}/services`, { name: "shop", host: "gateway" });
+  await adminApi("POST", `/v1/workspaces/${workspace}/routes`, {
+    name: "shop",
+    service: "shop",
+    paths: ["/"],
+  });
 
   const other = `${workspace}-other`;
   await adminApi("POST", "/v1/workspaces", { name: other });
@@ -24,7 +32,7 @@ test("keeps the hosts of a workspace away from the others", async ({ page, works
     await page.getByRole("button", { name: "Create" }).click();
     await expect(page.getByRole("alert")).toContainText(`may not serve ${host}, which is reserved`);
     await page.goto(`w/${workspace}/routes/+new`);
-    await expect(page.getByText(`limits this workspace to these hosts: ${host}.`)).toBeVisible();
+    await expect(page.getByText(`serves these domains: ${host}.`)).toBeVisible();
   } finally {
     await adminApi("DELETE", `/v1/workspaces/${other}/services/thief`);
     await adminApi("DELETE", `/v1/workspaces/${other}`);

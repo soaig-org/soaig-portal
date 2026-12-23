@@ -21,7 +21,7 @@ export interface Endpoint {
   keepsPath: boolean;
 }
 
-/** Shown when a route accepts any host: only the reader knows the address of the gateway. */
+/** Shown when nothing names the host: only the reader knows the address of the gateway. */
 export const EXAMPLE_HOST = "gateway.example.com";
 
 const AUTHENTICATION = ["key-auth", "jwt"];
@@ -42,13 +42,20 @@ export function exposureOf(
   };
 }
 
-/** Where agents connect: one address for each route that the plugin covers. */
-export function endpointsOf({ routes, protections, binding }: Exposure): Endpoint[] {
+/**
+ * Where agents connect: one address for each route that the plugin covers. A route without host serves
+ * those of its workspace.
+ */
+export function endpointsOf(
+  { routes, protections, binding }: Exposure,
+  workspaceHosts: string[] = [],
+): Endpoint[] {
   const { path = "/mcp" } = (binding?.config ?? {}) as { path?: string };
+  const defaultHost = workspaceHosts.find((host) => !host.startsWith("*.")) ?? EXAMPLE_HOST;
   return routes
     .filter(({ name }) => !binding?.route || binding.route === name)
     .map((route) => {
-      const host = (route.hosts as string[] | undefined)?.[0] ?? EXAMPLE_HOST;
+      const host = (route.hosts as string[] | undefined)?.[0] ?? defaultHost;
       const prefix = ((route.paths as string[] | undefined)?.[0] ?? "").replace(/\/$/, "");
       const methods = route.methods as string[] | undefined;
       const protection = protections.find((plugin) => covers(plugin, route));

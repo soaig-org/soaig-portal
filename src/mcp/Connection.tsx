@@ -5,6 +5,7 @@ import { highlight } from "../objects/highlight";
 import { ObjectSwitch } from "../objects/ObjectSwitch";
 import { CopyButton } from "../ui/CopyButton";
 import { Notice } from "../ui/Feedback";
+import { useWorkspaceHosts } from "../workspaces/WorkspacesProvider";
 import { clientConfiguration, type Endpoint, EXAMPLE_HOST, type Exposure, endpointsOf } from "./mcp";
 
 interface ConnectionProps {
@@ -17,7 +18,7 @@ interface ConnectionProps {
 export function Connection({ exposure, binding, reload }: ConnectionProps) {
   const { t } = useI18n();
   const { workspace, name } = exposure.service;
-  const endpoints = endpointsOf(exposure);
+  const endpoints = endpointsOf(exposure, useWorkspaceHosts(workspace));
   const [first] = endpoints;
   return (
     <section className="mcp-connection">
