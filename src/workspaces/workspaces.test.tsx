@@ -71,7 +71,7 @@ it("opens a workspace that the user may read", async () => {
   );
   expect(screen.queryByLabelText("New workspace")).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete staging" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Hosts of staging" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Domains of staging" })).toBeNull();
 });
 
 it("goes back to the default workspace when the last one is gone", async () => {
@@ -82,13 +82,13 @@ it("goes back to the default workspace when the last one is gone", async () => {
   expect(link.getAttribute("href")).toBe("/portal/w/default/services");
 });
 
-it("limits a workspace to some hosts, then removes the limit", async () => {
+it("gives domains to a workspace, then all the traffic again", async () => {
   const { api, user } = openPortal("workspaces");
-  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
-  expect(screen.queryByLabelText("Hosts")).toBeNull();
-  await user.click(screen.getByLabelText("Only serve some hosts"));
+  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
+  expect(screen.queryByLabelText("Domains")).toBeNull();
+  await user.click(screen.getByLabelText("Specific domains"));
   await user.type(
-    screen.getByLabelText("Hosts"),
+    screen.getByLabelText("Domains"),
     "staging.example.com{Enter}*.staging.example.com, staging.example.com",
   );
   await user.click(screen.getByRole("button", { name: "Save" }));
@@ -99,10 +99,10 @@ it("limits a workspace to some hosts, then removes the limit", async () => {
   expect(api.requests).toContain("PUT /v1/workspaces/staging");
   expect(api.hosts.staging).toEqual(["staging.example.com", "*.staging.example.com"]);
 
-  await user.click(screen.getByRole("button", { name: "Hosts of staging" }));
-  await user.click(screen.getByLabelText("Only serve some hosts"));
+  await user.click(screen.getByRole("button", { name: "Domains of staging" }));
+  await user.click(screen.getByLabelText("All the traffic"));
   await user.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(screen.getAllByRole("cell", { name: "Any host" })).toHaveLength(2));
+  await waitFor(() => expect(screen.getAllByRole("cell", { name: "All the traffic" })).toHaveLength(2));
   expect(api.hosts.staging).toBeNull();
 });
 
@@ -110,8 +110,8 @@ it("keeps an empty list apart from no limit", async () => {
   const api = new FakeAdminApi();
   api.hosts = { staging: ["staging.example.com"] };
   const { user } = openPortal("workspaces", api);
-  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
-  await user.clear(screen.getByLabelText("Hosts"));
+  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
+  await user.clear(screen.getByLabelText("Domains"));
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByRole("cell", { name: "None" })).toBeTruthy();
   expect(api.hosts.staging).toEqual([]);
@@ -123,7 +123,7 @@ it("explains which route prevents a limit", async () => {
   api.fail("PUT /v1/workspaces/staging", 422, "The configuration is not valid.", [
     { entity: "route/orders", path: "hosts.0", message },
   ]);
-  await user.click(await screen.findByRole("button", { name: "Hosts of staging" }));
+  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText(new RegExp(message))).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Cancel" }));
@@ -135,7 +135,7 @@ it("tells the author of a route which hosts are allowed", async () => {
   api.hosts = { default: ["shop.example.com"] };
   api.signInAs({ name: "carol", administrator: false, roles: { "*": "editor" } });
   openPortal("w/default/routes/+new", api);
-  expect(await screen.findByText(/limits this workspace to these hosts: shop.example.com/)).toBeTruthy();
+  expect(await screen.findByText(/serves these domains: shop.example.com/)).toBeTruthy();
 });
 
 it("tells when a workspace may not have any route", async () => {

@@ -45,3 +45,8 @@ export function useWorkspaces(): Workspaces {
   if (!workspaces) throw new Error("useWorkspaces needs a WorkspacesProvider");
   return workspaces;
 }
+
+/** The hosts that a workspace serves. Nothing when it serves all the traffic, or while they are loading. */
+export function useWorkspaceHosts(workspace: string): string[] | undefined {
+  return useWorkspaces().workspaces?.find(({ name }) => name === workspace)?.hosts ?? undefined;
+}
