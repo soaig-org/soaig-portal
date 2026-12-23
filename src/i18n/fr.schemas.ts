@@ -71,6 +71,7 @@ export const frSchemas: Record<string, string> = {
   Protocol: "Protocole",
   "Public key": "Clé publique",
   Query: "Paramètres d’URL",
+  "Query name": "Nom du paramètre",
   "Query names": "Noms des paramètres",
   "Read timeout": "Délai de lecture",
   Remove: "Retirer",
@@ -214,6 +215,17 @@ export const frSchemas: Record<string, string> = {
   "Changes the headers of responses.": "Modifie les en-têtes des réponses.",
 
   // Settings of the plugins
+  "Header that carries the identifier, in the request and in the response.":
+    "En-tête qui porte l’identifiant, dans la requête et dans la réponse.",
+  "Methods that scripts may use.": "Méthodes que les scripts peuvent utiliser.",
+  "HTTP method of the operation.": "Méthode HTTP de l’opération.",
+  "Status of the response.": "Statut de la réponse.",
+  "Length of the window, which slides.": "Durée de la fenêtre, qui est glissante.",
+  "Requests allowed in the window.": "Requêtes autorisées dans la fenêtre.",
+  "Parameters of the URL.": "Paramètres de l’URL.",
+  "Tokens allowed in the window.": "Tokens autorisés dans la fenêtre.",
+  "Input that no cache holds.": "Entrée absente du cache.",
+  "Output of the model.": "Sortie du modèle.",
   "Address that receives the entries, as a JSON array in a POST request.":
     "Adresse qui reçoit les entrées, en tableau JSON dans une requête POST.",
   "Headers to send, such as Authorization.": "En-têtes à envoyer, comme Authorization.",
@@ -265,7 +277,7 @@ export const frSchemas: Record<string, string> = {
   "What is counted. Requests without consumer or without the header are counted per IP address.":
     "Ce qui est compté. Les requêtes sans consumer ou sans l’en-tête sont comptées par adresse IP.",
   "Header to count by, when `by` is `header`.":
-    "En-tête par lequel compter, quand le compte se fait par « header ».",
+    "En-tête par lequel compter, quand le compte se fait par `header`.",
   "Count the requests of all gateways together, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway counts alone. The limit can be passed by the requests of a quarter of a second.":
     "Compte ensemble les requêtes de toutes les gateways, avec le Redis de SOAIG_REDIS_URL. Sans lui, ou quand il est en panne, chaque gateway compte seule. La limite peut être dépassée des requêtes d’un quart de seconde.",
   "Do not send the RateLimit headers.": "N’envoie pas les en-têtes RateLimit.",
@@ -333,8 +345,8 @@ export const frSchemas: Record<string, string> = {
     "Sites web dont les pages peuvent se connecter, comme https://app.example.com. Les autres sont refusés. Les agents qui ne tournent pas dans un navigateur ne sont pas concernés.",
   "Largest answer of the service that a tool returns, in bytes. The gateway keeps it in memory.":
     "Plus grande réponse du service qu’un outil renvoie, en octets. La gateway la garde en mémoire.",
-  'Operations of the API that agents may call. "soaigctl tools" and the portal write them from an OpenAPI document.':
-    "Opérations de l’API que les agents peuvent appeler. « soaigctl tools » et le portail les écrivent à partir d’un document OpenAPI.",
+  "Operations of the API that agents may call. `soaigctl tools` and the portal write them from an OpenAPI document.":
+    "Opérations de l’API que les agents peuvent appeler. `soaigctl tools` et le portail les écrivent à partir d’un document OpenAPI.",
   "Unique name. When two tools share one, the first is used.":
     "Nom unique. Si deux outils ont le même, le premier est utilisé.",
   "Agents only see the enabled tools.": "Les agents ne voient que les outils activés.",
@@ -349,8 +361,8 @@ export const frSchemas: Record<string, string> = {
   "Name of the argument that is sent as the JSON body.": "Nom de l’argument envoyé comme corps JSON.",
   "JSON Schema of the arguments.": "JSON Schema des arguments.",
   View: "Interface",
-  'Interface that chat applications with MCP Apps open for the answer: "data" shows JSON as a table or as fields. The others show text.':
-    "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : « data » affiche le JSON en tableau ou en fiche. Les autres affichent du texte.",
+  "Interface that chat applications with MCP Apps open for the answer: `data` shows JSON as a table or as fields. The others show text.":
+    "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : `data` affiche le JSON en tableau ou en fiche. Les autres affichent du texte.",
 
   // LLM gateway
   Providers: "Fournisseurs",
@@ -369,15 +381,15 @@ export const frSchemas: Record<string, string> = {
   "Calls an LLM provider with the key of the gateway and counts the tokens.":
     "Appelle un fournisseur de LLM avec la clé de la gateway et compte les tokens.",
   "Format of the provider: `anthropic` for the Messages API, `openai` for OpenAI and every service compatible with it.":
-    "Format du fournisseur : « anthropic » pour l’API Messages, « openai » pour OpenAI et tous les services compatibles.",
+    "Format du fournisseur : `anthropic` pour l’API Messages, `openai` pour OpenAI et tous les services compatibles.",
   "Name of the file that holds the key of the provider, in the folder of the workspace in SOAIG_SECRETS_DIR. Leave it out for a service without key.":
     "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR. À laisser vide pour un service sans clé.",
   "Names that clients may use in place of the name of a model, such as `fast`.":
-    "Noms que les clients peuvent utiliser à la place du nom d’un modèle, comme « fast ».",
+    "Noms que les clients peuvent utiliser à la place du nom d’un modèle, comme `fast`.",
   "Models that clients may call, by the name that the provider knows. Every model without it.":
     "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
   "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
-    "Demande la consommation des flux Chat Completions avec « stream_options ». À désactiver pour un service qui refuse ce champ.",
+    "Demande la consommation des flux Chat Completions avec `stream_options`. À désactiver pour un service qui refuse ce champ.",
   "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
     "Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
   "Name of the service that calls this provider, in the same workspace. It needs no route.":
@@ -418,8 +430,8 @@ export const frSchemas: Record<string, string> = {
     "Compte ensemble les sessions de toutes les gateways, avec le Redis de SOAIG_REDIS_URL.",
   "Detects and blocks attacks in the requests, with the rules of OWASP.":
     "Détecte et bloque les attaques dans les requêtes, avec les règles de l’OWASP.",
-  '"detect" writes the attacks in the logs and lets them pass. "block" refuses them. Start with the first, to find the requests that look like attacks and are not.':
-    "« detect » écrit les attaques dans les journaux et les laisse passer. « block » les refuse. Commencez par le premier, pour trouver les requêtes qui ressemblent à des attaques sans en être.",
+  "`detect` writes the attacks in the logs and lets them pass. `block` refuses them. Start with the first, to find the requests that look like attacks and are not.":
+    "`detect` écrit les attaques dans les journaux et les laisse passer. `block` les refuse. Commencez par le premier, pour trouver les requêtes qui ressemblent à des attaques sans en être.",
   "How suspicious the rules are, from 1 to 4. A higher level finds more attacks, and takes more harmless requests for one.":
     "Niveau de méfiance des règles, de 1 à 4. Un niveau plus haut trouve plus d’attaques, et se trompe plus souvent sur des requêtes sans danger.",
   "Score that makes a request an attack. Each rule that matches adds 2 to 5 points, 5 for the most serious ones.":
@@ -440,10 +452,10 @@ export const frSchemas: Record<string, string> = {
     "Points ajoutés au score de la requête. Avec le seuil par défaut, 5 suffisent pour en faire une attaque.",
   "Largest body to inspect, in bytes. The time of an inspection grows with it.":
     "Taille maximale du corps à inspecter, en octets. La durée d’une inspection augmente avec elle.",
-  'In the mode "block", what happens to a body over max_body_size or with more than 1000 values. "pass" only inspects the rest of the request: an attack can hide there.':
-    "En mode « block », sort d’un corps au-delà de max_body_size ou de plus de 1000 valeurs. « pass » n’inspecte que le reste de la requête : une attaque peut s’y cacher.",
-  'In the mode "block", what happens to a request when the engine does not answer in time. "pass" lets it reach the service without inspection.':
-    "En mode « block », sort d’une requête quand le moteur ne répond pas à temps. « pass » la laisse atteindre le service sans inspection.",
+  "In the mode `block`, what happens to a body over max_body_size or with more than 1000 values. `pass` only inspects the rest of the request: an attack can hide there.":
+    "En mode `block`, sort d’un corps au-delà de max_body_size ou de plus de 1000 valeurs. `pass` n’inspecte que le reste de la requête : une attaque peut s’y cacher.",
+  "In the mode `block`, what happens to a request when the engine does not answer in time. `pass` lets it reach the service without inspection.":
+    "En mode `block`, sort d’une requête quand le moteur ne répond pas à temps. `pass` la laisse atteindre le service sans inspection.",
   "Milliseconds to wait for the engine.": "Millisecondes d’attente de la réponse du moteur.",
   Mode: "Mode",
   "Paranoia level": "Niveau de méfiance",
@@ -468,7 +480,7 @@ export const frSchemas: Record<string, string> = {
   "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
     "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
   "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
-    "Autres en-têtes de la requête qui changent la réponse, comme « X-Tenant ». Ceux que le service cite dans son en-tête Vary comptent déjà.",
+    "Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant`. Ceux que le service cite dans son en-tête Vary comptent déjà.",
   "Largest answer to keep, in bytes. The memory for all of them is set by SOAIG_CACHE_SIZE.":
     "Taille maximale d’une réponse à garder, en octets. SOAIG_CACHE_SIZE règle la mémoire pour toutes les réponses.",
   "Raise this number to forget everything kept until now, on every gateway.":
@@ -506,28 +518,27 @@ export const frSchemas: Record<string, string> = {
   "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
     "Appelle un service avec un compte qui reste dans la gateway, par token d’API, mot de passe ou OAuth 2.0.",
   "Name of the file that holds the API token, the password of `username` or the client secret of `oauth2`, in the folder of the workspace in SOAIG_SECRETS_DIR.":
-    "Nom du fichier qui contient le token d’API, le mot de passe de « username » ou le secret client de « oauth2 », dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+    "Nom du fichier qui contient le token d’API, le mot de passe de `username` ou le secret client de `oauth2`, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
   "Header that carries the credentials.": "En-tête qui porte les identifiants.",
   "Word before the token in the header, such as `Token`. By default `Bearer` in the header Authorization, and nothing in another one. `none` for the token alone.":
-    "Mot placé avant le token dans l’en-tête, comme « Token ». Par défaut « Bearer » dans l’en-tête Authorization, et rien dans un autre. « none » pour le token seul.",
+    "Mot placé avant le token dans l’en-tête, comme `Token`. Par défaut `Bearer` dans l’en-tête Authorization, et rien dans un autre. `none` pour le token seul.",
   "Query parameter that carries the token, in place of the header. Prefer the header: addresses end up in logs.":
     "Paramètre d’URL qui porte le token, à la place de l’en-tête. Préférez l’en-tête : les adresses finissent dans les journaux.",
   "Name of the account, for a service that asks for a name and a password (HTTP Basic).":
     "Nom du compte, pour un service qui demande un nom et un mot de passe (HTTP Basic).",
   "Obtain an access token with the grant `client_credentials`, and renew it before it expires.":
-    "Obtient un jeton d’accès avec le grant « client_credentials », et le renouvelle avant son expiration.",
+    "Obtient un jeton d’accès avec le grant `client_credentials`, et le renouvelle avant son expiration.",
   "Address that gives the tokens.": "Adresse qui délivre les jetons.",
   "Identifier of the application, given by the service.":
     "Identifiant de l’application, donné par le service.",
   "Where the token address expects the identifier and the secret: `header` for HTTP Basic, `body` for the fields of the form.":
-    "Où l’adresse des jetons attend l’identifiant et le secret : « header » pour HTTP Basic, « body » pour les champs du formulaire.",
+    "Où l’adresse des jetons attend l’identifiant et le secret : `header` pour HTTP Basic, `body` pour les champs du formulaire.",
   "Rights to ask for.": "Droits à demander.",
   "Other fields that the token address needs, such as `audience`.":
-    "Autres champs que demande l’adresse des jetons, comme « audience ».",
+    "Autres champs que demande l’adresse des jetons, comme `audience`.",
   "Do not tell the service the address of the client nor the name of the consumer. Turn it off for a service of your own.":
     "Ne donne au service ni l’adresse du client ni le nom du consumer. À désactiver pour un service à vous.",
   Scheme: "Préfixe",
-  Header: "En-tête",
   Username: "Nom du compte",
   Oauth2: "OAuth 2.0",
   "Token url": "Adresse des jetons",
@@ -547,23 +558,23 @@ export const frSchemas: Record<string, string> = {
   Report: "Signaler",
   "Refuses for a while the addresses that attack again and again. Needs the plugin waf.":
     "Refuse pendant un temps les adresses qui attaquent plusieurs fois. Demande le plugin waf.",
-  'Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode "block".':
-    "Nombre d’attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode « block ».",
+  "Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode `block`.":
+    "Nombre d’attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode `block`.",
   "Seconds during which the attacks are counted.": "Secondes pendant lesquelles les attaques sont comptées.",
   "Seconds of the first ban. The next ones of the same address last twice as long each time.":
     "Secondes du premier bannissement. Les suivants de la même adresse durent deux fois plus longtemps à chaque fois.",
-  "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration.":
-    "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée.",
+  "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration. A value under `duration` has no effect.":
+    "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée. Une valeur inférieure à `duration` n’a pas d’effet.",
   "Addresses that are never banned, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
     "Adresses qui ne sont jamais bannies, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
-  "Also bans private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set SOAIG_TRUSTED_PROXIES first.":
+  "Also ban private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set SOAIG_TRUSTED_PROXIES first.":
     "Bannit aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
-  "Asks AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.":
+  "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.":
     "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n’est banni. Les attaques restent refusées.",
   "Name of the file with your API key, in the folder of the workspace in SOAIG_SECRETS_DIR.":
     "Nom du fichier qui contient votre clé d’API, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
   "The ban is confirmed when the score of the address on AbuseIPDB, from 0 to 100, reaches this one. With 0, it needs no confirmation.":
     "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
-  "Reports the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.":
+  "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Rien de la requête ni de votre service n’est envoyé.",
 };

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { createElement, type ReactNode, useId } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
 import { CountriesInput } from "./CountriesInput";
@@ -68,13 +68,19 @@ interface DescribedProps {
   id: string;
 }
 
+/** Shows as code what the description of a schema writes between backticks. */
+function Hint({ text }: { text: string }) {
+  const parts = text.split("`").map((part, i) => (i % 2 === 1 ? createElement("code", null, part) : part));
+  return createElement("p", { className: "hint" }, ...parts);
+}
+
 /** The help and the problems of a field, linked to it by their identifier. */
 function Notes({ schema, path, id }: DescribedProps) {
   const { t } = useI18n();
   const messages = problemsAt(useFormContext().problems, path);
   return (
     <div id={`${id}-notes`} className="notes">
-      {schema.description && <p className="hint">{t(schema.description)}</p>}
+      {schema.description && <Hint text={t(schema.description)} />}
       {messages.map((message) => (
         <p key={message} className="problem">
           {message}
