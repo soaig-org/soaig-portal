@@ -2,20 +2,23 @@ import type { ReactNode } from "react";
 import type { FindingRequest, MatchedRule } from "../api/types";
 import { useI18n } from "../i18n";
 import { Dialog } from "../ui/Dialog";
+import { useCountryNames } from "../ui/useCountryNames";
 
 interface RequestDialogProps {
   request: FindingRequest;
   /** What the user may do about a rule. */
-  actionOf(rule: MatchedRule): ReactNode;
+  actionOf?(rule: MatchedRule): ReactNode;
   onClose(): void;
 }
 
 /** Why a request looks like an attack. */
 export function RequestDialog({ request, actionOf, onClose }: RequestDialogProps) {
   const { t, date } = useI18n();
+  const nameOf = useCountryNames();
   const facts = {
     [t("Date")]: date(request.at),
     [t("Client")]: request.client,
+    ...(request.country && { [t("Country")]: nameOf(request.country) }),
     [t("Consumer")]: request.consumer ?? "–",
     [t("Score")]: request.score,
     [t("Identifier in the logs")]: <code>{request.request_id}</code>,
@@ -42,7 +45,7 @@ export function RequestDialog({ request, actionOf, onClose }: RequestDialogProps
                 ))}
               </span>
             </div>
-            {actionOf(rule)}
+            {actionOf?.(rule)}
           </li>
         ))}
       </ul>

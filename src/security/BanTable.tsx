@@ -6,6 +6,7 @@ import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
+import { useCountryNames } from "../ui/useCountryNames";
 
 interface BanTableProps {
   bans: Ban[];
@@ -19,6 +20,9 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
   const { mayEdit } = useAccount();
   // Only the plugins that ask AbuseIPDB have one.
   const someScore = bans.some(({ abuse_score }) => abuse_score !== undefined);
+  // Only the routes with the plugin geoip have one.
+  const someCountry = bans.some(({ country }) => country !== undefined);
+  const nameOf = useCountryNames();
   const { lift, busy, error } = useLift(onLifted);
   return (
     <>
@@ -29,6 +33,7 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
           <thead>
             <tr>
               <th>{t("Address")}</th>
+              {someCountry && <th>{t("Country")}</th>}
               {everyWorkspace && <th>{t("Workspace")}</th>}
               <th>{t("Route")}</th>
               <th className="numeric">{t("Attacks")}</th>
@@ -44,6 +49,7 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
                   <code>{ban.address}</code>
                   {ban.bans > 1 && <small> {t("Ban number {count}", { count: ban.bans })}</small>}
                 </th>
+                {someCountry && <td>{ban.country ? nameOf(ban.country) : "–"}</td>}
                 {everyWorkspace && <td>{ban.workspace}</td>}
                 <td>
                   <Link to={{ page: "route-security", workspace: ban.workspace, route: ban.route }}>

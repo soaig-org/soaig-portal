@@ -75,7 +75,7 @@ export class FakeAdminApi {
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [], missing_secrets: [] };
   provided: Provided = { services: [], routes: [], plugins: [] };
-  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
+  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], countries: [], rules: [], requests: [] };
   bans: Ban[] = [];
   budgets: TokenBudget[] = [];
   countries: CountryTraffic[] = [];

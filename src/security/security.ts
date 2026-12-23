@@ -1,4 +1,12 @@
-import type { Ban, FindingName, FindingRule, Findings, PluginManifest, StoredObject } from "../api/types";
+import type {
+  Ban,
+  FindingCount,
+  FindingName,
+  FindingRule,
+  Findings,
+  PluginManifest,
+  StoredObject,
+} from "../api/types";
 
 /** The plugin that finds attacks. */
 export const WAF = "waf";
@@ -32,19 +40,60 @@ export interface RuleException {
   field?: string;
 }
 
+/** What came from a country, and the addresses banned there. */
+export interface CountryAttacks extends Outcome {
+  code: string;
+  requests: number;
+  banned: number;
+}
+
 const SUSPICIOUS: FindingName[] = ["attack", "unreadable"];
 
+function keep(
+  { since, counts, countries, rules, requests }: Findings,
+  kept: (item: { workspace: string; route: string }) => boolean,
+): Findings {
+  return {
+    since,
+    counts: counts.filter(kept),
+    countries: countries.filter(kept),
+    rules: rules.filter(kept),
+    requests: requests.filter(kept),
+  };
+}
+
 /** What concerns a workspace, or every one of them. */
-export function inWorkspace({ since, counts, rules, requests }: Findings, workspace?: string): Findings {
-  const kept = (item: { workspace: string }) => !workspace || item.workspace === workspace;
-  return { since, counts: counts.filter(kept), rules: rules.filter(kept), requests: requests.filter(kept) };
+export function inWorkspace(findings: Findings, workspace?: string): Findings {
+  return workspace ? keep(findings, (item) => item.workspace === workspace) : findings;
 }
 
 /** What concerns one route. */
 export function onRoute(findings: Findings, workspace: string, route: string): Findings {
-  const { since, counts, rules, requests } = inWorkspace(findings, workspace);
-  const kept = (item: { route: string }) => item.route === route;
-  return { since, counts: counts.filter(kept), rules: rules.filter(kept), requests: requests.filter(kept) };
+  return keep(findings, (item) => item.workspace === workspace && item.route === route);
+}
+
+/** What came from a country. The gateways only keep the last requests of each route. */
+export function fromCountry({ countries, requests }: Findings, code: string) {
+  const kept = ({ country }: { country?: string }) => country === code;
+  return { counts: countries.filter(kept), requests: requests.filter(kept) };
+}
+
+/** The countries, the ones that attack the most first. */
+export function countriesOf({ countries }: Findings, bans: Ban[]): CountryAttacks[] {
+  const known = new Map<string, CountryAttacks>();
+  const find = (code: string) => {
+    const country = known.get(code) ?? { code, requests: 0, passed: 0, refused: 0, banned: 0 };
+    known.set(code, country);
+    return country;
+  };
+  for (const { country, finding, refused, requests } of countries) {
+    if (!SUSPICIOUS.includes(finding)) continue;
+    const attacks = find(country);
+    attacks.requests += requests;
+    attacks[refused ? "refused" : "passed"] += requests;
+  }
+  for (const { country } of bans) if (country) find(country).banned += 1;
+  return [...known.values()].sort((a, b) => b.requests - a.requests || b.banned - a.banned);
 }
 
 /** Every hour of the day, the quiet ones included. */
@@ -61,7 +110,7 @@ export function hoursOf({ since, counts }: Findings): Hour[] {
 }
 
 /** The routes, the ones that let the most attacks through first. */
-export function routesOf({ counts }: Findings): RouteSummary[] {
+export function routesOf({ counts }: { counts: Omit<FindingCount, "at">[] }): RouteSummary[] {
   const routes = new Map<string, RouteSummary>();
   for (const { workspace, route, finding, refused, requests } of counts) {
     // Nobody looked at the requests of a banned address: they have a page of their own.

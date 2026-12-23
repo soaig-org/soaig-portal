@@ -61,12 +61,49 @@
 
 .countries thead th {
   color: var(--on-ink-soft);
+  vertical-align: bottom;
+  white-space: normal;
 }
 
+/* A long name takes two lines: the numbers stay on the first one. */
 .countries tbody > tr > * {
+  vertical-align: top;
   border-color: var(--ink-line);
 }
 
 .countries tbody tr:is(:hover, [data-selected="true"]) {
   background: var(--ink-raised);
+}
+
+.world [data-clickable="true"] circle {
+  cursor: pointer;
+}
+
+/* The name of a country chooses it. */
+.countries th button {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.countries th button:hover {
+  text-decoration: underline;
+}
+
+.countries th button[aria-pressed="true"] {
+  color: var(--orange);
+}
+
+.chosen-country {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.chosen-country h2 {
+  margin: 0;
 }

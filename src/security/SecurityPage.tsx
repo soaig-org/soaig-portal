@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import type { Ban, Findings } from "../api/types";
 import { Link, navigate } from "../app/router";
@@ -6,6 +7,8 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { AttackChart } from "./AttackChart";
+import { AttacksByCountry } from "./AttacksByCountry";
+import { CountryAttacks } from "./CountryAttacks";
 import { IdleBans } from "./IdleBans";
 import { RouteTable } from "./SecurityTables";
 import { bansOf, hoursOf, inWorkspace, routesOf, WAF } from "./security";
@@ -18,6 +21,8 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
   const { findings, bans = [], plugins, error } = useSecurity();
   const visible = findings && inWorkspace(findings, workspace);
   const routes = visible && routesOf(visible);
+  const visibleBans = bansOf(bans, workspace);
+  const [country, setCountry] = useState<string>();
   const present = plugins?.filter((plugin) => !workspace || plugin.workspace === workspace);
   return (
     <>
@@ -25,7 +30,10 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
         <select
           aria-label={t("Workspace")}
           value={workspace ?? ""}
-          onChange={(e) => navigate({ page: "security", workspace: e.target.value })}
+          onChange={(e) => {
+            setCountry(undefined);
+            navigate({ page: "security", workspace: e.target.value });
+          }}
         >
           <option value="">{t("Every workspace")}</option>
           {workspaces.map(({ name }) => (
@@ -41,8 +49,13 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
       {(!visible || !plugins) && !error && <Loading />}
       {visible && routes && routes.length > 0 && (
         <div className="security">
-          <Summary findings={visible} bans={bansOf(bans, workspace)} />
-          <RouteTable routes={routes} />
+          <Summary findings={visible} bans={visibleBans} />
+          <AttacksByCountry findings={visible} bans={visibleBans} chosen={country} onChoose={setCountry} />
+          {country ? (
+            <CountryAttacks findings={visible} country={country} onClose={() => setCountry(undefined)} />
+          ) : (
+            <RouteTable routes={routes} />
+          )}
         </div>
       )}
       {routes?.length === 0 && present && (

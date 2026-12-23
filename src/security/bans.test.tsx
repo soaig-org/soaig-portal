@@ -60,6 +60,13 @@ describe("idleBans", () => {
 });
 
 describe("the page of the banned addresses", () => {
+  it("tells the country of an address, when it is known", async () => {
+    openPortal("bans", banned(ban({ country: "BR" }), ban({ address: "203.0.113.8" })));
+    const table = within(await screen.findByRole("table", { name: "Banned addresses" }));
+    expect(table.getByRole("row", { name: /203\.0\.113\.7 Brazil/ })).toBeTruthy();
+    expect(table.getByRole("row", { name: /203\.0\.113\.8 –/ })).toBeTruthy();
+  });
+
   it("lists them, and lifts a ban", async () => {
     const api = banned(ban({ bans: 3, abuse_score: 92 }), ban({ address: "2001:db8:1:2::/64" }));
     api.findings.counts = [

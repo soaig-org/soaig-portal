@@ -337,6 +337,12 @@ export interface FindingCount {
   requests: number;
 }
 
+/** The same requests, all the hours together, when the plugin geoip found the country. */
+export interface FindingCountry extends Omit<FindingCount, "at"> {
+  /** Two letters, XX when it is not known. */
+  country: string;
+}
+
 /** A rule that found something. One of the administrator has a name, the others a number and a message. */
 export interface MatchedRule {
   id?: number;
@@ -366,6 +372,8 @@ export interface FindingRequest {
   method: string;
   path: string;
   client: string;
+  /** Absent when no plugin looked for it. */
+  country?: string;
   consumer?: string;
   finding: FindingName;
   refused: boolean;
@@ -378,6 +386,8 @@ export interface Ban {
   workspace: string;
   /** An IPv6 client is banned with its network, such as `2001:db8:1:2::/64`. */
   address: string;
+  /** Absent when no plugin looked for it. */
+  country?: string;
   /** Where the last attack arrived. */
   route: string;
   attacks: number;
@@ -394,6 +404,7 @@ export interface Findings {
   /** Start of the oldest hour. */
   since: string;
   counts: FindingCount[];
+  countries: FindingCountry[];
   rules: FindingRule[];
   requests: FindingRequest[];
 }

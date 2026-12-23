@@ -30,7 +30,7 @@ describe("requestsByCountry", () => {
   it("adds the workspaces and the clusters, the largest first", () => {
     expect(requestsByCountry(apiWithCountries().countries)).toEqual([
       { code: "FR", requests: 600 },
-      { code: undefined, requests: 200 },
+      { code: "XX", requests: 200 },
       { code: "JP", requests: 200 },
     ]);
   });

@@ -1,11 +1,8 @@
 import type { CountryTraffic } from "../api/types";
 
-/** Stands for the addresses whose country is not known. */
-const UNKNOWN = "XX";
-
 export interface CountryRequests {
-  /** Absent when the country is not known. */
-  code?: string;
+  /** Two letters, XX when the country is not known. */
+  code: string;
   requests: number;
 }
 
@@ -16,7 +13,5 @@ export function requestsByCountry(items: CountryTraffic[], cluster?: string): Co
     if (cluster && item.cluster !== cluster) continue;
     totals.set(country, (totals.get(country) ?? 0) + requests);
   }
-  return [...totals]
-    .map(([country, requests]) => ({ code: country === UNKNOWN ? undefined : country, requests }))
-    .sort((a, b) => b.requests - a.requests);
+  return [...totals].map(([code, requests]) => ({ code, requests })).sort((a, b) => b.requests - a.requests);
 }

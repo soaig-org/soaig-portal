@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
-import { countryNames } from "../forms/countries";
 import { useI18n } from "../i18n";
 import { ErrorNotice } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
+import { useCountryNames } from "../ui/useCountryNames";
 import { type CountryRequests, requestsByCountry } from "./countries";
 import { WorldMap } from "./WorldMap";
 
@@ -15,7 +15,8 @@ const SHOWN = 8;
 
 /** Where the requests come from. Nothing shows until the plugin geoip has counted some. */
 export function CountryTraffic({ cluster }: { cluster?: string }) {
-  const { t, number, language } = useI18n();
+  const { t, number } = useI18n();
+  const nameOf = useCountryNames();
   const api = useApi();
   const [selected, setSelected] = useState<string>();
   const { data, error, reload } = useResource("countries", () => api.countries());
@@ -23,14 +24,12 @@ export function CountryTraffic({ cluster }: { cluster?: string }) {
     const timer = setInterval(reload, PERIOD);
     return () => clearInterval(timer);
   }, [reload]);
-  const names = useMemo(() => countryNames(language), [language]);
 
   if (error) return <ErrorNotice error={error} />;
   const countries = requestsByCountry(data ?? [], cluster);
   if (countries.length === 0) return null;
 
   const total = countries.reduce((sum, { requests }) => sum + requests, 0);
-  const nameOf = (code?: string) => (code ? (names.get(code) ?? code) : t("Unknown country"));
   const shareOf = ({ requests }: CountryRequests) =>
     number(requests / total, { style: "percent", maximumFractionDigits: 1 });
   return (
@@ -62,8 +61,8 @@ export function CountryTraffic({ cluster }: { cluster?: string }) {
             <tbody>
               {shown.map((country) => (
                 <tr
-                  key={country.code ?? ""}
-                  data-selected={country.code !== undefined && country.code === selected}
+                  key={country.code}
+                  data-selected={country.code === selected}
                   onPointerEnter={() => setSelected(country.code)}
                   onPointerLeave={() => setSelected(undefined)}
                 >
