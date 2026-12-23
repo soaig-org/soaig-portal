@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import {
   type Activity,
   type AuditEntry,
+  type Ban,
   type Change,
   type Cluster,
   type Findings,
@@ -70,6 +71,7 @@ export class FakeAdminApi {
   activity: Activity = { services: [], consumers: [], missing_secrets: [] };
   provided: Provided = { services: [], routes: [], plugins: [] };
   findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
+  bans: Ban[] = [];
   budgets: TokenBudget[] = [];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
@@ -150,6 +152,7 @@ export class FakeAdminApi {
       });
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
+    if (pathname === "/v1/bans") return Response.json({ items: this.bans });
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
@@ -174,6 +177,10 @@ export class FakeAdminApi {
       return new Response(null, { status: 204 });
     }
     if (collection === "provided") return Response.json(this.provided);
+    if (collection === "bans") {
+      this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
+      return new Response(null, { status: 204 });
+    }
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
   }
