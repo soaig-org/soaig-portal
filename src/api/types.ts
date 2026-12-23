@@ -117,10 +117,16 @@ export interface StoredObject extends ObjectDocument {
   updated_at: string;
 }
 
-export interface Workspace {
-  name: string;
+/** What an administrator lets a workspace use. */
+export interface WorkspaceLimits {
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
+  /** The only ones that it may configure. Null when it may use all of them. */
+  plugins: string[] | null;
+}
+
+export interface Workspace extends WorkspaceLimits {
+  name: string;
   created_at: string;
 }
 

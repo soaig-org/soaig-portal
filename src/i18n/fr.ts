@@ -264,6 +264,22 @@ export const fr: Record<string, string> = {
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
 
+  "Plugins of {name}": "Plugins de {name}",
+  "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",
+  "What this workspace may use": "Ce que ce workspace peut utiliser",
+  "All the plugins": "Tous les plugins",
+  "Those of the next versions too.": "Ceux des prochaines versions aussi.",
+  "Chosen plugins": "Plugins choisis",
+  "The editors of the workspace cannot configure the others.":
+    "Les éditeurs du workspace ne peuvent pas configurer les autres.",
+  "In use": "Utilisé",
+  "To remove a plugin in use, first delete it from the workspace.":
+    "Pour retirer un plugin utilisé, supprimez-le d’abord du workspace.",
+  "An administrator chose the plugins of this workspace.":
+    "Un administrateur a choisi les plugins de ce workspace.",
+  "An administrator allows no plugin in this workspace.":
+    "Un administrateur n’autorise aucun plugin dans ce workspace.",
+
   // Account
   "My account": "Mon compte",
   "My account, {name}": "Mon compte, {name}",

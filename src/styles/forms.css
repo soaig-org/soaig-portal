@@ -99,6 +99,21 @@ main .field [aria-invalid] {
   margin: 0.15rem 0 0 1.6rem;
 }
 
+.plugin-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.plugin-choices .check {
+  font-weight: 400;
+}
+
+.plugin-choices small {
+  margin-left: 0.5rem;
+  color: var(--text-soft);
+}
+
 /* One click for the usual durations. The buttons stay a radio group for the keyboard. */
 .durations {
   display: flex;

@@ -77,6 +77,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: `Domains of ${workspace}` }).click();
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: `Plugins of ${workspace}` }).click();
+    await page.getByLabel("Chosen plugins").check();
+    await check("plugins of a workspace");
     await page.goto(`audit?workspace=${workspace}`);
     await page.getByRole("button", { name: "Details of route/orders" }).click();
     await check("details of a change");

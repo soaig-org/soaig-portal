@@ -23,6 +23,7 @@ import type {
   ToolProposal,
   User,
   Workspace,
+  WorkspaceLimits,
 } from "./types";
 
 const PAGE_SIZE = 1000;
@@ -82,8 +83,8 @@ export interface AdminApi {
   schema(kind: Kind): Promise<JsonSchema>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
-  /** Replaces the hosts that a workspace may serve. Null removes the limit. */
-  limitWorkspace(name: string, hosts: string[] | null): Promise<Workspace>;
+  /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
+  limitWorkspace(name: string, limits: Partial<WorkspaceLimits>): Promise<Workspace>;
   deleteWorkspace(name: string): Promise<void>;
   /** Every object of a kind, by name. */
   list(workspace: string, kind: Kind): Promise<StoredObject[]>;
@@ -179,7 +180,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
-    limitWorkspace: (name, hosts) => send("PUT", at("workspaces", name), { hosts }),
+    limitWorkspace: (name, limits) => send("PUT", at("workspaces", name), limits),
     deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),

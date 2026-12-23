@@ -11,6 +11,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { PluginLogo } from "../ui/PluginLogo";
 import { useToast } from "../ui/Toast";
+import { useIsAllowed } from "../workspaces/WorkspacesProvider";
 import { documentOf } from "./document";
 import { formReferences, formSchema } from "./formSchema";
 import { KIND_DESCRIPTIONS } from "./kinds";
@@ -24,6 +25,7 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
   const notify = useToast();
   const { refresh } = useFleet();
   const { mayEdit } = useAccount();
+  const mayUseMcp = useIsAllowed(workspace, "mcp");
   const form = useFormResources(workspace, kind);
   const object = useResource(`${workspace}/${kind}/${name}`, () => api.get(workspace, kind, name));
   const [isDeleting, setIsDeleting] = useState(false);
@@ -80,7 +82,7 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
         parent={{ label: t(title), to: collection }}
         logo={plugin && <PluginLogo plugin={plugin} />}
       >
-        {kind === "services" && (
+        {kind === "services" && mayUseMcp && (
           <Link to={{ page: "mcp", workspace, service: name }} className="button">
             {t("Expose as MCP")}
           </Link>

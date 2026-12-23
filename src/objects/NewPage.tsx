@@ -9,6 +9,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { PluginLogo } from "../ui/PluginLogo";
 import { SecretDialog } from "../ui/SecretDialog";
 import { useToast } from "../ui/Toast";
+import { useWorkspacePlugins } from "../workspaces/WorkspacesProvider";
 import { formReferences, formSchema, suggestedName } from "./formSchema";
 import { KIND_DESCRIPTIONS } from "./kinds";
 import { ObjectForm } from "./ObjectForm";
@@ -31,7 +32,9 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
   const [created, setCreated] = useState<StoredObject>();
 
   const { title, create } = KIND_DESCRIPTIONS[kind];
-  const manifest = resources?.manifests.find(({ name }) => name === plugin);
+  const allowed = useWorkspacePlugins(workspace);
+  const manifests = resources?.manifests.filter(({ name }) => allowed?.includes(name) ?? true) ?? [];
+  const manifest = manifests.find(({ name }) => name === plugin);
   const mustChoosePlugin = kind === "plugins" && !manifest;
 
   const open = ({ name }: StoredObject) =>
@@ -74,7 +77,16 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
       {!resources && !error && <Loading />}
       {manifest?.summary && <p className="summary">{t(manifest.summary)}</p>}
       {resources && mustChoosePlugin && (
-        <PluginCatalog manifests={resources.manifests} onChoose={setPlugin} />
+        <>
+          {allowed && (
+            <p className="summary">
+              {allowed.length > 0
+                ? t("An administrator chose the plugins of this workspace.")
+                : t("An administrator allows no plugin in this workspace.")}
+            </p>
+          )}
+          <PluginCatalog manifests={manifests} onChoose={setPlugin} />
+        </>
       )}
       {resources && !mustChoosePlugin && renderForm()}
       {created && (

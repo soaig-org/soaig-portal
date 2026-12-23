@@ -50,3 +50,13 @@ export function useWorkspaces(): Workspaces {
 export function useWorkspaceHosts(workspace: string): string[] | undefined {
   return useWorkspaces().workspaces?.find(({ name }) => name === workspace)?.hosts ?? undefined;
 }
+
+/** The plugins that a workspace may configure. Nothing when it may use all of them, or while they are loading. */
+export function useWorkspacePlugins(workspace: string): string[] | undefined {
+  return useWorkspaces().workspaces?.find(({ name }) => name === workspace)?.plugins ?? undefined;
+}
+
+/** Whether a workspace may configure a plugin. */
+export function useIsAllowed(workspace: string, plugin: string): boolean {
+  return useWorkspacePlugins(workspace)?.includes(plugin) ?? true;
+}
