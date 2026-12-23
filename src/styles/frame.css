@@ -217,6 +217,11 @@ main {
   margin-bottom: 1.25rem;
 }
 
+/* A long name in a list must not push the page. */
+.page-header .actions {
+  min-width: 0;
+}
+
 .page-header .parent {
   display: inline-flex;
   gap: 0.35rem;

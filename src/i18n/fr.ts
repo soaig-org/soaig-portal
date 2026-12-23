@@ -487,4 +487,33 @@ export const fr: Record<string, string> = {
   "The plugin waf finds them with the rules of OWASP. It only detects at first, and refuses nothing.":
     "Le plugin waf les trouve avec les règles de l’OWASP. Au départ, il détecte seulement et ne refuse rien.",
   "Turn on the plugin waf": "Activer le plugin waf",
+
+  // Quotas
+  Quotas: "Quotas",
+  "Token quotas": "Quotas de tokens",
+  "Set a quota": "Définir un quota",
+  "Quotas used up": "Quotas épuisés",
+  "Nearly used up": "Presque épuisés",
+  "Consumers with a quota in use": "Consumers avec un quota entamé",
+  "Search a consumer": "Chercher un consumer",
+  "Used up": "Épuisé",
+  Nearly: "Bientôt épuisé",
+  Period: "Période",
+  "This day": "Ce jour",
+  "This month": "Ce mois",
+  Consumption: "Consommation",
+  "{used} of {limit}": "{used} sur {limit}",
+  "Consumption of {name}, {period}": "Consommation de {name}, {period}",
+  Remaining: "Restant",
+  "Back to zero": "Remise à zéro",
+  Quota: "Quota",
+  "No consumer matches this search.": "Aucun consumer ne correspond à cette recherche.",
+  "A consumer appears after its first call of the day or of the month. The gateways report every 10 seconds.":
+    "Un consumer apparaît après son premier appel du jour ou du mois. Les gateways remontent leurs comptes toutes les 10 secondes.",
+  "Some of these quotas are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.":
+    "Certains de ces quotas sont comptés par chaque gateway de son côté : un consumer peut dépasser sa limite. Activez « shared » dans le plugin pour compter ensemble.",
+  "No token used yet": "Aucun token consommé pour l’instant",
+  "No quota on the models": "Aucun quota sur les modèles",
+  "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
+    "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
 };

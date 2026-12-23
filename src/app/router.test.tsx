@@ -13,6 +13,8 @@ describe("routes", () => {
     ["/portal/security", { page: "security" }],
     ["/portal/security?workspace=shop", { page: "security", workspace: "shop" }],
     ["/portal/security/shop/orders%2Fv1", { page: "route-security", workspace: "shop", route: "orders/v1" }],
+    ["/portal/quotas", { page: "quotas" }],
+    ["/portal/quotas?workspace=shop", { page: "quotas", workspace: "shop" }],
     ["/portal/clusters", { page: "clusters" }],
     ["/portal/clusters/+new", { page: "cluster" }],
     ["/portal/clusters/payments", { page: "cluster", name: "payments" }],

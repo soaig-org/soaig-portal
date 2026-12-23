@@ -97,6 +97,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           "Security",
           route.page === "security" || route.page === "route-security",
         )}
+        {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
         {item(
           { page: "clusters" },
           "clusters",
