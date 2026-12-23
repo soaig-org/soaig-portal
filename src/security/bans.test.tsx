@@ -21,6 +21,9 @@ const waf = (fields: Partial<StoredObject> = {}) =>
   stored("firewall", { plugin: "waf", config: { mode: "block" }, ...fields });
 const banning = (fields: Partial<StoredObject> = {}) =>
   stored("ban", { plugin: "ban", config: {}, ...fields });
+const counting = (fields: Partial<StoredObject> = {}) => banning({ config: { refusals: 1000 }, ...fields });
+const limit = (fields: Partial<StoredObject> = {}) =>
+  stored("connections", { plugin: "connection-limiting", config: {}, ...fields });
 
 function banned(...bans: Ban[]) {
   const api = new FakeAdminApi();
@@ -53,6 +56,10 @@ describe("idleBans", () => {
     ["with waf in another workspace", [banning(), waf({ workspace: "shop" })], 1],
     ["with waf that only detects", [banning(), waf({ config: { mode: "detect" } })], 1],
     ["with waf without settings", [banning(), waf({ config: undefined })], 1],
+    ["with a limit that it counts", [counting(), limit()], 0],
+    ["with the limit of another route", [counting({ route: "carts" }), limit({ route: "orders" })], 1],
+    ["with a limit that it does not count", [banning(), limit()], 1],
+    ["with a limit, without settings", [banning({ config: undefined }), limit()], 1],
     ["with waf turned off", [banning(), waf({ enabled: false })], 1],
   ])("finds the plugin %s", (_, plugins, count) => {
     expect(idleBans(plugins)).toHaveLength(count);
@@ -61,7 +68,10 @@ describe("idleBans", () => {
 
 describe("the page of the banned addresses", () => {
   it("lists them, and lifts a ban", async () => {
-    const api = banned(ban({ bans: 3, abuse_score: 92 }), ban({ address: "2001:db8:1:2::/64" }));
+    const api = banned(
+      ban({ bans: 3, abuse_score: 92 }),
+      ban({ address: "2001:db8:1:2::/64", attacks: 0, refusals: 1000 }),
+    );
     api.findings.counts = [
       {
         workspace: "default",
@@ -75,6 +85,8 @@ describe("the page of the banned addresses", () => {
     const { user } = openPortal("bans", api);
     const table = within(await screen.findByRole("table", { name: "Banned addresses" }));
     expect(table.getByText("Ban number 3")).toBeTruthy();
+    expect(table.getByText("Attacks: 12")).toBeTruthy();
+    expect(table.getByText("Requests over a limit: 1,000")).toBeTruthy();
     expect(table.getByText("92")).toBeTruthy();
     expect(table.getByText("–")).toBeTruthy();
     expect(await screen.findByText(/because of a ban: 1,500\./)).toBeTruthy();

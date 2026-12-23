@@ -339,9 +339,12 @@ export interface Ban {
   workspace: string;
   /** An IPv6 client is banned with its network, such as `2001:db8:1:2::/64`. */
   address: string;
-  /** Where the last attack arrived. */
+  /** Where the last refused request arrived. */
   route: string;
+  /** 0 when the ban is for requests over a limit. */
   attacks: number;
+  /** Requests over a limit that led to the ban, if it is for them. */
+  refusals?: number;
   /** What AbuseIPDB says of the address, from 0 to 100, if it was asked. */
   abuse_score?: number;
   /** How many bans the address had lately, with this one. */

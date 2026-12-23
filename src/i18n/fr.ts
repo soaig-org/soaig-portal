@@ -533,15 +533,18 @@ export const fr: Record<string, string> = {
   "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.":
     "Les gateways remontent un bannissement en 10 secondes au plus. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
   "No address is banned": "Aucune adresse n’est bannie",
-  "An address appears here once waf refused enough of its attacks.":
-    "Une adresse apparaît ici quand waf a refusé assez de ses attaques.",
+  "An address appears here once enough of its requests were refused.":
+    "Une adresse apparaît ici quand assez de ses requêtes ont été refusées.",
   "No plugin bans the addresses that attack": "Aucun plugin ne bannit les adresses qui attaquent",
-  "The plugin ban refuses for a while the addresses whose attacks waf refused again and again.":
-    "Le plugin ban refuse pendant un temps les adresses dont waf a refusé plusieurs attaques.",
+  "The plugin ban refuses for a while the addresses that attack, or pass their limits, again and again.":
+    "Le plugin ban refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois.",
   "Turn on the plugin ban": "Activer le plugin ban",
+  Reason: "Motif",
+  "Attacks: {count}": "Attaques : {count}",
+  "Requests over a limit: {count}": "Requêtes au-dessus d’une limite : {count}",
   "These plugins ban nobody": "Ces plugins ne bannissent personne",
-  "They count the attacks that waf refuses. Turn on waf on the same routes, in the mode “block”.":
-    "Ils comptent les attaques que waf refuse. Activez waf sur les mêmes routes, en mode « block ».",
+  "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.":
+    "Ils comptent ce que d’autres plugins refusent. Sur les mêmes routes, activez waf en mode « block », ou une limite par adresse si « refusals » a un nombre.",
 
   // Quotas
   Quotas: "Quotas",
