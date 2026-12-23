@@ -1,4 +1,6 @@
+import { useApi } from "../api/session";
 import type { Kind, StoredObject } from "../api/types";
+import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "./kinds";
@@ -13,6 +15,10 @@ interface Props {
 export function ObjectTable({ kind, objects, reload }: Props) {
   const i18n = useI18n();
   const { t, ago } = i18n;
+  const api = useApi();
+  const { data: manifests = [] } = useResource(`manifests of ${kind}`, async () =>
+    kind === "plugins" ? api.pluginManifests() : [],
+  );
   const { columns } = KIND_DESCRIPTIONS[kind];
   return (
     <div className="table-scroll">
@@ -35,7 +41,7 @@ export function ObjectTable({ kind, objects, reload }: Props) {
                 </Link>
               </th>
               {columns.map(({ title, cell }) => (
-                <td key={title}>{cell(object, i18n, reload) || "–"}</td>
+                <td key={title}>{cell(object, i18n, reload, manifests) || "–"}</td>
               ))}
               <td>{ago(object.updated_at)}</td>
             </tr>

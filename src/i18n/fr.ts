@@ -123,6 +123,7 @@ export const fr: Record<string, string> = {
   "Configuration refused": "Configuration refusée",
   "This gateway is not known.": "Cette gateway n’est pas connue.",
   "This gateway refused the last configuration": "Cette gateway a refusé la dernière configuration",
+  Version: "Version",
   "Version of Soaig": "Version de Soaig",
   "To upgrade": "À mettre à jour",
   "To upgrade: {count}": "À mettre à jour : {count}",

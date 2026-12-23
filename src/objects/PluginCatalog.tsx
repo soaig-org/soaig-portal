@@ -15,11 +15,12 @@ export function PluginCatalog({ manifests, onChoose }: PluginCatalogProps) {
     <section key={category} className="catalog">
       <h2>{t(category)}</h2>
       <div className="cards">
-        {plugins.map(({ name, summary }) => (
+        {plugins.map(({ name, version, author, summary }) => (
           <button key={name} type="button" className="card" onClick={() => onChoose(name)}>
             <PluginLogo plugin={name} />
             <strong>{name}</strong>
             {summary && <span>{t(summary)}</span>}
+            <small>{[version, author].filter(Boolean).join(" · ")}</small>
           </button>
         ))}
       </div>

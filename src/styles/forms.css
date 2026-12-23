@@ -258,7 +258,7 @@ main .list-input input {
 .catalog .card {
   display: grid;
   gap: 0.25rem;
-  align-content: start;
+  grid-template-rows: auto auto 1fr;
   color: var(--on-ink-soft);
   font: inherit;
   text-align: left;
@@ -279,6 +279,13 @@ main .list-input input {
 
 .catalog .card span {
   font-size: 0.875rem;
+}
+
+/* On the last line, whatever the length of the summary. */
+.catalog .card small {
+  grid-row: 4;
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
 }
 
 .declaration {

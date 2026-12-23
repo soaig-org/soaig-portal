@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Kind, StoredObject } from "../api/types";
+import type { Kind, PluginManifest, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
 import type { IconName } from "../ui/Icon";
 import { PluginLogo } from "../ui/PluginLogo";
@@ -7,8 +7,8 @@ import { PluginSwitch } from "./PluginSwitch";
 
 interface Column {
   title: string;
-  /** What it shows calls reload after a change of the object. */
-  cell(object: StoredObject, i18n: I18n, reload: () => void): ReactNode;
+  /** What it shows calls reload after a change of the object. The manifests only come with plugins. */
+  cell(object: StoredObject, i18n: I18n, reload: () => void, manifests: PluginManifest[]): ReactNode;
 }
 
 interface KindDescription {
@@ -110,11 +110,16 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
           </span>
         ),
       },
+      { title: "Version", cell: (binding, _, __, manifests) => manifestOf(binding, manifests)?.version },
+      { title: "Author", cell: (binding, _, __, manifests) => manifestOf(binding, manifests)?.author },
       { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
       { title: "State", cell: (plugin, _, reload) => <PluginSwitch plugin={plugin} onChange={reload} /> },
     ],
   },
 };
+
+const manifestOf = ({ plugin }: StoredObject, manifests: PluginManifest[]) =>
+  manifests.find(({ name }) => name === plugin);
 
 interface Target {
   host: string;

@@ -125,3 +125,8 @@
   gap: 0.6rem;
   align-items: center;
 }
+
+/* In a small window, the table scrolls rather than cut a name letter by letter. */
+.plugin code {
+  white-space: nowrap;
+}

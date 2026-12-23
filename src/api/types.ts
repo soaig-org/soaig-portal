@@ -134,6 +134,8 @@ export type Scope = "global" | "service" | "route" | "consumer";
 export interface PluginManifest {
   name: string;
   version: string;
+  /** Absent when the plugin does not tell. */
+  author?: string;
   summary?: string;
   category?: string;
   scopes?: Scope[];

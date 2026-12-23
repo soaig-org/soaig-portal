@@ -80,6 +80,7 @@ export const MANIFESTS: PluginManifest[] = [
   {
     name: "rate-limiting",
     version: "0.1.0",
+    author: "Soaig",
     summary: "Limits requests per second, minute, hour or day.",
     category: "traffic",
     scopes: ["global", "service", "route", "consumer"],
