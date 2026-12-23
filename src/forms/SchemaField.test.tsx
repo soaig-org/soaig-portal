@@ -103,6 +103,18 @@ describe("choice", () => {
     ]);
   });
 
+  it("proposes the services when a setting of a plugin names one", async () => {
+    const { user, current } = show(
+      {
+        type: "array",
+        items: { type: "object", properties: { service: { type: "string", "x-soaig-entity": "service" } } },
+      },
+      { value: [{}], references: { service: { options: ["orders"] } } },
+    );
+    await user.selectOptions(screen.getByRole("combobox"), "orders");
+    expect(current.value).toEqual([{ service: "orders" }]);
+  });
+
   it("switches a boolean from its default value", async () => {
     const { user, current } = show({ type: "boolean", default: true });
     await user.click(screen.getByRole("checkbox", { checked: true }));
