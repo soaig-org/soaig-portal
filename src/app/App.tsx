@@ -16,6 +16,7 @@ import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
 import { QuotasPage } from "../quotas/QuotasPage";
+import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
 import { PageHeader } from "../ui/PageHeader";
@@ -65,7 +66,7 @@ function Portal() {
  * the first tab keeps what is not saved.
  */
 function keyOf(route: Route): string {
-  if (["fleet", "infrastructure", "security", "quotas"].includes(route.page)) return route.page;
+  if (["fleet", "infrastructure", "security", "bans", "quotas"].includes(route.page)) return route.page;
   return urlOf("tab" in route ? { ...route, tab: undefined, plugin: undefined } : route);
 }
 
@@ -77,6 +78,8 @@ function Page({ route }: { route: Route }) {
       return <InfrastructurePage workspace={route.workspace} />;
     case "security":
       return <SecurityPage workspace={route.workspace} />;
+    case "bans":
+      return <BansPage workspace={route.workspace} />;
     case "route-security":
       return <RouteSecurityPage workspace={route.workspace} route={route.route} />;
     case "quotas":

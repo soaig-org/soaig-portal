@@ -8,7 +8,7 @@ services:
     # The portal needs the order of the plugins, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#3583891db01fa773118faa9e4d1357d88af1e7df
+      context: &core https://github.com/soaig-org/soaig-core.git#b1f6c364fca7b104f2ca2a789a4d0f716d05bad0
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]

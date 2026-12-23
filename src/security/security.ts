@@ -1,7 +1,9 @@
-import type { FindingName, FindingRule, Findings, PluginManifest, StoredObject } from "../api/types";
+import type { Ban, FindingName, FindingRule, Findings, PluginManifest, StoredObject } from "../api/types";
 
 /** The plugin that finds attacks. */
 export const WAF = "waf";
+/** The plugin that refuses for a while the addresses that attack. */
+export const BAN = "ban";
 
 const HOURS = 24;
 const HOUR = 3_600_000;
@@ -30,7 +32,6 @@ export interface RuleException {
   field?: string;
 }
 
-// The two others tell that the gateway could not look at the whole request.
 const SUSPICIOUS: FindingName[] = ["attack", "unreadable"];
 
 /** What concerns a workspace, or every one of them. */
@@ -63,6 +64,8 @@ export function hoursOf({ since, counts }: Findings): Hour[] {
 export function routesOf({ counts }: Findings): RouteSummary[] {
   const routes = new Map<string, RouteSummary>();
   for (const { workspace, route, finding, refused, requests } of counts) {
+    // Nobody looked at the requests of a banned address: they have a page of their own.
+    if (finding === "banned") continue;
     const key = JSON.stringify([workspace, route]);
     const known = routes.get(key) ?? { workspace, route, passed: 0, refused: 0, notInspected: 0 };
     routes.set(key, known);
@@ -72,6 +75,34 @@ export function routesOf({ counts }: Findings): RouteSummary[] {
   return [...routes.values()].sort(
     (a, b) => b.passed - a.passed || b.refused - a.refused || b.notInspected - a.notInspected,
   );
+}
+
+/** How many requests were refused because of a ban. */
+export function countBanned({ counts }: Findings): number {
+  return counts.reduce((sum, { finding, requests }) => sum + (finding === "banned" ? requests : 0), 0);
+}
+
+/** The bans of a workspace, or all of them, the latest first. */
+export function bansOf(bans: Ban[], workspace?: string): Ban[] {
+  return bans
+    .filter((ban) => !workspace || ban.workspace === workspace)
+    .sort((a, b) => Date.parse(b.banned_at) - Date.parse(a.banned_at));
+}
+
+/** Whether two plugins may run on the same request. The route of one may be in the service of the other. */
+function mayMeet(one: StoredObject, other: StoredObject): boolean {
+  const differs = (field: "route" | "service") =>
+    Boolean(one[field] && other[field] && one[field] !== other[field]);
+  return one.workspace === other.workspace && !differs("route") && !differs("service");
+}
+
+/** The plugins that would ban, on routes where no attack is refused: they never ban anybody. */
+export function idleBans(plugins: StoredObject[]): StoredObject[] {
+  const enabled = plugins.filter((plugin) => plugin.enabled !== false);
+  const blocking = enabled.filter(
+    ({ plugin, config }) => plugin === WAF && (config as { mode?: string } | undefined)?.mode === "block",
+  );
+  return enabled.filter((ban) => ban.plugin === BAN && !blocking.some((waf) => mayMeet(ban, waf)));
 }
 
 export function exceptionsOf(plugin: StoredObject): RuleException[] {
