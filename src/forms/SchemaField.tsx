@@ -24,7 +24,8 @@ export interface FieldProps {
 export function SchemaField(props: FieldProps) {
   const { references } = useFormContext();
   const widget = widgetOf(props.schema);
-  if (props.path in references) return <SelectField {...props} options={references[props.path]?.options} />;
+  const reference = references[props.path] ?? references[props.schema["x-soaig-entity"] ?? ""];
+  if (reference) return <SelectField {...props} options={reference.options} />;
   if (widget === "select") return <SelectField {...props} />;
   if (widget === "checkbox") return <CheckboxField {...props} />;
   if (widget === "group") return <GroupField {...props} />;

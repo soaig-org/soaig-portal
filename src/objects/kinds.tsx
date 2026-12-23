@@ -1,14 +1,23 @@
 import type { ReactNode } from "react";
 import type { Kind, PluginManifest, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
+import { Badge } from "../ui/Badge";
 import type { IconName } from "../ui/Icon";
 import { PluginLogo } from "../ui/PluginLogo";
-import { PluginSwitch } from "./PluginSwitch";
+import { ObjectSwitch } from "./ObjectSwitch";
+
+interface TableContext {
+  /** Reads the objects again, after a change of one of them. */
+  reload(): void;
+  /** Names of the services that are off, in a list of routes. */
+  disabledServices: string[];
+  /** What the plugins tell about themselves, in a list of plugins. */
+  manifests: PluginManifest[];
+}
 
 interface Column {
   title: string;
-  /** What it shows calls reload after a change of the object. The manifests only come with plugins. */
-  cell(object: StoredObject, i18n: I18n, reload: () => void, manifests: PluginManifest[]): ReactNode;
+  cell(object: StoredObject, i18n: I18n, table: TableContext): ReactNode;
 }
 
 interface KindDescription {
@@ -42,6 +51,10 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     columns: [
       { title: "Address", cell: (service) => <code>{addressOf(service)}</code> },
       { title: "Upstream", cell: ({ upstream }) => upstream as string },
+      {
+        title: "State",
+        cell: (service, _, { reload }) => <ObjectSwitch kind="services" object={service} onChange={reload} />,
+      },
     ],
   },
   routes: {
@@ -53,6 +66,17 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     columns: [
       { title: "Requests", cell: (route) => <code>{matchOf(route)}</code> },
       { title: "Service", cell: ({ service }) => service as string },
+      {
+        title: "State",
+        cell: (route, { t }, { reload, disabledServices }) => (
+          <>
+            <ObjectSwitch kind="routes" object={route} onChange={reload} />{" "}
+            {disabledServices.includes(String(route.service)) && (
+              <Badge tone="warning">{t("Service off")}</Badge>
+            )}
+          </>
+        ),
+      },
     ],
   },
   upstreams: {
@@ -110,10 +134,13 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
           </span>
         ),
       },
-      { title: "Version", cell: (binding, _, __, manifests) => manifestOf(binding, manifests)?.version },
-      { title: "Author", cell: (binding, _, __, manifests) => manifestOf(binding, manifests)?.author },
+      { title: "Version", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.version },
+      { title: "Author", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.author },
       { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
-      { title: "State", cell: (plugin, _, reload) => <PluginSwitch plugin={plugin} onChange={reload} /> },
+      {
+        title: "State",
+        cell: (plugin, _, { reload }) => <ObjectSwitch kind="plugins" object={plugin} onChange={reload} />,
+      },
     ],
   },
 };

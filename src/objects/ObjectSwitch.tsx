@@ -7,8 +7,21 @@ import { useI18n } from "../i18n";
 import { useToast } from "../ui/Toast";
 import { documentOf } from "./document";
 
-/** Turns a plugin on or off, and keeps its settings. */
-export function PluginSwitch({ plugin, onChange }: { plugin: StoredObject; onChange(): void }) {
+/** The kinds that can be off, and what this changes for the traffic. */
+const EFFECTS = {
+  services: "{name} is off. The requests of its routes get a 503 answer.",
+  routes: "{name} is off. Its requests get a 503 answer.",
+  plugins: "{name} is off. If it protects an API, that API is now open.",
+};
+
+interface Props {
+  kind: keyof typeof EFFECTS;
+  object: StoredObject;
+  onChange(): void;
+}
+
+/** Turns a service, a route or a plugin on or off, and keeps its settings. */
+export function ObjectSwitch({ kind, object, onChange }: Props) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
@@ -16,7 +29,9 @@ export function PluginSwitch({ plugin, onChange }: { plugin: StoredObject; onCha
   const { mayEdit } = useAccount();
   const [busy, setBusy] = useState(false);
 
-  const { workspace, name, enabled } = plugin;
+  const { workspace, name } = object;
+  // Absent from what was saved before this field: it is on.
+  const enabled = object.enabled !== false;
   const state = t(enabled ? "On" : "Off");
   if (!mayEdit(workspace)) return state;
 
@@ -25,13 +40,13 @@ export function PluginSwitch({ plugin, onChange }: { plugin: StoredObject; onCha
     setBusy(true);
     try {
       // Read again: the list may be older than the settings that someone else just saved.
-      const current = await api.get(workspace, "plugins", name);
-      await api.replace(workspace, "plugins", name, { ...documentOf(current), enabled: !enabled });
+      const current = await api.get(workspace, kind, name);
+      await api.replace(workspace, kind, name, { ...documentOf(current), enabled: !enabled });
       refresh();
       onChange();
       notify(
         enabled
-          ? t("{name} is off. If it protects an API, that API is now open.", { name })
+          ? t(EFFECTS[kind], { name })
           : t("{name} is on. The gateways apply it within seconds.", { name }),
       );
     } catch (error) {
@@ -45,7 +60,7 @@ export function PluginSwitch({ plugin, onChange }: { plugin: StoredObject; onCha
       <button
         type="button"
         role="switch"
-        aria-checked={Boolean(enabled)}
+        aria-checked={enabled}
         aria-busy={busy}
         aria-label={t("Turn on {name}", { name })}
         onClick={toggle}

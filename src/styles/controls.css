@@ -108,6 +108,11 @@ input[type="checkbox"] {
   align-items: center;
 }
 
+/* Aligns the switch with the text of the other cells of its row. */
+.switch span {
+  align-self: baseline;
+}
+
 .switch button {
   width: 2.25rem;
   height: 1.5rem;

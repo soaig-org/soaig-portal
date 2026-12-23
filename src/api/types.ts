@@ -363,4 +363,6 @@ export interface JsonSchema {
   properties?: Record<string, JsonSchema>;
   required?: string[];
   additionalProperties?: boolean | JsonSchema;
+  /** Kind of the object of the workspace that this value names, such as "service". */
+  "x-soaig-entity"?: string;
 }

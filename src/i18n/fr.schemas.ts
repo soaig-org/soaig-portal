@@ -31,6 +31,7 @@ export const frSchemas: Record<string, string> = {
   "Expires at": "Expiration",
   "Exposed headers": "En-têtes exposés",
   "Flush interval": "Intervalle d’envoi",
+  Fallbacks: "Fournisseurs de secours",
   Format: "Format",
   Groups: "Groupes",
   "Header name": "Nom de l’en-tête",
@@ -146,6 +147,10 @@ export const frSchemas: Record<string, string> = {
     "Taille maximale du corps des requêtes, en octets. Sans elle, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas.",
   "Consumer that owns the key.": "Consumer à qui appartient la clé.",
   "Service that receives the requests.": "Service qui reçoit les requêtes.",
+  "When false, the gateways refuse its requests with a 503. The route keeps its place: no other route takes them.":
+    "Si désactivé, les gateways refusent ses requêtes avec un 503. La route garde sa place : aucune autre route ne les prend.",
+  "When false, the gateways refuse the requests of all its routes with a 503.":
+    "Si désactivé, les gateways refusent les requêtes de toutes ses routes avec un 503.",
   "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
@@ -348,6 +353,16 @@ export const frSchemas: Record<string, string> = {
     "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
   "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
     "Demande la consommation des flux Chat Completions avec « stream_options ». À désactiver pour un service qui refuse ce champ.",
+  "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
+    "Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
+  "Name of the service that calls this provider, in the same workspace. It needs no route.":
+    "Nom du service qui appelle ce fournisseur, dans le même workspace. Il n’a pas besoin de route.",
+  "Name of the file that holds the key of this provider. Leave it out for a service without key.":
+    "Nom du fichier qui contient la clé de ce fournisseur. À laisser vide pour un service sans clé.",
+  "Model to use here in place of each model, by the name that the client gives or that the first provider knows. A model that is not in the list is not tried here. Leave it empty when the names are the same.":
+    "Modèle à utiliser ici à la place de chaque modèle, sous le nom que donne le client ou que connaît le premier fournisseur. Un modèle absent de la liste n’est pas essayé ici. À laisser vide quand les noms sont les mêmes.",
+  "Same as the option of the first provider, for this one.":
+    "Même réglage que pour le premier fournisseur, pour celui-ci.",
   "Gives each consumer an amount of LLM tokens per day or per month.":
     "Donne à chaque consumer un montant de tokens de LLM par jour ou par mois.",
   "Every budget applies to each consumer. Requests without consumer are counted per IP address.":
