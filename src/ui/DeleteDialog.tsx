@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { ApiError } from "../api/client";
 import { useI18n } from "../i18n";
 import { Dialog } from "./Dialog";
-import { ErrorNotice } from "./Feedback";
+import { ErrorNotice, Notice } from "./Feedback";
 
 interface DeleteDialogProps {
   name: string;
@@ -30,7 +31,7 @@ export function DeleteDialog({ name, consequence, onDelete, onClose }: DeleteDia
   return (
     <Dialog title={t("Delete {name}?", { name })} onClose={onClose}>
       <p>{consequence}</p>
-      {error && <ErrorNotice error={error} />}
+      {error && <Refusal name={name} error={error} />}
       <div className="actions">
         <button type="button" className="button" onClick={onClose}>
           {t("Cancel")}
@@ -40,5 +41,23 @@ export function DeleteDialog({ name, consequence, onDelete, onClose }: DeleteDia
         </button>
       </div>
     </Dialog>
+  );
+}
+
+/** The Admin API reports the objects that would miss the one to delete: here, they are what keeps it. */
+function Refusal({ name, error }: { name: string; error: Error }) {
+  const { t } = useI18n();
+  const users = error instanceof ApiError ? error.problems.flatMap(({ entity }) => entity ?? []) : [];
+  if (users.length === 0) return <ErrorNotice error={error} />;
+  return (
+    <Notice tone="critical" title={t("{name} is still used by:", { name })}>
+      <ul>
+        {[...new Set(users)].map((user) => (
+          <li key={user}>
+            <code>{user}</code>
+          </li>
+        ))}
+      </ul>
+    </Notice>
   );
 }

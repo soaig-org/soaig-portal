@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { fr } from "./fr";
+import { explain } from "./messages";
 
 export const LANGUAGES = { en: "English", fr: "Français" } as const;
 export type Language = keyof typeof LANGUAGES;
@@ -15,6 +16,8 @@ export interface I18n {
    * A text without translation, such as the description of a third-party plugin, stays in English.
    */
   t(text: string, params?: Record<string, string | number>): string;
+  /** Translates a message of the Admin API, in words that a person can act on. */
+  explain(message: string): string;
   number(value: number, options?: Intl.NumberFormatOptions): string;
   date(value: string): string;
   /** Time since a date, such as "3 minutes ago". */
@@ -41,13 +44,15 @@ function since(value: string): { count: number; unit: Intl.RelativeTimeFormatUni
 export function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
   const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+  const t: I18n["t"] = (text, params = {}) =>
+    (dictionaries[language][text] ?? text).replace(/\{(\w+)\}/g, (match, name) =>
+      String(params[name] ?? match),
+    );
   return {
     language,
     setLanguage,
-    t: (text, params = {}) =>
-      (dictionaries[language][text] ?? text).replace(/\{(\w+)\}/g, (match, name) =>
-        String(params[name] ?? match),
-      ),
+    t,
+    explain: (message) => t(...explain(message)),
     number: (value, options) => new Intl.NumberFormat(language, options).format(value),
     date: (value) => dates.format(new Date(value)),
     ago(value) {

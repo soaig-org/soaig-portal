@@ -100,7 +100,56 @@ export const fr: Record<string, string> = {
   "The request body is too large.": "Le contenu envoyé est trop volumineux.",
   "This object does not exist.": "Cet objet n’existe pas.",
   "An object with this name already exists.": "Un objet porte déjà ce nom.",
-  "Delete the content of the workspace first.": "Supprimez d’abord le contenu du workspace.",
+  "The workspace has content, or a cluster serves it.": "Le workspace a du contenu, ou un cluster le sert.",
+  "The default workspace cannot be deleted.": "Le workspace default ne peut pas être supprimé.",
+  "Gateways of this cluster reported in the last hour. Stop them first.":
+    "Des gateways de ce cluster ont donné signe de vie depuis une heure. Arrêtez-les d’abord.",
+  "The identity provider manages this user. Change the rights of their groups.":
+    "Le fournisseur d’identité gère cet utilisateur. Changez les droits de ses groupes.",
+  "Only an administrator may do this.": "Seul un administrateur peut faire cela.",
+  "Choose a workspace: you may not read all of them.":
+    "Choisissez un workspace : vous ne pouvez pas tous les lire.",
+  "The database does not answer.": "La base de données ne répond pas.",
+  "This address may not use the Admin API.": "Cette adresse n’a pas accès à l’Admin API.",
+  "{name} is still used by:": "{name} est encore utilisé par :",
+  "The workspace {name} does not exist.": "Le workspace {name} n’existe pas.",
+  "The {kind} {name} does not exist.": "L’objet {kind} {name} n’existe pas.",
+  "A name has letters, digits, dots, dashes and underscores, and starts with a letter or a digit.":
+    "Un nom a des lettres sans accent, des chiffres, des points, des tirets et des tirets bas, et commence par une lettre ou un chiffre.",
+  "{value} is not a host name. Write it in lower case, without http://, port or path.":
+    "{value} n’est pas un nom d’hôte. Écrivez-le en minuscules, sans http://, port ni chemin.",
+  "{value} is not a web address. It starts with http:// or https://.":
+    "{value} n’est pas une adresse web. Elle commence par http:// ou https://.",
+  "{value} is not a path. It starts with / and has no space.":
+    "{value} n’est pas un chemin. Il commence par / et n’a pas d’espace.",
+  "Write {value} in capital letters.": "Écrivez {value} en majuscules.",
+  "{value} does not have the expected format.": "{value} n’a pas le format attendu.",
+  "{value} is not an IP address, nor a range such as 10.0.0.0/8.":
+    "{value} n’est ni une adresse IP, ni une plage comme 10.0.0.0/8.",
+  "Fill in at least one of these fields.": "Remplissez au moins un de ces champs.",
+  "Items needed, at least: {count}.": "Éléments nécessaires, au moins : {count}.",
+  "Items allowed, at most: {count}.": "Éléments autorisés, au plus : {count}.",
+  "Characters needed, at least: {count}.": "Caractères nécessaires, au moins : {count}.",
+  "Characters allowed, at most: {count}.": "Caractères autorisés, au plus : {count}.",
+  "The minimum is {limit}.": "Le minimum est {limit}.",
+  "The maximum is {limit}.": "Le maximum est {limit}.",
+  "Missing: {names}.": "Il manque : {names}.",
+  "Unknown: {names}.": "Inconnu : {names}.",
+  "Choose one of {values}.": "Choisissez parmi {values}.",
+  "The type {want} is expected, not {got}.": "Le type {want} est attendu, pas {got}.",
+  "The same item is there twice.": "Le même élément est présent deux fois.",
+  "{other} already runs the plugin {plugin} at the same place.":
+    "{other} exécute déjà le plugin {plugin} au même endroit.",
+  "The domain {host} is reserved: the workspace {name} may not serve it.":
+    "Le domaine {host} est réservé : le workspace {name} ne peut pas le servir.",
+  "The workspace {name} may not serve the domain {host}.":
+    "Le workspace {name} ne peut pas servir le domaine {host}.",
+  "this name is already used": "ce nom est déjà pris",
+  "this value is not allowed here": "cette valeur n’est pas acceptée ici",
+  "empty segments are not allowed": "le chemin ne peut pas contenir //",
+  "relative segments are not allowed": "le chemin ne peut pas contenir . ni ..",
+  "is required": "est obligatoire",
+  "is not your password": "n’est pas votre mot de passe",
   "The control plane hit an unexpected error.": "Le control plane a rencontré une erreur inattendue.",
 
   // Fleet
