@@ -36,7 +36,7 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
               {someCountry && <th>{t("Country")}</th>}
               {everyWorkspace && <th>{t("Workspace")}</th>}
               <th>{t("Route")}</th>
-              <th className="numeric">{t("Attacks")}</th>
+              <th>{t("Reason")}</th>
               {someScore && <th className="numeric">{t("AbuseIPDB score")}</th>}
               <th>{t("Banned until")}</th>
               <td />
@@ -56,7 +56,11 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
                     {ban.route}
                   </Link>
                 </td>
-                <td className="numeric">{number(ban.attacks)}</td>
+                <td className="nowrap">
+                  {ban.refusals
+                    ? t("Requests over a limit: {count}", { count: number(ban.refusals) })
+                    : t("Attacks: {count}", { count: number(ban.attacks) })}
+                </td>
                 {someScore && (
                   <td className="numeric">{ban.abuse_score === undefined ? "–" : number(ban.abuse_score)}</td>
                 )}

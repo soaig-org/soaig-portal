@@ -547,6 +547,17 @@ export const frSchemas: Record<string, string> = {
   Parameters: "Paramètres",
   "Hide client": "Masquer le client",
 
+  // connection-limiting
+  Connections: "Connexions",
+  "Limits the requests that one address has in progress at the same time.":
+    "Limite les requêtes qu’une même adresse a en cours au même moment.",
+  "Requests that one address may have in progress at the same time, on each gateway. Streams and WebSocket connections count until they end. Many people may share one address, such as those of a company.":
+    "Requêtes qu’une adresse peut avoir en cours au même moment, sur chaque gateway. Les flux et les connexions WebSocket comptent jusqu’à leur fin. Beaucoup de personnes peuvent partager une adresse, comme celles d’une entreprise.",
+  "Addresses without limit, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses sans limite, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also limit private addresses, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set SOAIG_TRUSTED_PROXIES first.":
+    "Limite aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
+
   // ban
   Attacks: "Attaques",
   Period: "Période",
@@ -556,11 +567,15 @@ export const frSchemas: Record<string, string> = {
   "Private addresses": "Adresses privées",
   Abuseipdb: "AbuseIPDB",
   Report: "Signaler",
-  "Refuses for a while the addresses that attack again and again. Needs the plugin waf.":
-    "Refuse pendant un temps les adresses qui attaquent plusieurs fois. Demande le plugin waf.",
+  Refusals: "Refus",
+  "Refuses for a while the addresses that attack, or pass their limits, again and again.":
+    "Refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois.",
+  "Also ban an address after this number of requests over a limit of the plugins rate-limiting or connection-limiting. Only the limits by address count, not the ones of a consumer, a header or a route. Without a number, nobody is banned for it. Many people may share one address: start high, such as 1000.":
+    "Bannit aussi une adresse après ce nombre de requêtes au-dessus d’une limite des plugins rate-limiting ou connection-limiting. Seules comptent les limites par adresse, pas celles d’un consumer, d’un en-tête ou d’une route. Sans nombre, personne n’est banni pour cela. Beaucoup de personnes peuvent partager une adresse : commencez haut, par exemple à 1000.",
   "Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode `block`.":
     "Nombre d’attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode `block`.",
-  "Seconds during which the attacks are counted.": "Secondes pendant lesquelles les attaques sont comptées.",
+  "Seconds during which the attacks and the requests over a limit are counted.":
+    "Secondes pendant lesquelles les attaques et les requêtes au-dessus d’une limite sont comptées.",
   "Seconds of the first ban. The next ones of the same address last twice as long each time.":
     "Secondes du premier bannissement. Les suivants de la même adresse durent deux fois plus longtemps à chaque fois.",
   "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration. A value under `duration` has no effect.":
@@ -569,12 +584,12 @@ export const frSchemas: Record<string, string> = {
     "Adresses qui ne sont jamais bannies, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
   "Also ban private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set SOAIG_TRUSTED_PROXIES first.":
     "Bannit aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
-  "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.":
-    "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n’est banni. Les attaques restent refusées.",
+  "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The requests are still refused one by one.":
+    "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n’est banni. Les requêtes restent refusées une par une.",
   "Name of the file with your API key, in the folder of the workspace in SOAIG_SECRETS_DIR.":
     "Nom du fichier qui contient votre clé d’API, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
   "The ban is confirmed when the score of the address on AbuseIPDB, from 0 to 100, reaches this one. With 0, it needs no confirmation.":
     "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
-  "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.":
-    "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Rien de la requête ni de votre service n’est envoyé.",
+  "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
+    "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 };

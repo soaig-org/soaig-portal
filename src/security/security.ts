@@ -12,6 +12,8 @@ import type {
 export const WAF = "waf";
 /** The plugin that refuses for a while the addresses that attack. */
 export const BAN = "ban";
+/** The plugins that refuse the requests of an address over its limit. */
+const LIMITS = ["rate-limiting", "connection-limiting"];
 
 const HOURS = 24;
 const HOUR = 3_600_000;
@@ -145,13 +147,24 @@ function mayMeet(one: StoredObject, other: StoredObject): boolean {
   return one.workspace === other.workspace && !differs("route") && !differs("service");
 }
 
-/** The plugins that would ban, on routes where no attack is refused: they never ban anybody. */
+/** Whether a plugin refuses requests that this one counts. */
+function feeds(ban: StoredObject, { plugin, config }: StoredObject): boolean {
+  const { mode, by } = (config ?? {}) as { mode?: string; by?: string };
+  if (plugin === WAF) return mode === "block";
+  // The limit of a route says nothing of an address.
+  return (
+    LIMITS.includes(plugin as string) &&
+    by !== "route" &&
+    Boolean((ban.config as { refusals?: number })?.refusals)
+  );
+}
+
+/** The plugins that would ban, on routes where nothing is refused: they never ban anybody. */
 export function idleBans(plugins: StoredObject[]): StoredObject[] {
   const enabled = plugins.filter((plugin) => plugin.enabled !== false);
-  const blocking = enabled.filter(
-    ({ plugin, config }) => plugin === WAF && (config as { mode?: string } | undefined)?.mode === "block",
+  return enabled.filter(
+    (ban) => ban.plugin === BAN && !enabled.some((other) => feeds(ban, other) && mayMeet(ban, other)),
   );
-  return enabled.filter((ban) => ban.plugin === BAN && !blocking.some((waf) => mayMeet(ban, waf)));
 }
 
 export function exceptionsOf(plugin: StoredObject): RuleException[] {

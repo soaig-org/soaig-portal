@@ -8,7 +8,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
 import { useSubmit } from "../ui/useSubmit";
-import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { DetailTable, GROUPING_TITLES, GroupTable } from "./CostTables";
 import { GROUPINGS, type Grouping, groupCosts, monthAfter, PRICING, paceOf, totalsOf } from "./costs";
 import { useCosts } from "./useCosts";
@@ -167,6 +167,7 @@ function Nothing({ workspace, hasCosts }: { workspace?: string; hasCosts: boolea
   const { mayEdit } = useAccount();
   const { current } = useWorkspaces();
   const target = workspace ?? current;
+  const isAllowed = useIsAllowed(target, PRICING);
   return (
     <div className="empty">
       <h2>{hasCosts ? t("No cost this month") : t("No call has a price yet")}</h2>
@@ -175,7 +176,7 @@ function Nothing({ workspace, hasCosts }: { workspace?: string; hasCosts: boolea
           "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.",
         )}
       </p>
-      {mayEdit(target) && (
+      {mayEdit(target) && isAllowed && (
         <Link
           to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: PRICING } }}
           className="button primary"

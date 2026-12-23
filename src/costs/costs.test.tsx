@@ -151,6 +151,14 @@ describe("the page Costs", () => {
     expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
   });
 
+  it("does not offer to set a price where the plugin is not allowed", async () => {
+    const api = priced({});
+    api.allowedPlugins.default = ["key-auth"];
+    openPortal("costs", api);
+    expect(await screen.findByText("No call has a price yet")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Set a price" })).toBeNull());
+  });
+
   it("explains the plugin when nothing has a price", async () => {
     const api = priced({});
     api.signInAs({ name: "ada", administrator: false, roles: { "*": "viewer" } });
