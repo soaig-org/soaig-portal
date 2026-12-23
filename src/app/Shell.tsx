@@ -59,6 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
 const isMac = () => navigator.userAgent.includes("Mac");
 
+const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
 const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "group"];
 
 function Navigation({ onNavigate }: { onNavigate(): void }) {
@@ -85,12 +86,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           "Infrastructure",
           route.page === "infrastructure",
         )}
-        {item(
-          { page: "security" },
-          "security",
-          "Security",
-          route.page === "security" || route.page === "route-security",
-        )}
+        {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
         {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
         {item(
           { page: "clusters" },
