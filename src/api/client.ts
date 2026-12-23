@@ -5,6 +5,7 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  CountryTraffic,
   Findings,
   GatewayList,
   Group,
@@ -75,6 +76,8 @@ export interface AdminApi {
   findings(): Promise<Findings>;
   /** What the consumers used of their token budgets. */
   tokenBudgets(): Promise<TokenBudget[]>;
+  /** Where the requests come from, on the routes with the plugin geoip. */
+  countries(): Promise<CountryTraffic[]>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
@@ -174,6 +177,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     activity: () => request("GET", "/v1/activity"),
     findings: () => request("GET", "/v1/findings"),
     tokenBudgets: () => items("/v1/token-budgets"),
+    countries: () => items("/v1/traffic/countries"),
     pluginManifests: () => items("/v1/plugins"),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),

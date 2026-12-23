@@ -6,6 +6,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import logo from "../ui/soaig-logo-dark.svg";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
+import { CountryTraffic } from "./CountryTraffic";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { isSaturated } from "./saturation";
@@ -41,6 +42,7 @@ export function FleetPage({ cluster }: { cluster?: string }) {
             <Figures gateways={items} rate={points.at(-1)} />
             <TrafficChart points={points} />
           </section>
+          <CountryTraffic cluster={cluster} />
           <WorkspaceOverviews cluster={cluster} />
           <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
         </>

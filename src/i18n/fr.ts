@@ -115,6 +115,10 @@ export const fr: Record<string, string> = {
   "Gateways online": "Gateways en ligne",
   "The chart starts with the second report of a gateway, within 20 seconds.":
     "La courbe commence au deuxième rapport d’une gateway, d’ici 20 secondes.",
+  "Requests by country, in the last hour": "Requêtes par pays, depuis une heure",
+  "{count} requests, {share}": "{count} requêtes, {share}",
+  Country: "Pays",
+  Share: "Part",
   "Requests in 2 minutes": "Requêtes en 2 minutes",
   "No gateway online": "Aucune gateway en ligne",
   "Services in trouble: {count}/{total}": "Services en difficulté : {count}/{total}",
