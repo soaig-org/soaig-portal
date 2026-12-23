@@ -235,6 +235,17 @@ export const fr: Record<string, string> = {
     "Chacun a ses propres objets, pour isoler des équipes ou des environnements.",
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
+  Hosts: "Hôtes",
+  "Any host": "Tous les hôtes",
+  "Hosts of {name}": "Hôtes de {name}",
+  "The hosts of {name} are saved.": "Les hôtes de {name} sont enregistrés.",
+  "Only serve some hosts": "Limiter à certains hôtes",
+  "One per line, such as example.com or *.example.com. The other workspaces can no longer use them, unless they list them too. Without any, the workspace cannot have a route.":
+    "Un par ligne, comme example.com ou *.example.com. Les autres workspaces ne peuvent plus les utiliser, sauf s’ils les listent aussi. Sans aucun hôte, le workspace ne peut pas avoir de route.",
+  "An administrator limits this workspace to these hosts: {hosts}. Each route must name its own.":
+    "Un administrateur limite ce workspace à ces hôtes : {hosts}. Chaque route doit nommer les siens.",
+  "An administrator gave no host to this workspace: it cannot have a route.":
+    "Un administrateur n’a donné aucun hôte à ce workspace : il ne peut pas avoir de route.",
 
   // Account
   "My account": "Mon compte",

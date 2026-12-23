@@ -73,6 +73,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
     }
+    await page.goto("workspaces");
+    await page.getByRole("button", { name: `Hosts of ${workspace}` }).click();
+    await page.getByLabel("Only serve some hosts").check();
+    await check("hosts of a workspace");
     await page.goto(`audit?workspace=${workspace}`);
     await page.getByRole("button", { name: "Details of route/orders" }).click();
     await check("details of a change");
