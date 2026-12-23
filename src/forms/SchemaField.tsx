@@ -8,7 +8,17 @@ import { JsonInput } from "./JsonInput";
 import { ListInput } from "./ListInput";
 import { PairsInput } from "./PairsInput";
 import { RowsInput } from "./RowsInput";
-import { emptyValue, isSwitchable, joinPath, labelOf, problemsAt, widgetOf, withProperty } from "./schema";
+import {
+  canBeEmpty,
+  choiceOf,
+  emptyValue,
+  isSwitchable,
+  joinPath,
+  labelOf,
+  problemsAt,
+  widgetOf,
+  withProperty,
+} from "./schema";
 
 export interface FieldProps {
   schema: JsonSchema;
@@ -266,7 +276,7 @@ function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
   const selected = (value ?? schema.default ?? []) as string[];
   const toggle = (option: string) => {
     const next = options.filter((o) => selected.includes(o) !== (o === option));
-    onChange(next.length > 0 ? next : undefined);
+    onChange(next.length > 0 || canBeEmpty(schema) ? next : undefined);
   };
   return (
     <fieldset className="field" aria-describedby={`${id}-notes`}>
@@ -275,7 +285,7 @@ function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
         {options.map((option) => (
           <label key={option} className="check">
             <input type="checkbox" checked={selected.includes(option)} onChange={() => toggle(option)} />
-            {option}
+            {t(choiceOf(option))}
           </label>
         ))}
       </div>

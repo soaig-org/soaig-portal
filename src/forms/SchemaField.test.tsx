@@ -155,12 +155,28 @@ describe("choice", () => {
   });
 
   it("checks several values", async () => {
-    const { user, current } = show({ type: "array", items: { enum: ["a", "b"] }, default: ["a"] });
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["a", "b"] },
+      minItems: 1,
+      default: ["a"],
+    });
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toEqual(["a", "b"]);
     await user.click(screen.getByLabelText("a"));
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toBeUndefined();
+  });
+
+  it("keeps an empty choice, which is not the default value", async () => {
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["request_body"] },
+      default: ["request_body"],
+    });
+    await user.click(screen.getByLabelText("Request body"));
+    expect(current.value).toEqual([]);
+    expect(screen.getByRole("checkbox", { checked: false })).toBeTruthy();
   });
 });
 

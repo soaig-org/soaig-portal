@@ -298,6 +298,14 @@ export const frSchemas: Record<string, string> = {
     "Envoie chaque requête et sa réponse, avec en-têtes et corps, à Fluent Bit.",
   "Address of the HTTP input of Fluent Bit, such as http://fluent-bit:9880/soaig. The path becomes the tag.":
     "Adresse de l’entrée HTTP de Fluent Bit, comme http://fluent-bit:9880/soaig. Le chemin devient le tag.",
+  Include: "Contenu",
+  "What each entry holds, in addition to the summary of the request: its time, address, path, status, duration, route and consumer.":
+    "Ce que contient chaque entrée, en plus du résumé de la requête : date, adresse, chemin, statut, durée, route et consumer.",
+  "Request headers": "En-têtes de la requête",
+  "Query parameters": "Paramètres d’URL",
+  "Request body": "Corps de la requête",
+  "Response headers": "En-têtes de la réponse",
+  "Response body": "Corps de la réponse",
   "Longest part of each body to send, in bytes. The rest is cut. 0 sends no body.":
     "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
   "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
