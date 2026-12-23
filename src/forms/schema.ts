@@ -64,6 +64,16 @@ export function labelOf(property: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Turns the choice "request_body" into "Request body". A name without "_", such as "ES256" or "http", stays as it is. */
+export function choiceOf(option: string): string {
+  return option.includes("_") ? labelOf(option) : option;
+}
+
+/** Nothing at all is a choice of its own when the default value holds something, unless the schema asks for one. */
+export function canBeEmpty({ default: fallback, minItems = 0 }: JsonSchema): boolean {
+  return fallback !== undefined && minItems === 0;
+}
+
 /** The value to start from when a required value is added. */
 export function emptyValue(schema: JsonSchema): unknown {
   if (schema.type !== "object") return undefined;
