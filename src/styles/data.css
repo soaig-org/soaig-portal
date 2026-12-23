@@ -79,6 +79,24 @@ tbody th .gateway-node:hover {
   color: var(--orange);
 }
 
+/* A cluster, above its gateways. */
+tbody .cluster > * {
+  padding-top: 1.1rem;
+  color: var(--text-soft);
+  background: var(--background);
+}
+
+.cluster th {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.cluster .icon {
+  margin-right: 0.35rem;
+  vertical-align: -0.2em;
+  color: var(--accent);
+}
+
 /* Title of a group of rows. */
 .group:is(tr, tr:hover) {
   background: none;

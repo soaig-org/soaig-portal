@@ -51,6 +51,30 @@ describe("FleetPage", () => {
     expect(screen.getByText("Gateways to upgrade: 1")).toBeTruthy();
   });
 
+  it("groups the gateways by cluster, the ones without cluster last", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [
+      gateway({ name: "alone" }),
+      gateway({ name: "shop.1", cluster: "shop" }),
+      gateway({ name: "pay.1", cluster: "payments" }),
+      gateway({ name: "pay.2", cluster: "payments", state: "offline" }),
+    ];
+    openPortal("", api);
+    const table = within(await screen.findByRole("table", { name: "Gateways" }));
+    const names = table.getAllByRole("rowheader").map((header) => header.textContent?.trim());
+    expect(names).toEqual(["payments", "pay.1", "pay.2", "shop", "shop.1", "Without cluster", "alone"]);
+    expect(table.getByRole("link", { name: "payments" }).getAttribute("href")).toBe(
+      "/portal/clusters/payments",
+    );
+    expect(table.getByText("Online: 1/2")).toBeTruthy();
+  });
+
+  it("does not speak of clusters when there is none", async () => {
+    openPortal();
+    const table = within(await screen.findByRole("table", { name: "Gateways" }));
+    expect(table.queryByText("Without cluster")).toBeNull();
+  });
+
   it("computes the traffic while it stays open", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-21T12:00:00Z") });
     const { api } = openPortal();

@@ -124,6 +124,7 @@ export const fr: Record<string, string> = {
   Synchronized: "Synchronisée",
   Synchronizing: "Synchronisation",
   Offline: "Hors ligne",
+  "Online: {online}/{total}": "En ligne : {online}/{total}",
   "Offline for {duration}": "Hors ligne depuis {duration}",
   "Last report: {date}": "Dernier rapport : {date}",
   "Configuration refused": "Configuration refusée",
