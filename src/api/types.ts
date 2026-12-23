@@ -119,7 +119,7 @@ export interface StoredObject extends ObjectDocument {
 
 export interface Workspace {
   name: string;
-  /** The only ones that its routes may name. Null when there is no limit. */
+  /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
   created_at: string;
 }
