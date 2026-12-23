@@ -138,6 +138,10 @@ export interface PluginManifest {
   author?: string;
   summary?: string;
   category?: string;
+  /** Plugins run from the highest to the lowest. */
+  priority?: number;
+  /** When it runs, such as "access", before the service. */
+  phases?: string[];
   scopes?: Scope[];
   schema: JsonSchema;
 }

@@ -214,6 +214,18 @@ export const fr: Record<string, string> = {
   "Requests will no longer go through this plugin. If it protects an API, that API becomes open.":
     "Les requêtes ne passeront plus par ce plugin. S’il protège une API, cette API devient ouverte.",
   "Applies to": "S’applique à",
+  "On everything": "Sur tout",
+  "On a service": "Sur un service",
+  "On a route": "Sur une route",
+  "For a consumer": "Pour un consumer",
+  "Path of a request": "Chemin d’une requête",
+  "Any other": "Tous les autres",
+  "This route or its service is off: its requests get a 503 answer.":
+    "Cette route ou son service est désactivé : ses requêtes reçoivent une réponse 503.",
+  "No plugin": "Aucun plugin",
+  Response: "Réponse",
+  "After the response": "Après la réponse",
+  "{name}, replaced by {other}, which is more specific": "{name}, remplacé par {other}, plus précis",
 
   // Configuration
   Configuration: "Configuration",
