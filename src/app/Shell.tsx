@@ -1,16 +1,14 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
-import { useSession } from "../api/session";
 import { KINDS } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
-import { LANGUAGES, type Language, useI18n } from "../i18n";
+import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
-import logo from "../ui/soaig-logo-dark.svg";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { CommandPalette } from "./CommandPalette";
 import { Link, navigate, type Route, useRoute } from "./router";
-import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
+import { TopBar } from "./TopBar";
 
 /** The frame around every page: navigation, workspace, and state of the fleet. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -33,28 +31,24 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#content">
         {t("Skip to the content")}
       </a>
-      <header className="sidebar" data-open={menuOpen}>
-        <div className="brand">
-          <Link to={{ page: "fleet" }}>
-            <img src={logo} alt="" /> Soaig
-          </Link>
-          <button
-            type="button"
-            className="menu-button"
-            aria-label={t("Menu")}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Icon name="menu" />
-          </button>
-        </div>
+      <TopBar>
+        <button
+          type="button"
+          className="menu-button"
+          aria-label={t("Menu")}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Icon name="menu" />
+        </button>
+      </TopBar>
+      <div className="sidebar" data-open={menuOpen}>
         <button type="button" className="palette-button" onClick={() => setPaletteOpen(true)}>
           <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
         </button>
         <Navigation onNavigate={() => setMenuOpen(false)} />
         <ConfigurationState />
-        <Preferences />
-      </header>
+      </div>
       <main id="content" tabIndex={-1}>
         {children}
       </main>
@@ -139,7 +133,13 @@ function WorkspaceSelect() {
   return (
     <div className="workspace">
       <label htmlFor="workspace">{t("Workspace")}</label>
-      <Link to={{ page: "workspaces" }}>{t("Manage")}</Link>
+      <Link
+        to={{ page: "workspaces" }}
+        title={t("Manage the workspaces")}
+        aria-label={t("Manage the workspaces")}
+      >
+        <Icon name="settings" />
+      </Link>
       <select id="workspace" value={current} onChange={(e) => change(e.target.value)}>
         {!names.includes(current) && <option>{current}</option>}
         {names.map((name) => (
@@ -169,55 +169,6 @@ function ConfigurationState() {
               online: online.length,
             })}
       </span>
-    </div>
-  );
-}
-
-const THEME_LABELS: Record<Theme, string> = {
-  system: "System theme",
-  light: "Light theme",
-  dark: "Dark theme",
-};
-
-function Preferences() {
-  const { t, language, setLanguage } = useI18n();
-  const { signOut } = useSession();
-  const { name } = useAccount();
-  const [theme, setTheme] = useState(savedTheme);
-  return (
-    <div className="preferences">
-      <select
-        aria-label={t("Language")}
-        value={language}
-        onChange={(e) => setLanguage(e.target.value as Language)}
-      >
-        {Object.entries(LANGUAGES).map(([code, name]) => (
-          <option key={code} value={code}>
-            {name}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={t("Theme")}
-        value={theme}
-        onChange={(e) => {
-          const next = e.target.value as Theme;
-          applyTheme(next);
-          setTheme(next);
-        }}
-      >
-        {THEMES.map((option) => (
-          <option key={option} value={option}>
-            {t(THEME_LABELS[option])}
-          </option>
-        ))}
-      </select>
-      <Link to={{ page: "account" }} aria-label={t("My account, {name}", { name })}>
-        {name}
-      </Link>
-      <button type="button" onClick={signOut}>
-        {t("Sign out")}
-      </button>
     </div>
   );
 }

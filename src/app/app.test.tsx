@@ -96,6 +96,12 @@ describe("preferences", () => {
   });
 });
 
+it("shows the version of the control plane at the top of every page", async () => {
+  openPortal("workspaces");
+  const version = await screen.findByText("0.4.0");
+  expect(version.parentElement?.textContent).toBe("Control plane 0.4.0");
+});
+
 it("opens and closes the menu of small windows", async () => {
   const { user } = openPortal();
   const menu = await screen.findByRole("button", { name: "Menu" });

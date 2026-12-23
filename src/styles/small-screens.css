@@ -15,14 +15,57 @@
     display: block;
   }
 
+  .top-bar {
+    height: var(--top-bar);
+    gap: 0;
+    padding: 0 0.25rem 0 0.75rem;
+  }
+
+  .brand {
+    flex-direction: column;
+    gap: 0;
+    align-items: start;
+  }
+
+  .brand img {
+    display: none;
+  }
+
+  .version {
+    font-size: 0.75rem;
+  }
+
+  .preferences {
+    gap: 0;
+  }
+
+  .preferences > * {
+    justify-content: center;
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  .preferences span {
+    display: none;
+  }
+
+  .preference select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .preference:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+  }
+
   .sidebar {
     z-index: 1;
     height: auto;
-    max-height: 100vh;
-    padding-block: 0.75rem;
+    max-height: calc(100vh - var(--top-bar));
   }
 
-  .sidebar:not([data-open="true"]) > :not(.brand) {
+  .sidebar:not([data-open="true"]) {
     display: none;
   }
 

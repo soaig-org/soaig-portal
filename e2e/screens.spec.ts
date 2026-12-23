@@ -94,6 +94,8 @@ test("fits a phone", async ({ page, workspace }) => {
   await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
   await page.setViewportSize({ width: 375, height: 700 });
   await signIn(page);
+  await page.getByLabel("Theme").selectOption("dark");
+  await expect(page.getByRole("link", { name: /^My account/ })).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Routes" }).click();
   await expect(page.getByRole("heading", { name: "Routes" })).toBeVisible();

@@ -10,7 +10,7 @@ export const fr: Record<string, string> = {
   Menu: "Menu",
   Workspace: "Workspace",
   Workspaces: "Workspaces",
-  Manage: "Gérer",
+  "Manage the workspaces": "Gérer les workspaces",
   Language: "Langue",
   Theme: "Thème",
   "System theme": "Thème auto",

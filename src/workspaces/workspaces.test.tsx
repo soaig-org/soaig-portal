@@ -11,6 +11,21 @@ it("creates a workspace", async () => {
   expect(api.workspaces).toContain("qa");
 });
 
+it("counts the services of each workspace, and says when a count is unknown", async () => {
+  const api = new FakeAdminApi();
+  api.fail("GET /v1/workspaces/staging/services?limit=1000", 500, "Not now.");
+  openPortal("workspaces", api);
+  const row = async (name: RegExp) => within(await screen.findByRole("row", { name }));
+  expect(await (await row(/^default/)).findByRole("cell", { name: "1" })).toBeTruthy();
+  expect((await row(/^staging/)).getByRole("cell", { name: "–" })).toBeTruthy();
+});
+
+it("leads to the workspaces from the menu", async () => {
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("link", { name: "Manage the workspaces" }));
+  expect(location.pathname).toBe("/portal/workspaces");
+});
+
 it("explains why a workspace is refused", async () => {
   const { api, user } = openPortal("workspaces");
   api.fail("POST /v1/workspaces", 409, "An object with this name already exists.");
