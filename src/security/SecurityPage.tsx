@@ -1,22 +1,24 @@
 import { useAccount } from "../account/AccountProvider";
-import type { Findings } from "../api/types";
+import type { Ban, Findings } from "../api/types";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { AttackChart } from "./AttackChart";
+import { IdleBans } from "./IdleBans";
 import { RouteTable } from "./SecurityTables";
-import { hoursOf, inWorkspace, routesOf, WAF } from "./security";
+import { bansOf, hoursOf, inWorkspace, routesOf, WAF } from "./security";
 import { useSecurity } from "./useSecurity";
 
 /** The attacks of the last 24 hours, and the routes that they target. */
 export function SecurityPage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
   const { workspaces = [] } = useWorkspaces();
-  const { findings, plugins, error } = useSecurity();
+  const { findings, bans = [], plugins, error } = useSecurity();
   const visible = findings && inWorkspace(findings, workspace);
-  const isProtected = plugins?.some((plugin) => !workspace || plugin.workspace === workspace);
+  const routes = visible && routesOf(visible);
+  const present = plugins?.filter((plugin) => !workspace || plugin.workspace === workspace);
   return (
     <>
       <PageHeader title={t("Security")}>
@@ -30,23 +32,27 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
             <option key={name}>{name}</option>
           ))}
         </select>
+        <Link to={{ page: "bans", workspace }} className="button">
+          {t("Banned addresses")}
+        </Link>
       </PageHeader>
       {error && <ErrorNotice error={error} />}
+      {present && <IdleBans plugins={present} />}
       {(!visible || !plugins) && !error && <Loading />}
-      {visible && visible.counts.length > 0 && (
+      {visible && routes && routes.length > 0 && (
         <div className="security">
-          <Summary findings={visible} />
-          <RouteTable routes={routesOf(visible)} />
+          <Summary findings={visible} bans={bansOf(bans, workspace)} />
+          <RouteTable routes={routes} />
         </div>
       )}
-      {visible?.counts.length === 0 && plugins && (
-        <Nothing isProtected={isProtected ?? false} workspace={workspace} />
+      {routes?.length === 0 && present && (
+        <Nothing isProtected={present.some(({ plugin }) => plugin === WAF)} workspace={workspace} />
       )}
     </>
   );
 }
 
-function Summary({ findings }: { findings: Findings }) {
+function Summary({ findings, bans }: { findings: Findings; bans: Ban[] }) {
   const { t, number } = useI18n();
   const routes = routesOf(findings);
   const sum = (field: "passed" | "refused" | "notInspected") =>
@@ -67,6 +73,12 @@ function Summary({ findings }: { findings: Findings }) {
           <dt data-series="refused">{t("Refused")}</dt>
           <dd>{number(sum("refused"))}</dd>
         </div>
+        {bans.length > 0 && (
+          <div>
+            <dt>{t("Banned addresses")}</dt>
+            <dd>{number(bans.length)}</dd>
+          </div>
+        )}
         {notInspected > 0 && (
           <div>
             <dt>{t("Not inspected")}</dt>

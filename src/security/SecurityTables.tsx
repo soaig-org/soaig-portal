@@ -82,6 +82,7 @@ const FINDINGS: Record<Exclude<FindingName, "attack">, string> = {
   unreadable: "Unreadable body",
   incomplete: "Body too large",
   failed: "Engine without answer",
+  banned: "Banned address",
 };
 
 interface RequestTableProps {

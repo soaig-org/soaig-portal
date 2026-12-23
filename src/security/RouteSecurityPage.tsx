@@ -9,7 +9,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { ExceptionDialog, type FalsePositive } from "./ExceptionDialog";
 import { RequestDialog } from "./RequestDialog";
 import { RequestTable, RuleTable } from "./SecurityTables";
-import { exceptionField, exceptionsOf, isIgnored, mayIgnore, onRoute } from "./security";
+import { exceptionField, exceptionsOf, isIgnored, mayIgnore, onRoute, routesOf } from "./security";
 import { useSecurity } from "./useSecurity";
 
 /** Why requests of a route look like attacks, and what to do about the false ones. */
@@ -43,6 +43,7 @@ export function RouteSecurityPage({ workspace, route }: { workspace: string; rou
   };
 
   const visible = findings && onRoute(findings, workspace, route);
+  const isQuiet = visible && routesOf(visible).length === 0;
   return (
     <>
       <PageHeader title={route} parent={{ label: t("Security"), to: { page: "security" } }}>
@@ -52,7 +53,7 @@ export function RouteSecurityPage({ workspace, route }: { workspace: string; rou
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {(!visible || !plugins) && !error && <Loading />}
-      {visible && visible.counts.length > 0 && (
+      {visible && !isQuiet && (
         <div className="security">
           <FirstItems items={visible.rules}>
             {(rules) => (
@@ -69,7 +70,7 @@ export function RouteSecurityPage({ workspace, route }: { workspace: string; rou
           </p>
         </div>
       )}
-      {visible?.counts.length === 0 && (
+      {isQuiet && (
         <div className="empty">
           <h2>{t("Nothing suspicious in the last 24 hours")}</h2>
         </div>
