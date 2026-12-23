@@ -10,6 +10,7 @@
 @import "./security.css";
 @import "./mcp.css";
 @import "./infrastructure.css";
+@import "./request-path.css";
 @import "./windows.css";
 @import "./sign-in.css";
 @import "./small-screens.css";

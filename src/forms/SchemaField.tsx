@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
+import { CountriesInput } from "./CountriesInput";
 import { ExpiryField } from "./ExpiryField";
 import { useFormContext } from "./FormContext";
 import { JsonInput } from "./JsonInput";
@@ -131,6 +132,15 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
       case "list":
         return (
           <ListInput
+            {...attributes}
+            value={(value ?? schema.default ?? []) as string[]}
+            onChange={onChange}
+            required={required}
+          />
+        );
+      case "countries":
+        return (
+          <CountriesInput
             {...attributes}
             value={(value ?? schema.default ?? []) as string[]}
             onChange={onChange}

@@ -85,6 +85,8 @@ export const MANIFESTS: PluginManifest[] = [
     author: "Soaig",
     summary: "Limits requests per second, minute, hour or day.",
     category: "traffic",
+    priority: 900,
+    phases: ["access", "header_filter"],
     scopes: ["global", "service", "route", "consumer"],
     schema: {
       type: "object",
@@ -104,6 +106,8 @@ export const MANIFESTS: PluginManifest[] = [
   {
     name: "waf",
     version: "0.1.0",
+    priority: 870,
+    phases: ["access"],
     scopes: ["global", "service", "route", "consumer"],
     schema: {
       type: "object",

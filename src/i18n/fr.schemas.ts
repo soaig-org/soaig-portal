@@ -434,6 +434,14 @@ export const frSchemas: Record<string, string> = {
   "On failure": "En cas de panne du moteur",
 
   // Services of others
+  "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
+    "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",
+  "Only clients from these countries may pass, such as FR or BE. XX stands for the addresses without a known country, such as the private ones.":
+    "Seuls les clients de ces pays peuvent passer, comme FR ou BE. XX désigne les adresses sans pays connu, comme les adresses privées.",
+  "Clients from these countries are refused, even if they are allowed above.":
+    "Les clients de ces pays sont refusés, même s’ils sont autorisés au-dessus.",
+  "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.":
+    "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n’est pas envoyé.",
   "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
     "Appelle un service avec un compte qui reste dans la gateway, par token d’API, mot de passe ou OAuth 2.0.",
   "Name of the file that holds the API token, the password of `username` or the client secret of `oauth2`, in the folder of the workspace in SOAIG_SECRETS_DIR.":

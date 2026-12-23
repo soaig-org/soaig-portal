@@ -10,6 +10,7 @@ import {
   KINDS,
   type Kind,
   type Me,
+  type Release,
   type StoredObject,
   type Token,
   type TokenBudget,
@@ -34,6 +35,7 @@ interface Failure {
 export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
+  newerRelease: Release | null = null;
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
   hosts: Record<string, string[] | null> = {};
@@ -144,6 +146,7 @@ export class FakeAdminApi {
         items: this.gateways,
         snapshot_version: this.version,
         control_plane_version: "0.4.0",
+        newer_release: this.newerRelease,
       });
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
