@@ -46,6 +46,8 @@ describe("account", () => {
   it("creates a token and shows it once", async () => {
     const { user } = openAs({}, "account");
     await user.type(await screen.findByLabelText("Name of the token"), "backup");
+    expect((screen.getByRole("radio", { name: "3 months" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(screen.getByRole("radio", { name: "1 month" }));
     await user.click(screen.getByRole("button", { name: "Create a token" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Copy this token now" }));
     expect(dialog.getByText("soaig_token")).toBeTruthy();

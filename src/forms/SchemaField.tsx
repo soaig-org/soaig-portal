@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
+import { ExpiryField } from "./ExpiryField";
 import { useFormContext } from "./FormContext";
 import { JsonInput } from "./JsonInput";
 import { ListInput } from "./ListInput";
@@ -28,6 +29,7 @@ export function SchemaField(props: FieldProps) {
   if (widget === "checkbox") return <CheckboxField {...props} />;
   if (widget === "group") return <GroupField {...props} />;
   if (widget === "checkboxes") return <CheckboxesField {...props} />;
+  if (widget === "date") return <DateField {...props} />;
   if (widget === "rows") return <RowsField {...props} />;
   return <InputField {...props} />;
 }
@@ -114,16 +116,6 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
             onChange={(e) => onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)}
           />
         );
-      case "date":
-        return (
-          <input
-            {...attributes}
-            type="datetime-local"
-            required={required}
-            value={toLocalInput(value as string | undefined)}
-            onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : undefined)}
-          />
-        );
       case "textarea":
         return (
           <textarea
@@ -183,11 +175,21 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
   );
 }
 
-/** The value of a datetime-local input is in the time zone of the browser. */
-function toLocalInput(value: string | undefined): string {
-  if (!value) return "";
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+/** The only dates of the Admin API that a person writes tell when something expires. */
+function DateField({ schema, value, onChange, path, label, required }: FieldProps) {
+  const { id, attributes } = useField(path);
+  return (
+    <ExpiryField
+      label={label}
+      value={value as string | undefined}
+      onChange={onChange}
+      required={required}
+      invalid={attributes["aria-invalid"]}
+      describedBy={`${id}-notes`}
+    >
+      <Notes schema={schema} path={path} id={id} />
+    </ExpiryField>
+  );
 }
 
 function SelectField({

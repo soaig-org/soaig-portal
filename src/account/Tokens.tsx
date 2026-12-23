@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
+import { inMonths } from "../forms/dates";
+import { ExpiryField } from "../forms/ExpiryField";
 import { useI18n } from "../i18n";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice } from "../ui/Feedback";
@@ -8,12 +10,9 @@ import { SecretDialog } from "../ui/SecretDialog";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
 
-const DAY = 86_400_000;
-const USUAL_DAYS = 90;
-const MOST_DAYS = 365;
-
-/** The day, as the date fields write it. */
-const dayIn = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
+const USUAL_MONTHS = 3;
+/** The control plane refuses a token that lasts more than a year. */
+const LONGEST = 365 * 86_400_000;
 
 /** The tokens of the user, for soaigctl and for scripts. They have the rights of the user. */
 export function Tokens() {
@@ -83,11 +82,11 @@ function CreateToken({ onCreated }: { onCreated(): void }) {
   const { t } = useI18n();
   const api = useApi();
   const [name, setName] = useState("");
-  const [day, setDay] = useState(() => dayIn(USUAL_DAYS));
+  const [expiresAt, setExpiresAt] = useState<string | undefined>(() => inMonths(USUAL_MONTHS));
   const [secret, setSecret] = useState<string>();
 
   const { onSubmit, error, busy } = useSubmit(async () => {
-    const { token } = await api.createToken(name, new Date(day).toISOString());
+    const { token } = await api.createToken(name, expiresAt as string);
     setName("");
     setSecret(token);
     onCreated();
@@ -97,14 +96,13 @@ function CreateToken({ onCreated }: { onCreated(): void }) {
     <form className="small-form" onSubmit={onSubmit}>
       {error && <ErrorNotice error={error} />}
       <TextField label={t("Name of the token")} autoComplete="off" required value={name} onChange={setName} />
-      <TextField
-        label={t("Expires on")}
-        type="date"
+      <ExpiryField
+        label="Expires at"
         required
-        min={dayIn(1)}
-        max={dayIn(MOST_DAYS)}
-        value={day}
-        onChange={setDay}
+        months={USUAL_MONTHS}
+        max={new Date(Date.now() + LONGEST).toISOString()}
+        value={expiresAt}
+        onChange={setExpiresAt}
       />
       <button type="submit" className="button" disabled={busy}>
         {t("Create a token")}

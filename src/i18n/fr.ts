@@ -192,6 +192,12 @@ export const fr: Record<string, string> = {
   "The gateways will refuse this key within seconds.":
     "Les gateways refuseront cette clé d’ici quelques secondes.",
   Expires: "Expire",
+  "1 month": "1 mois",
+  "3 months": "3 mois",
+  "6 months": "6 mois",
+  Custom: "Personnalisé",
+  "Expiry date": "Date d’expiration",
+  "Until {date}": "Jusqu’au {date}",
   "Copy this key now": "Copiez cette clé maintenant",
   "Soaig only keeps a hash of it: nobody will be able to read it again.":
     "Soaig n’en garde qu’une empreinte : personne ne pourra la relire.",
@@ -267,7 +273,6 @@ export const fr: Record<string, string> = {
   "For soaigctl and your scripts. They have the same rights as you.":
     "Pour soaigctl et vos scripts. Ils ont les mêmes droits que vous.",
   "Name of the token": "Nom du jeton",
-  "Expires on": "Expire le",
   "Create a token": "Créer un jeton",
   "Copy this token now": "Copiez ce jeton maintenant",
   "What uses this token stops working.": "Ce qui utilise ce jeton cesse de fonctionner.",
