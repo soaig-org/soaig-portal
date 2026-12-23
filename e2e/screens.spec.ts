@@ -155,6 +155,15 @@ test("closes the command palette with a click beside it", async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
+test("gives the focus back to the button that opened a window", async ({ page }) => {
+  await signIn(page);
+  const button = page.getByRole("button", { name: /^Go to/ });
+  await button.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test("saves with one click when the text being typed makes the form grow", async ({ page, workspace }) => {
   await signIn(page);
   await page.goto(`w/${workspace}/plugins/+new?plugin=acl`);
