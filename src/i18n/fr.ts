@@ -527,4 +527,5 @@ export const fr: Record<string, string> = {
   "No quota on the models": "Aucun quota sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
+  "Unknown country": "Pays inconnu",
 };

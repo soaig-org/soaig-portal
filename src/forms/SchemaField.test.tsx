@@ -193,6 +193,28 @@ describe("list of texts", () => {
   });
 });
 
+describe("list of countries", () => {
+  const schema: JsonSchema = { type: "array", items: { type: "string", format: "country" } };
+
+  it("shows names and keeps codes", async () => {
+    const { user, current } = show(schema, { value: ["BE", "XX", "??"] });
+    await user.type(screen.getByRole("combobox"), "fr{Enter}");
+    expect(current.value).toEqual(["BE", "XX", "??", "FR"]);
+    expect(screen.getByText("Belgium (BE)")).toBeTruthy();
+    expect(screen.getByText("Unknown country (XX)")).toBeTruthy();
+    expect(screen.getByText("??")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Remove France (FR)" }));
+    expect(current.value).toEqual(["BE", "XX", "??"]);
+  });
+
+  it("proposes the countries, without unions nor former codes", () => {
+    show(schema);
+    const options = [...document.querySelectorAll("option")].map(({ value }) => value);
+    expect(options).toEqual(expect.arrayContaining(["FR", "GB", "XK", "XX"]));
+    for (const code of ["EU", "UK", "UN", "ZZ"]) expect(options).not.toContain(code);
+  });
+});
+
 describe("rows", () => {
   const schema: JsonSchema = {
     type: "array",
