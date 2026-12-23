@@ -429,8 +429,19 @@ export const fr: Record<string, string> = {
   "Your password is changed. Your other sessions are closed.":
     "Votre mot de passe est changé. Vos autres sessions sont fermées.",
   "Personal tokens": "Jetons personnels",
-  "For soaigctl and your scripts. They have the same rights as you.":
-    "Pour soaigctl et vos scripts. Ils ont les mêmes droits que vous.",
+  "For soaigctl, your scripts and your agents.": "Pour soaigctl, vos scripts et vos agents.",
+  Use: "Usage",
+  "What this token opens": "Ce que ce jeton ouvre",
+  "All your rights": "Tous vos droits",
+  "For soaigctl and your scripts. They can do what you can do.":
+    "Pour soaigctl et vos scripts. Ils peuvent faire ce que vous pouvez faire.",
+  "Monitoring only": "Surveillance seulement",
+  "For an AI agent that watches the gateways. It reads their state and changes nothing.":
+    "Pour un agent IA qui surveille les gateways. Il lit leur état et ne change rien.",
+  "Give it to your agent, with the address of the MCP server:":
+    "Donnez-le à votre agent, avec l’adresse du serveur MCP :",
+  "The server answers when the control plane runs with SOAIG_MCP=on, which is off by default.":
+    "Le serveur répond quand le control plane tourne avec SOAIG_MCP=on. Il est éteint par défaut.",
   "Name of the token": "Nom du jeton",
   "Create a token": "Créer un jeton",
   "Copy this token now": "Copiez ce jeton maintenant",

@@ -70,10 +70,14 @@ export interface Cluster extends ClusterDocument {
 }
 
 /** A personal token, for scripts. */
+/** Missing when a token has all the rights of its user. */
+export type TokenScope = "monitoring";
+
 export interface Token {
   name: string;
   created_at: string;
   expires_at: string;
+  scope?: TokenScope;
 }
 
 /** The kinds of objects that the audit log follows, as it names them. */

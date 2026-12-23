@@ -26,6 +26,7 @@ import type {
   StoredObject,
   Token,
   TokenBudget,
+  TokenScope,
   ToolProposal,
   User,
   UserDocument,
@@ -58,7 +59,7 @@ export interface AdminApi {
   changePassword(current: string, next: string): Promise<void>;
   tokens(): Promise<Token[]>;
   /** Only this answer holds the value of the token. */
-  createToken(name: string, expiresAt: string): Promise<Token & { token: string }>;
+  createToken(name: string, expiresAt: string, scope?: TokenScope): Promise<Token & { token: string }>;
   deleteToken(name: string): Promise<void>;
   users(): Promise<User[]>;
   user(name: string): Promise<User>;
@@ -177,7 +178,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
     tokens: () => items("/v1/me/tokens"),
-    createToken: (name, expiresAt) => send("POST", "/v1/me/tokens", { name, expires_at: expiresAt }),
+    createToken: (name, expiresAt, scope) =>
+      send("POST", "/v1/me/tokens", { name, expires_at: expiresAt, scope }),
     deleteToken: (name) => request("DELETE", at("me/tokens", name)),
     users: () => everyItem("/v1/users"),
     user: (name) => request("GET", at("users", name)),
