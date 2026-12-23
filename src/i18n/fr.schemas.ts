@@ -176,6 +176,8 @@ export const frSchemas: Record<string, string> = {
     "Échecs de suite avant qu’une cible perde son trafic.",
   "Identifier of the consumer in your own systems, unique in the workspace. The jwt plugin finds consumers by it.":
     "Identifiant du consumer dans vos systèmes, unique dans le workspace. Le plugin jwt s’en sert pour retrouver les consumers.",
+  "Changes when the plugin runs: the highest number is first. Without it, the one of the plugin applies.":
+    "Change le moment où le plugin s’exécute : le plus grand nombre passe en premier. Sans valeur, celui du plugin s’applique.",
   "Limits the plugin to a service.": "Limite le plugin à un service.",
   "Limits the plugin to a route.": "Limite le plugin à une route.",
   "Limits the plugin to a consumer. Can be combined with a service or a route.":

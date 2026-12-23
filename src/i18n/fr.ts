@@ -252,6 +252,29 @@ export const fr: Record<string, string> = {
   Response: "Réponse",
   "After the response": "Après la réponse",
   "{name}, replaced by {other}, which is more specific": "{name}, remplacé par {other}, plus précis",
+  Tabs: "Onglets",
+  Settings: "Réglages",
+  "Add a plugin": "Ajouter un plugin",
+  "From the first to the last to run. To change the order, drag a plugin or use its arrows.":
+    "Du premier au dernier à s’exécuter. Pour changer l’ordre, glissez un plugin ou utilisez ses flèches.",
+  "From the first to the last to run. The order is the same for every consumer: change it on the workspace, a service or a route.":
+    "Du premier au dernier à s’exécuter. L’ordre est le même pour tous les consumers : changez-le sur le workspace, un service ou une route.",
+  "Before the authentication: {names}": "Avant l’authentification : {names}",
+  "They do not know the consumer there, and they also see the requests that are then refused.":
+    "Ils n’y connaissent pas le consumer, et voient aussi les requêtes refusées ensuite.",
+  "No plugin here yet, and none that applies from elsewhere.":
+    "Pas encore de plugin ici, et aucun qui s’applique depuis ailleurs.",
+  "Set on": "Réglé sur",
+  Order: "Ordre",
+  Here: "Ici",
+  "Inherited: {place}": "Hérité : {place}",
+  "Replaced by {name}": "Remplacé par {name}",
+  "Move {name} up": "Monter {name}",
+  "Move {name} down": "Descendre {name}",
+  "Usual place": "Place habituelle",
+  "Put {name} back in its usual place": "Remettre {name} à sa place habituelle",
+  "{name} moved. The gateways apply it within seconds.":
+    "{name} est déplacé. Les gateways l’appliquent d’ici quelques secondes.",
 
   // Configuration
   Configuration: "Configuration",
@@ -286,7 +309,6 @@ export const fr: Record<string, string> = {
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
   Domains: "Domaines",
-  "Domains of {name}": "Domaines de {name}",
   "The domains of {name} are saved.": "Les domaines de {name} sont enregistrés.",
   "What this workspace serves": "Ce que sert ce workspace",
   "All the traffic": "Tout le trafic",
@@ -302,7 +324,8 @@ export const fr: Record<string, string> = {
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
 
-  "Plugins of {name}": "Plugins de {name}",
+  "Allowed plugins": "Plugins autorisés",
+  "Only an administrator can change this.": "Seul un administrateur peut changer ce réglage.",
   "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",
   "What this workspace may use": "Ce que ce workspace peut utiliser",
   "All the plugins": "Tous les plugins",

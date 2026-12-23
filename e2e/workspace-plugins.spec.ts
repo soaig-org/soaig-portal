@@ -3,12 +3,13 @@ import { adminApi, expect, signIn, signInAs, test } from "./fixtures";
 test("lets an administrator choose the plugins of a workspace", async ({ page, workspace, viewer }) => {
   await adminApi("POST", `/v1/workspaces/${workspace}/plugins`, { name: "ids", plugin: "correlation-id" });
   await signIn(page);
-  await page.goto("workspaces");
-  await page.getByRole("button", { name: `Plugins of ${workspace}` }).click();
+  await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
   await page.getByLabel("Chosen plugins").check();
   await expect(page.getByRole("checkbox", { name: /correlation-id/ })).toBeDisabled();
   await page.getByRole("checkbox", { name: "key-auth" }).check();
   await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(`The plugins of ${workspace} are saved.`)).toBeVisible();
+  await page.goto("workspaces");
   await expect(
     page.getByRole("row", { name: workspace }).getByRole("cell", { name: "2", exact: true }),
   ).toBeVisible();

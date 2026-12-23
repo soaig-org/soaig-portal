@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
+import { useApi } from "../api/session";
+import { Link, navigate, type Route, type Tab } from "../app/router";
+import { useI18n } from "../i18n";
+import { PluginsTab } from "../plugins/PluginsTab";
+import { DeleteDialog } from "../ui/DeleteDialog";
+import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
+import { PageHeader } from "../ui/PageHeader";
+import { Tabs } from "../ui/Tabs";
+import { useToast } from "../ui/Toast";
+import { AllowedPluginsForm } from "./AllowedPluginsForm";
+import { HostsForm } from "./HostsForm";
+import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
+
+/** What applies to a whole workspace: its plugins, and the limits that an administrator sets. */
+export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
+  const { t } = useI18n();
+  const api = useApi();
+  const notify = useToast();
+  const { administrator } = useAccount();
+  const { workspaces, error, reload } = useWorkspaces();
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const workspace = workspaces?.find((candidate) => candidate.name === name);
+  const at = (tab?: string, plugin?: string): Route => ({ page: "workspace", workspace: name, tab, plugin });
+  const remove = async () => {
+    await api.deleteWorkspace(name);
+    reload();
+    notify(t("{name} is deleted.", { name }));
+    navigate({ page: "workspaces" }, { replace: true });
+  };
+
+  return (
+    <>
+      <PageHeader title={name} parent={{ label: t("Workspaces"), to: { page: "workspaces" } }}>
+        <Link to={{ page: "audit", filter: { workspace: name } }} className="button">
+          {t("History")}
+        </Link>
+        {administrator && name !== DEFAULT_WORKSPACE && (
+          <button type="button" className="button danger" onClick={() => setIsDeleting(true)}>
+            {t("Delete")}
+          </button>
+        )}
+      </PageHeader>
+      <Tabs
+        tabs={[
+          { label: t("Plugins"), to: at(), isCurrent: tab === undefined },
+          { label: t("Domains"), to: at("domains"), isCurrent: tab === "domains" },
+          { label: t("Allowed plugins"), to: at("allowed-plugins"), isCurrent: tab === "allowed-plugins" },
+        ]}
+      />
+      {error && <ErrorNotice error={error} />}
+      {!workspaces && !error && <Loading />}
+      {workspaces && !workspace && <Notice tone="critical">{t("This object does not exist.")}</Notice>}
+      {workspace && tab === undefined && (
+        <PluginsTab workspace={name} place={{}} opened={plugin} to={(plugin) => at(undefined, plugin)} />
+      )}
+      {workspace && tab === "domains" && (
+        <HostsForm
+          workspace={workspace}
+          onSaved={() => {
+            reload();
+            notify(t("The domains of {name} are saved.", { name }));
+          }}
+        />
+      )}
+      {workspace && tab === "allowed-plugins" && (
+        <AllowedPluginsForm
+          workspace={workspace}
+          onSaved={() => {
+            reload();
+            notify(t("The plugins of {name} are saved.", { name }));
+          }}
+        />
+      )}
+      {isDeleting && (
+        <DeleteDialog
+          name={name}
+          consequence={t("Only an empty workspace can be deleted.")}
+          onDelete={remove}
+          onClose={() => setIsDeleting(false)}
+        />
+      )}
+    </>
+  );
+}

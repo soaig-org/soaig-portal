@@ -11,37 +11,32 @@ const limited = (plugins: string[]) => {
 
 describe("plugins of a workspace", () => {
   it("allows some plugins, then all of them again", async () => {
-    const { api, user } = openPortal("workspaces");
-    await user.click(await screen.findByRole("button", { name: "Plugins of staging" }));
+    const { api, user } = openPortal("workspaces/staging?tab=allowed-plugins");
+    const save = () => user.click(screen.getByRole("button", { name: "Save" }));
     await user.click(await screen.findByLabelText("Chosen plugins"));
     // The workspace would no longer work without the ones that it uses.
     const used = screen.getByRole<HTMLInputElement>("checkbox", { name: /rate-limiting/ });
     expect([used.checked, used.disabled]).toEqual([true, true]);
     await user.click(screen.getByLabelText("waf"));
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByRole("cell", { name: "2" })).toBeTruthy();
+    await save();
+    expect(await screen.findByText("The plugins of staging are saved.")).toBeTruthy();
     expect(api.allowedPlugins.staging).toEqual(["rate-limiting", "waf"]);
     expect(api.hosts).toEqual({});
 
-    await user.click(screen.getByRole("button", { name: "Plugins of staging" }));
-    await user.click(await screen.findByLabelText("waf"));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByLabelText("waf"));
+    await save();
     await waitFor(() => expect(api.allowedPlugins.staging).toEqual(["rate-limiting"]));
 
-    await user.click(await screen.findByRole("button", { name: "Plugins of staging" }));
-    await user.click(await screen.findByLabelText("All the plugins"));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByLabelText("All the plugins"));
+    await save();
     await waitFor(() => expect(api.allowedPlugins.staging).toBeNull());
   });
 
-  it("explains a refusal, and closes without saving", async () => {
-    const { api, user } = openPortal("workspaces");
+  it("explains a refusal", async () => {
+    const { api, user } = openPortal("workspaces/staging?tab=allowed-plugins");
     api.fail("PUT /v1/workspaces/staging", 422, "The configuration is not valid.");
-    await user.click(await screen.findByRole("button", { name: "Plugins of staging" }));
     await user.click(await screen.findByRole("button", { name: "Save" }));
     expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("tells that no plugin is allowed", async () => {

@@ -27,6 +27,15 @@ export function referencedKinds(schema: JsonSchema): Kind[] {
 
 export const mayHavePaths = (manifest?: PluginManifest) => Boolean(manifest?.scopes?.includes(OWN_PATHS));
 
+interface FormOptions {
+  isNew: boolean;
+  /** The plugin that is configured, if any. */
+  manifest?: PluginManifest;
+  placement?: Placement;
+  /** Fields that the page around the form already decides. */
+  hidden?: string[];
+}
+
 /**
  * Adapts the schema of a kind to the form: the name of an existing object never changes, the hash of a key
  * is computed by the control plane, and the settings of a plugin follow its own schema.
@@ -34,9 +43,7 @@ export const mayHavePaths = (manifest?: PluginManifest) => Boolean(manifest?.sco
 export function formSchema(
   kind: Kind,
   schema: JsonSchema,
-  isNew: boolean,
-  manifest?: PluginManifest,
-  placement: Placement = "objects",
+  { isNew, manifest, placement = "objects", hidden = [] }: FormOptions,
 ): JsonSchema {
   const { name, ...properties } = { ...schema.properties };
   const required = [...(schema.required ?? [])];
@@ -52,6 +59,7 @@ export function formSchema(
     if (manifest) properties.config = { ...settingsOf(manifest.schema, placement), default: {} };
     if (Object.keys(manifest?.schema.properties ?? {}).length === 0) delete properties.config;
   }
+  for (const field of hidden) delete properties[field];
   const { name: first, ...others } = properties;
   return { ...schema, required, properties: first ? { name: first, ...others } : others };
 }

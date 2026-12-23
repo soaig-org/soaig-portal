@@ -71,12 +71,22 @@ describe("a plugin with its own paths", () => {
   it("shows what it brings, and the plugins on its route", async () => {
     const api = withModels();
     api.objects.plugins.push(stored("quota", { plugin: "rate-limiting", route: "models", config: {} }));
-    openPortal("w/default/plugins/models", api);
+    const { user } = openPortal("w/default/plugins/models", api);
     expect(await screen.findByRole("heading", { name: "Created by this plugin" })).toBeTruthy();
     expect(screen.getByRole("row", { name: "openai Service https://api.openai.com/v1" })).toBeTruthy();
     expect(screen.getByRole("row", { name: "models Route /llm" })).toBeTruthy();
     expect(screen.getByRole("row", { name: "models.guard Plugin waf" })).toBeTruthy();
+    const tabs = within(screen.getByRole("navigation", { name: "Tabs" }));
+    await user.click(tabs.getByRole("link", { name: "Plugins" }));
     expect(await screen.findByRole("link", { name: "quota" })).toBeTruthy();
+    // It runs there too, and changes on its own page.
+    expect(screen.getByText("On its own paths")).toBeTruthy();
+  });
+
+  it("is not on the list of the other places", async () => {
+    openPortal("w/default/services/orders?tab=plugins", withModels());
+    expect(await screen.findByRole("link", { name: "Add a plugin" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "models" })).toBeNull();
   });
 
   it("says what turning it off and deleting it changes", async () => {

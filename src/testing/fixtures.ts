@@ -70,6 +70,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       name: { type: "string" },
       plugin: { type: "string" },
       enabled: { type: "boolean", default: true },
+      priority: { type: "integer", minimum: 1, maximum: 10000 },
       service: { type: "string" },
       route: { type: "string" },
       consumer: { type: "string" },
@@ -126,6 +127,15 @@ export const MANIFESTS: PluginManifest[] = [
         },
       },
     },
+  },
+  {
+    name: "key-auth",
+    version: "0.1.0",
+    category: "authentication",
+    priority: 1000,
+    phases: ["access"],
+    scopes: ["global", "service", "route"],
+    schema: { type: "object", properties: {} },
   },
   {
     name: "ping",

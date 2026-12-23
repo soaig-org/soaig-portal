@@ -24,6 +24,7 @@ import { ToastProvider } from "../ui/Toast";
 import { NewUserPage } from "../users/NewUserPage";
 import { UserPage } from "../users/UserPage";
 import { UsersPage } from "../users/UsersPage";
+import { WorkspacePage } from "../workspaces/WorkspacePage";
 import { WorkspacesPage } from "../workspaces/WorkspacesPage";
 import { WorkspacesProvider } from "../workspaces/WorkspacesProvider";
 import { Link, type Route, urlOf, useRoute } from "./router";
@@ -61,10 +62,13 @@ function Portal() {
 
 /**
  * Gives each address a fresh page, without the state of the previous one. The pages with a filter
- * stay the same when it changes, so that the choice keeps the focus.
+ * stay the same when it changes, so that the choice keeps the focus. Those with tabs do too, so that
+ * the first tab keeps what is not saved.
  */
-const keyOf = (route: Route) =>
-  ["fleet", "infrastructure", "security", "bans", "quotas"].includes(route.page) ? route.page : urlOf(route);
+function keyOf(route: Route): string {
+  if (["fleet", "infrastructure", "security", "bans", "quotas"].includes(route.page)) return route.page;
+  return urlOf("tab" in route ? { ...route, tab: undefined, plugin: undefined } : route);
+}
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -84,6 +88,8 @@ function Page({ route }: { route: Route }) {
       return <GatewayPage name={route.name} />;
     case "workspaces":
       return <WorkspacesPage />;
+    case "workspace":
+      return <WorkspacePage name={route.workspace} tab={route.tab} plugin={route.plugin} />;
     case "account":
       return <AccountPage />;
     case "users":
@@ -107,7 +113,15 @@ function Page({ route }: { route: Route }) {
     case "new":
       return <NewPage workspace={route.workspace} kind={route.kind} preset={route.preset} />;
     case "edit":
-      return <EditPage workspace={route.workspace} kind={route.kind} name={route.name} />;
+      return (
+        <EditPage
+          workspace={route.workspace}
+          kind={route.kind}
+          name={route.name}
+          tab={route.tab}
+          plugin={route.plugin}
+        />
+      );
     case "mcp":
       return <McpPage workspace={route.workspace} service={route.service} />;
     case "not-found":

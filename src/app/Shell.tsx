@@ -126,6 +126,7 @@ function WorkspaceSelect() {
 
   const change = (workspace: string) => {
     if (route.page === "configuration") navigate({ page: "configuration", workspace });
+    else if (route.page === "workspace") navigate({ page: "workspace", workspace, tab: route.tab });
     else navigate({ page: "list", workspace, kind: "kind" in route ? route.kind : "services" });
   };
   return (
