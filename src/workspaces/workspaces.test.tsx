@@ -3,11 +3,13 @@ import { expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
-it("creates a workspace", async () => {
+it("creates a workspace, and opens it", async () => {
   const { api, user } = openPortal("workspaces");
   await user.type(await screen.findByLabelText("New workspace"), "qa");
   await user.click(screen.getByRole("button", { name: "Create" }));
-  expect(await screen.findByRole("link", { name: "qa" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Services" })).toBeTruthy();
+  expect(location.pathname).toBe("/portal/w/qa/services");
+  expect(await screen.findByRole("option", { name: "qa" })).toBeTruthy();
   expect(api.workspaces).toContain("qa");
 });
 
@@ -125,7 +127,8 @@ it("explains which route prevents a limit", async () => {
   ]);
   await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
   await user.click(screen.getByRole("button", { name: "Save" }));
-  expect(await screen.findByText(new RegExp(message))).toBeTruthy();
+  const explanation = "The domain api.example.com is reserved: the workspace default may not serve it.";
+  expect(await screen.findByText(new RegExp(explanation))).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });

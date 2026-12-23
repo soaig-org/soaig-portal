@@ -3,7 +3,7 @@ import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Workspace } from "../api/types";
 import { useResource } from "../api/useResource";
-import { Link } from "../app/router";
+import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
@@ -26,6 +26,12 @@ export function WorkspacesPage() {
     setDeleting(undefined);
     reload();
     notify(t("{name} is deleted.", { name }));
+  };
+
+  /** A new workspace becomes the current one: what comes next is its first service. */
+  const open = (name: string) => {
+    reload();
+    navigate({ page: "list", workspace: name, kind: "services" });
   };
 
   return (
@@ -58,7 +64,7 @@ export function WorkspacesPage() {
                       <ServiceCount workspace={name} />
                     </td>
                     <td>{hosts ? hosts.join(", ") || t("None") : t("All the traffic")}</td>
-                    <td>{date(created_at)}</td>
+                    <td className="nowrap">{date(created_at)}</td>
                     <td className="row-actions">
                       {administrator && (
                         <button
@@ -88,7 +94,7 @@ export function WorkspacesPage() {
           </table>
         </div>
       )}
-      {administrator && <CreateWorkspace onCreated={reload} />}
+      {administrator && <CreateWorkspace onCreated={open} />}
       {limiting && (
         <HostsDialog
           workspace={limiting}
@@ -119,7 +125,7 @@ function ServiceCount({ workspace }: { workspace: string }) {
   return services ? number(services.length) : "–";
 }
 
-function CreateWorkspace({ onCreated }: { onCreated(): void }) {
+function CreateWorkspace({ onCreated }: { onCreated(name: string): void }) {
   const { t } = useI18n();
   const api = useApi();
   const [name, setName] = useState("");
@@ -130,8 +136,7 @@ function CreateWorkspace({ onCreated }: { onCreated(): void }) {
     setError(undefined);
     try {
       await api.createWorkspace(name);
-      setName("");
-      onCreated();
+      onCreated(name);
     } catch (failure) {
       setError(failure as Error);
     }
