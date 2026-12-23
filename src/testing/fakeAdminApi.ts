@@ -41,6 +41,8 @@ export class FakeAdminApi {
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
   hosts: Record<string, string[] | null> = {};
+  /** Plugins of the workspaces that have a limit. */
+  allowedPlugins: Record<string, string[] | null> = {};
   objects: Record<Kind, StoredObject[]> = {
     services: [stored("orders", { protocol: "http", host: "orders.internal", port: 8080, path: "/" })],
     routes: [stored("orders", { service: "orders", paths: ["/orders"], strip_path: true })],
@@ -165,12 +167,14 @@ export class FakeAdminApi {
     if (!workspace) {
       if (method === "POST") this.workspaces.push(JSON.parse(body).name);
       return Response.json({
-        items: this.workspaces.map((name) => ({ name, hosts: this.hosts[name] ?? null, created_at: DATE })),
+        items: this.workspaces.map((name) => this.describe(name)),
       });
     }
     if (!collection && method === "PUT") {
-      this.hosts[workspace] = JSON.parse(body).hosts;
-      return Response.json({ name: workspace, hosts: this.hosts[workspace], created_at: DATE });
+      const { hosts, plugins } = JSON.parse(body);
+      if (hosts !== undefined) this.hosts[workspace] = hosts;
+      if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
+      return Response.json(this.describe(workspace));
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
@@ -183,6 +187,15 @@ export class FakeAdminApi {
     }
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
+  }
+
+  private describe(name: string) {
+    return {
+      name,
+      hosts: this.hosts[name] ?? null,
+      plugins: this.allowedPlugins[name] ?? null,
+      created_at: DATE,
+    };
   }
 
   private answerTokens(method: string, body: string): Response {

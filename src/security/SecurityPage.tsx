@@ -4,7 +4,7 @@ import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
-import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { AttackChart } from "./AttackChart";
 import { IdleBans } from "./IdleBans";
 import { RouteTable } from "./SecurityTables";
@@ -96,6 +96,7 @@ function Nothing({ isProtected, workspace }: { isProtected: boolean; workspace?:
   const { mayEdit } = useAccount();
   const { current } = useWorkspaces();
   const target = workspace ?? current;
+  const isAllowed = useIsAllowed(target, WAF);
   if (isProtected) {
     return (
       <div className="empty">
@@ -112,7 +113,7 @@ function Nothing({ isProtected, workspace }: { isProtected: boolean; workspace?:
           "The plugin waf finds them with the rules of OWASP. It only detects at first, and refuses nothing.",
         )}
       </p>
-      {mayEdit(target) && (
+      {mayEdit(target) && isAllowed && (
         <Link
           to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: WAF } }}
           className="button primary"

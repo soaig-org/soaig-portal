@@ -10,6 +10,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { HostsDialog } from "./HostsDialog";
+import { PluginsDialog } from "./PluginsDialog";
 import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
 
 export function WorkspacesPage() {
@@ -20,6 +21,7 @@ export function WorkspacesPage() {
   const { workspaces, error, reload } = useWorkspaces();
   const [deleting, setDeleting] = useState<string>();
   const [limiting, setLimiting] = useState<Workspace>();
+  const [equipping, setEquipping] = useState<Workspace>();
 
   const remove = async (name: string) => {
     await api.deleteWorkspace(name);
@@ -42,13 +44,14 @@ export function WorkspacesPage() {
                 <th>{t("Name")}</th>
                 <th className="numeric">{t("Services")}</th>
                 <th>{t("Domains")}</th>
+                <th>{t("Plugins")}</th>
                 <th>{t("Created")}</th>
                 <td />
               </tr>
             </thead>
             <tbody>
               {workspaces.map((workspace) => {
-                const { name, hosts, created_at } = workspace;
+                const { name, hosts, plugins, created_at } = workspace;
                 return (
                   <tr key={name}>
                     <th scope="row">
@@ -58,6 +61,7 @@ export function WorkspacesPage() {
                       <ServiceCount workspace={name} />
                     </td>
                     <td>{hosts ? hosts.join(", ") || t("None") : t("All the traffic")}</td>
+                    <td>{plugins ? plugins.length || t("None") : t("All the plugins")}</td>
                     <td>{date(created_at)}</td>
                     <td className="row-actions">
                       {administrator && (
@@ -68,6 +72,16 @@ export function WorkspacesPage() {
                           onClick={() => setLimiting(workspace)}
                         >
                           {t("Domains")}
+                        </button>
+                      )}
+                      {administrator && (
+                        <button
+                          type="button"
+                          className="button small"
+                          aria-label={t("Plugins of {name}", { name })}
+                          onClick={() => setEquipping(workspace)}
+                        >
+                          {t("Plugins")}
                         </button>
                       )}
                       {administrator && name !== DEFAULT_WORKSPACE && (
@@ -98,6 +112,17 @@ export function WorkspacesPage() {
             notify(t("The domains of {name} are saved.", { name: limiting.name }));
           }}
           onClose={() => setLimiting(undefined)}
+        />
+      )}
+      {equipping && (
+        <PluginsDialog
+          workspace={equipping}
+          onSaved={() => {
+            setEquipping(undefined);
+            reload();
+            notify(t("The plugins of {name} are saved.", { name: equipping.name }));
+          }}
+          onClose={() => setEquipping(undefined)}
         />
       )}
       {deleting && (
