@@ -7,6 +7,7 @@ import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { CommandPalette } from "./CommandPalette";
+import { ReleaseBanner } from "./ReleaseBanner";
 import { Link, navigate, type Route, useRoute } from "./router";
 import { TopBar } from "./TopBar";
 
@@ -50,6 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <ConfigurationState />
       </div>
       <main id="content" tabIndex={-1}>
+        <ReleaseBanner />
         {children}
       </main>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}

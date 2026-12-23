@@ -267,6 +267,32 @@ main {
   outline: 0;
 }
 
+.release-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 1rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.release-banner strong {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+/* In a small window, the whole link goes to the next line. */
+.release-banner a {
+  display: inline-block;
+}
+
+.release-banner .icon-button:hover {
+  color: var(--text);
+}
+
 .page-header {
   display: flex;
   flex-wrap: wrap;

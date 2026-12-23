@@ -136,6 +136,9 @@ export const fr: Record<string, string> = {
   "This gateway runs an older version of Soaig": "Cette gateway utilise une version plus ancienne de Soaig",
   "The control plane runs Soaig {version}. An older gateway refuses a configuration with newer features.":
     "Le control plane utilise Soaig {version}. Une gateway plus ancienne refuse une configuration avec des fonctions plus récentes.",
+  "New version": "Nouvelle version",
+  "Soaig {version} is available.": "Soaig {version} est disponible.",
+  "Read the release notes": "Lire les notes de version",
   Started: "Démarrée",
   Workers: "Workers",
   "Load of the workers": "Charge des workers",
