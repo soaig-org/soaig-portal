@@ -190,7 +190,7 @@ main .list-input input {
 
 .code-panel {
   position: sticky;
-  top: 2rem;
+  top: calc(var(--top-bar) + 2rem);
 }
 
 .code-header {
