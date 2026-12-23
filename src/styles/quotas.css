@@ -26,4 +26,5 @@
 /* Beside the button that sets a quota. */
 main .page-header select:has(~ .button) {
   width: auto;
+  max-width: 100%;
 }
