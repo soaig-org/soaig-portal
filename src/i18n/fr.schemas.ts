@@ -474,4 +474,35 @@ export const frSchemas: Record<string, string> = {
   "Client authentication": "Authentification de l’application",
   Parameters: "Paramètres",
   "Hide client": "Masquer le client",
+
+  // ban
+  Attacks: "Attaques",
+  Period: "Période",
+  Duration: "Durée",
+  "Max duration": "Durée maximale",
+  Never: "Jamais",
+  "Private addresses": "Adresses privées",
+  Abuseipdb: "AbuseIPDB",
+  Report: "Signaler",
+  "Refuses for a while the addresses that attack again and again. Needs the plugin waf.":
+    "Refuse pendant un temps les adresses qui attaquent plusieurs fois. Demande le plugin waf.",
+  'Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode "block".':
+    "Nombre d’attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode « block ».",
+  "Seconds during which the attacks are counted.": "Secondes pendant lesquelles les attaques sont comptées.",
+  "Seconds of the first ban. The next ones of the same address last twice as long each time.":
+    "Secondes du premier bannissement. Les suivants de la même adresse durent deux fois plus longtemps à chaque fois.",
+  "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration.":
+    "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée.",
+  "Addresses that are never banned, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui ne sont jamais bannies, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also bans private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set SOAIG_TRUSTED_PROXIES first.":
+    "Bannit aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
+  "Asks AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.":
+    "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n’est banni. Les attaques restent refusées.",
+  "Name of the file with your API key, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient votre clé d’API, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "The ban is confirmed when the score of the address on AbuseIPDB, from 0 to 100, reaches this one. With 0, it needs no confirmation.":
+    "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
+  "Reports the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.":
+    "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Rien de la requête ni de votre service n’est envoyé.",
 };

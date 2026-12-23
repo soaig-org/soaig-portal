@@ -534,6 +534,30 @@ export const fr: Record<string, string> = {
   "The plugin waf finds them with the rules of OWASP. It only detects at first, and refuses nothing.":
     "Le plugin waf les trouve avec les règles de l’OWASP. Au départ, il détecte seulement et ne refuse rien.",
   "Turn on the plugin waf": "Activer le plugin waf",
+  "Banned addresses": "Adresses bannies",
+  "Banned address": "Adresse bannie",
+  "Requests refused in 24 hours because of a ban: {count}.":
+    "Requêtes refusées en 24 heures à cause d’un bannissement : {count}.",
+  Attacks: "Attaques",
+  "AbuseIPDB score": "Score AbuseIPDB",
+  "Banned until": "Jusqu’au",
+  "Ban number {count}": "Bannissement n° {count}",
+  "Lift the ban": "Lever",
+  "Lift the ban of {address}": "Lever le bannissement de {address}",
+  "The ban of {address} is lifted. The gateways apply it within seconds.":
+    "Le bannissement de {address} est levé. Les gateways l’appliquent en quelques secondes.",
+  "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.":
+    "Les gateways remontent un bannissement en 10 secondes au plus. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
+  "No address is banned": "Aucune adresse n’est bannie",
+  "An address appears here once waf refused enough of its attacks.":
+    "Une adresse apparaît ici quand waf a refusé assez de ses attaques.",
+  "No plugin bans the addresses that attack": "Aucun plugin ne bannit les adresses qui attaquent",
+  "The plugin ban refuses for a while the addresses whose attacks waf refused again and again.":
+    "Le plugin ban refuse pendant un temps les adresses dont waf a refusé plusieurs attaques.",
+  "Turn on the plugin ban": "Activer le plugin ban",
+  "These plugins ban nobody": "Ces plugins ne bannissent personne",
+  "They count the attacks that waf refuses. Turn on waf on the same routes, in the mode “block”.":
+    "Ils comptent les attaques que waf refuse. Activez waf sur les mêmes routes, en mode « block ».",
 
   // Quotas
   Quotas: "Quotas",
