@@ -56,7 +56,9 @@ function RelatedList({ workspace, name, kind, field }: Relation & { workspace: s
         )}
       </header>
       {error && <ErrorNotice error={error} />}
-      {related.length > 0 && <ObjectTable kind={kind} objects={related} reload={reload} />}
+      {related.length > 0 && (
+        <ObjectTable workspace={workspace} kind={kind} objects={related} reload={reload} />
+      )}
     </section>
   );
 }

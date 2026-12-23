@@ -2,17 +2,20 @@ import type { Kind, StoredObject } from "../api/types";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "./kinds";
+import { useDisabledServices } from "./useDisabledServices";
 
 interface Props {
+  workspace: string;
   kind: Kind;
   objects: StoredObject[];
   /** Reads the objects again, after a change made from the table. */
   reload(): void;
 }
 
-export function ObjectTable({ kind, objects, reload }: Props) {
+export function ObjectTable({ workspace, kind, objects, reload }: Props) {
   const i18n = useI18n();
   const { t, ago } = i18n;
+  const disabledServices = useDisabledServices(workspace, kind);
   const { columns } = KIND_DESCRIPTIONS[kind];
   return (
     <div className="table-scroll">
@@ -35,7 +38,7 @@ export function ObjectTable({ kind, objects, reload }: Props) {
                 </Link>
               </th>
               {columns.map(({ title, cell }) => (
-                <td key={title}>{cell(object, i18n, reload) || "–"}</td>
+                <td key={title}>{cell(object, i18n, { reload, disabledServices }) || "–"}</td>
               ))}
               <td>{ago(object.updated_at)}</td>
             </tr>

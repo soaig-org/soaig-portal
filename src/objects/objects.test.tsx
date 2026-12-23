@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -61,6 +61,21 @@ describe("ObjectSwitch", () => {
     expect(await screen.findByText(/orders is on/)).toBeTruthy();
     expect(api.objects[kind]).toMatchObject([{ enabled: true }]);
   });
+
+  it.each(["w/default/routes", "w/default/services/orders"])(
+    "tells that the service of a route is off, from %s",
+    async (path) => {
+      const api = new FakeAdminApi();
+      openPortal(path, api);
+      await screen.findByRole("switch", { name: "Turn on orders" });
+      expect(screen.queryByText("Service off")).toBeNull();
+      cleanup();
+
+      api.objects.services = api.objects.services.map((service) => ({ ...service, enabled: false }));
+      openPortal(path, api);
+      expect(await screen.findByText("Service off")).toBeTruthy();
+    },
+  );
 
   const request = "GET /v1/workspaces/default/plugins/orders-quota";
   const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });

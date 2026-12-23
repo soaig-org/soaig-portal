@@ -56,7 +56,7 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
             onChange={(e) => setSearch(e.target.value)}
           />
           {found.length > 0 ? (
-            <ObjectTable kind={kind} objects={found} reload={reload} />
+            <ObjectTable workspace={workspace} kind={kind} objects={found} reload={reload} />
           ) : (
             <p className="hint">{t("Nothing matches “{search}”.", { search })}</p>
           )}

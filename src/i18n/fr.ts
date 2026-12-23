@@ -67,6 +67,7 @@ export const fr: Record<string, string> = {
   "Select the text to copy it": "Sélectionnez le texte pour le copier",
   On: "Activé",
   Off: "Désactivé",
+  "Service off": "Service désactivé",
   Never: "Jamais",
   Everything: "Tout",
   None: "Aucun",
