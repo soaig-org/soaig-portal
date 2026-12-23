@@ -72,14 +72,47 @@ it("edits a number", async () => {
   expect(current.value).toBeUndefined();
 });
 
-it("edits a date in the time zone of the browser", () => {
-  const { current } = show({ type: "string", format: "date-time" }, { value: "2027-01-01T00:00:00Z" });
-  const input = screen.getByLabelText(/Field/) as HTMLInputElement;
-  expect(new Date(input.value).toISOString()).toBe("2027-01-01T00:00:00.000Z");
-  fireEvent.change(input, { target: { value: "2027-06-01T10:00" } });
-  expect(current.value).toBe(new Date("2027-06-01T10:00").toISOString());
-  fireEvent.change(input, { target: { value: "" } });
-  expect(current.value).toBeUndefined();
+describe("expiry", () => {
+  const EXPIRY: JsonSchema = { type: "string", format: "date-time" };
+  const choice = (name: string) => screen.getByRole("radio", { name }) as HTMLInputElement;
+
+  it("lasts forever, or a few months", async () => {
+    const { user, current } = show(EXPIRY);
+    expect(choice("Never").checked).toBe(true);
+    await user.click(choice("3 months"));
+    expect(screen.getByText(/^Until /)).toBeTruthy();
+    const days = (Date.parse(current.value as string) - Date.now()) / 86_400_000;
+    expect(Math.round(days)).toBeGreaterThanOrEqual(89);
+    expect(Math.round(days)).toBeLessThanOrEqual(92);
+    await user.click(choice("Never"));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("proposes a date to change", async () => {
+    const { user, current } = show(EXPIRY);
+    expect(screen.queryByLabelText("Expiry date")).toBeNull();
+    await user.click(choice("Custom"));
+    expect(current.value).toBeTruthy();
+    expect(screen.getByLabelText("Expiry date")).toBeTruthy();
+  });
+
+  it("edits a date in the time zone of the browser", () => {
+    const { current } = show(EXPIRY, { value: "2027-01-01T00:00:00Z" });
+    expect(choice("Custom").checked).toBe(true);
+    const input = screen.getByLabelText("Expiry date") as HTMLInputElement;
+    expect(new Date(input.value).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    fireEvent.change(input, { target: { value: "2027-06-01T10:00" } });
+    expect(current.value).toBe(new Date("2027-06-01T10:00").toISOString());
+    // An empty date is an error to correct, not a key that lasts forever.
+    fireEvent.change(input, { target: { value: "" } });
+    expect(choice("Custom").checked).toBe(true);
+    expect(input.validity.valid).toBe(false);
+  });
+
+  it("does not offer to last forever when an end is required", () => {
+    show(EXPIRY, { value: "2027-01-01T00:00:00Z", required: true });
+    expect(screen.queryByRole("radio", { name: "Never" })).toBeNull();
+  });
 });
 
 describe("choice", () => {

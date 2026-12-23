@@ -19,6 +19,12 @@ describe("ListPage", () => {
     expect(await screen.findByText(text)).toBeTruthy();
   });
 
+  it("tells the version and the author of each plugin", async () => {
+    openPortal("w/default/plugins");
+    expect(await screen.findByRole("cell", { name: "0.1.0" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "Soaig" })).toBeTruthy();
+  });
+
   it("searches in every field", async () => {
     const { user } = openPortal("w/default/routes");
     await user.type(await screen.findByRole("searchbox"), "/ord");
@@ -178,6 +184,12 @@ describe("NewPage", () => {
     });
   });
 
+  it("tells the version of each plugin, and its author when it is known", async () => {
+    openPortal("w/default/plugins/+new");
+    expect(await screen.findByRole("button", { name: /rate-limiting.*0\.1\.0 · Soaig$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /ping.*1\.0\.0$/ })).toBeTruthy();
+  });
+
   it("gives each plugin a logo, and a plug to those that it does not know", async () => {
     openPortal("w/default/plugins/+new");
     const drawing = async (name: RegExp) =>
@@ -188,7 +200,7 @@ describe("NewPage", () => {
 
   it("only shows the scopes and the settings that a plugin has", async () => {
     const { user } = openPortal("w/default/plugins/+new");
-    await user.click(await screen.findByRole("button", { name: "ping" }));
+    await user.click(await screen.findByRole("button", { name: /^ping/ }));
     expect(screen.getByLabelText(/Route/)).toBeTruthy();
     expect(screen.queryByLabelText(/Consumer/)).toBeNull();
     expect(screen.queryByText("Config")).toBeNull();

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Kind, StoredObject } from "../api/types";
+import type { Kind, PluginManifest, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import type { IconName } from "../ui/Icon";
@@ -11,6 +11,8 @@ interface TableContext {
   reload(): void;
   /** Names of the services that are off, in a list of routes. */
   disabledServices: string[];
+  /** What the plugins tell about themselves, in a list of plugins. */
+  manifests: PluginManifest[];
 }
 
 interface Column {
@@ -132,6 +134,8 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
           </span>
         ),
       },
+      { title: "Version", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.version },
+      { title: "Author", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.author },
       { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
       {
         title: "State",
@@ -140,6 +144,9 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     ],
   },
 };
+
+const manifestOf = ({ plugin }: StoredObject, manifests: PluginManifest[]) =>
+  manifests.find(({ name }) => name === plugin);
 
 interface Target {
   host: string;

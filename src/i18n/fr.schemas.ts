@@ -28,7 +28,7 @@ export const frSchemas: Record<string, string> = {
   Enabled: "Activé",
   Endpoint: "Adresse du collecteur",
   "Expected output": "Sortie prévue",
-  "Expires at": "Expire le",
+  "Expires at": "Expiration",
   "Exposed headers": "En-têtes exposés",
   "Flush interval": "Intervalle d’envoi",
   Fallbacks: "Fournisseurs de secours",
