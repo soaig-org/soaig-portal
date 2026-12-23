@@ -19,6 +19,7 @@ describe("widgetOf", () => {
     ["text", { type: "string", pattern: "^/" }],
     ["textarea", { type: "string", contentMediaType: "text/plain" }],
     ["textarea", { type: "string", pattern: "^-----BEGIN PUBLIC KEY-----" }],
+    ["countries", { type: "array", items: { type: "string", format: "country" } }],
     ["date", { type: "string", format: "date-time" }],
     ["checkboxes", { type: "array", items: { enum: ["a"] } }],
     ["list", { type: "array", items: { type: "string" } }],
