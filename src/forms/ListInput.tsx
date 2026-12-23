@@ -2,10 +2,16 @@ import { type InputHTMLAttributes, type KeyboardEvent, useEffect, useRef, useSta
 import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
 
-interface ListInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> {
+export interface ListInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> {
   value: string[];
   onChange(value: string[] | undefined): void;
+  /** Corrects what is typed, such as its case. */
+  normalize?(text: string): string;
+  /** What to show for an item, the item itself by default. */
+  describe?(item: string): string;
 }
+
+const asIs = (text: string) => text;
 
 /** Tells whether the main button of the mouse is held down, anywhere in the page. */
 function useIsPressed() {
@@ -28,7 +34,14 @@ function useIsPressed() {
 }
 
 /** Edits a list of short texts. Enter, a comma or leaving the field adds what was typed. */
-export function ListInput({ value, onChange, required, ...attributes }: ListInputProps) {
+export function ListInput({
+  value,
+  onChange,
+  required,
+  normalize = asIs,
+  describe = asIs,
+  ...attributes
+}: ListInputProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
   const isPressed = useIsPressed();
@@ -62,10 +75,10 @@ export function ListInput({ value, onChange, required, ...attributes }: ListInpu
     <div className="list-input">
       {value.map((item) => (
         <span key={item} className="chip">
-          {item}
+          {describe(item)}
           <button
             type="button"
-            aria-label={t("Remove {name}", { name: item })}
+            aria-label={t("Remove {name}", { name: describe(item) })}
             onClick={() => change(value.filter((other) => other !== item))}
           >
             <Icon name="close" />
@@ -79,7 +92,7 @@ export function ListInput({ value, onChange, required, ...attributes }: ListInpu
         spellCheck={false}
         required={required && value.length === 0}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => setDraft(normalize(e.target.value))}
         onKeyDown={onKeyDown}
         onBlur={onBlur}
       />

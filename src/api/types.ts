@@ -139,6 +139,10 @@ export interface PluginManifest {
   author?: string;
   summary?: string;
   category?: string;
+  /** Plugins run from the highest to the lowest. */
+  priority?: number;
+  /** When it runs, such as "access", before the service. */
+  phases?: string[];
   scopes?: Scope[];
   schema: JsonSchema;
 }
@@ -242,6 +246,15 @@ export interface GatewayList {
   snapshot_version: number;
   /** Version of Soaig that the control plane runs. */
   control_plane_version: string;
+  /** Absent in an older control plane, null when it knows none. */
+  newer_release?: Release | null;
+}
+
+/** A version of Soaig on GitHub. */
+export interface Release {
+  version: string;
+  /** Page with the release notes. */
+  url: string;
 }
 
 /** How a service answered to the gateways lately. */

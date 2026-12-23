@@ -64,6 +64,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,
       `w/${workspace}/keys/+new`,
+      `w/${workspace}/plugins`,
       `w/${workspace}/plugins/+new`,
       `w/${workspace}/plugins/cors`,
       `w/${workspace}/plugins/orders-mcp`,
@@ -103,6 +104,7 @@ test("fits a phone", async ({ page, workspace }) => {
     "",
     `w/${workspace}/services/orders/+mcp`,
     "infrastructure",
+    `w/${workspace}/plugins`,
     `w/${workspace}/upstreams/pool`,
     `w/${workspace}/+configuration`,
   ]) {

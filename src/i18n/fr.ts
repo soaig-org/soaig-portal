@@ -136,6 +136,9 @@ export const fr: Record<string, string> = {
   "This gateway runs an older version of Soaig": "Cette gateway utilise une version plus ancienne de Soaig",
   "The control plane runs Soaig {version}. An older gateway refuses a configuration with newer features.":
     "Le control plane utilise Soaig {version}. Une gateway plus ancienne refuse une configuration avec des fonctions plus récentes.",
+  "New version": "Nouvelle version",
+  "Soaig {version} is available.": "Soaig {version} est disponible.",
+  "Read the release notes": "Lire les notes de version",
   Started: "Démarrée",
   Workers: "Workers",
   "Load of the workers": "Charge des workers",
@@ -214,6 +217,18 @@ export const fr: Record<string, string> = {
   "Requests will no longer go through this plugin. If it protects an API, that API becomes open.":
     "Les requêtes ne passeront plus par ce plugin. S’il protège une API, cette API devient ouverte.",
   "Applies to": "S’applique à",
+  "On everything": "Sur tout",
+  "On a service": "Sur un service",
+  "On a route": "Sur une route",
+  "For a consumer": "Pour un consumer",
+  "Path of a request": "Chemin d’une requête",
+  "Any other": "Tous les autres",
+  "This route or its service is off: its requests get a 503 answer.":
+    "Cette route ou son service est désactivé : ses requêtes reçoivent une réponse 503.",
+  "No plugin": "Aucun plugin",
+  Response: "Réponse",
+  "After the response": "Après la réponse",
+  "{name}, replaced by {other}, which is more specific": "{name}, remplacé par {other}, plus précis",
 
   // Configuration
   Configuration: "Configuration",
@@ -551,4 +566,5 @@ export const fr: Record<string, string> = {
   "No quota on the models": "Aucun quota sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
+  "Unknown country": "Pays inconnu",
 };

@@ -4,6 +4,7 @@ import type { JsonSchema, Problem } from "../api/types";
 export type Widget =
   | "checkbox"
   | "checkboxes"
+  | "countries"
   | "date"
   | "group"
   | "json"
@@ -29,6 +30,7 @@ export function widgetOf(schema: JsonSchema): Widget {
       return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
       if (schema.items?.enum) return "checkboxes";
+      if (schema.items?.format === "country") return "countries";
       if (schema.items?.type === "string") return "list";
       return schema.items?.type === "object" ? "rows" : "json";
     case "object":

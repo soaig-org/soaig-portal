@@ -36,6 +36,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     "fluent-bit",
     { tint: "M12 3c4 4.8 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6.2 6-11z", line: "M9 14a3 3 0 0 0 3 3" },
   ],
+  [
+    "geoip",
+    {
+      tint: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+      line: "M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18",
+    },
+  ],
   ["http-log", { tint: "M5 3h14v18H5z", line: "M9 8h.01M12 8h3M9 12h.01M12 12h3M9 16h.01M12 16h3" }],
   ["ip-restriction", { tint: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z", line: "M9 11.5h6" }],
   [
