@@ -146,6 +146,10 @@ export const frSchemas: Record<string, string> = {
     "Taille maximale du corps des requêtes, en octets. Sans elle, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas.",
   "Consumer that owns the key.": "Consumer à qui appartient la clé.",
   "Service that receives the requests.": "Service qui reçoit les requêtes.",
+  "When false, the gateways refuse its requests with a 503. The route keeps its place: no other route takes them.":
+    "Si désactivé, les gateways refusent ses requêtes avec un 503. La route garde sa place : aucune autre route ne les prend.",
+  "When false, the gateways refuse the requests of all its routes with a 503.":
+    "Si désactivé, les gateways refusent les requêtes de toutes ses routes avec un 503.",
   "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",

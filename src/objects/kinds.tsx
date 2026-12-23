@@ -3,7 +3,7 @@ import type { Kind, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
 import type { IconName } from "../ui/Icon";
 import { PluginLogo } from "../ui/PluginLogo";
-import { PluginSwitch } from "./PluginSwitch";
+import { ObjectSwitch } from "./ObjectSwitch";
 
 interface Column {
   title: string;
@@ -42,6 +42,10 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     columns: [
       { title: "Address", cell: (service) => <code>{addressOf(service)}</code> },
       { title: "Upstream", cell: ({ upstream }) => upstream as string },
+      {
+        title: "State",
+        cell: (service, _, reload) => <ObjectSwitch kind="services" object={service} onChange={reload} />,
+      },
     ],
   },
   routes: {
@@ -53,6 +57,10 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     columns: [
       { title: "Requests", cell: (route) => <code>{matchOf(route)}</code> },
       { title: "Service", cell: ({ service }) => service as string },
+      {
+        title: "State",
+        cell: (route, _, reload) => <ObjectSwitch kind="routes" object={route} onChange={reload} />,
+      },
     ],
   },
   upstreams: {
@@ -111,7 +119,10 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
         ),
       },
       { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
-      { title: "State", cell: (plugin, _, reload) => <PluginSwitch plugin={plugin} onChange={reload} /> },
+      {
+        title: "State",
+        cell: (plugin, _, reload) => <ObjectSwitch kind="plugins" object={plugin} onChange={reload} />,
+      },
     ],
   },
 };

@@ -2,7 +2,7 @@ import type { StoredObject } from "../api/types";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { highlight } from "../objects/highlight";
-import { PluginSwitch } from "../objects/PluginSwitch";
+import { ObjectSwitch } from "../objects/ObjectSwitch";
 import { CopyButton } from "../ui/CopyButton";
 import { Notice } from "../ui/Feedback";
 import { clientConfiguration, type Endpoint, EXAMPLE_HOST, type Exposure, endpointsOf } from "./mcp";
@@ -23,7 +23,7 @@ export function Connection({ exposure, binding, reload }: ConnectionProps) {
     <section className="mcp-connection">
       <header>
         <h2>{t("Connect an agent")}</h2>
-        <PluginSwitch plugin={binding} onChange={reload} />
+        <ObjectSwitch kind="plugins" object={binding} onChange={reload} />
         <Link to={{ page: "edit", workspace, kind: "plugins", name: binding.name }} className="button small">
           {t("Tools and settings")}
         </Link>

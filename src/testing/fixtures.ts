@@ -8,6 +8,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
     properties: {
       name: { type: "string" },
       protocol: { enum: ["http", "https"], default: "http" },
+      enabled: { type: "boolean", default: true },
       host: {
         type: "string",
         description: "Host name of the API. It is also the Host header and the TLS name.",
@@ -22,6 +23,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
     properties: {
       name: { type: "string" },
       service: { type: "string" },
+      enabled: { type: "boolean", default: true },
       paths: { type: "array", items: { type: "string" } },
       headers: { type: "object", additionalProperties: { type: "array", items: { type: "string" } } },
       strip_path: { type: "boolean", default: true },
