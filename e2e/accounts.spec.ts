@@ -1,5 +1,24 @@
 import { adminApi, expect, signIn, signInAs, test } from "./fixtures";
 
+test("creates an account, which opens with the email address", async ({ page, workspace }) => {
+  const user = { name: `person-${workspace}`, password: `password of ${workspace}` };
+  const email = `${user.name}@example.com`;
+  await signIn(page);
+  await page.goto("users/+new");
+  await page.getByLabel("Username").fill(user.name);
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByRole("row", { name: user.name })).toContainText("Ada Lovelace");
+
+  await signInAs(page, { name: email, password: user.password });
+  await page.goto("account");
+  await expect(page.getByText(`Ada Lovelace, ${email}`)).toBeVisible();
+  await adminApi("DELETE", `/v1/users/${user.name}`);
+});
+
 test("gives someone a role, and follows what they change", async ({ page, workspace, viewer }) => {
   const newService = page.getByRole("link", { name: "New service" });
 

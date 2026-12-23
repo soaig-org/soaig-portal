@@ -48,7 +48,7 @@ export async function signInAs(page: Page, { name, password }: TestUser) {
   await page.goto("");
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Username or email").fill(name);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Fleet" })).toBeVisible();

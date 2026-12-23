@@ -7,6 +7,7 @@ import { Badge } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { Icon } from "../ui/Icon";
 import { PageHeader } from "../ui/PageHeader";
+import { fullName } from "./profile";
 import { RightsSummary } from "./RightsSummary";
 
 export function UsersPage() {
@@ -37,7 +38,9 @@ export function UsersPage() {
           <table>
             <thead>
               <tr>
-                <th>{t("Name")}</th>
+                <th>{t("Username")}</th>
+                <th>{t("Full name")}</th>
+                <th>{t("Email")}</th>
                 <th>{t("Rights")}</th>
                 <th>{t("Last sign in")}</th>
               </tr>
@@ -49,6 +52,8 @@ export function UsersPage() {
                     <Link to={{ page: "user", name: user.name }}>{user.name}</Link>{" "}
                     {user.external && <Badge tone="neutral">{t("external")}</Badge>}
                   </th>
+                  <td>{fullName(user) || "–"}</td>
+                  <td>{user.email ?? "–"}</td>
                   <td>
                     <RightsSummary rights={user} />
                   </td>

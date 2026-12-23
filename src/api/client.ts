@@ -23,6 +23,7 @@ import type {
   TokenBudget,
   ToolProposal,
   User,
+  UserDocument,
   Workspace,
 } from "./types";
 
@@ -55,9 +56,9 @@ export interface AdminApi {
   deleteToken(name: string): Promise<void>;
   users(): Promise<User[]>;
   user(name: string): Promise<User>;
-  createUser(name: string, password: string, rights: Rights): Promise<User>;
+  createUser(name: string, document: UserDocument): Promise<User>;
   /** Without a password, the user keeps the current one. */
-  updateUser(name: string, rights: Rights, password?: string): Promise<User>;
+  updateUser(name: string, document: UserDocument): Promise<User>;
   deleteUser(name: string): Promise<void>;
   groups(): Promise<Group[]>;
   saveGroup(name: string, rights: Rights): Promise<Group>;
@@ -156,10 +157,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     deleteToken: (name) => request("DELETE", at("me/tokens", name)),
     users: () => everyItem("/v1/users"),
     user: (name) => request("GET", at("users", name)),
-    createUser: (name, password, { administrator, roles }) =>
-      send("POST", "/v1/users", { name, password, administrator, roles }),
-    updateUser: (name, { administrator, roles }, password) =>
-      send("PUT", at("users", name), { administrator, roles, password }),
+    createUser: (name, document) => send("POST", "/v1/users", { name, ...document }),
+    updateUser: (name, document) => send("PUT", at("users", name), document),
     deleteUser: (name) => request("DELETE", at("users", name)),
     groups: () => items("/v1/groups"),
     saveGroup: (name, { administrator, roles }) => send("PUT", at("groups", name), { administrator, roles }),
