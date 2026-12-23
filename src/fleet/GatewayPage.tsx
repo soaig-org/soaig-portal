@@ -6,9 +6,11 @@ import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
+import { isSaturated } from "./saturation";
 import { TrafficChart } from "./TrafficChart";
 import { totalRequests } from "./traffic";
 import { UpgradeNotice } from "./UpgradeNotice";
+import { Workers } from "./Workers";
 
 const MEMORY_ZONES: Record<string, string> = {
   soaig_control: "Control",
@@ -51,12 +53,20 @@ export function GatewayPage({ name }: { name: string }) {
               version={gateways.control_plane_version}
             />
           )}
+          {isSaturated(gateway) && (
+            <Notice tone="warning" title={t("This gateway is saturated")}>
+              {t(
+                "Requests wait for a worker, or half of the connections are taken. Add workers if CPUs are free, or a gateway.",
+              )}
+            </Notice>
+          )}
           <section className="band lights">
             <h2>{t("Requests per second")}</h2>
             <TrafficChart points={points} />
           </section>
           <div className="columns">
             <Facts gateway={gateway} />
+            <Workers load={gateway.status?.worker_load} />
             <Memory usage={gateway.status?.shared_memory} />
             <Targets targets={gateway.status?.targets} />
             <Plugins versions={gateway.status?.plugins} />
@@ -85,7 +95,11 @@ function Facts({ gateway }: { gateway: Gateway }) {
     [t("Last report"), ago(gateway.last_seen_at)],
     [t("Started"), status.started_at ? date(new Date(status.started_at * 1000).toISOString()) : "–"],
     [t("Workers"), status.workers ?? "–"],
-    [t("Open connections"), number(status.connections_active ?? 0)],
+    [
+      t("Open connections"),
+      number(status.connections_active ?? 0) +
+        (status.connections_limit ? ` / ${number(status.connections_limit)}` : ""),
+    ],
     [t("Requests since the start"), number(totalRequests(status))],
     ...Object.entries(status.requests ?? {}).map(([name, count]): [string, ReactNode] => [
       name,
