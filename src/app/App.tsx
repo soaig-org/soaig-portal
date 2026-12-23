@@ -15,6 +15,7 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
+import { QuotasPage } from "../quotas/QuotasPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
 import { PageHeader } from "../ui/PageHeader";
@@ -62,7 +63,7 @@ function Portal() {
  * stay the same when it changes, so that the choice keeps the focus.
  */
 const keyOf = (route: Route) =>
-  ["fleet", "infrastructure", "security"].includes(route.page) ? route.page : urlOf(route);
+  ["fleet", "infrastructure", "security", "quotas"].includes(route.page) ? route.page : urlOf(route);
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -74,6 +75,8 @@ function Page({ route }: { route: Route }) {
       return <SecurityPage workspace={route.workspace} />;
     case "route-security":
       return <RouteSecurityPage workspace={route.workspace} route={route.route} />;
+    case "quotas":
+      return <QuotasPage workspace={route.workspace} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":
