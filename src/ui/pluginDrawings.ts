@@ -17,6 +17,7 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   ["agent-guard", { tint: "M9 9h6v6H9z", line: "M19.5 7A9 9 0 1 0 21 12M20 3v4.5h-4.5" }],
+  ["ban", { tint: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", line: "M5.7 5.7l12.6 12.6" }],
   [
     "correlation-id",
     {

@@ -9,6 +9,8 @@ export type Route =
   | { page: "infrastructure"; workspace?: string }
   /** workspace only shows the attacks on this one. */
   | { page: "security"; workspace?: string }
+  /** workspace only shows the addresses that this one refuses. */
+  | { page: "bans"; workspace?: string }
   /** What was found on one route. */
   | { page: "route-security"; workspace: string; route: string }
   /** workspace only shows the consumers of this one. */
@@ -43,7 +45,7 @@ const MCP = "+mcp";
 
 const PAGES = ["workspaces", "users", "clusters", "account"] as const;
 /** Those that may only show one workspace. */
-const FILTERED_PAGES = ["infrastructure", "security", "quotas"] as const;
+const FILTERED_PAGES = ["infrastructure", "security", "bans", "quotas"] as const;
 
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
@@ -111,6 +113,7 @@ export function urlOf(route: Route): string {
       return join("audit") + queryOf(route.filter);
     case "infrastructure":
     case "security":
+    case "bans":
     case "quotas":
       return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
     case "costs":

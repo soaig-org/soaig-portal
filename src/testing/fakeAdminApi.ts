@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import {
   type Activity,
   type AuditEntry,
+  type Ban,
   type Change,
   type Cluster,
   type Cost,
@@ -69,6 +70,7 @@ export class FakeAdminApi {
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [] };
   findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
+  bans: Ban[] = [];
   budgets: TokenBudget[] = [];
   /** By month, the latest first. */
   costs: Record<string, Cost[]> = {};
@@ -151,6 +153,7 @@ export class FakeAdminApi {
       });
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
+    if (pathname === "/v1/bans") return Response.json({ items: this.bans });
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
@@ -173,6 +176,10 @@ export class FakeAdminApi {
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
+      return new Response(null, { status: 204 });
+    }
+    if (collection === "bans") {
+      this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
       return new Response(null, { status: 204 });
     }
     if (collection === "config") return Response.json({ changes: this.changes });

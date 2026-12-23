@@ -2,6 +2,7 @@ import type {
   Activity,
   AuditFilter,
   AuditPage,
+  Ban,
   Change,
   Cluster,
   ClusterDocument,
@@ -75,6 +76,9 @@ export interface AdminApi {
   activity(): Promise<Activity>;
   /** What the gateways found suspicious in the last 24 hours. */
   findings(): Promise<Findings>;
+  /** The addresses that the gateways refuse for a while. */
+  bans(): Promise<Ban[]>;
+  liftBan(workspace: string, address: string): Promise<void>;
   /** What the consumers used of their token budgets. */
   tokenBudgets(): Promise<TokenBudget[]>;
   /** What the calls that have a price cost. */
@@ -187,6 +191,9 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     gateways: () => request("GET", "/v1/data-planes"),
     activity: () => request("GET", "/v1/activity"),
     findings: () => request("GET", "/v1/findings"),
+    bans: () => items("/v1/bans"),
+    liftBan: (workspace, address) =>
+      request("DELETE", `${at("workspaces", workspace)}/bans/${encodeURIComponent(address)}`),
     tokenBudgets: () => items("/v1/token-budgets"),
     costs: (filter) => request("GET", costsPath(filter)),
     costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
