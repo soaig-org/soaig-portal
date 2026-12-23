@@ -10,6 +10,9 @@ describe("routes", () => {
     ["/portal/?cluster=payments", { page: "fleet", cluster: "payments" }],
     ["/portal/infrastructure", { page: "infrastructure" }],
     ["/portal/infrastructure?workspace=shop", { page: "infrastructure", workspace: "shop" }],
+    ["/portal/security", { page: "security" }],
+    ["/portal/security?workspace=shop", { page: "security", workspace: "shop" }],
+    ["/portal/security/shop/orders%2Fv1", { page: "route-security", workspace: "shop", route: "orders/v1" }],
     ["/portal/clusters", { page: "clusters" }],
     ["/portal/clusters/+new", { page: "cluster" }],
     ["/portal/clusters/payments", { page: "cluster", name: "payments" }],
@@ -43,6 +46,8 @@ describe("routes", () => {
     "/portal/groups",
     "/portal/clusters/a/b",
     "/portal/audit/a",
+    "/portal/security/shop",
+    "/portal/security/shop/orders/a",
   ])("%s is not found", (url) => expect(parseRoute(url)).toEqual({ page: "not-found" }));
 
   it("accepts an address that is not well encoded", () => {

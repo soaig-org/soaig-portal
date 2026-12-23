@@ -4,6 +4,7 @@ import {
   type AuditEntry,
   type Change,
   type Cluster,
+  type Findings,
   type Gateway,
   type Group,
   KINDS,
@@ -63,6 +64,7 @@ export class FakeAdminApi {
   /** What an OpenAPI document becomes, whatever its content. */
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [] };
+  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -140,6 +142,7 @@ export class FakeAdminApi {
         control_plane_version: "0.4.0",
       });
     if (pathname === "/v1/activity") return Response.json(this.activity);
+    if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {

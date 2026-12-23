@@ -99,6 +99,26 @@ export const MANIFESTS: PluginManifest[] = [
     },
   },
   {
+    name: "waf",
+    version: "0.1.0",
+    scopes: ["global", "service", "route", "consumer"],
+    schema: {
+      type: "object",
+      properties: {
+        exceptions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              rule: { type: "integer", minimum: 911000, maximum: 948999 },
+              field: { type: "string", pattern: "^(ARGS|REQUEST_HEADERS)(:.+)?$" },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
     name: "ping",
     version: "1.0.0",
     scopes: ["global", "route"],
