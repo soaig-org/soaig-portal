@@ -67,6 +67,7 @@ export const fr: Record<string, string> = {
   "Select the text to copy it": "Sélectionnez le texte pour le copier",
   On: "Activé",
   Off: "Désactivé",
+  "Service off": "Service désactivé",
   Never: "Jamais",
   Everything: "Tout",
   None: "Aucun",
@@ -79,6 +80,10 @@ export const fr: Record<string, string> = {
   "Turn on {name}": "Activer {name}",
   "{name} is on. The gateways apply it within seconds.":
     "{name} est activé. Les gateways l’appliquent en quelques secondes.",
+  "{name} is off. The requests of its routes get a 503 answer.":
+    "{name} est désactivé. Les requêtes de ses routes reçoivent une réponse 503.",
+  "{name} is off. Its requests get a 503 answer.":
+    "{name} est désactivé. Ses requêtes reçoivent une réponse 503.",
   "{name} is off. If it protects an API, that API is now open.":
     "{name} est désactivé. S’il protège une API, cette API est maintenant ouverte.",
   "{name} is saved. The gateways apply it within seconds.":

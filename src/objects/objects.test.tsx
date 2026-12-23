@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -43,7 +43,40 @@ describe("ListPage", () => {
   });
 });
 
-describe("PluginSwitch", () => {
+describe("ObjectSwitch", () => {
+  it.each([
+    ["services", "The requests of its routes get a 503 answer."],
+    ["routes", "Its requests get a 503 answer."],
+  ] as const)("turns off and on one of the %s that was saved before this field", async (kind, effect) => {
+    const { api, user } = openPortal(`w/default/${kind}`);
+    const [before] = api.objects[kind];
+    const orders = () => screen.findByRole("switch", { name: "Turn on orders" });
+    expect((await orders()).getAttribute("aria-checked")).toBe("true");
+    await user.click(await orders());
+    expect(await screen.findByText(`orders is off. ${effect}`)).toBeTruthy();
+    expect(api.objects[kind]).toMatchObject([{ ...before, enabled: false, updated_at: expect.anything() }]);
+
+    await waitFor(async () => expect((await orders()).getAttribute("aria-checked")).toBe("false"));
+    await user.click(await orders());
+    expect(await screen.findByText(/orders is on/)).toBeTruthy();
+    expect(api.objects[kind]).toMatchObject([{ enabled: true }]);
+  });
+
+  it.each(["w/default/routes", "w/default/services/orders"])(
+    "tells that the service of a route is off, from %s",
+    async (path) => {
+      const api = new FakeAdminApi();
+      openPortal(path, api);
+      await screen.findByRole("switch", { name: "Turn on orders" });
+      expect(screen.queryByText("Service off")).toBeNull();
+      cleanup();
+
+      api.objects.services = api.objects.services.map((service) => ({ ...service, enabled: false }));
+      openPortal(path, api);
+      expect(await screen.findByText("Service off")).toBeTruthy();
+    },
+  );
+
   const request = "GET /v1/workspaces/default/plugins/orders-quota";
   const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });
 
