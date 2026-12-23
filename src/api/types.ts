@@ -192,12 +192,27 @@ export interface GatewayStatus {
   started_at?: number;
   workers?: number;
   connections_active?: number;
+  /** What the workers can hold. A request on its way to a service takes a second connection. */
+  connections_limit?: number;
+  /** A worker is full, or half of the connections are taken. Missing from the gateways before 0.4.0. */
+  saturated?: boolean;
+  worker_load?: WorkerLoad[];
   /** Requests since the start of the gateway. */
   requests?: Record<StatusClass, number>;
   /** Share of each memory zone in use, from 0 to 1. */
   shared_memory?: Record<string, number>;
   plugins?: Record<string, string>;
   targets?: { upstream: string; target: string; healthy: boolean }[];
+}
+
+/** Over the last minute. Durations are in seconds. */
+export interface WorkerLoad {
+  id: number;
+  /** Share of one CPU. */
+  cpu: number;
+  event_loop_lag: number;
+  event_loop_lag_max: number;
+  saturated: boolean;
 }
 
 export type GatewayState = "healthy" | "outdated" | "offline";

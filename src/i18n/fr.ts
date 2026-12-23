@@ -132,6 +132,17 @@ export const fr: Record<string, string> = {
     "Le control plane utilise Soaig {version}. Une gateway plus ancienne refuse une configuration avec des fonctions plus récentes.",
   Started: "Démarrée",
   Workers: "Workers",
+  "Load of the workers": "Charge des workers",
+  "Over the last minute. A worker uses one CPU at most.":
+    "Sur la dernière minute. Un worker utilise un processeur au maximum.",
+  "Worker {id}": "Worker {id}",
+  Saturated: "Saturée",
+  Full: "Saturé",
+  "Waiting time: {average} on average, {longest} at most":
+    "Attente : {average} en moyenne, {longest} au maximum",
+  "This gateway is saturated": "Cette gateway est saturée",
+  "Requests wait for a worker, or half of the connections are taken. Add workers if CPUs are free, or a gateway.":
+    "Des requêtes attendent un worker, ou la moitié des connexions sont prises. Ajoutez des workers si des processeurs sont libres, ou une gateway.",
   "Requests since the start": "Requêtes depuis le démarrage",
   "Shared memory": "Mémoire partagée",
   Control: "Contrôle",

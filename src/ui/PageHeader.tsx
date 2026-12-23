@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { Link, type Route } from "../app/router";
+import { Icon } from "./Icon";
 
 interface PageHeaderProps {
   title: string;
@@ -20,6 +21,7 @@ export function PageHeader({ title, parent, logo, children }: PageHeaderProps) {
       <div>
         {parent && (
           <Link to={parent.to} className="parent">
+            <Icon name="back" />
             {parent.label}
           </Link>
         )}

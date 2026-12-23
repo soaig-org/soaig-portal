@@ -71,6 +71,54 @@ describe("FleetPage", () => {
   });
 });
 
+describe("saturation", () => {
+  const load = (id: number, saturated: boolean) => ({
+    id,
+    cpu: saturated ? 0.98 : 0.2,
+    event_loop_lag: saturated ? 0.0334 : 0.0003,
+    event_loop_lag_max: 0.06,
+    saturated,
+  });
+  const status = {
+    connections_active: 1200,
+    connections_limit: 32768,
+    saturated: true,
+    worker_load: [load(0, true), load(1, false)],
+  };
+
+  it("marks the saturated gateways, unless they are offline", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [
+      gateway({ name: "full", status }),
+      gateway({ name: "calm" }),
+      gateway({ name: "gone", state: "offline", status }),
+    ];
+    openPortal("", api);
+    const full = (await screen.findByRole("link", { name: "full" })).closest("tr") as HTMLElement;
+    expect(within(full).getByText("Saturated")).toBeTruthy();
+    expect(screen.getAllByText("Saturated")).toHaveLength(1);
+  });
+
+  it("shows which worker is full", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [gateway({ status })];
+    openPortal("gateways/gateway-1", api);
+    expect(await screen.findByText("This gateway is saturated")).toBeTruthy();
+    expect(screen.getByText("1,200 / 32,768")).toBeTruthy();
+    const worker = screen.getByRole("meter", { name: "Worker 0" }).parentElement as HTMLElement;
+    expect(within(worker).getByText("98%")).toBeTruthy();
+    expect(within(worker).getByText("Full")).toBeTruthy();
+    expect(within(worker).getByText("Waiting time: 33 ms on average, 60 ms at most")).toBeTruthy();
+    expect(screen.getByText("Waiting time: 0.3 ms on average, 60 ms at most")).toBeTruthy();
+  });
+
+  it("shows nothing of the workers of an older gateway", async () => {
+    openPortal("gateways/gateway-1");
+    await screen.findByText("Unhealthy");
+    expect(screen.queryByText("Load of the workers")).toBeNull();
+  });
+});
+
 describe("clusters in the fleet", () => {
   const inClusters = () => {
     const api = new FakeAdminApi();
