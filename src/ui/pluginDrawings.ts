@@ -83,6 +83,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   [
+    "upstream-auth",
+    {
+      tint: "M7.5 12.5a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17.6 6a3.3 3.3 0 0 1-.4 6.5z",
+      line: "M8 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM10.5 18.5H18M15 18.5V21M18 18.5v2",
+    },
+  ],
+  [
     "waf",
     {
       tint: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z",
