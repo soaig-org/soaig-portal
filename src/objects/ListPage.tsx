@@ -5,6 +5,7 @@ import type { Kind } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link, type Route } from "../app/router";
 import { useI18n } from "../i18n";
+import { PluginPath } from "../plugins/PluginPath";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { Icon } from "../ui/Icon";
 import { PageHeader } from "../ui/PageHeader";
@@ -47,6 +48,7 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
       )}
       {objects && objects.length > 0 && found && (
         <>
+          {kind === "plugins" && <PluginPath workspace={workspace} plugins={objects} />}
           <input
             type="search"
             className="search"
@@ -56,7 +58,13 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
             onChange={(e) => setSearch(e.target.value)}
           />
           {found.length > 0 ? (
-            <ObjectTable workspace={workspace} kind={kind} objects={found} reload={reload} />
+            <ObjectTable
+              workspace={workspace}
+              kind={kind}
+              objects={found}
+              byScope={kind === "plugins"}
+              reload={reload}
+            />
           ) : (
             <p className="hint">{t("Nothing matches “{search}”.", { search })}</p>
           )}
