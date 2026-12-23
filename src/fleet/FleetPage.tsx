@@ -8,6 +8,7 @@ import logo from "../ui/soaig-logo-dark.svg";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
+import { isSaturated } from "./saturation";
 import { TrafficChart } from "./TrafficChart";
 import { type Rate, rateOf } from "./traffic";
 import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
@@ -145,7 +146,8 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
                   </Link>
                 </th>
                 <td>
-                  <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />
+                  <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />{" "}
+                  {isSaturated(gateway) && <Badge tone="warning">{t("Saturated")}</Badge>}
                 </td>
                 <td className="numeric">
                   {t("version {version}", { version: gateway.snapshot_version })}
