@@ -9,9 +9,17 @@ import { PageHeader } from "../ui/PageHeader";
 import { PluginLogo } from "../ui/PluginLogo";
 import { SecretDialog } from "../ui/SecretDialog";
 import { useToast } from "../ui/Toast";
-import { formReferences, formSchema, suggestedName } from "./formSchema";
+import {
+  formReferences,
+  formSchema,
+  mayHavePaths,
+  type Placement,
+  settingsReferences,
+  suggestedName,
+} from "./formSchema";
 import { KIND_DESCRIPTIONS } from "./kinds";
 import { ObjectForm } from "./ObjectForm";
+import { PlacementField } from "./PlacementField";
 import { PluginCatalog } from "./PluginCatalog";
 import { useFormResources } from "./useFormResources";
 
@@ -28,6 +36,8 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
   const { refresh } = useFleet();
   const { data: resources, error } = useFormResources(workspace, kind);
   const [plugin, setPlugin] = useState(preset.plugin);
+  const isPlaced = Boolean(preset.service ?? preset.route ?? preset.consumer);
+  const [placement, setPlacement] = useState<Placement>(isPlaced ? "objects" : "paths");
   const [created, setCreated] = useState<StoredObject>();
 
   const { title, create } = KIND_DESCRIPTIONS[kind];
@@ -46,16 +56,20 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
 
   const renderForm = () => {
     if (!resources) return null;
-    const schema = formSchema(kind, resources.schema, true, manifest);
+    const place = mayHavePaths(manifest) ? placement : "objects";
+    const schema = formSchema(kind, resources.schema, true, manifest, place);
     const initial = manifest
       ? { name: suggestedName(manifest.name, preset), ...preset, plugin: manifest.name }
       : preset;
     return (
       <ObjectForm
+        // The settings are not the same: they start again.
+        key={place}
         workspace={workspace}
         kind={kind}
         schema={schema}
         references={formReferences(schema, resources.candidates)}
+        entities={settingsReferences(resources.candidates, manifest)}
         initial={initial}
         submitLabel="Create"
         onSave={save}
@@ -76,6 +90,7 @@ export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
       {resources && mustChoosePlugin && (
         <PluginCatalog manifests={resources.manifests} onChoose={setPlugin} />
       )}
+      {mayHavePaths(manifest) && !isPlaced && <PlacementField value={placement} onChange={setPlacement} />}
       {resources && !mustChoosePlugin && renderForm()}
       {created && (
         <SecretDialog

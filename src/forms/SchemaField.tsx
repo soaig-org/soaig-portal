@@ -23,9 +23,9 @@ export interface FieldProps {
 
 /** Edits any value described by a JSON Schema. */
 export function SchemaField(props: FieldProps) {
-  const { references } = useFormContext();
+  const { references, entities = {} } = useFormContext();
   const widget = widgetOf(props.schema);
-  const reference = references[props.path] ?? references[props.schema["x-soaig-entity"] ?? ""];
+  const reference = references[props.path] ?? entities[props.schema["x-soaig-entity"] ?? ""];
   if (reference) return <SelectField {...props} options={reference.options} />;
   if (widget === "select") return <SelectField {...props} />;
   if (widget === "checkbox") return <CheckboxField {...props} />;

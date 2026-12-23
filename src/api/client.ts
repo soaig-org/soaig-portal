@@ -14,6 +14,7 @@ import type {
   ObjectDocument,
   PluginManifest,
   Problem,
+  Provided,
   Rights,
   SignInMethods,
   Snapshot,
@@ -88,6 +89,8 @@ export interface AdminApi {
   /** Every object of a kind, by name. */
   list(workspace: string, kind: Kind): Promise<StoredObject[]>;
   get(workspace: string, kind: Kind, name: string): Promise<StoredObject>;
+  /** What the plugins of a workspace bring, which the lists do not hold. */
+  provided(workspace: string): Promise<Provided>;
   create(workspace: string, kind: Kind, document: ObjectDocument): Promise<StoredObject>;
   replace(workspace: string, kind: Kind, name: string, document: ObjectDocument): Promise<StoredObject>;
   delete(workspace: string, kind: Kind, name: string): Promise<void>;
@@ -183,6 +186,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),
+    provided: (workspace) => request("GET", `${at("workspaces", workspace)}/provided`),
     create: (workspace, kind, document) => send("POST", objectPath(workspace, kind), document),
     replace: (workspace, kind, name, document) => send("PUT", objectPath(workspace, kind, name), document),
     delete: (workspace, kind, name) => request("DELETE", objectPath(workspace, kind, name)),

@@ -343,6 +343,19 @@ export const frSchemas: Record<string, string> = {
     "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : « data » affiche le JSON en tableau ou en fiche. Les autres affichent du texte.",
 
   // LLM gateway
+  Providers: "Fournisseurs",
+  Provider: "Fournisseur",
+  "Path prefixes where the plugin answers by itself, such as /llm. Soaig then creates the route, with the name of this plugin, and the services.":
+    "Préfixes de chemin où le plugin répond lui-même, comme /llm. Soaig crée alors la route, au nom de ce plugin, et les services.",
+  "Exact hosts, or *.example.com, for these paths.": "Hôtes exacts, ou *.example.com, pour ces chemins.",
+  "Providers to call, in order. While one is down, slow or overloaded, or refuses the key of the gateway, the next one that has the model answers.":
+    "Fournisseurs à appeler, dans l’ordre. Si l’un est en panne, lent ou surchargé, ou refuse la clé de la gateway, le suivant qui a le modèle répond.",
+  "`openai`, `anthropic`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace for a server of your own.":
+    "« openai », « anthropic », « mistral », « gemini » ou « ollama », dont Soaig connaît l’adresse, ou un service du workspace pour votre propre serveur.",
+  "Name of the file that holds the key of the provider, in the folder of the workspace in SOAIG_SECRETS_DIR. Without it, the name of the provider. Ollama and your own services then have no key.":
+    "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR. Par défaut, le nom du fournisseur. Ollama et vos propres services n’ont alors pas de clé.",
+  "Models that clients may ask this provider for: the name that they give, then the one that the provider knows. Every model without it. Required with several providers, to know which one has which model.":
+    "Modèles que les clients peuvent demander à ce fournisseur : le nom qu’ils donnent, puis celui que le fournisseur connaît. Tous les modèles si la liste est vide. Obligatoire avec plusieurs fournisseurs, pour savoir lequel a quel modèle.",
   "Calls an LLM provider with the key of the gateway and counts the tokens.":
     "Appelle un fournisseur de LLM avec la clé de la gateway et compte les tokens.",
   "Format of the provider: `anthropic` for the Messages API, `openai` for OpenAI and every service compatible with it.":

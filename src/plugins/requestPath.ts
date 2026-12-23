@@ -1,4 +1,4 @@
-import type { PluginManifest, Scope, StoredObject } from "../api/types";
+import type { NamedObject, PluginManifest, Scope } from "../api/types";
 
 /** From what applies to everything to what applies to one consumer. */
 export const SCOPES: Scope[] = ["global", "service", "route", "consumer"];
@@ -10,17 +10,17 @@ export const SCOPE_TITLES: Record<Scope, string> = {
   consumer: "Consumer",
 };
 
-export function scopeOf({ service, route, consumer }: StoredObject): Scope {
+export function scopeOf({ service, route, consumer, paths }: NamedObject): Scope {
   if (consumer) return "consumer";
-  if (route) return "route";
+  if (route || paths) return "route"; // a plugin with paths runs on a route with its name
   return service ? "service" : "global";
 }
 
 /** Orders the plugins as the gateways run them: the highest priority first, then by name. */
 export function byPriority(manifests: PluginManifest[]) {
   const priorities = new Map(manifests.map(({ name, priority }) => [name, priority ?? 0]));
-  const priorityOf = ({ plugin }: StoredObject) => priorities.get(plugin as string) ?? 0;
-  return (a: StoredObject, b: StoredObject) =>
+  const priorityOf = ({ plugin }: NamedObject) => priorities.get(plugin as string) ?? 0;
+  return (a: NamedObject, b: NamedObject) =>
     priorityOf(b) - priorityOf(a) || compare(String(a.plugin), String(b.plugin)) || compare(a.name, b.name);
 }
 
@@ -34,7 +34,7 @@ const GROUP_TITLES: Record<Scope, string> = {
 };
 
 /** The plugins of each scope, in the order they run. A scope without any is left out. */
-export function groupByScope(plugins: StoredObject[], manifests: PluginManifest[]) {
+export function groupByScope<T extends NamedObject>(plugins: T[], manifests: PluginManifest[]) {
   const groups = Map.groupBy(plugins.toSorted(byPriority(manifests)), scopeOf);
   return SCOPES.flatMap((scope) => {
     const objects = groups.get(scope);
@@ -44,9 +44,9 @@ export function groupByScope(plugins: StoredObject[], manifests: PluginManifest[
 
 export interface Step {
   /** The settings that apply. */
-  applied: StoredObject;
+  applied: NamedObject;
   /** Those of the same plugin that a more specific one replaces, at most one for each other scope. */
-  replaced: StoredObject[];
+  replaced: NamedObject[];
 }
 
 /** What a request goes through, in order. A plugin that acts at several moments is in several lists. */
@@ -66,9 +66,9 @@ export interface RequestPath {
  * The phase `rewrite` is left out: it runs before the gateway knows the route.
  */
 export function pathOf(
-  plugins: StoredObject[],
+  plugins: NamedObject[],
   manifests: PluginManifest[],
-  route: StoredObject,
+  route: NamedObject,
   consumer?: string,
 ): RequestPath {
   const applicable = plugins
@@ -88,26 +88,27 @@ export function pathOf(
   };
 }
 
-function appliesTo(plugin: StoredObject, route: StoredObject, consumer?: string): boolean {
+function appliesTo(plugin: NamedObject, route: NamedObject, consumer?: string): boolean {
   if (plugin.enabled === false) return false;
   if (plugin.consumer && plugin.consumer !== consumer) return false;
+  if (plugin.paths) return plugin.name === route.name;
   if (plugin.route) return plugin.route === route.name;
   return !plugin.service || plugin.service === route.service;
 }
 
 /** The settings of a consumer win over all the others, even over those of the route. */
-function precision({ service, route, consumer }: StoredObject): number {
-  const place = route ? 2 : Number(Boolean(service));
+function precision({ service, route, consumer, paths }: NamedObject): number {
+  const place = route || paths ? 2 : Number(Boolean(service));
   return place + (consumer ? 3 : 0);
 }
 
 /** The most specific settings come first. */
-function stepOf([applied, ...others]: StoredObject[]): Step {
-  const seen = new Set([scopeOf(applied as StoredObject)]);
+function stepOf([applied, ...others]: NamedObject[]): Step {
+  const seen = new Set([scopeOf(applied as NamedObject)]);
   const replaced = others.filter((other) => {
     const isFirst = !seen.has(scopeOf(other));
     seen.add(scopeOf(other));
     return isFirst;
   });
-  return { applied: applied as StoredObject, replaced };
+  return { applied: applied as NamedObject, replaced };
 }

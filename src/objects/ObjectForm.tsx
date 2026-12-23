@@ -14,6 +14,8 @@ interface ObjectFormProps {
   kind: Kind;
   schema: JsonSchema;
   references: Record<string, Reference>;
+  /** What the settings of a plugin may name. */
+  entities?: Record<string, Reference>;
   initial: ObjectDocument;
   submitLabel: string;
   onSave(document: ObjectDocument): Promise<void>;
@@ -25,6 +27,7 @@ export function ObjectForm({
   kind,
   schema,
   references,
+  entities,
   initial,
   submitLabel,
   onSave,
@@ -38,8 +41,8 @@ export function ObjectForm({
   useWarningBeforeLeaving(document !== initial);
 
   const form = useMemo(() => {
-    return { problems: error instanceof ApiError ? error.problems : [], references };
-  }, [error, references]);
+    return { problems: error instanceof ApiError ? error.problems : [], references, entities };
+  }, [error, references, entities]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
