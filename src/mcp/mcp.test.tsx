@@ -41,6 +41,13 @@ describe("endpointsOf", () => {
     expect(endpoint(fields)?.url).toBe(url);
   });
 
+  it.each([
+    [["*.shop.example.com", "shop.example.com"], "https://shop.example.com/mcp"],
+    [["*.shop.example.com"], "https://gateway.example.com/mcp"],
+  ])("gives a route without host the one of its workspace, among %j", (hosts, url) => {
+    expect(endpointsOf(exposureOf(service, [route()], []), hosts)[0]?.url).toBe(url);
+  });
+
   it("follows the path of the plugin, on the only route that it covers", () => {
     const binding = mcp({ service: undefined, route: "public", config: { path: "/agents" } });
     const routes = [route(), stored("private", { service: "orders" }), stored("other", { service: "other" })];

@@ -152,6 +152,8 @@ export const frSchemas: Record<string, string> = {
   "When false, the gateways refuse the requests of all its routes with a 503.":
     "Si désactivé, les gateways refusent les requêtes de toutes ses routes avec un 503.",
   "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
+  "Exact hosts, or *.example.com. Without any, the hosts of the workspace.":
+    "Hôtes exacts, ou *.example.com. Sans aucun, ceux du workspace.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
   "Chooses between routes with the same host and path. The highest wins.":

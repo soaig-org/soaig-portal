@@ -41,7 +41,7 @@ export function WorkspacesPage() {
               <tr>
                 <th>{t("Name")}</th>
                 <th className="numeric">{t("Services")}</th>
-                <th>{t("Hosts")}</th>
+                <th>{t("Domains")}</th>
                 <th>{t("Created")}</th>
                 <td />
               </tr>
@@ -57,17 +57,17 @@ export function WorkspacesPage() {
                     <td className="numeric">
                       <ServiceCount workspace={name} />
                     </td>
-                    <td>{hosts ? hosts.join(", ") || t("None") : t("Any host")}</td>
+                    <td>{hosts ? hosts.join(", ") || t("None") : t("All the traffic")}</td>
                     <td>{date(created_at)}</td>
                     <td className="row-actions">
                       {administrator && (
                         <button
                           type="button"
                           className="button small"
-                          aria-label={t("Hosts of {name}", { name })}
+                          aria-label={t("Domains of {name}", { name })}
                           onClick={() => setLimiting(workspace)}
                         >
-                          {t("Hosts")}
+                          {t("Domains")}
                         </button>
                       )}
                       {administrator && name !== DEFAULT_WORKSPACE && (
@@ -95,7 +95,7 @@ export function WorkspacesPage() {
           onSaved={() => {
             setLimiting(undefined);
             reload();
-            notify(t("The hosts of {name} are saved.", { name: limiting.name }));
+            notify(t("The domains of {name} are saved.", { name: limiting.name }));
           }}
           onClose={() => setLimiting(undefined)}
         />
