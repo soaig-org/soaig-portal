@@ -57,6 +57,15 @@ describe("text", () => {
     expect(notes?.textContent).toBe("Some help.is wrong");
   });
 
+  it("shows as code what the help writes between backticks", () => {
+    show({ type: "string", description: "`none` for the token alone, `Bearer` by default." });
+    expect([...document.querySelectorAll(".hint code")].map((code) => code.textContent)).toEqual([
+      "none",
+      "Bearer",
+    ]);
+    expect(document.querySelector(".hint")?.textContent).toBe("none for the token alone, Bearer by default.");
+  });
+
   it("accepts several lines for a certificate", async () => {
     const { user, current } = show({ type: "string", pattern: "^-----BEGIN" });
     await user.type(screen.getByLabelText(/Field/), "a{Enter}b");
