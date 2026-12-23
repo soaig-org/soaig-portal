@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { KINDS } from "../api/types";
+import { useHasCosts } from "../costs/useCosts";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
@@ -68,6 +69,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
   const { administrator } = useAccount();
+  const hasCosts = useHasCosts();
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
@@ -94,6 +96,8 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           route.page === "security" || route.page === "route-security",
         )}
         {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
+        {(hasCosts || route.page === "costs") &&
+          item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
         {item(
           { page: "clusters" },
           "clusters",

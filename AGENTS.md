@@ -12,6 +12,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/infrastructure/` | Map of what is deployed: its data, its layout, its drawing |
 | `src/security/` | Attacks that the plugin `waf` found, and the exceptions for the false ones |
 | `src/quotas/` | What the consumers used of their tokens, from the plugin `token-budget` |
+| `src/costs/` | What the calls of each month cost, from the plugin `pricing` |
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
 | `src/plugins/` | Path of a request through the plugins, in the order that the gateways run them |
 | `src/forms/` | Form generated from a JSON Schema |

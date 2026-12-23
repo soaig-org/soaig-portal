@@ -17,6 +17,8 @@ export interface I18n {
   t(text: string, params?: Record<string, string | number>): string;
   number(value: number, options?: Intl.NumberFormatOptions): string;
   date(value: string): string;
+  /** Name of a month such as 2026-12. */
+  month(value: string): string;
   /** Time since a date, such as "3 minutes ago". */
   ago(value: string): string;
 }
@@ -31,6 +33,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 export function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
   const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+  const months = new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" });
   return {
     language,
     setLanguage,
@@ -40,6 +43,7 @@ export function createI18n(language: Language, setLanguage: (language: Language)
       ),
     number: (value, options) => new Intl.NumberFormat(language, options).format(value),
     date: (value) => dates.format(new Date(value)),
+    month: (value) => months.format(new Date(`${value}-01T00:00:00Z`)),
     ago(value) {
       // The clock of the browser may be behind the one of the control plane.
       const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));

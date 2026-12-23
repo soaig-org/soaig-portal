@@ -5,6 +5,7 @@ import { AuditPage } from "../audit/AuditPage";
 import { ClusterPage } from "../clusters/ClusterPage";
 import { ClustersPage } from "../clusters/ClustersPage";
 import { ConfigurationPage } from "../configuration/ConfigurationPage";
+import { CostsPage } from "../costs/CostsPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
@@ -63,7 +64,7 @@ function Portal() {
  * stay the same when it changes, so that the choice keeps the focus.
  */
 const keyOf = (route: Route) =>
-  ["fleet", "infrastructure", "security", "quotas"].includes(route.page) ? route.page : urlOf(route);
+  ["fleet", "infrastructure", "security", "quotas", "costs"].includes(route.page) ? route.page : urlOf(route);
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -77,6 +78,8 @@ function Page({ route }: { route: Route }) {
       return <RouteSecurityPage workspace={route.workspace} route={route.route} />;
     case "quotas":
       return <QuotasPage workspace={route.workspace} />;
+    case "costs":
+      return <CostsPage workspace={route.workspace} month={route.month} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":

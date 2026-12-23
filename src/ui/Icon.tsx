@@ -8,6 +8,7 @@ const PATHS = {
   configuration: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   consumers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  costs: "M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6M9 12h6",
   fleet: "M3 12h4l3-7 4 14 3-7h4",
   infrastructure: "M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3M15 6h-3v12h3",
   keys: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h9M18 12v4M15 12v3",

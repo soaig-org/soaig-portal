@@ -1,0 +1,188 @@
+import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
+import { useApi } from "../api/session";
+import type { Cost, Costs } from "../api/types";
+import { Link, navigate } from "../app/router";
+import { useI18n } from "../i18n";
+import { ErrorNotice, Loading } from "../ui/Feedback";
+import { FirstItems } from "../ui/FirstItems";
+import { PageHeader } from "../ui/PageHeader";
+import { useSubmit } from "../ui/useSubmit";
+import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { DetailTable, GROUPING_TITLES, GroupTable } from "./CostTables";
+import { GROUPINGS, type Grouping, groupCosts, monthAfter, PRICING, paceOf, totalsOf } from "./costs";
+import { useCosts } from "./useCosts";
+import { useMoney } from "./useMoney";
+
+const SHOWN = 20;
+
+/** What the calls of a month cost, for those that have a price. */
+export function CostsPage({ workspace, month }: { workspace?: string; month?: string }) {
+  const { t, month: nameOf } = useI18n();
+  const { workspaces = [] } = useWorkspaces();
+  const { data: costs, error } = useCosts(month, workspace);
+  const shown = costs?.month ?? month;
+  const months = [...new Set([...(shown ? [shown] : []), ...(costs?.months ?? [])])].sort().reverse();
+  return (
+    <>
+      <PageHeader title={t("Costs")}>
+        <select
+          aria-label={t("Month")}
+          value={shown ?? ""}
+          onChange={(e) => navigate({ page: "costs", workspace, month: e.target.value })}
+        >
+          {months.map((name) => (
+            <option key={name} value={name}>
+              {nameOf(name)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label={t("Workspace")}
+          value={workspace ?? ""}
+          onChange={(e) => navigate({ page: "costs", workspace: e.target.value, month })}
+        >
+          <option value="">{t("Every workspace")}</option>
+          {workspaces.map(({ name }) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+        {costs && costs.items.length > 0 && <Export month={costs.month} workspace={workspace} />}
+      </PageHeader>
+      {error && <ErrorNotice error={error} />}
+      {!costs && !error && <Loading />}
+      {costs && costs.items.length > 0 && <Month costs={costs} workspace={workspace} />}
+      {costs?.items.length === 0 && <Nothing workspace={workspace} hasCosts={costs.months.length > 0} />}
+    </>
+  );
+}
+
+function Export({ month, workspace }: { month: string; workspace?: string }) {
+  const { t } = useI18n();
+  const api = useApi();
+  const { onSubmit, busy, error } = useSubmit(async () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await api.costsFile({ month, workspace }));
+    link.download = `costs-${month}${workspace ? `-${workspace}` : ""}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+  return (
+    <form onSubmit={onSubmit}>
+      <button type="submit" className="button primary" disabled={busy}>
+        {t("Export as CSV")}
+      </button>
+      {error && <ErrorNotice error={error} />}
+    </form>
+  );
+}
+
+function Month({ costs, workspace }: { costs: Costs; workspace?: string }) {
+  const { t } = useI18n();
+  const [grouping, setGrouping] = useState<Grouping>("consumer");
+  const [open, setOpen] = useState<string>();
+  const groups = groupCosts(costs.items, grouping);
+  const workspaces = new Set(costs.items.map((cost) => cost.workspace));
+  const opened = groups.find(({ key }) => key === open);
+  return (
+    <div className="costs">
+      <Summary costs={costs} workspace={workspace} />
+      <div className="field">
+        <label htmlFor="grouping">{t("Group by")}</label>
+        <select id="grouping" value={grouping} onChange={(e) => setGrouping(e.target.value as Grouping)}>
+          {GROUPINGS.map((name) => (
+            <option key={name} value={name}>
+              {t(GROUPING_TITLES[name])}
+            </option>
+          ))}
+        </select>
+      </div>
+      <FirstItems items={groups} count={SHOWN}>
+        {(shown) => (
+          <GroupTable
+            groups={shown}
+            grouping={grouping}
+            showsWorkspace={workspaces.size > 1 && grouping !== "workspace"}
+            open={open}
+            onOpen={setOpen}
+          />
+        )}
+      </FirstItems>
+      {opened && <DetailTable group={opened} grouping={grouping} />}
+      <p className="hint">
+        {t(
+          "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.",
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Summary({ costs, workspace }: { costs: Costs; workspace?: string }) {
+  const { t, number } = useI18n();
+  const before = monthAfter(costs.month, -1);
+  const pace = paceOf(costs.month, Date.now());
+  return (
+    <section className="band lights">
+      <dl className="figures">
+        <div className="main-figure">
+          <dt>{pace ? t("Since the start of the month") : t("Whole month")}</dt>
+          <Amounts costs={costs.items} />
+        </div>
+        {pace && (
+          <div>
+            <dt>{t("End of the month, at this pace")}</dt>
+            <Amounts costs={costs.items} times={pace} />
+          </div>
+        )}
+        {costs.months.includes(before) && <MonthBefore month={before} workspace={workspace} />}
+        <div>
+          <dt>{t("Calls counted")}</dt>
+          <dd>{number(costs.items.reduce((sum, { calls }) => sum + calls, 0))}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function MonthBefore({ month, workspace }: { month: string; workspace?: string }) {
+  const { t } = useI18n();
+  const { data } = useCosts(month, workspace);
+  return (
+    <div>
+      <dt>{t("Month before")}</dt>
+      {data ? <Amounts costs={data.items} /> : <dd>…</dd>}
+    </div>
+  );
+}
+
+/** One amount for each currency. */
+function Amounts({ costs, times = 1 }: { costs: Cost[]; times?: number }) {
+  const money = useMoney();
+  return totalsOf(costs).map(({ currency, cost }) => <dd key={currency}>{money(cost * times, currency)}</dd>);
+}
+
+function Nothing({ workspace, hasCosts }: { workspace?: string; hasCosts: boolean }) {
+  const { t } = useI18n();
+  const { mayEdit } = useAccount();
+  const { current } = useWorkspaces();
+  const target = workspace ?? current;
+  return (
+    <div className="empty">
+      <h2>{hasCosts ? t("No cost this month") : t("No call has a price yet")}</h2>
+      <p>
+        {t(
+          "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.",
+        )}
+      </p>
+      {mayEdit(target) && (
+        <Link
+          to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: PRICING } }}
+          className="button primary"
+        >
+          {t("Set a price")}
+        </Link>
+      )}
+    </div>
+  );
+}
