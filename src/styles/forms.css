@@ -58,6 +58,27 @@ main .field [aria-invalid] {
   border-color: var(--critical);
 }
 
+/* A filter, and what it does to an example. */
+.filter,
+.filter-trial {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.filter-trial {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+main .filter textarea {
+  font: 0.8125rem / 1.6 var(--mono);
+  font-variant-ligatures: none;
+}
+
+main .filter textarea[readonly] {
+  background: var(--raised);
+}
+
 .check {
   display: inline-flex;
   align-items: center;

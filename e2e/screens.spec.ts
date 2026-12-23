@@ -19,6 +19,7 @@ const declaration = {
       service: "orders",
       config: { tools: [{ name: "listOrders", description: "Lists the orders.", path: "/orders" }] },
     },
+    { name: "mapper", plugin: "data-mapper", route: "orders", config: { response: { filter: "{ id }" } } },
   ],
 };
 
@@ -68,6 +69,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/plugins/+new`,
       `w/${workspace}/plugins/cors`,
       `w/${workspace}/plugins/orders-mcp`,
+      `w/${workspace}/plugins/mapper`,
       `w/${workspace}/+configuration`,
     ]) {
       await page.goto(path);

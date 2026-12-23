@@ -512,6 +512,19 @@ export const frSchemas: Record<string, string> = {
   "Private addresses": "Adresses privées",
   Abuseipdb: "AbuseIPDB",
   Report: "Signaler",
+  Filter: "Filtre",
+  "Changes the JSON of the requests and of the answers, with filters in the language of jq.":
+    "Change le JSON des requêtes et des réponses, avec des filtres dans le langage de jq.",
+  "Change of the body that the service receives.": "Changement du corps que reçoit le service.",
+  "Filter of jq that turns the body of the client into the one of the service.":
+    "Filtre jq qui transforme le corps du client en celui du service.",
+  "Change of the body that the client receives, when the service succeeds (2xx). The client then waits for the whole answer: no streams and no WebSocket.":
+    "Changement du corps que reçoit le client, quand le service réussit (2xx). Le client attend alors la réponse entière : ni flux, ni WebSocket.",
+  "Filter of jq that turns the answer of the service into the one of the client.":
+    "Filtre jq qui transforme la réponse du service en celle du client.",
+  "Largest body to change, in bytes. A larger one is refused.":
+    "Corps le plus grand à changer, en octets. Un corps plus grand est refusé.",
+  "Longest time for one filter, in milliseconds.": "Durée maximale d’un filtre, en millisecondes.",
   "Refuses for a while the addresses that attack again and again. Needs the plugin waf.":
     "Refuse pendant un temps les adresses qui attaquent plusieurs fois. Demande le plugin waf.",
   'Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode "block".':

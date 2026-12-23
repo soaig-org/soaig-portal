@@ -6,6 +6,7 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  FilterOutcome,
   Findings,
   GatewayList,
   Group,
@@ -82,6 +83,8 @@ export interface AdminApi {
   pluginManifests(): Promise<PluginManifest[]>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
+  /** Checks a filter of jq, and runs it on a JSON document when there is one. */
+  tryFilter(filter: string, input?: string): Promise<FilterOutcome>;
   /** JSON Schema of the objects of a kind. */
   schema(kind: Kind): Promise<JsonSchema>;
   workspaces(): Promise<Workspace[]>;
@@ -183,6 +186,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     tokenBudgets: () => items("/v1/token-budgets"),
     pluginManifests: () => items("/v1/plugins"),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
+    tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),

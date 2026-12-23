@@ -176,6 +176,12 @@ export interface ToolProposal extends McpConfig {
   skipped: SkippedOperation[];
 }
 
+/** What a filter of jq gives on an example, or what is wrong. */
+export interface FilterOutcome {
+  output?: string;
+  error?: { source: "filter" | "input" | "result"; message: string; line?: number; column?: number };
+}
+
 export interface Change {
   action: "create" | "update" | "delete";
   kind: string;
