@@ -58,6 +58,7 @@ describe("idleBans", () => {
     ["with waf without settings", [banning(), waf({ config: undefined })], 1],
     ["with a limit that it counts", [counting(), limit()], 0],
     ["with the limit of another route", [counting({ route: "carts" }), limit({ route: "orders" })], 1],
+    ["with a limit by route", [counting(), limit({ config: { by: "route" } })], 1],
     ["with a limit that it does not count", [banning(), limit()], 1],
     ["with a limit, without settings", [banning({ config: undefined }), limit()], 1],
     ["with waf turned off", [banning(), waf({ enabled: false })], 1],
@@ -128,6 +129,14 @@ describe("the page of the banned addresses", () => {
 
   it("says that nobody is banned", async () => {
     openPortal("bans", banned());
+    expect(await screen.findByText("No address is banned")).toBeTruthy();
+    expect(screen.queryByText("These plugins ban nobody")).toBeNull();
+  });
+
+  it("does not warn about a plugin that counts the requests over a limit", async () => {
+    const api = banned();
+    api.objects.plugins = [counting(), limit()];
+    openPortal("bans", api);
     expect(await screen.findByText("No address is banned")).toBeTruthy();
     expect(screen.queryByText("These plugins ban nobody")).toBeNull();
   });

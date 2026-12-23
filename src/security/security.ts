@@ -100,8 +100,14 @@ function mayMeet(one: StoredObject, other: StoredObject): boolean {
 
 /** Whether a plugin refuses requests that this one counts. */
 function feeds(ban: StoredObject, { plugin, config }: StoredObject): boolean {
-  if (plugin === WAF) return (config as { mode?: string } | undefined)?.mode === "block";
-  return LIMITS.includes(plugin as string) && Boolean((ban.config as { refusals?: number })?.refusals);
+  const { mode, by } = (config ?? {}) as { mode?: string; by?: string };
+  if (plugin === WAF) return mode === "block";
+  // The limit of a route says nothing of an address.
+  return (
+    LIMITS.includes(plugin as string) &&
+    by !== "route" &&
+    Boolean((ban.config as { refusals?: number })?.refusals)
+  );
 }
 
 /** The plugins that would ban, on routes where nothing is refused: they never ban anybody. */

@@ -50,7 +50,7 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
                     {ban.route}
                   </Link>
                 </td>
-                <td>
+                <td className="nowrap">
                   {ban.refusals
                     ? t("Requests over a limit: {count}", { count: number(ban.refusals) })
                     : t("Attacks: {count}", { count: number(ban.attacks) })}
