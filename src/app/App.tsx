@@ -5,6 +5,7 @@ import { AuditPage } from "../audit/AuditPage";
 import { ClusterPage } from "../clusters/ClusterPage";
 import { ClustersPage } from "../clusters/ClustersPage";
 import { ConfigurationPage } from "../configuration/ConfigurationPage";
+import { CostsPage } from "../costs/CostsPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
@@ -66,7 +67,8 @@ function Portal() {
  * the first tab keeps what is not saved.
  */
 function keyOf(route: Route): string {
-  if (["fleet", "infrastructure", "security", "bans", "quotas"].includes(route.page)) return route.page;
+  if (["fleet", "infrastructure", "security", "bans", "quotas", "costs"].includes(route.page))
+    return route.page;
   return urlOf("tab" in route ? { ...route, tab: undefined, plugin: undefined } : route);
 }
 
@@ -84,6 +86,8 @@ function Page({ route }: { route: Route }) {
       return <RouteSecurityPage workspace={route.workspace} route={route.route} />;
     case "quotas":
       return <QuotasPage workspace={route.workspace} />;
+    case "costs":
+      return <CostsPage workspace={route.workspace} month={route.month} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
     case "workspaces":

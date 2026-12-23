@@ -23,6 +23,8 @@ export type Route =
   | { page: "route-security"; workspace: string; route: string }
   /** workspace only shows the consumers of this one. */
   | { page: "quotas"; workspace?: string }
+  /** The current month by default, in every workspace. */
+  | { page: "costs"; workspace?: string; month?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | ({ page: "workspace"; workspace: string } & Tab)
@@ -72,6 +74,10 @@ export function parseRoute(url: string): Route {
     if (filtered) {
       const workspace = searchParams.get("workspace");
       return workspace ? { page: filtered, workspace } : { page: filtered };
+    }
+    if (section === "costs") {
+      const [workspace, month] = ["workspace", "month"].map((name) => searchParams.get(name) || undefined);
+      return { page: "costs", workspace, month };
     }
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
@@ -128,6 +134,14 @@ export function urlOf(route: Route): string {
     case "bans":
     case "quotas":
       return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
+    case "costs":
+      return (
+        join("costs") +
+        queryOf({
+          ...(route.workspace && { workspace: route.workspace }),
+          ...(route.month && { month: route.month }),
+        })
+      );
     case "route-security":
       return join("security", route.workspace, route.route);
     case "configuration":

@@ -484,6 +484,16 @@ export const frSchemas: Record<string, string> = {
   "Share the answers between the gateways, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway keeps its own.":
     "Partage les réponses entre les gateways, par le Redis de SOAIG_REDIS_URL. Sans lui, ou pendant une panne, chaque gateway garde les siennes.",
 
+  // Price of the calls
+  "Gives a price to each call, for a cost by month, consumer and service.":
+    "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
+  "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
+    "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
+  "Code of the currency, such as EUR or USD. Each currency has its own total.":
+    "Code de la devise, comme EUR ou USD. Chaque devise a son propre total.",
+  Price: "Prix",
+  Currency: "Devise",
+
   // Services of others
   "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
     "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",

@@ -6,6 +6,8 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  CostFilter,
+  Costs,
   CountryTraffic,
   Findings,
   GatewayList,
@@ -84,6 +86,10 @@ export interface AdminApi {
   tokenBudgets(): Promise<TokenBudget[]>;
   /** Where the requests come from, on the routes with the plugin geoip. */
   countries(): Promise<CountryTraffic[]>;
+  /** What the calls that have a price cost. */
+  costs(filter: CostFilter): Promise<Costs>;
+  /** The same, for a spreadsheet. */
+  costsFile(filter: CostFilter): Promise<Blob>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
@@ -117,7 +123,7 @@ export function objectPath(workspace: string, kind: Kind, name?: string): string
  * It needs no token to open a session. onUnauthorized is called when the token is refused.
  */
 export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
-  async function request<T>(method: string, path: string, body?: string, contentType = "application/json") {
+  async function call(method: string, path: string, body?: string, contentType = "application/json") {
     const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
@@ -128,6 +134,11 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     }
     if (response.status === 401) onUnauthorized();
     if (!response.ok) throw await errorOf(response);
+    return response;
+  }
+
+  async function request<T>(...parameters: Parameters<typeof call>) {
+    const response = await call(...parameters);
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
 
@@ -148,6 +159,9 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     } while (after);
     return found;
   }
+
+  const costsPath = ({ month, workspace }: CostFilter, format = "json") =>
+    `/v1/costs?${new URLSearchParams({ format, ...(month && { month }), ...(workspace && { workspace }) })}`;
 
   const at = (collection: string, name: string) => `/v1/${collection}/${encodeURIComponent(name)}`;
 
@@ -189,6 +203,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       request("DELETE", `${at("workspaces", workspace)}/bans/${encodeURIComponent(address)}`),
     tokenBudgets: () => items("/v1/token-budgets"),
     countries: () => items("/v1/traffic/countries"),
+    costs: (filter) => request("GET", costsPath(filter)),
+    costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
     pluginManifests: () => items("/v1/plugins"),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),

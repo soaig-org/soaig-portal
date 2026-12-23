@@ -637,5 +637,30 @@ export const fr: Record<string, string> = {
   "No quota on the models": "Aucun quota sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
+
+  // Costs
+  Costs: "Coûts",
+  Month: "Mois",
+  "Export as CSV": "Exporter en CSV",
+  "Group by": "Regrouper par",
+  "Without consumer": "Sans consumer",
+  Calls: "Appels",
+  "Part of the cost": "Part du coût",
+  Cost: "Coût",
+  "Detail of {name}": "Détail de {name}",
+  "Price of a call": "Prix par appel",
+  "Since the start of the month": "Depuis le début du mois",
+  "Whole month": "Mois complet",
+  "End of the month, at this pace": "Fin de mois, au même rythme",
+  "Month before": "Mois précédent",
+  "Calls counted": "Appels comptés",
+  "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.":
+    "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Les gateways envoient leurs comptes toutes les 10 secondes.",
+  "No cost this month": "Aucun coût ce mois-ci",
+  "No call has a price yet": "Aucun appel n’a encore de prix",
+  "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
+    "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
+  "Set a price": "Définir un prix",
+
   "Unknown country": "Pays inconnu",
 };

@@ -412,6 +412,35 @@ export interface CountryTraffic {
   requests: number;
 }
 
+/** What the calls of a consumer to a route cost over a month, at one price. */
+export interface Cost {
+  workspace: string;
+  service: string;
+  route: string;
+  /** Absent for the calls without consumer. */
+  consumer?: string;
+  /** Price of one call. */
+  price: number;
+  /** Such as EUR. */
+  currency: string;
+  calls: number;
+  cost: number;
+}
+
+export interface Costs {
+  /** Such as 2026-12, in UTC. */
+  month: string;
+  /** Those that have costs, the latest first. */
+  months: string[];
+  items: Cost[];
+}
+
+/** The current month and every workspace by default. */
+export interface CostFilter {
+  month?: string;
+  workspace?: string;
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];
