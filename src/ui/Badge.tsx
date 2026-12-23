@@ -2,6 +2,17 @@ import type { ReactNode } from "react";
 
 export type Tone = "good" | "warning" | "critical" | "neutral";
 
-export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={`badge ${tone}`}>{children}</span>;
+interface BadgeProps {
+  tone: Tone;
+  /** More about it, for those who point at it. */
+  title?: string;
+  children: ReactNode;
+}
+
+export function Badge({ tone, title, children }: BadgeProps) {
+  return (
+    <span className={`badge ${tone}`} title={title}>
+      {children}
+    </span>
+  );
 }

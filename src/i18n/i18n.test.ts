@@ -69,4 +69,14 @@ describe("createI18n", () => {
     vi.useFakeTimers({ now: new Date("2026-12-21T12:00:00Z") });
     expect(english.ago(new Date(Date.now() - seconds * 1000).toISOString())).toBe(expected);
   });
+
+  it.each([
+    [42, "42 sec"],
+    [750, "12 min"],
+    [7_300, "2 hr"],
+    [3 * 86_400, "3 days"],
+  ])("tells how long %d seconds are", (seconds, expected) => {
+    vi.useFakeTimers({ now: new Date("2026-12-21T12:00:00Z") });
+    expect(english.elapsed(new Date(Date.now() - seconds * 1000).toISOString())).toBe(expected);
+  });
 });

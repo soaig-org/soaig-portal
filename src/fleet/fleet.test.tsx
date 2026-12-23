@@ -11,7 +11,12 @@ describe("FleetPage", () => {
       gateway({ name: "up" }),
       gateway({ name: "late", state: "outdated", snapshot_version: 6 }),
       gateway({ name: "stuck", state: "outdated", snapshot_version: 6, last_error: "no" }),
-      gateway({ name: "gone", state: "offline", status: null }),
+      gateway({
+        name: "gone",
+        state: "offline",
+        status: null,
+        last_seen_at: new Date(Date.now() - 750_000).toISOString(),
+      }),
     ];
     openPortal("", api);
     const row = async (name: string) =>
@@ -20,7 +25,10 @@ describe("FleetPage", () => {
     expect(within(await row("late")).getByText("Synchronizing")).toBeTruthy();
     expect(within(await row("late")).getByText("version 6 / 7")).toBeTruthy();
     expect(within(await row("stuck")).getByText("Configuration refused")).toBeTruthy();
-    expect(within(await row("gone")).getByText("Offline")).toBeTruthy();
+    const offline = within(await row("gone")).getByText("Offline for 12 min");
+    expect(offline.title).toMatch(/^Last report: /);
+    // A gateway that answers reports every few seconds: its last report tells nothing.
+    expect(screen.queryByText(/ago$/)).toBeNull();
     expect(screen.getByText("Gateways synchronized: 1/3")).toBeTruthy();
   });
 
@@ -41,6 +49,30 @@ describe("FleetPage", () => {
     expect(screen.getByText(/The control plane runs Soaig 0.4.0/)).toBeTruthy();
     await user.selectOptions(screen.getByRole("combobox", { name: "Cluster" }), "payments");
     expect(screen.getByText("Gateways to upgrade: 1")).toBeTruthy();
+  });
+
+  it("groups the gateways by cluster, the ones without cluster last", async () => {
+    const api = new FakeAdminApi();
+    api.gateways = [
+      gateway({ name: "alone" }),
+      gateway({ name: "shop.1", cluster: "shop" }),
+      gateway({ name: "pay.1", cluster: "payments" }),
+      gateway({ name: "pay.2", cluster: "payments", state: "offline" }),
+    ];
+    openPortal("", api);
+    const table = within(await screen.findByRole("table", { name: "Gateways" }));
+    const names = table.getAllByRole("rowheader").map((header) => header.textContent?.trim());
+    expect(names).toEqual(["payments", "pay.1", "pay.2", "shop", "shop.1", "Without cluster", "alone"]);
+    expect(table.getByRole("link", { name: "payments" }).getAttribute("href")).toBe(
+      "/portal/clusters/payments",
+    );
+    expect(table.getByText("Online: 1/2")).toBeTruthy();
+  });
+
+  it("does not speak of clusters when there is none", async () => {
+    openPortal();
+    const table = within(await screen.findByRole("table", { name: "Gateways" }));
+    expect(table.queryByText("Without cluster")).toBeNull();
   });
 
   it("computes the traffic while it stays open", async () => {

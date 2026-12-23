@@ -1,14 +1,11 @@
 import type { Gateway } from "../api/types";
-import { Link, navigate } from "../app/router";
+import { navigate } from "../app/router";
 import { useI18n } from "../i18n";
-import { Badge } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
-import logo from "../ui/soaig-logo-dark.svg";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
 import { useFleet } from "./FleetProvider";
-import { StateBadge } from "./StateBadge";
-import { isSaturated } from "./saturation";
+import { GatewayTable } from "./GatewayTable";
 import { TrafficChart } from "./TrafficChart";
 import { type Rate, rateOf } from "./traffic";
 import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
@@ -108,63 +105,5 @@ function Figures({ gateways, rate }: { gateways: Gateway[]; rate?: Rate }) {
         </dd>
       </div>
     </dl>
-  );
-}
-
-interface GatewayTableProps {
-  gateways: Gateway[];
-  rates: Record<string, Rate>;
-  /** Version of the configuration that every gateway should run. */
-  version: number;
-}
-
-function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
-  const { t, number, ago } = useI18n();
-  return (
-    <div className="table-scroll">
-      <table>
-        <caption>{t("Gateways")}</caption>
-        <thead>
-          <tr>
-            <th>{t("Name")}</th>
-            <th>{t("State")}</th>
-            <th className="numeric">{t("Configuration")}</th>
-            <th>{t("Version of Soaig")}</th>
-            <th className="numeric">{t("Requests per second")}</th>
-            <th className="numeric">{t("Connections")}</th>
-            <th>{t("Last report")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {gateways.map((gateway) => {
-            const rate = rates[gateway.name];
-            return (
-              <tr key={gateway.name}>
-                <th scope="row">
-                  <Link to={{ page: "gateway", name: gateway.name }} className="gateway-node">
-                    <img src={logo} alt="" /> {gateway.name}
-                  </Link>
-                </th>
-                <td>
-                  <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />{" "}
-                  {isSaturated(gateway) && <Badge tone="warning">{t("Saturated")}</Badge>}
-                </td>
-                <td className="numeric">
-                  {t("version {version}", { version: gateway.snapshot_version })}
-                  {gateway.snapshot_version !== version && ` / ${version}`}
-                </td>
-                <td>
-                  {gateway.agent_version || "–"}{" "}
-                  {gateway.upgrade_needed && <Badge tone="warning">{t("To upgrade")}</Badge>}
-                </td>
-                <td className="numeric">{rate ? number(rate.total, { maximumFractionDigits: 1 }) : "–"}</td>
-                <td className="numeric">{number(gateway.status?.connections_active ?? 0)}</td>
-                <td>{ago(gateway.last_seen_at)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
   );
 }

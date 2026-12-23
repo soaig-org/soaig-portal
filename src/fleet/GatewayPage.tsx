@@ -35,7 +35,13 @@ export function GatewayPage({ name }: { name: string }) {
         title={name}
         parent={{ label: t("Fleet"), to: { page: "fleet", cluster: gateway?.cluster } }}
       >
-        {gateway && <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />}
+        {gateway && (
+          <StateBadge
+            state={gateway.state}
+            refused={Boolean(gateway.last_error)}
+            lastSeenAt={gateway.last_seen_at}
+          />
+        )}
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!gateways && !error && <Loading />}
@@ -87,12 +93,11 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Facts({ gateway }: { gateway: Gateway }) {
-  const { t, number, date, ago } = useI18n();
+  const { t, number, date } = useI18n();
   const status = gateway.status ?? {};
   const facts: [string, ReactNode][] = [
     [t("Version of Soaig"), gateway.agent_version || "–"],
     [t("Configuration"), t("version {version}", { version: gateway.snapshot_version })],
-    [t("Last report"), ago(gateway.last_seen_at)],
     [t("Started"), status.started_at ? date(new Date(status.started_at * 1000).toISOString()) : "–"],
     [t("Workers"), status.workers ?? "–"],
     [
