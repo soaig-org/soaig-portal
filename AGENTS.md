@@ -8,7 +8,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | --- | --- |
 | `src/api/` | Client of the Admin API, its types, the session |
 | `src/app/` | Frame of the pages, router, sign in, command palette, theme |
-| `src/fleet/` | Gateways and their traffic |
+| `src/fleet/` | Gateways, their traffic and its countries. `tools/world-map.mjs` writes `worldMap.ts` |
 | `src/infrastructure/` | Map of what is deployed: its data, its layout, its drawing |
 | `src/security/` | Attacks that the plugin `waf` found, and the exceptions for the false ones |
 | `src/quotas/` | What the consumers used of their tokens, from the plugin `token-budget` |

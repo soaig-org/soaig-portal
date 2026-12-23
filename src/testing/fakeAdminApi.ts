@@ -5,6 +5,7 @@ import {
   type Ban,
   type Change,
   type Cluster,
+  type CountryTraffic,
   type Findings,
   type Gateway,
   type Group,
@@ -75,6 +76,7 @@ export class FakeAdminApi {
   findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
   bans: Ban[] = [];
   budgets: TokenBudget[] = [];
+  countries: CountryTraffic[] = [];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -156,6 +158,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
+    if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {

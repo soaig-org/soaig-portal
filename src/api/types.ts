@@ -402,6 +402,16 @@ export interface TokenBudget {
   last_used_at: string;
 }
 
+/** Requests of the last hour from a country. */
+export interface CountryTraffic {
+  workspace: string;
+  /** Absent for the gateways without cluster. */
+  cluster?: string;
+  /** Two letters, XX when the country is not known. */
+  country: string;
+  requests: number;
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];
