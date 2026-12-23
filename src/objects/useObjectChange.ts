@@ -7,7 +7,7 @@ import { documentOf } from "./document";
 
 /** Changes some fields of an object without its form, then tells what it did or why it failed. */
 export function useObjectChange(kind: Kind, onChange: () => void) {
-  const { t } = useI18n();
+  const { explain } = useI18n();
   const api = useApi();
   const notify = useToast();
   const { refresh } = useFleet();
@@ -21,7 +21,7 @@ export function useObjectChange(kind: Kind, onChange: () => void) {
       onChange();
       notify(done);
     } catch (error) {
-      notify(t((error as Error).message));
+      notify(explain((error as Error).message));
     }
   };
 }

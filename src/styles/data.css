@@ -122,6 +122,13 @@ td code {
   overflow-wrap: anywhere;
 }
 
+/* Cut anywhere, it would otherwise shrink to a few letters for each line in a small window. */
+.address {
+  display: inline-block;
+  min-width: 13rem;
+  vertical-align: top;
+}
+
 .numeric {
   font-variant-numeric: tabular-nums;
   text-align: right;

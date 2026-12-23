@@ -51,7 +51,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     summary: "The APIs behind the gateway.",
     deletion: "The gateway forgets this API. A service that a route still uses cannot be deleted.",
     columns: [
-      { title: "Address", cell: (service) => <code>{addressOf(service)}</code> },
+      { title: "Address", cell: (service) => <code className="address">{addressOf(service)}</code> },
       { title: "Upstream", cell: ({ upstream }) => upstream as string },
       {
         title: "State",
@@ -67,7 +67,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     summary: "Which requests go to which service.",
     deletion: "The requests of this route will get a 404 answer.",
     columns: [
-      { title: "Requests", cell: (route) => <code>{matchOf(route)}</code> },
+      { title: "Requests", cell: (route) => <code className="address">{matchOf(route)}</code> },
       { title: "Service", cell: ({ service }) => service as string },
       {
         title: "State",
@@ -92,7 +92,9 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     columns: [
       {
         title: "Targets",
-        cell: ({ targets }) => <code>{(targets as Target[]).map(hostAndPort).join(", ")}</code>,
+        cell: ({ targets }) => (
+          <code className="address">{(targets as Target[]).map(hostAndPort).join(", ")}</code>
+        ),
       },
       { title: "Health check", cell: ({ health_check }, { t }) => t(health_check ? "On" : "Off") },
     ],
@@ -146,7 +148,11 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
       {
         title: "Applies to",
         cell: (binding, { t }) =>
-          binding.paths ? <code>{matchOf(binding)}</code> : scopeOf(binding) || t("Everything"),
+          binding.paths ? (
+            <code className="address">{matchOf(binding)}</code>
+          ) : (
+            scopeOf(binding) || t("Everything")
+          ),
       },
       {
         title: "State",

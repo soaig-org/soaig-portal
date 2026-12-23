@@ -294,7 +294,8 @@ describe("EditPage", () => {
     );
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("route/orders")).toBeTruthy();
+    expect(await screen.findByText("orders is still used by:")).toBeTruthy();
+    expect(screen.getByText("route/orders")).toBeTruthy();
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 

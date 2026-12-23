@@ -28,10 +28,10 @@ export function ReadOnlyNotice() {
 
 /** Says what failed, with everything there is to fix. */
 export function ErrorNotice({ error }: { error: Error }) {
-  const { t } = useI18n();
+  const { explain } = useI18n();
   const problems = error instanceof ApiError ? error.problems : [];
   return (
-    <Notice tone="critical" title={t(error.message)}>
+    <Notice tone="critical" title={explain(error.message)}>
       {problems.length > 0 && (
         <ul>
           {problems.map(({ entity, path, message }) => (
@@ -39,7 +39,7 @@ export function ErrorNotice({ error }: { error: Error }) {
               {[entity, path].filter(Boolean).map((place) => (
                 <code key={place}>{place}</code>
               ))}{" "}
-              {message}
+              {explain(message)}
             </li>
           ))}
         </ul>

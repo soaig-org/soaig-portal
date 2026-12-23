@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { createI18n } from ".";
 import { fr } from "./fr";
+import { EXPLANATIONS } from "./messages";
 
 const french = createI18n("fr", () => {});
 const english = createI18n("en", () => {});
@@ -30,7 +31,7 @@ function textsOfTheKinds(): string[] {
 
 describe("French", () => {
   it("covers every text of the interface", () => {
-    const texts = [...textsOfTheCode(), ...textsOfTheKinds()];
+    const texts = [...textsOfTheCode(), ...textsOfTheKinds(), ...EXPLANATIONS];
     expect(texts.length).toBeGreaterThan(100);
     expect(texts.filter((text) => !(text in fr))).toEqual([]);
   });
@@ -51,6 +52,29 @@ describe("createI18n", () => {
 
   it("keeps an unknown text as it is", () => {
     expect(french.t("Text of another plugin")).toBe("Text of another plugin");
+  });
+
+  it.each([
+    ["'My API' does not match pattern '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'", /^A name has letters/],
+    ["is not a valid name", /^A name has letters/],
+    [
+      "'http://a:80' does not match pattern '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\\\.)*[a-z0-9]([a-z0-9-]*[a-z0-9])?$|^[0-9a-f:.]+$'",
+      /^http:\/\/a:80 is not a host name\./,
+    ],
+    ["'x' does not match pattern '^https?://[^/\\\\s]+(/\\\\S*)?$'", /^x is not a web address/],
+    ["'orders' does not match pattern '^/([A-Za-z0-9])*$'", /^orders is not a path/],
+    ["'get' does not match pattern '^[A-Z]+$'", /^Write get in capital letters/],
+    ["'a b' does not match pattern '^[0-9a-f]{64}$'", /^a b does not have the expected format/],
+    ["minProperties: got 0, want 1", /^Fill in at least one/],
+    ["maximum: got 70,000, want 65,535", /^The maximum is 65,535\.$/],
+    ['The workspace "shop" does not exist.', /^The workspace shop does not exist\.$/],
+  ])("explains %s", (message, expected) => {
+    expect(english.explain(message)).toMatch(expected);
+  });
+
+  it("translates what it explains, and keeps the messages that it does not know", () => {
+    expect(french.explain('service "orders" does not exist')).toBe("L’objet service orders n’existe pas.");
+    expect(french.explain("is odd")).toBe("is odd");
   });
 
   it("formats numbers for the language", () => {

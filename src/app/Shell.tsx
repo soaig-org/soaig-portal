@@ -155,7 +155,7 @@ function WorkspaceSelect() {
 
 /** Follows a change of configuration until every gateway runs it. */
 function ConfigurationState() {
-  const { t } = useI18n();
+  const { t, explain } = useI18n();
   const { gateways, error } = useFleet();
   if (!gateways) return null;
   const online = gateways.items.filter(({ state }) => state !== "offline");
@@ -166,7 +166,7 @@ function ConfigurationState() {
       <strong>{t("Configuration, version {version}", { version: gateways.snapshot_version })}</strong>
       <span>
         {error
-          ? t(error.message)
+          ? explain(error.message)
           : t("Gateways synchronized: {updated}/{online}", {
               updated: updated.length,
               online: online.length,

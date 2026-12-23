@@ -22,7 +22,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(review).toBeDisabled();
 
     await file.fill(saved.replace("service: orders", "service: nothing"));
-    await expect(page.getByText('service "nothing" does not exist')).toBeVisible();
+    await expect(page.getByText("The service nothing does not exist.")).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
 
