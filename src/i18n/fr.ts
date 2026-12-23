@@ -62,6 +62,7 @@ export const fr: Record<string, string> = {
   "Remove {name}": "Retirer {name}",
   "Row {number}": "Ligne {number}",
   "Remove row {number}": "Retirer la ligne {number}",
+  "Move row {number} up": "Monter la ligne {number}",
   Copy: "Copier",
   Copied: "Copié",
   "Select the text to copy it": "Sélectionnez le texte pour le copier",
@@ -84,6 +85,8 @@ export const fr: Record<string, string> = {
     "{name} est désactivé. Les requêtes de ses routes reçoivent une réponse 503.",
   "{name} is off. Its requests get a 503 answer.":
     "{name} est désactivé. Ses requêtes reçoivent une réponse 503.",
+  "{name} is off. The requests on its paths get a 503 answer.":
+    "{name} est désactivé. Les requêtes vers ses chemins reçoivent une réponse 503.",
   "{name} is off. If it protects an API, that API is now open.":
     "{name} est désactivé. S’il protège une API, cette API est maintenant ouverte.",
   "{name} is saved. The gateways apply it within seconds.":
@@ -172,6 +175,24 @@ export const fr: Record<string, string> = {
   "The APIs behind the gateway.": "Les API derrière la gateway.",
   "The gateway forgets this API. A service that a route still uses cannot be deleted.":
     "La gateway oublie cette API. Un service encore utilisé par une route ne peut pas être supprimé.",
+  // Plugins with paths of their own
+  "Where it answers": "Où il répond",
+  "On its own paths": "Sur ses propres chemins",
+  "Nothing else to create: Soaig adds the route, the services and the protection by key.":
+    "Rien d’autre à créer : Soaig ajoute la route, les services et la protection par clé.",
+  "On a service that you created": "Sur un service que vous avez créé",
+  "For a server of your own, or for settings that differ from one consumer to another.":
+    "Pour votre propre serveur, ou pour des réglages différents d’un consumer à l’autre.",
+  "Created by this plugin": "Créé par ce plugin",
+  "Created by plugins": "Créé par des plugins",
+  "Soaig keeps these in step with the plugin, and removes them with it.":
+    "Soaig suit les réglages du plugin, et retire tout avec lui.",
+  "Its paths will get a 404 answer. The route and the services that it created go with it.":
+    "Ses chemins recevront une réponse 404. La route et les services qu’il a créés disparaissent avec lui.",
+  "A key is missing on the gateways": "Il manque une clé sur les gateways",
+  "Write each key alone in its file, on every gateway. It is read within 10 seconds.":
+    "Écrivez chaque clé, seule dans son fichier, sur toutes les gateways. Elle est lue en 10 secondes au plus.",
+
   Service: "Service",
   Upstream: "Upstream",
   Consumer: "Consumer",

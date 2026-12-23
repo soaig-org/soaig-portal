@@ -109,11 +109,15 @@ export interface AuditPage {
 /** An object as its author writes it. Its fields are described by the JSON Schema of its kind. */
 export type ObjectDocument = Record<string, unknown>;
 
-/** An object as the Admin API returns it. */
-export interface StoredObject extends ObjectDocument {
+/** An object of a workspace, written by someone or brought by a plugin. */
+export interface NamedObject extends ObjectDocument {
   id: string;
   name: string;
   workspace: string;
+}
+
+/** An object as the Admin API returns it. */
+export interface StoredObject extends NamedObject {
   created_at: string;
   updated_at: string;
 }
@@ -132,6 +136,9 @@ export interface Snapshot {
 
 export type Scope = "global" | "service" | "route" | "consumer";
 
+/** A plugin with paths of its own needs no service, route or consumer. */
+export const OWN_PATHS = "paths";
+
 export interface PluginManifest {
   name: string;
   version: string;
@@ -143,9 +150,21 @@ export interface PluginManifest {
   priority?: number;
   /** When it runs, such as "access", before the service. */
   phases?: string[];
-  scopes?: Scope[];
+  scopes?: (Scope | typeof OWN_PATHS)[];
+  /** The services that it knows by name, and that nobody has to create. */
+  services?: Record<string, ObjectDocument>;
   schema: JsonSchema;
 }
+
+/** What a plugin brings to its workspace. It follows the plugin, and nobody can change it. */
+export interface ProvidedObject extends NamedObject {
+  /** Name of the plugin. */
+  provided_by: string;
+}
+
+export const PROVIDED_KINDS = ["services", "routes", "plugins"] as const;
+export type ProvidedKind = (typeof PROVIDED_KINDS)[number];
+export type Provided = Record<ProvidedKind, ProvidedObject[]>;
 
 /** An operation of an API that agents may call. The plugin `mcp` describes the other fields. */
 export interface McpTool {
@@ -282,6 +301,8 @@ export interface ConsumerActivity {
 export interface Activity {
   services: ServiceActivity[];
   consumers: ConsumerActivity[];
+  /** Files that a plugin needs and that a gateway does not find. Absent in an older control plane. */
+  missing_secrets?: { workspace: string; name: string }[];
 }
 
 /** `attack` and `unreadable` are suspicious. The others say that the request was not inspected to the end. */
@@ -396,4 +417,6 @@ export interface JsonSchema {
   additionalProperties?: boolean | JsonSchema;
   /** Kind of the object of the workspace that this value names, such as "service". */
   "x-soaig-entity"?: string;
+  /** Where a plugin must run for this setting to exist. Everywhere without it. */
+  "x-soaig-scopes"?: string[];
 }

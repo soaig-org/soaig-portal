@@ -22,12 +22,15 @@ export function useInfrastructure(): { sources?: Sources; error?: Error } {
   }, [reloadActivity]);
 
   const objects = useResource(`objects of ${names?.join()}`, async () => {
+    const servicesOf = async (name: string) => {
+      const [created, provided] = await Promise.all([api.list(name, "services"), api.provided(name)]);
+      return [name, [...created, ...provided.services].map((service) => service.name)] as const;
+    };
     const [clusters, services] = await Promise.all([
       api.clusters(),
-      Promise.all((names ?? []).map((name) => api.list(name, "services"))),
+      Promise.all((names ?? []).map(servicesOf)),
     ]);
-    const byWorkspace = (names ?? []).map((name, i) => [name, (services[i] ?? []).map((s) => s.name)]);
-    return { clusters, services: Object.fromEntries(byWorkspace) as Sources["services"] };
+    return { clusters, services: Object.fromEntries(services) satisfies Sources["services"] };
   });
   // Any change of the configuration gives a new version. A cluster may also appear with its gateway.
   const { reload: reloadObjects } = objects;

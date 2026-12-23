@@ -19,15 +19,19 @@ export function PluginPath({ workspace, plugins }: { workspace: string; plugins:
   const { t } = useI18n();
   const api = useApi();
   const { data, error } = useResource(workspace, async () => {
-    const [routes, manifests] = await Promise.all([api.list(workspace, "routes"), api.pluginManifests()]);
-    return { routes, manifests };
+    const [routes, provided, manifests] = await Promise.all([
+      api.list(workspace, "routes"),
+      api.provided(workspace),
+      api.pluginManifests(),
+    ]);
+    return { routes: [...routes, ...provided.routes], guards: provided.plugins, manifests };
   });
   const disabledServices = useDisabledServices(workspace, "routes");
   const [routeName, setRouteName] = useState<string>();
   const [consumer, setConsumer] = useState("");
 
   if (error) return <ErrorNotice error={error} />;
-  const { routes = [], manifests = [] } = data ?? {};
+  const { routes = [], guards = [], manifests = [] } = data ?? {};
   const route =
     routes.find(({ name }) => name === routeName) ??
     routes.find(({ name }) => plugins.some((plugin) => plugin.route === name)) ??
@@ -58,7 +62,7 @@ export function PluginPath({ workspace, plugins }: { workspace: string; plugins:
       </header>
       {isOff && <p>{t("This route or its service is off: its requests get a 503 answer.")}</p>}
       <Drawing
-        layout={layOut(pathOf(plugins, manifests, route, consumer))}
+        layout={layOut(pathOf([...plugins, ...guards], manifests, route, consumer))}
         names={{ service, route: route.name, consumer }}
       />
     </section>
@@ -144,14 +148,14 @@ function Stops({ stops }: { stops: Stop[] }) {
   const { t } = useI18n();
   return (
     <ol>
-      {stops.map(({ plugin: { id, name, workspace, plugin }, replacedBy, ...place }) => {
+      {stops.map(({ plugin: { id, name, workspace, plugin, provided_by }, replacedBy, ...place }) => {
         const title = replacedBy
           ? t("{name}, replaced by {other}, which is more specific", { name, other: replacedBy.name })
           : name;
         return (
           <li key={id} className="path-stop" data-replaced={Boolean(replacedBy)} style={at(place)}>
             <Link
-              to={{ page: "edit", workspace, kind: "plugins", name }}
+              to={{ page: "edit", workspace, kind: "plugins", name: String(provided_by ?? name) }}
               title={title}
               aria-label={`${plugin}: ${title}`}
             >

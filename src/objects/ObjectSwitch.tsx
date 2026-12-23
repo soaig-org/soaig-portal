@@ -14,6 +14,8 @@ const EFFECTS = {
   plugins: "{name} is off. If it protects an API, that API is now open.",
 };
 
+const OWN_PATHS_EFFECT = "{name} is off. The requests on its paths get a 503 answer.";
+
 interface Props {
   kind: keyof typeof EFFECTS;
   object: StoredObject;
@@ -46,7 +48,7 @@ export function ObjectSwitch({ kind, object, onChange }: Props) {
       onChange();
       notify(
         enabled
-          ? t(EFFECTS[kind], { name })
+          ? t(kind === "plugins" && object.paths ? OWN_PATHS_EFFECT : EFFECTS[kind], { name })
           : t("{name} is on. The gateways apply it within seconds.", { name }),
       );
     } catch (error) {

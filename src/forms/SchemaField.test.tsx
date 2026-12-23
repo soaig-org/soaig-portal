@@ -12,16 +12,20 @@ interface Options {
   required?: boolean;
   problems?: Problem[];
   references?: Record<string, Reference>;
+  entities?: Record<string, Reference>;
 }
 
 /** Shows a field called "Field" and gives access to its current value. */
-function show(schema: JsonSchema, { value, required, problems = [], references = {} }: Options = {}) {
+function show(
+  schema: JsonSchema,
+  { value, required, problems = [], references = {}, entities }: Options = {},
+) {
   const current = { value };
   const Form = () => {
     const [state, setState] = useState(value);
     current.value = state;
     return (
-      <FormContext value={{ problems, references }}>
+      <FormContext value={{ problems, references, entities }}>
         <SchemaField
           schema={schema}
           value={state}
@@ -145,13 +149,47 @@ describe("choice", () => {
     ]);
   });
 
+  it("keeps the fields of each row together when rows move or go", async () => {
+    const { user, current } = show(
+      {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            provider: { type: "string" },
+            models: { type: "object", additionalProperties: { type: "string" } },
+          },
+        },
+      },
+      {
+        value: [
+          { provider: "a", models: { fast: "a-1" } },
+          { provider: "b", models: { fast: "b-1" } },
+        ],
+      },
+    );
+    const values = () => screen.getAllByLabelText<HTMLInputElement>("Value").map((input) => input.value);
+    expect(screen.queryByRole("button", { name: "Move row 1 up" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Move row 2 up" }));
+    expect(current.value).toEqual([
+      { provider: "b", models: { fast: "b-1" } },
+      { provider: "a", models: { fast: "a-1" } },
+    ]);
+    expect(values()).toEqual(["b-1", "a-1"]);
+    // The first button removes the pair, the second one the row.
+    await user.click(screen.getAllByRole("button", { name: "Remove row 1" })[1] as HTMLElement);
+    expect(values()).toEqual(["a-1"]);
+    await user.click(screen.getAllByRole("button", { name: "Add" }).at(-1) as HTMLElement);
+    expect(values()).toEqual(["a-1", ""]);
+  });
+
   it("proposes the services when a setting of a plugin names one", async () => {
     const { user, current } = show(
       {
         type: "array",
         items: { type: "object", properties: { service: { type: "string", "x-soaig-entity": "service" } } },
       },
-      { value: [{}], references: { service: { options: ["orders"] } } },
+      { value: [{}], entities: { service: { options: ["orders"] } } },
     );
     await user.selectOptions(screen.getByRole("combobox"), "orders");
     expect(current.value).toEqual([{ service: "orders" }]);

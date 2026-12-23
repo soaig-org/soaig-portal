@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Kind, PluginManifest, StoredObject } from "../api/types";
+import type { Kind, ObjectDocument, PluginManifest, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import type { IconName } from "../ui/Icon";
@@ -22,6 +22,7 @@ interface Column {
 
 interface KindDescription {
   title: string;
+  one: string;
   /** Label of the button and title of the page that create one. */
   create: string;
   icon: IconName;
@@ -44,6 +45,7 @@ const list = (value: unknown) => (value as string[] | undefined)?.join(", ");
 export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   services: {
     title: "Services",
+    one: "Service",
     create: "New service",
     icon: "services",
     summary: "The APIs behind the gateway.",
@@ -59,6 +61,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   },
   routes: {
     title: "Routes",
+    one: "Route",
     create: "New route",
     icon: "routes",
     summary: "Which requests go to which service.",
@@ -81,6 +84,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   },
   upstreams: {
     title: "Upstreams",
+    one: "Upstream",
     create: "New upstream",
     icon: "upstreams",
     summary: "The addresses that share the traffic of a service.",
@@ -95,6 +99,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   },
   consumers: {
     title: "Consumers",
+    one: "Consumer",
     create: "New consumer",
     icon: "consumers",
     summary: "The applications and the people that call your APIs.",
@@ -106,6 +111,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   },
   keys: {
     title: "API keys",
+    one: "API key",
     create: "New API key",
     icon: "keys",
     summary: "What consumers show to call an API protected by the key-auth plugin.",
@@ -120,6 +126,7 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
   },
   plugins: {
     title: "Plugins",
+    one: "Plugin",
     create: "New plugin",
     icon: "plugins",
     summary: "Authentication, quotas and transformations, on everything or on a part of the traffic.",
@@ -136,7 +143,11 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
       },
       { title: "Version", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.version },
       { title: "Author", cell: (binding, _, { manifests }) => manifestOf(binding, manifests)?.author },
-      { title: "Applies to", cell: (binding, { t }) => scopeOf(binding) || t("Everything") },
+      {
+        title: "Applies to",
+        cell: (binding, { t }) =>
+          binding.paths ? <code>{matchOf(binding)}</code> : scopeOf(binding) || t("Everything"),
+      },
       {
         title: "State",
         cell: (plugin, _, { reload }) => <ObjectSwitch kind="plugins" object={plugin} onChange={reload} />,
@@ -155,12 +166,12 @@ interface Target {
 
 const hostAndPort = ({ host, port }: Target) => `${host}:${port}`;
 
-export function addressOf({ protocol, host, port, path }: StoredObject): string {
+export function addressOf({ protocol, host, port, path }: ObjectDocument): string {
   return `${protocol}://${host}${port ? `:${port}` : ""}${path === "/" ? "" : path}`;
 }
 
 /** The requests of a route, such as "GET, POST api.example.com/orders". */
-export function matchOf({ methods, hosts, paths }: StoredObject): string {
+export function matchOf({ methods, hosts, paths }: ObjectDocument): string {
   const hostList = (hosts as string[] | undefined) ?? [""];
   const pathList = (paths as string[] | undefined) ?? ["/"];
   const places = hostList.flatMap((host) => pathList.map((path) => host + path));
