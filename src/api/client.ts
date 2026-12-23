@@ -5,6 +5,7 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  Findings,
   GatewayList,
   Group,
   JsonSchema,
@@ -69,6 +70,8 @@ export interface AdminApi {
   gateways(): Promise<GatewayList>;
   /** Which services answer, and which consumers use them. */
   activity(): Promise<Activity>;
+  /** What the gateways found suspicious in the last 24 hours. */
+  findings(): Promise<Findings>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
@@ -164,6 +167,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
     activity: () => request("GET", "/v1/activity"),
+    findings: () => request("GET", "/v1/findings"),
     pluginManifests: () => items("/v1/plugins"),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),

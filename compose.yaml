@@ -5,10 +5,10 @@ name: soaig-portal
 services:
   # Creates the certificates of the channel between the two planes.
   certificates:
-    # The portal needs the plugin waf, which no release has yet.
+    # The portal needs what the workers and the plugin waf report, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#11eee312cad9985697d32f56a6557cc5499447fc
+      context: &core https://github.com/soaig-org/soaig-core.git#cd0061511d5957de3016ffbf96b4cbcb5c1c1602
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]

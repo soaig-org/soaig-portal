@@ -7,6 +7,10 @@ export type Route =
   | { page: "fleet"; cluster?: string }
   /** workspace only shows this one, and what surrounds it. */
   | { page: "infrastructure"; workspace?: string }
+  /** workspace only shows the attacks on this one. */
+  | { page: "security"; workspace?: string }
+  /** What was found on one route. */
+  | { page: "route-security"; workspace: string; route: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | { page: "account" }
@@ -34,6 +38,8 @@ const CONFIGURATION = "+configuration";
 const MCP = "+mcp";
 
 const PAGES = ["workspaces", "users", "clusters", "account"] as const;
+/** Those that may only show one workspace. */
+const FILTERED_PAGES = ["infrastructure", "security"] as const;
 
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
@@ -49,9 +55,10 @@ export function parseRoute(url: string): Route {
   if (!first) {
     const page = PAGES.find((candidate) => candidate === section);
     if (page) return { page };
-    if (section === "infrastructure") {
+    const filtered = FILTERED_PAGES.find((candidate) => candidate === section);
+    if (filtered) {
       const workspace = searchParams.get("workspace");
-      return workspace ? { page: "infrastructure", workspace } : { page: "infrastructure" };
+      return workspace ? { page: filtered, workspace } : { page: filtered };
     }
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
@@ -62,6 +69,8 @@ export function parseRoute(url: string): Route {
     const page = section === "groups" ? "group" : "cluster";
     return first === NEW ? { page } : { page, name: first };
   }
+  if (section === "security" && first && second && !third)
+    return { page: "route-security", workspace: first, route: second };
   if (section !== "w" || !first) return notFound;
 
   const workspace = first;
@@ -93,7 +102,10 @@ export function urlOf(route: Route): string {
     case "audit":
       return join("audit") + queryOf(route.filter);
     case "infrastructure":
-      return join("infrastructure") + queryOf(route.workspace ? { workspace: route.workspace } : {});
+    case "security":
+      return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
+    case "route-security":
+      return join("security", route.workspace, route.route);
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
     case "list":
