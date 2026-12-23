@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Workspace } from "../api/types";
+import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { DeleteDialog } from "../ui/DeleteDialog";
@@ -39,6 +40,7 @@ export function WorkspacesPage() {
             <thead>
               <tr>
                 <th>{t("Name")}</th>
+                <th className="numeric">{t("Services")}</th>
                 <th>{t("Hosts")}</th>
                 <th>{t("Created")}</th>
                 <td />
@@ -52,6 +54,9 @@ export function WorkspacesPage() {
                     <th scope="row">
                       <Link to={{ page: "list", workspace: name, kind: "services" }}>{name}</Link>
                     </th>
+                    <td className="numeric">
+                      <ServiceCount workspace={name} />
+                    </td>
                     <td>{hosts ? hosts.join(", ") || t("None") : t("Any host")}</td>
                     <td>{date(created_at)}</td>
                     <td className="row-actions">
@@ -105,6 +110,13 @@ export function WorkspacesPage() {
       )}
     </>
   );
+}
+
+function ServiceCount({ workspace }: { workspace: string }) {
+  const { number } = useI18n();
+  const api = useApi();
+  const { data: services } = useResource(`services of ${workspace}`, () => api.list(workspace, "services"));
+  return services ? number(services.length) : "–";
 }
 
 function CreateWorkspace({ onCreated }: { onCreated(): void }) {
