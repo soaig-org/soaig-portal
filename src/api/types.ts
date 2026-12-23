@@ -16,8 +16,15 @@ export interface Rights {
 
 export const EVERY_WORKSPACE = "*";
 
+/** Who someone is. What is unknown is absent. */
+export interface Profile {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
+
 /** Who the portal speaks for. */
-export interface Me extends Rights {
+export interface Me extends Rights, Profile {
   name: string;
   /** Signed in with the identity provider, which decides of the rights. */
   external?: boolean;
@@ -25,7 +32,12 @@ export interface Me extends Rights {
   expires_at?: string;
 }
 
-export interface User extends Rights {
+/** What a user form saves. */
+export interface UserDocument extends Rights, Profile {
+  password?: string;
+}
+
+export interface User extends Rights, Profile {
   name: string;
   /** Managed by the identity provider: no password, no tokens, and the rights of the groups. */
   external?: boolean;

@@ -30,7 +30,8 @@ export const fr: Record<string, string> = {
   "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
     "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
   "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
-  "Sign in with a name and a password": "Se connecter avec un nom et un mot de passe",
+  "Sign in with a password": "Se connecter avec un mot de passe",
+  "Username or email": "Identifiant ou e-mail",
   "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
@@ -371,6 +372,13 @@ export const fr: Record<string, string> = {
   // Users
   Users: "Utilisateurs",
   "New user": "Nouvel utilisateur",
+  Username: "Identifiant",
+  "To sign in, and to sign the changes in the audit log. It never changes.":
+    "Pour se connecter, et pour signer les changements dans le journal d’audit. Il ne change jamais.",
+  "First name": "Prénom",
+  "Last name": "Nom",
+  "Full name": "Prénom et nom",
+  Email: "E-mail",
   "Who signs in, and what they may do in each workspace.":
     "Qui se connecte, avec quels droits dans chaque workspace.",
   "No users yet": "Aucun utilisateur pour l’instant",

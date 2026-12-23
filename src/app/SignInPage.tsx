@@ -37,7 +37,7 @@ export function SignInPage() {
         )}
         <Form />
         <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
-          {withToken ? t("Sign in with a name and a password") : t("Sign in with the administrator token")}
+          {withToken ? t("Sign in with a password") : t("Sign in with the administrator token")}
         </button>
       </div>
     </main>
@@ -51,7 +51,13 @@ function PasswordForm() {
 
   return (
     <SignInForm open={async () => (await createAdminApi().openSession(name.trim(), password)).token}>
-      <TextField label={t("Name")} autoComplete="username" required value={name} onChange={setName} />
+      <TextField
+        label={t("Username or email")}
+        autoComplete="username"
+        required
+        value={name}
+        onChange={setName}
+      />
       <TextField
         label={t("Password")}
         type="password"

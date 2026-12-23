@@ -7,6 +7,8 @@ it("lists the users with their rights", async () => {
   openPortal("users");
   const row = within((await screen.findByRole("link", { name: "alice" })).closest("tr") as HTMLElement);
   expect(row.getByText("every workspace: viewer, staging: editor")).toBeTruthy();
+  expect(row.getByText("Alice Martin")).toBeTruthy();
+  expect(row.getByText("alice@example.com")).toBeTruthy();
   expect(row.getByText("Never")).toBeTruthy();
   expect(screen.getByText("Administrator")).toBeTruthy();
 });
@@ -21,7 +23,10 @@ it("invites to create the first user", async () => {
 
 it("creates a user with a role", async () => {
   const { api, user } = openPortal("users/+new");
-  await user.type(await screen.findByLabelText("Name"), "carol");
+  await user.type(await screen.findByLabelText("Username"), "carol");
+  await user.type(screen.getByLabelText("First name"), "Carol");
+  await user.type(screen.getByLabelText("Last name"), "Durand");
+  await user.type(screen.getByLabelText("Email"), "carol@example.com");
   await user.type(screen.getByLabelText("Password"), "a long password");
   await user.selectOptions(await screen.findByLabelText("staging"), "Editor");
   await user.selectOptions(screen.getByLabelText("Every workspace"), "Viewer");
@@ -30,6 +35,9 @@ it("creates a user with a role", async () => {
   expect(await screen.findByRole("link", { name: "carol" })).toBeTruthy();
   expect(api.users.at(-1)).toMatchObject({
     name: "carol",
+    first_name: "Carol",
+    last_name: "Durand",
+    email: "carol@example.com",
     password: "a long password",
     administrator: false,
     roles: { staging: "editor" },
@@ -43,9 +51,20 @@ it("makes someone an administrator, and keeps their password", async () => {
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText("alice is saved.")).toBeTruthy();
   expect(JSON.parse(api.bodies[0] ?? "")).toEqual({
+    first_name: "Alice",
+    last_name: "Martin",
+    email: "alice@example.com",
     administrator: true,
     roles: { "*": "viewer", staging: "editor" },
   });
+});
+
+it("completes an account that has no name yet", async () => {
+  const { api, user } = openPortal("users/bob");
+  await user.type(await screen.findByLabelText("Last name"), "Petit");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("bob is saved.")).toBeTruthy();
+  expect(api.users.at(-1)).toMatchObject({ name: "bob", last_name: "Petit", administrator: true });
 });
 
 it("applies at once a change of one's own rights", async () => {
@@ -67,6 +86,7 @@ it("only shows the rights of a user of the identity provider", async () => {
   expect(await screen.findByText("external")).toBeTruthy();
   await user.click(screen.getByRole("link", { name: "alice" }));
   expect(await screen.findByText(/Its rights are those of its groups/)).toBeTruthy();
+  expect(screen.getByText("Alice Martin, alice@example.com")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
 });
