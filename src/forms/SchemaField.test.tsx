@@ -129,6 +129,16 @@ describe("list of texts", () => {
     expect(current.value).toEqual(["a", "b", "c"]);
   });
 
+  it("waits for the release of the mouse to add, so that the button pressed does not move", async () => {
+    const { user, current } = show(schema);
+    await user.type(screen.getByRole("textbox"), "a");
+    await user.pointer({ keys: "[MouseLeft>]", target: document.body });
+    expect(document.activeElement).toBe(document.body);
+    expect(current.value).toBeUndefined();
+    await user.pointer("[/MouseLeft]");
+    expect(current.value).toEqual(["a"]);
+  });
+
   it("removes with the button or Backspace", async () => {
     const { user, current } = show(schema, { value: ["a", "b"] });
     await user.click(screen.getByRole("button", { name: "Remove a" }));
