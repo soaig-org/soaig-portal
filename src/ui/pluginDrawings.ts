@@ -81,6 +81,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["rate-limiting", { tint: "M4.5 18a9 9 0 1 1 15 0z", line: "M12 14l3.5-4.5" }],
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
   ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
+  [
+    "response-cache",
+    {
+      tint: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z",
+      line: "M4 6v12c0 1.7 3.1 3 7 3M20 6v4M4 12c0 1.6 2.8 2.8 6.5 3M18 12l-4 5h5l-4 5",
+    },
+  ],
   ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
   [
     "token-budget",
