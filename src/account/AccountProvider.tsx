@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { useApi } from "../api/session";
 import { EVERY_WORKSPACE, type Me } from "../api/types";
 import { useResource } from "../api/useResource";
+import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 
 interface Account extends Me {
@@ -21,12 +22,25 @@ const AccountContext = createContext<Account | null>(null);
  * The control plane is the one that enforces them.
  */
 export function AccountProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const api = useApi();
   const { data: me, error, reload } = useResource("me", () => api.me());
   const account = useMemo(() => me && accountOf(me, reload), [me, reload]);
 
   if (account) return <AccountContext value={account}>{children}</AccountContext>;
-  return <main className="starting">{error ? <ErrorNotice error={error} /> : <Loading />}</main>;
+  return (
+    <main className="starting">
+      {!error && <Loading />}
+      {error && (
+        <>
+          <ErrorNotice error={error} />
+          <button type="button" className="button" onClick={reload}>
+            {t("Try again")}
+          </button>
+        </>
+      )}
+    </main>
+  );
 }
 
 function accountOf(me: Me, reload: () => void): Account {

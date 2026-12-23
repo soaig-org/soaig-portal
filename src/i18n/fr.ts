@@ -109,6 +109,8 @@ export const fr: Record<string, string> = {
   "Only an administrator may do this.": "Seul un administrateur peut faire cela.",
   "Choose a workspace: you may not read all of them.":
     "Choisissez un workspace : vous ne pouvez pas tous les lire.",
+  "The control plane answered with status {status}.": "Le control plane a répondu avec le statut {status}.",
+  "Try again": "Réessayer",
   "The database does not answer.": "La base de données ne répond pas.",
   "This address may not use the Admin API.": "Cette adresse n’a pas accès à l’Admin API.",
   "{name} is still used by:": "{name} est encore utilisé par :",
@@ -626,7 +628,7 @@ export const fr: Record<string, string> = {
   "Used up": "Épuisé",
   Nearly: "Bientôt épuisé",
   Period: "Période",
-  "This day": "Ce jour",
+  Today: "Aujourd’hui",
   "This month": "Ce mois",
   Consumption: "Consommation",
   "{used} of {limit}": "{used} sur {limit}",

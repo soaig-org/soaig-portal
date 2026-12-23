@@ -3,6 +3,10 @@
  * person. The groups of the expression are the parameters of the text.
  */
 const MESSAGES: [RegExp, string][] = [
+  [
+    /^The control plane answered with status (?<status>\d+)\.$/,
+    "The control plane answered with status {status}.",
+  ],
   [/^The workspace "(?<name>.*)" does not exist\.$/, "The workspace {name} does not exist."],
   [/^(?<kind>\w+) "(?<name>.*)" does not exist$/, "The {kind} {name} does not exist."],
   [
