@@ -119,7 +119,7 @@ interface GatewayTableProps {
 }
 
 function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
-  const { t, number, ago } = useI18n();
+  const { t, number } = useI18n();
   return (
     <div className="table-scroll">
       <table>
@@ -132,7 +132,6 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
             <th>{t("Version of Soaig")}</th>
             <th className="numeric">{t("Requests per second")}</th>
             <th className="numeric">{t("Connections")}</th>
-            <th>{t("Last report")}</th>
           </tr>
         </thead>
         <tbody>
@@ -146,7 +145,11 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
                   </Link>
                 </th>
                 <td>
-                  <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />{" "}
+                  <StateBadge
+                    state={gateway.state}
+                    refused={Boolean(gateway.last_error)}
+                    lastSeenAt={gateway.last_seen_at}
+                  />{" "}
                   {isSaturated(gateway) && <Badge tone="warning">{t("Saturated")}</Badge>}
                 </td>
                 <td className="numeric">
@@ -159,7 +162,6 @@ function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
                 </td>
                 <td className="numeric">{rate ? number(rate.total, { maximumFractionDigits: 1 }) : "–"}</td>
                 <td className="numeric">{number(gateway.status?.connections_active ?? 0)}</td>
-                <td>{ago(gateway.last_seen_at)}</td>
               </tr>
             );
           })}

@@ -19,6 +19,8 @@ export interface I18n {
   date(value: string): string;
   /** Time since a date, such as "3 minutes ago". */
   ago(value: string): string;
+  /** The same time as a duration, such as "3 min". */
+  elapsed(value: string): string;
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -27,6 +29,14 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
   ["second", 1],
 ];
+
+/** The time since a date, in the largest unit that fits. */
+function since(value: string): { count: number; unit: Intl.RelativeTimeFormatUnit } {
+  // The clock of the browser may be behind the one of the control plane.
+  const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));
+  const [unit, size] = UNITS.find(([, size]) => seconds >= size) ?? (["second", 1] as const);
+  return { count: Math.floor(seconds / size), unit };
+}
 
 export function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
@@ -41,10 +51,12 @@ export function createI18n(language: Language, setLanguage: (language: Language)
     number: (value, options) => new Intl.NumberFormat(language, options).format(value),
     date: (value) => dates.format(new Date(value)),
     ago(value) {
-      // The clock of the browser may be behind the one of the control plane.
-      const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));
-      const [unit, size] = UNITS.find(([, size]) => seconds >= size) ?? (["second", 1] as const);
-      return relative.format(-Math.floor(seconds / size), unit);
+      const { count, unit } = since(value);
+      return relative.format(-count, unit);
+    },
+    elapsed(value) {
+      const { count, unit } = since(value);
+      return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "short" }).format(count);
     },
   };
 }
