@@ -8,7 +8,7 @@ services:
     # The portal needs the costs of the calls, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#328d512fefa8964b7063713df77178394ae77b76
+      context: &core https://github.com/soaig-org/soaig-core.git#a0ff4a27a4c8d8f88749a8cf2f393acb7077beca
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
