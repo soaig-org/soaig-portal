@@ -13,10 +13,10 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/security/` | Attacks that the plugin `waf` found, and the exceptions for the false ones |
 | `src/quotas/` | What the consumers used of their tokens, from the plugin `token-budget` |
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
-| `src/plugins/` | Path of a request through the plugins, in the order that the gateways run them |
+| `src/plugins/` | Plugins of an object or of a workspace and their order, path of a request through them |
 | `src/forms/` | Form generated from a JSON Schema |
 | `src/configuration/` | A whole workspace as one file |
-| `src/workspaces/` | Workspaces |
+| `src/workspaces/` | Workspaces: list, plugins and limits of each one |
 | `src/account/` | Who is signed in, their rights, password and tokens |
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |

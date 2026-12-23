@@ -1,78 +1,62 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
-import type { Kind, ObjectDocument } from "../api/types";
+import type { Kind } from "../api/types";
 import { useResource } from "../api/useResource";
-import { Link, navigate } from "../app/router";
+import { Link, navigate, type Route, type Tab } from "../app/router";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { PluginsTab } from "../plugins/PluginsTab";
+import type { Place } from "../plugins/pluginOrder";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { PluginLogo } from "../ui/PluginLogo";
+import { Tabs } from "../ui/Tabs";
 import { useToast } from "../ui/Toast";
 import { useIsAllowed } from "../workspaces/WorkspacesProvider";
-import { documentOf } from "./document";
-import { formReferences, formSchema } from "./formSchema";
+import { EditForm } from "./EditForm";
 import { KIND_DESCRIPTIONS } from "./kinds";
-import { ObjectForm } from "./ObjectForm";
-import { RelatedObjects } from "./RelatedObjects";
-import { useFormResources } from "./useFormResources";
+import { RELATIONS, RelatedObjects } from "./RelatedObjects";
 
-export function EditPage({ workspace, kind, name }: { workspace: string; kind: Kind; name: string }) {
+interface EditPageProps extends Tab {
+  workspace: string;
+  kind: Kind;
+  name: string;
+}
+
+export function EditPage({ workspace, kind, name, tab, plugin: opened }: EditPageProps) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
   const { refresh } = useFleet();
   const { mayEdit } = useAccount();
   const mayUseMcp = useIsAllowed(workspace, "mcp");
-  const form = useFormResources(workspace, kind);
-  const object = useResource(`${workspace}/${kind}/${name}`, () => api.get(workspace, kind, name));
+  const {
+    data: object,
+    error,
+    reload,
+  } = useResource(`${workspace}/${kind}/${name}`, () => api.get(workspace, kind, name));
   const [isDeleting, setIsDeleting] = useState(false);
 
   const { title, deletion } = KIND_DESCRIPTIONS[kind];
   const collection = { page: "list", workspace, kind } as const;
-  const error = object.error ?? form.error;
-  const initial = useMemo(() => object.data && documentOf(object.data), [object.data]);
+  const plugin = object?.plugin as string | undefined;
+  const relation = RELATIONS[kind].find((candidate) => candidate.kind === tab);
+  const place = placeOf(kind, name, object?.service as string | undefined);
+  const showsPlugins = place && tab === "plugins";
+  const isFirstTab = !relation && !showsPlugins;
+  const tabs = [
+    ...RELATIONS[kind].map((candidate) => candidate.kind),
+    ...(place ? ["plugins" as const] : []),
+  ];
+  const at = (tab?: string, plugin?: string): Route => ({ page: "edit", workspace, kind, name, tab, plugin });
 
-  const plugin = initial?.plugin as string | undefined;
-
-  const save = async (document: ObjectDocument) => {
-    // Saving replaces the whole object: it must not undo what someone else just did.
-    const current = await api.get(workspace, kind, name);
-    if (current.updated_at !== object.data?.updated_at)
-      throw new Error(
-        "Someone changed this object since you opened it. Reload the page, then edit it again.",
-      );
-    await api.replace(workspace, kind, name, document);
-    refresh();
-    object.reload();
-    notify(t("{name} is saved. The gateways apply it within seconds.", { name }));
-  };
   const remove = async () => {
     await api.delete(workspace, kind, name);
     refresh();
     notify(t("{name} is deleted.", { name }));
     navigate(collection, { replace: true });
-  };
-
-  const renderForm = () => {
-    if (!initial || !form.data) return null;
-    const manifest = form.data.manifests.find((candidate) => candidate.name === initial.plugin);
-    const schema = formSchema(kind, form.data.schema, false, manifest);
-    return (
-      <ObjectForm
-        // Starts again from what was saved: the control plane fills in the default values.
-        key={object.data?.updated_at}
-        workspace={workspace}
-        kind={kind}
-        schema={schema}
-        references={formReferences(schema, form.data.candidates)}
-        initial={initial}
-        submitLabel="Save"
-        onSave={save}
-      />
-    );
   };
 
   return (
@@ -90,7 +74,7 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
         <Link to={{ page: "audit", filter: { workspace, kind: kind.slice(0, -1), name } }} className="button">
           {t("History")}
         </Link>
-        {object.data && mayEdit(workspace) && (
+        {object && mayEdit(workspace) && (
           <button type="button" className="button danger" onClick={() => setIsDeleting(true)}>
             {t("Delete")}
           </button>
@@ -98,9 +82,36 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
       </PageHeader>
       {plugin && <p className="summary">{plugin}</p>}
       {error && <ErrorNotice error={error} />}
-      {!error && !(initial && form.data) && <Loading />}
-      {renderForm()}
-      {object.data && <RelatedObjects workspace={workspace} kind={kind} name={name} />}
+      {!error && !object && <Loading />}
+      {object && (
+        <>
+          {tabs.length > 0 && (
+            <Tabs
+              tabs={[
+                { label: t("Settings"), to: at(), isCurrent: isFirstTab },
+                ...tabs.map((kind) => ({
+                  label: t(KIND_DESCRIPTIONS[kind].title),
+                  to: at(kind),
+                  isCurrent: tab === kind,
+                })),
+              ]}
+            />
+          )}
+          {/* Stays there behind the other tabs, with what is not saved. */}
+          <div hidden={!isFirstTab}>
+            <EditForm kind={kind} object={object} onSaved={reload} />
+          </div>
+          {relation && <RelatedObjects key={tab} workspace={workspace} name={name} {...relation} />}
+          {showsPlugins && (
+            <PluginsTab
+              workspace={workspace}
+              place={place}
+              opened={opened}
+              to={(plugin) => at("plugins", plugin)}
+            />
+          )}
+        </>
+      )}
       {isDeleting && (
         <DeleteDialog
           name={name}
@@ -111,4 +122,11 @@ export function EditPage({ workspace, kind, name }: { workspace: string; kind: K
       )}
     </>
   );
+}
+
+/** The place of an object that plugins can be limited to. */
+function placeOf(kind: Kind, name: string, service?: string): Place | undefined {
+  if (kind === "services") return { service: name };
+  if (kind === "routes") return { route: name, service };
+  return kind === "consumers" ? { consumer: name } : undefined;
 }

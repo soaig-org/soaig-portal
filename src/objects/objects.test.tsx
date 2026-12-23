@@ -68,7 +68,7 @@ describe("ObjectSwitch", () => {
     expect(api.objects[kind]).toMatchObject([{ enabled: true }]);
   });
 
-  it.each(["w/default/routes", "w/default/services/orders"])(
+  it.each(["w/default/routes", "w/default/services/orders?tab=routes"])(
     "tells that the service of a route is off, from %s",
     async (path) => {
       const api = new FakeAdminApi();
@@ -88,7 +88,7 @@ describe("ObjectSwitch", () => {
 
   it.each([
     ["the list of plugins", "w/default/plugins"],
-    ["the route of the plugin", "w/default/routes/orders"],
+    ["the route of the plugin", "w/default/routes/orders?tab=plugins"],
   ])("turns a plugin off and on again, from %s", async (_, path) => {
     const { api, user } = openPortal(path);
     const [before] = api.objects.plugins;
@@ -243,11 +243,30 @@ describe("EditPage", () => {
   });
 
   it("lists the objects that refer to this one", async () => {
-    openPortal("w/default/services/orders");
+    const { user } = openPortal("w/default/services/orders");
+    await user.click(within(await screen.findByRole("navigation", { name: "Tabs" })).getByText("Routes"));
     const routes = (await screen.findByRole("heading", { name: "Routes" })).closest("section") as HTMLElement;
     expect(await within(routes).findByRole("link", { name: "orders" })).toBeTruthy();
     const create = within(routes).getByRole("link", { name: "New route" });
     expect(create.getAttribute("href")).toBe("/portal/w/default/routes/+new?service=orders");
+  });
+
+  it("keeps what is not saved while another tab is open", async () => {
+    const { user } = openPortal("w/default/services/orders");
+    await user.type(await screen.findByLabelText("Host"), "x");
+    const tabs = within(screen.getByRole("navigation", { name: "Tabs" }));
+    await user.click(tabs.getByRole("link", { name: "Plugins" }));
+    expect(await screen.findByRole("link", { name: "Add a plugin" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Host" })).toBeNull();
+    await user.click(tabs.getByRole("link", { name: "Settings" }));
+    expect((screen.getByRole("textbox", { name: "Host" }) as HTMLInputElement).value).toBe(
+      "orders.internalx",
+    );
+  });
+
+  it("says that nothing refers to an object", async () => {
+    openPortal("w/default/upstreams/pool?tab=services");
+    expect(await screen.findByText("Nothing here yet")).toBeTruthy();
   });
 
   it("deletes after a confirmation", async () => {

@@ -1,4 +1,4 @@
-import type { PluginManifest, Scope, StoredObject } from "../api/types";
+import type { ObjectDocument, PluginManifest, Scope, StoredObject } from "../api/types";
 
 /** From what applies to everything to what applies to one consumer. */
 export const SCOPES: Scope[] = ["global", "service", "route", "consumer"];
@@ -10,21 +10,28 @@ export const SCOPE_TITLES: Record<Scope, string> = {
   consumer: "Consumer",
 };
 
-export function scopeOf({ service, route, consumer }: StoredObject): Scope {
+export function scopeOf({ service, route, consumer }: ObjectDocument): Scope {
   if (consumer) return "consumer";
   if (route) return "route";
   return service ? "service" : "global";
 }
 
+export const defaultPriority = ({ plugin }: StoredObject, manifests: PluginManifest[]) =>
+  manifests.find(({ name }) => name === plugin)?.priority ?? 0;
+
 /** Orders the plugins as the gateways run them: the highest priority first, then by name. */
 export function byPriority(manifests: PluginManifest[]) {
   const priorities = new Map(manifests.map(({ name, priority }) => [name, priority ?? 0]));
-  const priorityOf = ({ plugin }: StoredObject) => priorities.get(plugin as string) ?? 0;
+  const priorityOf = ({ plugin, priority }: StoredObject) =>
+    (priority as number | undefined) ?? priorities.get(plugin as string) ?? 0;
   return (a: StoredObject, b: StoredObject) =>
     priorityOf(b) - priorityOf(a) || compare(String(a.plugin), String(b.plugin)) || compare(a.name, b.name);
 }
 
 const compare = (a: string, b: string) => (a < b ? -1 : Number(a > b));
+
+/** Which of two plugins with the same priority runs first. */
+export const isPriorTo = (plugin: string, other: string) => compare(plugin, other) < 0;
 
 const GROUP_TITLES: Record<Scope, string> = {
   global: "On everything",
@@ -62,7 +69,7 @@ export interface RequestPath {
 /**
  * The plugins that run for the requests of a route, as soaig-core decides: resolve in
  * internal/config/bindings.go keeps the most specific settings of each plugin, and
- * dataplane/soaig/plugins.lua orders them.
+ * dataplane/soaig/plugins.lua orders them, by the `priority` of these settings or by the one of the plugin.
  * The phase `rewrite` is left out: it runs before the gateway knows the route.
  */
 export function pathOf(
@@ -74,9 +81,10 @@ export function pathOf(
   const applicable = plugins
     .filter((plugin) => appliesTo(plugin, route, consumer))
     .sort((a, b) => precision(b) - precision(a));
+  const compare = byPriority(manifests);
   const steps = [...Map.groupBy(applicable, ({ plugin }) => plugin).values()]
-    .map(stepOf)
-    .sort((a, b) => byPriority(manifests)(a.applied, b.applied));
+    .sort((a, b) => compare(leaderOf(a), leaderOf(b)))
+    .map(stepOf);
 
   const phases = new Map(manifests.map((manifest) => [manifest.name, manifest.phases ?? []]));
   const during = (phase: string) =>
@@ -99,6 +107,11 @@ function appliesTo(plugin: StoredObject, route: StoredObject, consumer?: string)
 function precision({ service, route, consumer }: StoredObject): number {
   const place = route ? 2 : Number(Boolean(service));
   return place + (consumer ? 3 : 0);
+}
+
+/** The settings that give its position to a plugin: the order does not depend on the consumer. */
+function leaderOf(bindings: StoredObject[]): StoredObject {
+  return bindings.find(({ consumer }) => !consumer) ?? (bindings[0] as StoredObject);
 }
 
 /** The most specific settings come first. */

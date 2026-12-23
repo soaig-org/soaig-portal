@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
-import { useApi } from "../api/session";
 import type { StoredObject } from "../api/types";
-import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
-import { useToast } from "../ui/Toast";
-import { documentOf } from "./document";
+import { useObjectChange } from "./useObjectChange";
 
 /** The kinds that can be off, and what this changes for the traffic. */
 const EFFECTS = {
@@ -23,9 +20,7 @@ interface Props {
 /** Turns a service, a route or a plugin on or off, and keeps its settings. */
 export function ObjectSwitch({ kind, object, onChange }: Props) {
   const { t } = useI18n();
-  const api = useApi();
-  const notify = useToast();
-  const { refresh } = useFleet();
+  const change = useObjectChange(kind, onChange);
   const { mayEdit } = useAccount();
   const [busy, setBusy] = useState(false);
 
@@ -38,20 +33,13 @@ export function ObjectSwitch({ kind, object, onChange }: Props) {
   const toggle = async () => {
     if (busy) return;
     setBusy(true);
-    try {
-      // Read again: the list may be older than the settings that someone else just saved.
-      const current = await api.get(workspace, kind, name);
-      await api.replace(workspace, kind, name, { ...documentOf(current), enabled: !enabled });
-      refresh();
-      onChange();
-      notify(
-        enabled
-          ? t(EFFECTS[kind], { name })
-          : t("{name} is on. The gateways apply it within seconds.", { name }),
-      );
-    } catch (error) {
-      notify(t((error as Error).message));
-    }
+    await change(
+      object,
+      { enabled: !enabled },
+      enabled
+        ? t(EFFECTS[kind], { name })
+        : t("{name} is on. The gateways apply it within seconds.", { name }),
+    );
     setBusy(false);
   };
 

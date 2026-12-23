@@ -60,6 +60,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/services/orders`,
       `w/${workspace}/services/orders/+mcp`,
       `w/${workspace}/routes/orders`,
+      `w/${workspace}/services/orders?tab=routes`,
+      `w/${workspace}/routes/orders?tab=plugins`,
+      `w/${workspace}/routes/orders?tab=plugins&plugin=cors`,
+      `w/${workspace}/routes/orders?tab=plugins&plugin=%2Bnew`,
+      `workspaces/${workspace}`,
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,
@@ -74,12 +79,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
     }
-    await page.goto("workspaces");
-    await page.getByRole("button", { name: `Domains of ${workspace}` }).click();
+    await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");
-    await page.getByRole("button", { name: "Cancel" }).click();
-    await page.getByRole("button", { name: `Plugins of ${workspace}` }).click();
+    await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
     await page.getByLabel("Chosen plugins").check();
     await check("plugins of a workspace");
     await page.goto(`audit?workspace=${workspace}`);
@@ -87,7 +90,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("details of a change");
 
     await signInAs(page, viewer);
-    for (const path of ["account", `w/${workspace}/routes/orders`, `w/${workspace}/+configuration`]) {
+    for (const path of [
+      "account",
+      `w/${workspace}/routes/orders`,
+      `workspaces/${workspace}?tab=domains`,
+      `w/${workspace}/+configuration`,
+    ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(`${path}, for a viewer`);
@@ -109,6 +117,7 @@ test("fits a phone", async ({ page, workspace }) => {
     `w/${workspace}/services/orders/+mcp`,
     "infrastructure",
     `w/${workspace}/plugins`,
+    `w/${workspace}/routes/orders?tab=plugins`,
     `w/${workspace}/upstreams/pool`,
     `w/${workspace}/+configuration`,
   ]) {

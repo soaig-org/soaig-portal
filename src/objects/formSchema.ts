@@ -10,6 +10,14 @@ export function referencedKinds(schema: JsonSchema): Kind[] {
   return Object.keys(schema.properties ?? {}).flatMap((name) => REFERENCES[name] ?? []);
 }
 
+interface FormOptions {
+  isNew: boolean;
+  /** The plugin that is configured, if any. */
+  manifest?: PluginManifest;
+  /** Fields that the page around the form already decides. */
+  hidden?: string[];
+}
+
 /**
  * Adapts the schema of a kind to the form: the name of an existing object never changes, the hash of a key
  * is computed by the control plane, and the settings of a plugin follow its own schema.
@@ -17,8 +25,7 @@ export function referencedKinds(schema: JsonSchema): Kind[] {
 export function formSchema(
   kind: Kind,
   schema: JsonSchema,
-  isNew: boolean,
-  manifest?: PluginManifest,
+  { isNew, manifest, hidden = [] }: FormOptions,
 ): JsonSchema {
   const { name, ...properties } = { ...schema.properties };
   if (isNew && name) properties.name = name;
@@ -31,6 +38,7 @@ export function formSchema(
     if (manifest) properties.config = { ...manifest.schema, default: {} };
     if (Object.keys(manifest?.schema.properties ?? {}).length === 0) delete properties.config;
   }
+  for (const field of hidden) delete properties[field];
   const { name: first, ...others } = properties;
   return { ...schema, properties: first ? { name: first, ...others } : others };
 }
