@@ -11,6 +11,7 @@ import {
   KINDS,
   type Kind,
   type Me,
+  type Provided,
   type Release,
   type StoredObject,
   type Token,
@@ -67,7 +68,8 @@ export class FakeAdminApi {
   ];
   /** What an OpenAPI document becomes, whatever its content. */
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
-  activity: Activity = { services: [], consumers: [] };
+  activity: Activity = { services: [], consumers: [], missing_secrets: [] };
+  provided: Provided = { services: [], routes: [], plugins: [] };
   findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
   bans: Ban[] = [];
   budgets: TokenBudget[] = [];
@@ -174,6 +176,7 @@ export class FakeAdminApi {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
       return new Response(null, { status: 204 });
     }
+    if (collection === "provided") return Response.json(this.provided);
     if (collection === "bans") {
       this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
       return new Response(null, { status: 204 });

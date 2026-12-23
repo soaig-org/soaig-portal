@@ -73,6 +73,8 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       service: { type: "string" },
       route: { type: "string" },
       consumer: { type: "string" },
+      paths: { type: "array", items: { type: "string" } },
+      hosts: { type: "array", items: { type: "string" } },
       config: { type: "object", default: {} },
     },
   },
@@ -130,6 +132,30 @@ export const MANIFESTS: PluginManifest[] = [
     version: "1.0.0",
     scopes: ["global", "route"],
     schema: { type: "object", properties: {} },
+  },
+  {
+    name: "llm",
+    version: "0.2.0",
+    priority: 780,
+    phases: ["access"],
+    scopes: ["paths", "service", "route"],
+    services: { openai: { host: "api.openai.com" }, orders: { host: "known.example.com" } },
+    schema: {
+      type: "object",
+      required: ["providers", "format"],
+      properties: {
+        providers: {
+          "x-soaig-scopes": ["paths"],
+          type: "array",
+          items: {
+            type: "object",
+            required: ["provider"],
+            properties: { provider: { type: "string", "x-soaig-entity": "service" } },
+          },
+        },
+        format: { "x-soaig-scopes": ["service", "route"], enum: ["openai", "anthropic"] },
+      },
+    },
   },
 ];
 

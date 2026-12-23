@@ -1,4 +1,4 @@
-import type { Scope, StoredObject } from "../api/types";
+import type { NamedObject, Scope } from "../api/types";
 import { type RequestPath, SCOPES, type Step, scopeOf } from "./requestPath";
 
 /** Pixels, for a text of 16. */
@@ -16,9 +16,9 @@ export interface Point {
 }
 
 export interface Stop extends Point {
-  plugin: StoredObject;
+  plugin: NamedObject;
   /** The settings that apply instead of these ones. */
-  replacedBy?: StoredObject;
+  replacedBy?: NamedObject;
 }
 
 export interface Lane {

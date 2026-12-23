@@ -21,6 +21,12 @@ export function useFormResources(workspace: string, kind: Kind): Resource<FormRe
     const entries = referencedKinds(schema).map(
       async (referenced) => [referenced, await api.list(workspace, referenced)] as const,
     );
-    return { schema, manifests, candidates: Object.fromEntries(await Promise.all(entries)) };
+    const candidates: Candidates = Object.fromEntries(await Promise.all(entries));
+    if (kind === "plugins") {
+      // A quota may apply to the route that another plugin brings.
+      const { routes } = await api.provided(workspace);
+      candidates.routes = [...(candidates.routes ?? []), ...routes];
+    }
+    return { schema, manifests, candidates };
   });
 }
