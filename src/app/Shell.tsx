@@ -133,7 +133,13 @@ function WorkspaceSelect() {
   return (
     <div className="workspace">
       <label htmlFor="workspace">{t("Workspace")}</label>
-      <Link to={{ page: "workspaces" }}>{t("Manage")}</Link>
+      <Link
+        to={{ page: "workspaces" }}
+        title={t("Manage the workspaces")}
+        aria-label={t("Manage the workspaces")}
+      >
+        <Icon name="settings" />
+      </Link>
       <select id="workspace" value={current} onChange={(e) => change(e.target.value)}>
         {!names.includes(current) && <option>{current}</option>}
         {names.map((name) => (

@@ -11,6 +11,12 @@ it("creates a workspace", async () => {
   expect(api.workspaces).toContain("qa");
 });
 
+it("leads to the workspaces from the menu", async () => {
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("link", { name: "Manage the workspaces" }));
+  expect(location.pathname).toBe("/portal/workspaces");
+});
+
 it("explains why a workspace is refused", async () => {
   const { api, user } = openPortal("workspaces");
   api.fail("POST /v1/workspaces", 409, "An object with this name already exists.");

@@ -125,7 +125,8 @@
 }
 
 .palette-button:hover,
-.sidebar nav a:hover,
+.sidebar nav ul a:hover,
+.workspace a:hover,
 .preferences > :hover {
   color: var(--on-ink);
 }
@@ -173,13 +174,18 @@
 .workspace {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.35rem;
+  align-items: center;
+  gap: 0.25rem;
   padding: 1rem 0.6rem 0;
   font-size: 0.8125rem;
   border-top: 1px solid var(--ink-line);
 }
 
 .workspace a {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
   color: inherit;
 }
 
