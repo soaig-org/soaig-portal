@@ -446,6 +446,34 @@ export const frSchemas: Record<string, string> = {
   "On large body": "Corps trop volumineux",
   "On failure": "En cas de panne du moteur",
 
+  // Cache of the answers
+  Ttl: "Durée de conservation",
+  "Per client": "Par client",
+  "Vary headers": "En-têtes qui changent la réponse",
+  Generation: "Génération",
+  "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
+    "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
+  "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.":
+    "Secondes pendant lesquelles garder une réponse quand le service n’indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont.",
+  "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
+    "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
+  "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
+    "Autres en-têtes de la requête qui changent la réponse, comme « X-Tenant ». Ceux que le service cite dans son en-tête Vary comptent déjà.",
+  "Largest answer to keep, in bytes. The memory for all of them is set by SOAIG_CACHE_SIZE.":
+    "Taille maximale d’une réponse à garder, en octets. SOAIG_CACHE_SIZE règle la mémoire pour toutes les réponses.",
+  "Raise this number to forget everything kept until now, on every gateway.":
+    "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu’ici, sur toutes les gateways.",
+
+  // Cache of the answers of models
+  "Gives again the answer of a model to a request that is exactly the same, without paying for it twice.":
+    "Redonne la réponse d’un modèle à une requête exactement identique, sans la payer deux fois.",
+  "Seconds to keep an answer, up to a week.":
+    "Secondes pendant lesquelles garder une réponse, une semaine au plus.",
+  "Keep the answers of each client apart: by consumer, or by IP address without one. Turn it off to share them between everyone who sends the same request.":
+    "Sépare les réponses de chaque client : par consumer, ou par adresse IP sans consumer. À désactiver pour les partager entre tous ceux qui envoient la même requête.",
+  "Share the answers between the gateways, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway keeps its own.":
+    "Partage les réponses entre les gateways, par le Redis de SOAIG_REDIS_URL. Sans lui, ou pendant une panne, chaque gateway garde les siennes.",
+
   // Services of others
   "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
     "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",

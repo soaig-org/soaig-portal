@@ -57,6 +57,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     { tint: "M15.5 13.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10z", line: "M12 12l-8 8M6 18l2.5 2.5M9 15l2 2" },
   ],
   [
+    "llm-cache",
+    {
+      tint: "M3 5h18v11h-8l-4 4v-4H3z",
+      line: "M8.5 10.5a3.5 3.5 0 0 1 6.3-2.1M15.5 6.5v2.4h-2.4M15.5 10.5a3.5 3.5 0 0 1-6.3 2.1",
+    },
+  ],
+  [
     "llm-proxy",
     {
       tint: "M4 4h16v11h-8l-5 5v-5H4z",
@@ -82,6 +89,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["rate-limiting", { tint: "M4.5 18a9 9 0 1 1 15 0z", line: "M12 14l3.5-4.5" }],
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
   ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
+  [
+    "response-cache",
+    {
+      tint: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z",
+      line: "M4 6v12c0 1.7 3.1 3 7 3M20 6v4M4 12c0 1.6 2.8 2.8 6.5 3M18 12l-4 5h5l-4 5",
+    },
+  ],
   ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
   [
     "token-budget",
