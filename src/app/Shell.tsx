@@ -85,7 +85,7 @@ function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void })
   // biome-ignore lint/correctness/useExhaustiveDependencies: each of them moves this entry.
   useEffect(() => {
     menu.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-  }, [route.page, open, hasCosts, hasVersion]);
+  }, [route, open, hasCosts, hasVersion]);
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
