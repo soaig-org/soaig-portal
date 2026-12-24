@@ -526,6 +526,8 @@ export const frSchemas: Record<string, string> = {
     "Seuls les clients de ces pays peuvent passer, comme FR ou BE. XX désigne les adresses sans pays connu, comme les adresses privées.",
   "Clients from these countries are refused, even if they are allowed above.":
     "Les clients de ces pays sont refusés, même s’ils sont autorisés au-dessus.",
+  "Addresses that are never refused, whatever their country, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses jamais refusées, quel que soit leur pays, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre surveillance.",
   "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.":
     "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n’est pas envoyé.",
   "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
