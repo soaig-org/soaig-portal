@@ -203,6 +203,10 @@ td code {
   color: var(--text);
 }
 
+.notice > .actions {
+  margin-top: 0.75rem;
+}
+
 .notice li code {
   margin-right: 0.35rem;
 }

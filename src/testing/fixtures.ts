@@ -138,6 +138,24 @@ export const MANIFESTS: PluginManifest[] = [
     schema: { type: "object", properties: {} },
   },
   {
+    name: "under-attack",
+    version: "0.1.0",
+    category: "security",
+    priority: 945,
+    phases: ["access"],
+    scopes: ["global", "service", "route"],
+    schema: {
+      type: "object",
+      properties: {
+        ends_at: { type: "string", format: "date-time" },
+        refuse: { type: "boolean", default: false },
+        requests: { type: "integer", default: 10 },
+        connections: { type: "integer", default: 5 },
+        total: { type: "integer", default: 100 },
+      },
+    },
+  },
+  {
     name: "ping",
     version: "1.0.0",
     scopes: ["global", "route"],

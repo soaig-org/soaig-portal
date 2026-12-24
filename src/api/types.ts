@@ -330,7 +330,7 @@ export interface Activity {
 }
 
 /** `attack` and `unreadable` are suspicious. The others say that the request was not inspected to the end. */
-export type FindingName = "attack" | "unreadable" | "incomplete" | "failed" | "banned";
+export type FindingName = "attack" | "unreadable" | "incomplete" | "failed" | "banned" | "under_attack";
 
 /** Requests of a route during an hour. */
 export interface FindingCount {

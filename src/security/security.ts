@@ -50,6 +50,7 @@ export interface CountryAttacks extends Outcome {
 }
 
 const SUSPICIOUS: FindingName[] = ["attack", "unreadable"];
+const UNSEEN: FindingName[] = ["banned", "under_attack"];
 
 function keep(
   { since, counts, countries, rules, requests }: Findings,
@@ -115,8 +116,8 @@ export function hoursOf({ since, counts }: Findings): Hour[] {
 export function routesOf({ counts }: { counts: Omit<FindingCount, "at">[] }): RouteSummary[] {
   const routes = new Map<string, RouteSummary>();
   for (const { workspace, route, finding, refused, requests } of counts) {
-    // Nobody looked at the requests of a banned address: they have a page of their own.
-    if (finding === "banned") continue;
+    // Nobody looked at these requests: they were refused for who sent them.
+    if (UNSEEN.includes(finding)) continue;
     const key = JSON.stringify([workspace, route]);
     const known = routes.get(key) ?? { workspace, route, passed: 0, refused: 0, notInspected: 0 };
     routes.set(key, known);
@@ -128,9 +129,9 @@ export function routesOf({ counts }: { counts: Omit<FindingCount, "at">[] }): Ro
   );
 }
 
-/** How many requests were refused because of a ban. */
-export function countBanned({ counts }: Findings): number {
-  return counts.reduce((sum, { finding, requests }) => sum + (finding === "banned" ? requests : 0), 0);
+/** How many requests have this finding. */
+export function countOf({ counts }: Findings, wanted: FindingName): number {
+  return counts.reduce((sum, { finding, requests }) => sum + (finding === wanted ? requests : 0), 0);
 }
 
 /** The bans of a workspace, or all of them, the latest first. */

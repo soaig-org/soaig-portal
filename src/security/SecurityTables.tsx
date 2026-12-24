@@ -83,6 +83,7 @@ const FINDINGS: Record<Exclude<FindingName, "attack">, string> = {
   incomplete: "Body too large",
   failed: "Engine without answer",
   banned: "Banned address",
+  under_attack: "No key during an attack",
 };
 
 interface RequestTableProps {

@@ -7,7 +7,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { BanTable } from "./BanTable";
 import { IdleBans } from "./IdleBans";
-import { BAN, bansOf, countBanned, inWorkspace } from "./security";
+import { BAN, bansOf, countOf, inWorkspace } from "./security";
 import { useSecurity } from "./useSecurity";
 
 const SHOWN = 20;
@@ -19,7 +19,7 @@ export function BansPage({ workspace }: { workspace?: string }) {
   const { findings, bans, plugins, error, reloadBans } = useSecurity();
   const visible = bans && bansOf(bans, workspace);
   const present = plugins?.filter((plugin) => !workspace || plugin.workspace === workspace);
-  const refused = findings ? countBanned(inWorkspace(findings, workspace)) : 0;
+  const refused = findings ? countOf(inWorkspace(findings, workspace), "banned") : 0;
   return (
     <>
       <PageHeader
