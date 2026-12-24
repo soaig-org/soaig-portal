@@ -28,6 +28,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 - **Quotas**: the tokens that each consumer used of its quota, the closest to their limit first.
 - **Costs**: what the calls of a month cost by consumer, service, route or workspace, with an estimate for the end of the month and an export as CSV. The menu shows it once a call has a price.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
+- **Marketplace**: install a plugin on every gateway, change its version or remove it, without a restart. A warning tells when it comes from a third party.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.
 - **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.
 

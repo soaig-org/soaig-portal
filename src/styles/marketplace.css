@@ -1,0 +1,46 @@
+/* The plugins of the marketplace. */
+
+.marketplace small {
+  display: block;
+  max-width: 28rem;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.marketplace small.problem {
+  color: var(--critical);
+}
+
+.marketplace .row-actions {
+  white-space: nowrap;
+}
+
+.install-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.install-form .notice {
+  margin: 0;
+}
+
+/* One plugin under the other: its button would otherwise be out of the screen. */
+@media (max-width: 40rem) {
+  .marketplace thead {
+    display: none;
+  }
+
+  .marketplace tr:not(.group) {
+    display: block;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .marketplace tr:not(.group) > * {
+    display: block;
+    padding-block: 0.2rem;
+    text-align: left;
+    border: 0;
+  }
+}

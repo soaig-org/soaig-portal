@@ -509,6 +509,49 @@ export const fr: Record<string, string> = {
     "Ses sessions et ses jetons cessent de fonctionner tout de suite.",
   "New password, if they lost it": "Nouveau mot de passe, en cas d’oubli",
 
+  // Marketplace
+  Marketplace: "Marketplace",
+  "The control plane checks the signature of a plugin, then gives it to the gateways, which load it without a restart.":
+    "Le control plane vérifie la signature d’un plugin, puis le donne aux gateways, qui le chargent sans redémarrer.",
+  "Find other plugins in the marketplace": "Trouver d’autres plugins dans la marketplace",
+  "SOAIG_MARKETPLACE is off: this control plane installs no plugin.":
+    "SOAIG_MARKETPLACE vaut « off » : ce control plane n’installe aucun plugin.",
+  "The control plane cannot read the marketplace. Its log says why.":
+    "Le control plane ne peut pas lire la marketplace. Son journal dit pourquoi.",
+  "The marketplace has no plugin with this name.": "La marketplace n’a aucun plugin de ce nom.",
+  "The marketplace has no plugin yet": "La marketplace n’a pas encore de plugin",
+  "The image of the gateways already holds the official ones.":
+    "L’image des gateways contient déjà les plugins officiels.",
+  "the signature of the package is not valid": "La signature du paquet n’est pas valide.",
+  "This version is withdrawn: {reason}": "Cette version est retirée : {reason}",
+  "This version works with Soaig {range}, and the control plane runs Soaig {version}.":
+    "Cette version fonctionne avec Soaig {range}, et le control plane utilise Soaig {version}.",
+  Installed: "Installés",
+  Available: "Disponibles",
+  Publisher: "Éditeur",
+  "Third party": "Tiers",
+  "Update available: {version}": "Mise à jour disponible : {version}",
+  "In the image of the gateways: {version}": "Dans l’image des gateways : {version}",
+  "installed {time}": "installé {time}",
+  Install: "Installer",
+  Uninstall: "Désinstaller",
+  "Install {name}": "Installer {name}",
+  "Uninstall {name}": "Désinstaller {name}",
+  "Uninstall {name}?": "Désinstaller {name} ?",
+  "Change version": "Changer de version",
+  "Change the version of {name}": "Changer la version de {name}",
+  "This plugin comes from a third party. Soaig is not responsible for its code, which sees all the traffic of the gateway. Install it only if you trust its author.":
+    "Ce plugin vient d’un tiers. Soaig n’est pas responsable de son code, qui voit tout le trafic de la gateway. Ne l’installez que si vous faites confiance à son auteur.",
+  "Every gateway receives it. It does nothing until a workspace, a service or a route uses it.":
+    "Toutes les gateways le reçoivent. Il ne fait rien tant qu’un workspace, un service ou une route ne l’utilise pas.",
+  "What already uses this plugin runs the chosen version within seconds.":
+    "Ce qui utilise déjà ce plugin passe à la version choisie en quelques secondes.",
+  "{name} {version} is installed. The gateways load it within seconds.":
+    "{name} {version} est installé. Les gateways le chargent en quelques secondes.",
+  "{name} is uninstalled.": "{name} est désinstallé.",
+  "The gateways forget it. If their image holds this plugin, they use that version again.":
+    "Les gateways l’oublient. Si leur image contient ce plugin, elles reprennent cette version.",
+
   // Audit log
   "Audit log": "Journal d’audit",
   "Who changed what, and when. Nobody can edit it.":

@@ -6,6 +6,10 @@ import { ErrorNotice, Notice } from "./Feedback";
 
 interface DeleteDialogProps {
   name: string;
+  /** "Delete" by default, translated. */
+  action?: string;
+  /** "Delete {name}?" by default, translated. */
+  title?: string;
   /** What deleting changes for the traffic. */
   consequence: string;
   onDelete(): Promise<void>;
@@ -13,7 +17,7 @@ interface DeleteDialogProps {
 }
 
 /** Asks before deleting. onDelete closes the dialog by moving on; its failure is shown here. */
-export function DeleteDialog({ name, consequence, onDelete, onClose }: DeleteDialogProps) {
+export function DeleteDialog({ name, action, title, consequence, onDelete, onClose }: DeleteDialogProps) {
   const { t } = useI18n();
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
@@ -29,7 +33,7 @@ export function DeleteDialog({ name, consequence, onDelete, onClose }: DeleteDia
   };
 
   return (
-    <Dialog title={t("Delete {name}?", { name })} onClose={onClose}>
+    <Dialog title={title ?? t("Delete {name}?", { name })} onClose={onClose}>
       <p>{consequence}</p>
       {error && <Refusal name={name} error={error} />}
       <div className="actions">
@@ -37,7 +41,7 @@ export function DeleteDialog({ name, consequence, onDelete, onClose }: DeleteDia
           {t("Cancel")}
         </button>
         <button type="button" className="button danger" disabled={busy} onClick={confirm}>
-          {t("Delete")}
+          {action ?? t("Delete")}
         </button>
       </div>
     </Dialog>

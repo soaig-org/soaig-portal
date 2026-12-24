@@ -130,6 +130,7 @@ export const AUDITED_KINDS = [
   "ban",
   "alerts",
   "status_page",
+  "installed_plugin",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -213,6 +214,39 @@ export interface PluginManifest {
   /** The services that it knows by name, and that nobody has to create. */
   services?: Record<string, ObjectDocument>;
   schema: JsonSchema;
+}
+
+/** A version of a plugin in the marketplace. */
+export interface OfferedVersion {
+  version: string;
+  /** The versions of Soaig that it works with, such as ">=0.6.0 <1.0.0". */
+  soaig: string;
+  /** Why it cannot be installed here. */
+  problem?: string;
+}
+
+export interface OfferedPlugin {
+  name: string;
+  summary: string;
+  category: string;
+  author: string;
+  license: string;
+  repository: string;
+  /** Not made by Soaig, which does not answer for its code. */
+  third_party: boolean;
+  /** The version that the gateways receive, if any. */
+  installed: string | null;
+  /** The newest first. */
+  versions: OfferedVersion[];
+}
+
+/** A plugin that the control plane gives to the gateways, besides those of their image. */
+export interface InstalledPlugin {
+  name: string;
+  version: string;
+  repository: string;
+  third_party: boolean;
+  installed_at: string;
 }
 
 /** What a plugin brings to its workspace. It follows the plugin, and nobody can change it. */

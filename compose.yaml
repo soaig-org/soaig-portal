@@ -3,20 +3,21 @@
 name: soaig-portal
 
 services:
-  # Creates the certificates of the channel between the two planes.
+  # Creates the certificates of the channel between the two planes, and a marketplace.
   certificates:
     # The portal needs the features of the next version, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#bcceb6e866098cc29e8fb7e2f40d855835214362
+      context: &core https://github.com/soaig-org/soaig-core.git#088556c8bcf2f415b49c86afe1bfdaa11141f007
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
     command:
       - |
         [ -f /tls/gateway-1/tls.crt ] || soaigctl certs --dir /tls --host control-plane --data-plane gateway-1
+        /marketplace.sh /tls/market /tls/control-plane/signing.key
         chown -R 65532:65532 /tls
-    volumes: [tls:/tls]
+    volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro"]
 
   postgres:
     image: postgres:17-alpine
@@ -40,6 +41,9 @@ services:
       SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?run tools/stack.sh}"
       SOAIG_TLS_DIR: /tls/control-plane
       SOAIG_PUBLIC_URL: http://localhost:8002
+      SOAIG_MARKETPLACE: /tls/market
+      # The key of the snapshots signs the packages of this marketplace too.
+      SOAIG_MARKETPLACE_KEYS: &key /tls/gateway-1/signing.pub
       SOAIG_OIDC_ISSUER: http://localhost:9000
       SOAIG_OIDC_NAME: Company
       SOAIG_OIDC_CLIENT_ID: soaig
@@ -68,6 +72,7 @@ services:
       SOAIG_CONTROL_PLANE: control-plane:8005
       SOAIG_TLS_DIR: /tls/gateway-1
       SOAIG_WORKERS: "2"
+      SOAIG_MARKETPLACE_KEYS: *key
     volumes: [tls:/tls:ro]
     depends_on:
       control-plane: { condition: service_healthy }
