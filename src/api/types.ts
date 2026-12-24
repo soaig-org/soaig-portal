@@ -5,7 +5,8 @@ export const KINDS = ["services", "routes", "upstreams", "consumers", "keys", "p
 /** A collection of a workspace, as named in URLs and in declarative files. */
 export type Kind = (typeof KINDS)[number];
 
-export type Role = "viewer" | "editor";
+/** none closes a workspace that the role in EVERY_WORKSPACE opens. */
+export type Role = "viewer" | "editor" | "none";
 
 /** What someone may do. An administrator may do everything, and needs no role. */
 export interface Rights {

@@ -120,7 +120,7 @@ function Page({ route }: { route: Route }) {
     case "new-user":
       return <NewUserPage />;
     case "user":
-      return <UserPage name={route.name} />;
+      return <UserPage name={route.name} tab={route.tab} />;
     case "group":
       return <GroupPage name={route.name} />;
     case "clusters":

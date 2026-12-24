@@ -63,6 +63,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "clusters/+new",
       `clusters/${cluster}`,
       `users/${viewer.name}`,
+      `users/${viewer.name}?tab=role`,
       "account",
       `audit?workspace=${workspace}`,
       `w/${workspace}/services`,
