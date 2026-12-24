@@ -33,6 +33,11 @@ const MESSAGES: [RegExp, string][] = [
     /^the workspace "(?<name>.*)" may not use the plugin (?<plugin>\S+)$/,
     "The workspace {name} may not use the plugin {plugin}.",
   ],
+  [/^(\S+ \S+: )?it is withdrawn: (?<reason>.+)$/, "This version is withdrawn: {reason}"],
+  [
+    /unsupported version of Soaig: it works with (?<range>.+), not (?<version>\S+)$/,
+    "This version works with Soaig {range}, and the control plane runs Soaig {version}.",
+  ],
   [/^(?<name>\S+) is already in the list$/, "{name} is there twice."],
   [
     /^must have between (?<least>\d+) and (?<most>\d+) characters$/,
