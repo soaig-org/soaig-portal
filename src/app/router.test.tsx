@@ -28,6 +28,7 @@ describe("routes", () => {
     ["/portal/groups/+new", { page: "group" }],
     ["/portal/groups/%2Fteam%2Fadmin", { page: "group", name: "/team/admin" }],
     ["/portal/alerts", { page: "alerts" }],
+    ["/portal/marketplace", { page: "marketplace" }],
     ["/portal/users", { page: "users" }],
     ["/portal/users/+new", { page: "new-user" }],
     ["/portal/users/alice", { page: "user", name: "alice" }],

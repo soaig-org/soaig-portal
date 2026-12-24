@@ -13,6 +13,7 @@ import { GatewayPage } from "../fleet/GatewayPage";
 import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
 import { InfrastructurePage } from "../infrastructure/InfrastructurePage";
+import { MarketplacePage } from "../marketplace/MarketplacePage";
 import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
@@ -76,7 +77,7 @@ function keyOf(route: Route): string {
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */
 function needsAdministrator(route: Route): boolean {
   return (
-    ["users", "new-user", "user", "group", "alerts"].includes(route.page) ||
+    ["users", "new-user", "user", "group", "alerts", "marketplace"].includes(route.page) ||
     (route.page === "cluster" && !route.name)
   );
 }
@@ -107,6 +108,8 @@ function Page({ route }: { route: Route }) {
       return <WorkspacePage name={route.workspace} tab={route.tab} plugin={route.plugin} />;
     case "alerts":
       return <AlertsPage />;
+    case "marketplace":
+      return <MarketplacePage />;
     case "account":
       return <AccountPage />;
     case "users":

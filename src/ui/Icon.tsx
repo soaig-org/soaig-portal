@@ -16,6 +16,7 @@ const PATHS = {
   keys: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h9M18 12v4M15 12v3",
   language: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
   leave: "M10 4H5v16h5M9 12h12M17 8l4 4-4 4",
+  marketplace: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
   menu: "M4 7h16M4 12h16M4 17h16",
   plugins: "M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3",
   plus: "M12 5v14M5 12h14",

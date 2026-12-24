@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
-it.each(["users", "users/+new", "users/alice", "groups/+new", "clusters/+new", "alerts"])(
+it.each(["users", "users/+new", "users/alice", "groups/+new", "clusters/+new", "alerts", "marketplace"])(
   "keeps %s for the administrators",
   async (path) => {
     const api = new FakeAdminApi();

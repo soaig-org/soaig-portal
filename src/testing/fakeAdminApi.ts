@@ -11,9 +11,11 @@ import {
   type Findings,
   type Gateway,
   type Group,
+  type InstalledPlugin,
   KINDS,
   type Kind,
   type Me,
+  type OfferedPlugin,
   type Provided,
   type Release,
   type StatusPage,
@@ -86,6 +88,8 @@ export class FakeAdminApi {
   /** Who receives the problems, by path. */
   alerts: Record<string, Alerts> = {};
   statusPage?: StatusPage;
+  offers: OfferedPlugin[] = [];
+  installed: InstalledPlugin[] = [];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -172,6 +176,8 @@ export class FakeAdminApi {
     if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
+    if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
+    if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, pathname, body);
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {
       const kind = KINDS.find((candidate) => pathname === `/schemas/${candidate.slice(0, -1)}.json`);
@@ -249,6 +255,21 @@ export class FakeAdminApi {
     if (this.statusPage) return Response.json(this.statusPage);
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
+  }
+
+  private answerInstalled(method: string, path: string, body: string): Response {
+    const offer = this.offers.find(({ name }) => name === nameIn(path));
+    const { repository = "", third_party = false } = offer ?? {};
+    const document = {
+      version: "",
+      repository,
+      third_party,
+      installed_at: DATE,
+      ...JSON.parse(body || "{}"),
+    };
+    this.installed = change(this.installed, method, path, JSON.stringify(document));
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    return answerCollection(this.installed, path);
   }
 
   private answerUsers(method: string, name: string | undefined, body: string): Response {

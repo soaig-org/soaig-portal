@@ -15,10 +15,12 @@ import type {
   Findings,
   GatewayList,
   Group,
+  InstalledPlugin,
   JsonSchema,
   Kind,
   Me,
   ObjectDocument,
+  OfferedPlugin,
   PluginManifest,
   Problem,
   Provided,
@@ -98,6 +100,12 @@ export interface AdminApi {
   /** The same, for a spreadsheet. */
   costsFile(filter: CostFilter): Promise<Blob>;
   pluginManifests(): Promise<PluginManifest[]>;
+  /** What can be installed. Fails with status 409 when the control plane has no marketplace. */
+  marketplace(): Promise<OfferedPlugin[]>;
+  installedPlugins(): Promise<InstalledPlugin[]>;
+  /** Installs a plugin, or changes its version. */
+  installPlugin(name: string, version: string): Promise<InstalledPlugin>;
+  uninstallPlugin(name: string): Promise<void>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
   /** Checks a filter of jq, and runs it on a JSON document when there is one. */
@@ -226,6 +234,10 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     costs: (filter) => request("GET", costsPath(filter)),
     costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
     pluginManifests: () => items("/v1/plugins"),
+    marketplace: () => items("/v1/marketplace"),
+    installedPlugins: () => items("/v1/installed-plugins"),
+    installPlugin: (name, version) => send("PUT", at("installed-plugins", name), { version }),
+    uninstallPlugin: (name) => request("DELETE", at("installed-plugins", name)),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
