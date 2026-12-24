@@ -95,6 +95,26 @@ export interface Alerts extends AlertsDocument {
   enabled: boolean;
 }
 
+/** A service on a public page, with the name that its readers see. */
+export interface PublicService {
+  service: string;
+  name: string;
+}
+
+export interface StatusPageDocument {
+  title: string;
+  time_zone: string;
+  services: PublicService[];
+}
+
+/** The public page of a workspace. */
+export interface StatusPage extends StatusPageDocument {
+  /** False when nothing looks for outages: the link does not answer. */
+  enabled: boolean;
+  /** Its address on the control plane. Whoever has it reads the page. */
+  path: string;
+}
+
 /** The kinds of objects that the audit log follows, as it names them. */
 export const AUDITED_KINDS = [
   "service",
@@ -109,6 +129,7 @@ export const AUDITED_KINDS = [
   "group",
   "ban",
   "alerts",
+  "status_page",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
