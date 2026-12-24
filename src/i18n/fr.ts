@@ -421,6 +421,16 @@ export const fr: Record<string, string> = {
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
 
+  Manager: "Responsable",
+  "Manager:": "Responsable :",
+  Nobody: "Personne",
+  "Send an email to {name}": "Envoyer un e-mail à {name}",
+  "Everyone who reads this workspace sees their name and their address. It gives them no right.":
+    "Toutes les personnes qui lisent ce workspace voient son nom et son adresse. Cela ne lui donne aucun droit.",
+  "This user has no email address: nobody can write to them from here.":
+    "Cet utilisateur n’a pas d’adresse e-mail : personne ne peut lui écrire d’ici.",
+  "The manager of {name} is saved.": "Le responsable de {name} est enregistré.",
+
   "Allowed plugins": "Plugins autorisés",
   "Only an administrator can change this.": "Seul un administrateur peut changer ce réglage.",
   "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",

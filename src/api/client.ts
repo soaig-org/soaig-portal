@@ -37,7 +37,7 @@ import type {
   User,
   UserDocument,
   Workspace,
-  WorkspaceLimits,
+  WorkspaceSettings,
 } from "./types";
 
 const PAGE_SIZE = 1000;
@@ -123,7 +123,7 @@ export interface AdminApi {
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
-  limitWorkspace(name: string, limits: Partial<WorkspaceLimits>): Promise<Workspace>;
+  updateWorkspace(name: string, settings: Partial<WorkspaceSettings>): Promise<Workspace>;
   deleteWorkspace(name: string): Promise<void>;
   /** Every object of a kind, by name. */
   list(workspace: string, kind: Kind): Promise<StoredObject[]>;
@@ -248,7 +248,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     deleteStatusPage: (workspace) => request("DELETE", statusPageOf(workspace)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
-    limitWorkspace: (name, limits) => send("PUT", at("workspaces", name), limits),
+    updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),
     deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),

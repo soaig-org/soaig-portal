@@ -118,7 +118,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
       </ul>
       <ul className="administration">
         {administrator && item({ page: "users" }, "users", "Users", USER_PAGES.includes(route.page))}
-        {administrator && item({ page: "alerts" }, "alerts", "Email alerts", route.page === "alerts")}
+        {administrator && item({ page: "alerts" }, "email", "Email alerts", route.page === "alerts")}
         {administrator &&
           item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
         {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}

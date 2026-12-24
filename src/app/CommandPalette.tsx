@@ -120,7 +120,7 @@ function useCommands(): Command[] {
     ...(administrator
       ? ([
           { label: t("Users"), icon: "users", to: { page: "users" } },
-          { label: t("Email alerts"), icon: "alerts", to: { page: "alerts" } },
+          { label: t("Email alerts"), icon: "email", to: { page: "alerts" } },
           { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
         ] as const)
       : []),
