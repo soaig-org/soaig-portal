@@ -36,7 +36,7 @@ export function AuditFilters({ filter }: { filter: AuditFilter }) {
       <Input name="name" label={t("Name")} value={filter.name} />
       <Input name="author" label={t("Author")} value={filter.author} />
       <button type="submit" className="button">
-        {t("Filter")}
+        {t("Apply the filter")}
       </button>
     </form>
   );

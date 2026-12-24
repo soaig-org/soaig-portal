@@ -40,6 +40,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   [
+    "data-mapper",
+    {
+      tint: "M3 4h7v6H3zM14 14h7v6h-7z",
+      line: "M14 7h4a2 2 0 0 1 2 2v2M10 17H6a2 2 0 0 1-2-2v-2M18 9.5l2 2 2-2M2 14.5l2-2 2 2",
+    },
+  ],
+  [
     "fluent-bit",
     { tint: "M12 3c4 4.8 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6.2 6-11z", line: "M9 14a3 3 0 0 0 3 3" },
   ],

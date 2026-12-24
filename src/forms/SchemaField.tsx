@@ -3,6 +3,7 @@ import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
 import { CountriesInput } from "./CountriesInput";
 import { ExpiryField } from "./ExpiryField";
+import { FilterInput } from "./FilterInput";
 import { useFormContext } from "./FormContext";
 import { JsonInput } from "./JsonInput";
 import { ListInput } from "./ListInput";
@@ -143,6 +144,16 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
             spellCheck={false}
             value={text}
             onChange={(e) => changeText(e.target.value)}
+          />
+        );
+      case "filter":
+        return (
+          <FilterInput
+            {...attributes}
+            value={String(text)}
+            onChange={onChange}
+            required={required}
+            maxLength={schema.maxLength}
           />
         );
       case "list":

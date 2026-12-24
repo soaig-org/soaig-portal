@@ -53,7 +53,7 @@ it("filters by its address, so that a link can be shared", async () => {
   expect(screen.getByLabelText<HTMLSelectElement>("Workspace", { selector: "main *" }).value).toBe("staging");
   await user.selectOptions(screen.getByLabelText("Kind"), "route");
   await user.type(screen.getByLabelText("Author"), "bob");
-  await user.click(screen.getByRole("button", { name: "Filter" }));
+  await user.click(screen.getByRole("button", { name: "Apply the filter" }));
   expect(location.search).toBe("?workspace=staging&kind=route&author=bob");
   await screen.findByText("No change matches.");
   expect(api.requests).toContain("GET /v1/audit?workspace=staging&kind=route&author=bob");

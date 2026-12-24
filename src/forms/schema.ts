@@ -6,6 +6,7 @@ export type Widget =
   | "checkboxes"
   | "countries"
   | "date"
+  | "filter"
   | "group"
   | "json"
   | "list"
@@ -27,6 +28,7 @@ export function widgetOf(schema: JsonSchema): Widget {
       return "number";
     case "string":
       if (schema.format === "date-time") return "date";
+      if (schema.format === "jq") return "filter";
       return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
       if (schema.items?.enum) return "checkboxes";
