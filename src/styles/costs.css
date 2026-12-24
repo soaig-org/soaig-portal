@@ -6,6 +6,17 @@
   gap: 1.5rem;
 }
 
+.budgets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.budgets .usage {
+  min-width: 13rem;
+}
+
 .costs .band {
   margin-bottom: 0;
 }

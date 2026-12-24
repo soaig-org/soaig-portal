@@ -542,6 +542,30 @@ export interface Costs {
   items: Cost[];
 }
 
+/** What the calls may cost in a month: all those of a workspace, or of a service, a route or a consumer. */
+export interface CostBudget {
+  /** The plugin that sets it. */
+  plugin_id: string;
+  workspace: string;
+  name: string;
+  service?: string;
+  route?: string;
+  consumer?: string;
+  currency: string;
+  budget: number;
+  spent: number;
+  /** Part of the budget that gives a first warning, from 0 to 1. */
+  alert_at: number;
+  over_budget: "alert" | "block";
+}
+
+export interface CostBudgets {
+  /** The current one, in UTC. */
+  month: string;
+  resets_at: string;
+  items: CostBudget[];
+}
+
 /** The current month and every workspace by default. */
 export interface CostFilter {
   month?: string;

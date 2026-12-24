@@ -499,10 +499,20 @@ export const frSchemas: Record<string, string> = {
   // Price of the calls
   "Gives a price to each call, for a cost by month, consumer and service.":
     "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
+  "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.":
+    "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service.",
   "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
     "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
   "Code of the currency, such as EUR or USD. Each currency has its own total.":
     "Code de la devise, comme EUR ou USD. Chaque devise a son propre total.",
+  "Most that the calls may cost in a month, in the same currency. Every call to the same service or route counts, even when another setting gives it another price.":
+    "Coût maximal des appels sur un mois, dans la même devise. Chaque appel au même service ou à la même route compte, même quand un autre réglage lui donne un autre prix.",
+  "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of the budget that gives a first warning, such as 0.8.":
+    "Part du budget qui déclenche une première alerte, comme 0,8.",
+  Budget: "Budget",
+  "Over budget": "Budget dépassé",
   Price: "Prix",
   Currency: "Devise",
 

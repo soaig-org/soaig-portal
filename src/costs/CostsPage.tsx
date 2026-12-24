@@ -9,9 +9,10 @@ import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
 import { useSubmit } from "../ui/useSubmit";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { BudgetTable } from "./BudgetTable";
 import { DetailTable, GROUPING_TITLES, GroupTable } from "./CostTables";
 import { GROUPINGS, type Grouping, groupCosts, monthAfter, PRICING, paceOf, totalsOf } from "./costs";
-import { useCosts } from "./useCosts";
+import { useCostBudgets, useCosts } from "./useCosts";
 import { useMoney } from "./useMoney";
 
 const SHOWN = 20;
@@ -51,9 +52,29 @@ export function CostsPage({ workspace, month }: { workspace?: string; month?: st
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!costs && !error && <Loading />}
+      {costs && <Budgets month={costs.month} workspace={workspace} />}
       {costs && costs.items.length > 0 && <Month costs={costs} workspace={workspace} />}
       {costs?.items.length === 0 && <Nothing workspace={workspace} hasCosts={costs.months.length > 0} />}
     </>
+  );
+}
+
+/** Budgets only have a present: another month does not show them. */
+function Budgets({ month, workspace }: { month: string; workspace?: string }) {
+  const { t, date } = useI18n();
+  const { data: budgets, error } = useCostBudgets(workspace);
+  if (error) return <ErrorNotice error={error} />;
+  if (!budgets || budgets.month !== month || budgets.items.length === 0) return null;
+  const workspaces = new Set(budgets.items.map((budget) => budget.workspace));
+  return (
+    <section className="budgets">
+      <BudgetTable budgets={budgets.items} showsWorkspace={workspaces.size > 1} />
+      <p className="hint">
+        {t("The budgets start again on {date}. To let the calls pass before, raise the budget.", {
+          date: date(budgets.resets_at),
+        })}
+      </p>
+    </section>
   );
 }
 

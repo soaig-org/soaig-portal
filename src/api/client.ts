@@ -8,6 +8,7 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  CostBudgets,
   CostFilter,
   Costs,
   CountryTraffic,
@@ -99,6 +100,8 @@ export interface AdminApi {
   costs(filter: CostFilter): Promise<Costs>;
   /** The same, for a spreadsheet. */
   costsFile(filter: CostFilter): Promise<Blob>;
+  /** What is spent of the budgets this month. */
+  costBudgets(workspace?: string): Promise<CostBudgets>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** What can be installed. Fails with status 409 when the control plane has no marketplace. */
   marketplace(): Promise<OfferedPlugin[]>;
@@ -233,6 +236,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     countries: () => items("/v1/traffic/countries"),
     costs: (filter) => request("GET", costsPath(filter)),
     costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
+    costBudgets: (workspace) =>
+      request("GET", `/v1/cost-budgets${workspace ? `?${new URLSearchParams({ workspace })}` : ""}`),
     pluginManifests: () => items("/v1/plugins"),
     marketplace: () => items("/v1/marketplace"),
     installedPlugins: () => items("/v1/installed-plugins"),

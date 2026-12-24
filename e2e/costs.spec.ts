@@ -4,7 +4,10 @@ import { adminApi, expect, gatewaysUpToDate, signIn, test } from "./fixtures";
 
 const GATEWAY = process.env.SOAIG_GATEWAY_URL ?? "http://localhost:8000";
 
-test("shows and exports what the calls of a consumer cost", async ({ page, workspace }) => {
+test("shows and exports what the calls of a consumer cost, and stops them over the budget", async ({
+  page,
+  workspace,
+}) => {
   await adminApi("PUT", `/v1/workspaces/${workspace}/config`, {
     format: "soaig/v1",
     workspace,
@@ -14,7 +17,12 @@ test("shows and exports what the calls of a consumer cost", async ({ page, works
     consumers: [{ name: "ann" }],
     plugins: [
       { name: "keys", plugin: "key-auth", service: "status" },
-      { name: "price", plugin: "pricing", service: "status", config: { price: 0.25 } },
+      {
+        name: "price",
+        plugin: "pricing",
+        service: "status",
+        config: { price: 0.25, budget: 1.5, over_budget: "block" },
+      },
     ],
   });
   const { key } = await adminApi("POST", `/v1/workspaces/${workspace}/keys`, {
@@ -26,6 +34,8 @@ test("shows and exports what the calls of a consumer cost", async ({ page, works
     const response = await fetch(`${GATEWAY}/${workspace}`, { headers: { "X-API-Key": key } });
     expect(response.status).toBe(200);
   }
+  const refused = await fetch(`${GATEWAY}/${workspace}`, { headers: { "X-API-Key": key } });
+  expect(refused.status).toBe(429);
 
   await signIn(page);
   await page.goto(`costs?workspace=${workspace}`);
@@ -37,6 +47,7 @@ test("shows and exports what the calls of a consumer cost", async ({ page, works
   ).toBeVisible();
   await row.getByRole("button", { name: "ann" }).click();
   await expect(page.getByRole("table", { name: "Detail of ann" })).toContainText("€0.25");
+  await expect(page.getByRole("row", { name: /^price/ })).toContainText("Calls refused");
 
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
