@@ -37,6 +37,8 @@ describe("endpointsOf", () => {
     [{}, "https://gateway.example.com/mcp"],
     [{ paths: ["/"] }, "https://gateway.example.com/mcp"],
     [{ paths: ["/orders", "/old"], hosts: ["api.example.com"] }, "https://api.example.com/orders/mcp"],
+    [{ hosts: ["*.example.com", "api.example.com"] }, "https://api.example.com/mcp"],
+    [{ hosts: ["*.example.com"] }, "https://gateway.example.com/mcp"],
   ])("gives the address of the route %j", (fields, url) => {
     expect(endpoint(fields)?.url).toBe(url);
   });

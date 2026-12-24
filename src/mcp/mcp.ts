@@ -51,11 +51,11 @@ export function endpointsOf(
   workspaceHosts: string[] = [],
 ): Endpoint[] {
   const { path = "/mcp" } = (binding?.config ?? {}) as { path?: string };
-  const defaultHost = workspaceHosts.find((host) => !host.startsWith("*.")) ?? EXAMPLE_HOST;
+  const defaultHost = completeHost(workspaceHosts) ?? EXAMPLE_HOST;
   return routes
     .filter(({ name }) => !binding?.route || binding.route === name)
     .map((route) => {
-      const host = (route.hosts as string[] | undefined)?.[0] ?? defaultHost;
+      const host = hostOf(route.hosts as string[] | undefined) ?? defaultHost;
       const prefix = ((route.paths as string[] | undefined)?.[0] ?? "").replace(/\/$/, "");
       const methods = route.methods as string[] | undefined;
       const protection = protections.find((plugin) => covers(plugin, route));
@@ -68,6 +68,13 @@ export function endpointsOf(
       };
     });
 }
+
+/** A wildcard is not an address: the reader has to choose the host. */
+function hostOf(hosts: string[] = []): string | undefined {
+  return completeHost(hosts) ?? (hosts.length > 0 ? EXAMPLE_HOST : undefined);
+}
+
+const completeHost = (hosts: string[]) => hosts.find((host) => !host.startsWith("*."));
 
 function covers(plugin: StoredObject, route: StoredObject): boolean {
   return (
