@@ -743,6 +743,34 @@ export const fr: Record<string, string> = {
   "Turn on the plugin waf": "Activer le plugin waf",
   "Banned addresses": "Adresses bannies",
   "Banned address": "Adresse bannie",
+  "No key during an attack": "Sans clé pendant une attaque",
+  "Under attack…": "Mode sous attaque…",
+  "Turn on the mode “under attack”?": "Activer le mode « sous attaque » ?",
+  "The clients with a valid key pass as usual. The others are limited at once, on every route of the workspace {workspace}.":
+    "Les clients avec une clé valide passent comme d’habitude. Les autres sont limités tout de suite, sur toutes les routes du workspace {workspace}.",
+  "It stops by itself": "Arrêt automatique",
+  "In {count} minutes": "Dans {count} minutes",
+  "In 1 hour": "Dans 1 heure",
+  "In {count} hours": "Dans {count} heures",
+  "Clients without a key": "Clients sans clé",
+  "Slow them down": "Les ralentir",
+  "Refuse them all": "Les refuser tous",
+  "Every request without a key gets a 503 answer.": "Chaque requête sans clé reçoit une réponse 503.",
+  "{requests} requests in 10 seconds and {connections} at the same time for each address, and {total} in a second for all of them together, on each gateway.":
+    "{requests} requêtes par 10 secondes et {connections} en même temps par adresse, et {total} par seconde pour toutes les adresses réunies, sur chaque gateway.",
+  "Turn on": "Activer",
+  "The mode “under attack” is on. The gateways apply it within seconds.":
+    "Le mode « sous attaque » est actif. Les gateways l’appliquent en quelques secondes.",
+  "The mode “under attack” is off. Everybody passes again within seconds.":
+    "Le mode « sous attaque » est arrêté. Tout le monde passe à nouveau en quelques secondes.",
+  "The mode “under attack” stops at {date}.": "Le mode « sous attaque » s’arrête à cette date : {date}.",
+  "The mode “under attack” is on in {place}": "Mode « sous attaque » actif sur {place}",
+  "It stops by itself: {date}.": "Arrêt automatique : {date}.",
+  "It stays until somebody stops it.": "Il reste actif jusqu’à ce que quelqu’un l’arrête.",
+  "Requests without a key refused in 24 hours: {count}.":
+    "Requêtes sans clé refusées en 24 heures : {count}.",
+  "One hour more": "Prolonger d’une heure",
+  Stop: "Arrêter",
   "Requests refused in 24 hours because of a ban: {count}.":
     "Requêtes refusées en 24 heures à cause d’un bannissement : {count}.",
   Attacks: "Attaques",

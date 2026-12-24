@@ -4,6 +4,7 @@ import type { Ban, Findings, PluginManifest, StoredObject } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { WAF } from "./security";
+import { UNDER_ATTACK } from "./underAttack";
 
 // The gateways report every 10 seconds.
 const PERIOD = 10_000;
@@ -14,6 +15,8 @@ interface Security {
   /** The plugins of every workspace that the user reads. */
   plugins?: StoredObject[];
   manifest?: PluginManifest;
+  /** The one of the plugin under-attack, when the control plane has it. */
+  attackManifest?: PluginManifest;
   error?: Error;
   /** Reads the plugins again, after a change. */
   reload(): void;
@@ -45,6 +48,7 @@ export function useSecurity(): Security {
     ]);
     return {
       manifest: manifests.find(({ name }) => name === WAF),
+      attackManifest: manifests.find(({ name }) => name === UNDER_ATTACK),
       plugins: plugins.flat(),
     };
   });

@@ -120,6 +120,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   [
+    "under-attack",
+    {
+      tint: "M12 3l7.5 3v5.5c0 4.6-3 7.9-7.5 9.5-4.5-1.6-7.5-4.9-7.5-9.5V6z",
+      line: "M13 7.5L9.5 12.5h5L11 17",
+    },
+  ],
+  [
     "upstream-auth",
     {
       tint: "M7.5 12.5a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17.6 6a3.3 3.3 0 0 1-.4 6.5z",

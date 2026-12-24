@@ -10,7 +10,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/app/` | Frame of the pages, router, sign in, command palette, theme |
 | `src/fleet/` | Gateways, their traffic and its countries. `tools/world-map.mjs` writes `worldMap.ts` |
 | `src/infrastructure/` | Map of what is deployed: its data, its layout, its drawing |
-| `src/security/` | Attacks that the plugin `waf` found, by route and by country, and the exceptions for the false ones |
+| `src/security/` | Attacks that the plugin `waf` found, the exceptions for the false ones, banned addresses and mode "under attack" |
 | `src/quotas/` | What the consumers used of their tokens, from the plugin `token-budget` |
 | `src/costs/` | What the calls of each month cost, from the plugin `pricing` |
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |

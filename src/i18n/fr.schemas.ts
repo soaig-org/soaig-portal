@@ -558,6 +558,28 @@ export const frSchemas: Record<string, string> = {
   "Also limit private addresses, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set SOAIG_TRUSTED_PROXIES first.":
     "Limite aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
 
+  // under-attack
+  "Ends at": "Fin",
+  Refuse: "Refuser",
+  Total: "Total",
+  "Slows down or refuses the clients without a key, for the time of an attack.":
+    "Ralentit ou refuse les clients sans clé, le temps d’une attaque.",
+  "When the plugin stops by itself, such as `2030-01-31T18:00:00Z`. The gateways stop at this time even when the control plane is down. Without it, the plugin acts until you turn it off.":
+    "Quand le plugin s’arrête tout seul, comme `2030-01-31T18:00:00Z`. Les gateways s’arrêtent à cette heure même si le control plane est en panne. Sans elle, le plugin agit jusqu’à ce que vous le désactiviez.",
+  "Refuse every request without a key, rather than slow them down. The limits below are then not used.":
+    "Refuse chaque requête sans clé, au lieu de les ralentir. Les limites ci-dessous ne servent alors pas.",
+  "Requests that one address without a key may send in 10 seconds, on each gateway.":
+    "Requêtes qu’une adresse sans clé peut envoyer en 10 secondes, sur chaque gateway.",
+  "Requests that one address without a key may have in progress at the same time, on each gateway.":
+    "Requêtes qu’une adresse sans clé peut avoir en cours au même moment, sur chaque gateway.",
+  "Requests without a key that each gateway lets through in one second, from all the addresses together. It protects your API from an attack that comes from many addresses.":
+    "Requêtes sans clé que chaque gateway laisse passer en une seconde, toutes adresses réunies. Protège votre API d’une attaque qui vient de nombreuses adresses.",
+  "Headers that may carry the key, on the routes that do not ask for one.":
+    "En-têtes qui peuvent porter la clé, sur les routes qui n’en demandent pas.",
+  "Addresses that pass as if they had a key, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui passent comme si elles avaient une clé, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also limit each private address, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set SOAIG_TRUSTED_PROXIES first. Without this option, they only share the `total`.":
+    "Limite aussi chaque adresse privée, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES. Sans cette option, elles partagent seulement le `total`.",
   // ban
   Attacks: "Attaques",
   Period: "Période",
