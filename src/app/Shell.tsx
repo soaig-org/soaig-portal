@@ -8,6 +8,7 @@ import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { CommandPalette } from "./CommandPalette";
+import { LeaveDialog } from "./LeaveDialog";
 import { ReleaseBanner } from "./ReleaseBanner";
 import { Link, navigate, type Route, useRoute } from "./router";
 import { TopBar } from "./TopBar";
@@ -55,6 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <ReleaseBanner />
         {children}
       </main>
+      <LeaveDialog />
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   );
@@ -116,6 +118,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
       </ul>
       <ul className="administration">
         {administrator && item({ page: "users" }, "users", "Users", USER_PAGES.includes(route.page))}
+        {administrator && item({ page: "alerts" }, "alerts", "Email alerts", route.page === "alerts")}
         {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}
       </ul>
     </nav>

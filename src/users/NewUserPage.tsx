@@ -21,7 +21,7 @@ export function NewUserPage() {
   const [password, setPassword] = useState("");
   const [rights, setRights] = useState<Rights>({ administrator: false, roles: {} });
 
-  const { onSubmit, error, busy } = useSubmit(async () => {
+  const { onSubmit, onChange, error, busy } = useSubmit(async () => {
     await api.createUser(name, { ...profile, ...rights, password });
     notify(t("{name} is created. Give them their password: they can change it.", { name }));
     navigate({ page: "users" }, { replace: true });
@@ -30,7 +30,7 @@ export function NewUserPage() {
   return (
     <>
       <PageHeader title={t("New user")} parent={{ label: t("Users"), to: { page: "users" } }} />
-      <form className="small-form" onSubmit={onSubmit}>
+      <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
         {error && <ErrorNotice error={error} />}
         <TextField
           label={t("Username")}

@@ -1,7 +1,8 @@
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { ApiError } from "../api/client";
 import type { JsonSchema, Kind, ObjectDocument } from "../api/types";
+import { useUnsaved } from "../app/useUnsaved";
 import { FormContext, type Reference } from "../forms/FormContext";
 import { PropertyFields } from "../forms/SchemaField";
 import { useI18n } from "../i18n";
@@ -35,10 +36,11 @@ export function ObjectForm({
   const { t } = useI18n();
   const readOnly = !useAccount().mayEdit(workspace);
   const [document, setDocument] = useState(initial);
+  const [saved, setSaved] = useState(initial);
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
 
-  useWarningBeforeLeaving(document !== initial);
+  useUnsaved(document !== saved);
 
   const form = useMemo(() => {
     return { problems: error instanceof ApiError ? error.problems : [], references, entities };
@@ -50,6 +52,7 @@ export function ObjectForm({
     setError(undefined);
     try {
       await onSave(document);
+      setSaved(document);
     } catch (failure) {
       setError(failure as Error);
     }
@@ -83,14 +86,4 @@ export function ObjectForm({
       <CodePanel workspace={workspace} kind={kind} document={document} />
     </div>
   );
-}
-
-/** Closing or reloading the tab asks first when something is not saved. */
-function useWarningBeforeLeaving(active: boolean) {
-  useEffect(() => {
-    if (!active) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [active]);
 }

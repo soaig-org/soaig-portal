@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import {
   type Activity,
+  type Alerts,
   type AuditEntry,
   type Ban,
   type Change,
@@ -15,6 +16,7 @@ import {
   type Me,
   type Provided,
   type Release,
+  type StatusPage,
   type StoredObject,
   type Token,
   type TokenBudget,
@@ -81,6 +83,9 @@ export class FakeAdminApi {
   countries: CountryTraffic[] = [];
   /** By month, the latest first. */
   costs: Record<string, Cost[]> = {};
+  /** Who receives the problems, by path. */
+  alerts: Record<string, Alerts> = {};
+  statusPage?: StatusPage;
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -147,6 +152,8 @@ export class FakeAdminApi {
       this.clusters = change(this.clusters, method, pathname, body);
       return answerCollection(this.clusters, pathname);
     }
+    if (pathname.endsWith("/alerts")) return this.answerAlerts(method, pathname, body);
+    if (pathname.endsWith("/status-page")) return this.answerStatusPage(method, body);
     if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
     if (pathname === "/v1/me") return Response.json(this.me);
     if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
@@ -222,6 +229,26 @@ export class FakeAdminApi {
     const token = { created_at: DATE, ...JSON.parse(body) };
     this.tokens.push(token);
     return Response.json({ ...token, token: "soaig_token" });
+  }
+
+  private answerAlerts(method: string, path: string, body: string): Response {
+    const current = this.alerts[path] ?? { enabled: true, addresses: [], min_severity: "warning" };
+    this.alerts[path] = method === "PUT" ? { ...current, ...JSON.parse(body) } : current;
+    return Response.json(this.alerts[path]);
+  }
+
+  private answerStatusPage(method: string, body: string): Response {
+    if (method === "PUT") {
+      const { enabled = true, path = "/status/secret" } = this.statusPage ?? {};
+      this.statusPage = { enabled, path, ...JSON.parse(body) };
+    }
+    if (method === "DELETE") {
+      this.statusPage = undefined;
+      return new Response(null, { status: 204 });
+    }
+    if (this.statusPage) return Response.json(this.statusPage);
+    const message = "This object does not exist.";
+    return Response.json({ error: { code: "not_found", message } }, { status: 404 });
   }
 
   private answerUsers(method: string, name: string | undefined, body: string): Response {

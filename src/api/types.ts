@@ -69,11 +69,50 @@ export interface Cluster extends ClusterDocument {
   data_planes: number;
 }
 
-/** A personal token, for scripts. */
+/** Missing when a token has all the rights of its user. */
+export type TokenScope = "monitoring";
+
+/** A personal token, for scripts and agents. */
 export interface Token {
   name: string;
   created_at: string;
   expires_at: string;
+  scope?: TokenScope;
+}
+
+/** How bad a problem is, the worst first. */
+export type Severity = "critical" | "warning" | "info";
+
+export interface AlertsDocument {
+  addresses: string[];
+  /** The lowest one that is worth an email. */
+  min_severity: Severity;
+}
+
+/** Who receives the problems by email. */
+export interface Alerts extends AlertsDocument {
+  /** False when the control plane has no server to send them. */
+  enabled: boolean;
+}
+
+/** A service on a public page, with the name that its readers see. */
+export interface PublicService {
+  service: string;
+  name: string;
+}
+
+export interface StatusPageDocument {
+  title: string;
+  time_zone: string;
+  services: PublicService[];
+}
+
+/** The public page of a workspace. */
+export interface StatusPage extends StatusPageDocument {
+  /** False when nothing looks for outages: the link does not answer. */
+  enabled: boolean;
+  /** Its address on the control plane. Whoever has it reads the page. */
+  path: string;
 }
 
 /** The kinds of objects that the audit log follows, as it names them. */
@@ -89,6 +128,8 @@ export const AUDITED_KINDS = [
   "user",
   "group",
   "ban",
+  "alerts",
+  "status_page",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 

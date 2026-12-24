@@ -146,24 +146,11 @@
   border-radius: var(--radius);
 }
 
-/* The current page, in the letters of the logo: a route leads from its name to the content. */
 .sidebar nav ul a[aria-current] {
-  color: var(--on-ink);
-  font-family: "Unbounded Variable", sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  letter-spacing: -0.02em;
-}
-
-.sidebar nav ul a[aria-current]::after {
-  flex: 1;
-  margin-right: -1.35rem;
-  border-top: 2px solid var(--orange);
-  content: "";
-}
-
-.sidebar nav ul a[aria-current] .icon {
-  color: var(--orange);
+  color: var(--ink);
+  font-weight: 500;
+  background: var(--orange);
+  border-radius: 2rem;
 }
 
 .sidebar .administration {

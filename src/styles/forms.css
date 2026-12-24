@@ -135,6 +135,33 @@ main .filter textarea[readonly] {
   font-weight: 400;
 }
 
+.public-services {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.public-services .hint {
+  margin: 0;
+}
+
+.public-services > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.public-services > div > input {
+  width: calc(100% - 1.6rem);
+  margin-left: 1.6rem;
+}
+
+.published-page {
+  max-width: 48rem;
+}
+
+.published-page > .button {
+  margin: 0.75rem 0 1.5rem;
+}
+
 .plugin-choices small {
   margin-left: 0.5rem;
   color: var(--text-soft);

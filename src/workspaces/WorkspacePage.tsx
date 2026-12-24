@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
+import { AlertsForm } from "../alerts/AlertsForm";
 import { useApi } from "../api/session";
 import { Link, navigate, type Route, type Tab } from "../app/router";
 import { useI18n } from "../i18n";
 import { PluginsTab } from "../plugins/PluginsTab";
+import { StatusPageTab } from "../statusPage/StatusPageTab";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
@@ -18,7 +20,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
-  const { administrator } = useAccount();
+  const { administrator, mayEdit } = useAccount();
   const { workspaces, error, reload } = useWorkspaces();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -48,6 +50,12 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           { label: t("Plugins"), to: at(), isCurrent: tab === undefined },
           { label: t("Domains"), to: at("domains"), isCurrent: tab === "domains" },
           { label: t("Allowed plugins"), to: at("allowed-plugins"), isCurrent: tab === "allowed-plugins" },
+          ...(mayEdit(name)
+            ? [{ label: t("Email alerts"), to: at("alerts"), isCurrent: tab === "alerts" }]
+            : []),
+          ...(administrator
+            ? [{ label: t("Status page"), to: at("status-page"), isCurrent: tab === "status-page" }]
+            : []),
         ]}
       />
       {error && <ErrorNotice error={error} />}
@@ -74,6 +82,15 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           }}
         />
       )}
+      {workspace && tab === "alerts" && (
+        <>
+          <p className="summary">
+            {t("One email when a problem of this workspace starts, and one when it ends.")}
+          </p>
+          <AlertsForm workspace={name} />
+        </>
+      )}
+      {workspace && tab === "status-page" && <StatusPageTab workspace={name} />}
       {isDeleting && (
         <DeleteDialog
           name={name}

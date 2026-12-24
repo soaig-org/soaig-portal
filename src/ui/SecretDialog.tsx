@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { CopyButton } from "./CopyButton";
 import { Dialog } from "./Dialog";
@@ -6,10 +7,12 @@ interface SecretDialogProps {
   title: string;
   secret: string;
   onClose(): void;
+  /** How to use it. */
+  children?: ReactNode;
 }
 
 /** Shows a generated secret, once. */
-export function SecretDialog({ title, secret, onClose }: SecretDialogProps) {
+export function SecretDialog({ title, secret, onClose, children }: SecretDialogProps) {
   const { t } = useI18n();
   return (
     <Dialog title={title} onClose={onClose} closesOutside={false}>
@@ -18,6 +21,7 @@ export function SecretDialog({ title, secret, onClose }: SecretDialogProps) {
         <code>{secret}</code>
         <CopyButton text={secret} />
       </p>
+      {children}
       <div className="actions">
         <button type="button" className="button primary" onClick={onClose}>
           {t("I have copied it")}
