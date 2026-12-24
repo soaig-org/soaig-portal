@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
@@ -112,6 +112,15 @@ it("puts the clusters right after the infrastructure in the menu", async () => {
   const menu = within(await screen.findByRole("navigation", { name: "Main" }));
   const labels = menu.getAllByRole("link").map((link) => link.textContent?.trim());
   expect(labels.slice(0, 4)).toEqual(["Fleet", "Infrastructure", "Clusters", "Security"]);
+});
+
+it("keeps the entry of the current page in view in the menu", async () => {
+  const show = vi.spyOn(Element.prototype, "scrollIntoView");
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("link", { name: "Audit log" }));
+  await waitFor(() =>
+    expect(show.mock.contexts.at(-1)).toBe(screen.getByRole("link", { name: "Audit log" })),
+  );
 });
 
 it("opens and closes the menu of small windows", async () => {
