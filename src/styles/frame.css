@@ -335,6 +335,10 @@ main {
   color: var(--text-soft);
 }
 
+.summary + .summary {
+  margin-top: -1rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

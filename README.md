@@ -16,7 +16,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 [Documentation](https://soaig.org/docs/) · [Roadmap](https://soaig.org/roadmap/) · [Discord](https://discord.gg/WNWESv4jex) · [All repositories](https://github.com/soaig-org)
 
 > [!WARNING]
-> Soaig 0.2 is there to try, not ready for production yet. Its [control plane](https://github.com/soaig-org/soaig-core) includes the portal, without the clusters, the single sign-on and the MCP tools: they are only in the `main` branch.
+> Soaig is not ready for production before version 1.0. The versions until then are there to try it. The [control plane](https://github.com/soaig-org/soaig-core) includes the portal.
 
 ## What it does
 
@@ -59,4 +59,4 @@ To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/C
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](LICENSE). The build writes the licenses of the libraries and fonts of the portal in `licenses.md`. Those of the whole project are in [`THIRD_PARTY.md`](https://github.com/soaig-org/soaig-core/blob/main/THIRD_PARTY.md), in soaig-core.

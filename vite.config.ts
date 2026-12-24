@@ -14,6 +14,8 @@ export default defineConfig({
   base: "/portal/",
   plugins: [react()],
   build: {
+    // The licenses of the fonts and of the libraries go with each copy of them.
+    license: { fileName: "licenses.md" },
     // Fonts and images stay files: the Content-Security-Policy refuses data: URLs.
     assetsInlineLimit: 0,
     // The first browsers with light-dark(). For older ones, the build would replace it by rules
