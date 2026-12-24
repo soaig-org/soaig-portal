@@ -1,8 +1,10 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useApi } from "../api/session";
 import type { Workspace } from "../api/types";
 import { useI18n } from "../i18n";
 import { Alternatives } from "../ui/Alternatives";
+import { LinesField } from "../ui/LinesField";
+import { listOf } from "../ui/listOf";
 import { LimitForm } from "./LimitForm";
 
 interface HostsFormProps {
@@ -14,7 +16,6 @@ interface HostsFormProps {
 export function HostsForm({ workspace: { name, hosts }, onSaved }: HostsFormProps) {
   const { t } = useI18n();
   const api = useApi();
-  const id = useId();
   const [limited, setLimited] = useState(hosts !== null);
   const [text, setText] = useState(hosts?.join("\n") ?? "");
 
@@ -45,25 +46,15 @@ export function HostsForm({ workspace: { name, hosts }, onSaved }: HostsFormProp
         ]}
       />
       {limited && (
-        <div className="field">
-          <label htmlFor={`${id}-list`}>{t("Domains")}</label>
-          <textarea
-            id={`${id}-list`}
-            aria-describedby={`${id}-help`}
-            rows={4}
-            spellCheck={false}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <p id={`${id}-help`} className="hint">
-            {t(
-              "One per line, such as example.com or *.example.com. Without any, the workspace cannot have a route.",
-            )}
-          </p>
-        </div>
+        <LinesField
+          label={t("Domains")}
+          help={t(
+            "One per line, such as example.com or *.example.com. Without any, the workspace cannot have a route.",
+          )}
+          value={text}
+          onChange={setText}
+        />
       )}
     </LimitForm>
   );
 }
-
-const listOf = (text: string) => [...new Set(text.split(/[\s,]+/).filter(Boolean))];

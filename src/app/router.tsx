@@ -29,6 +29,8 @@ export type Route =
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
   | ({ page: "workspace"; workspace: string } & Tab)
+  /** Who receives the problems by email. */
+  | { page: "alerts" }
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
@@ -53,7 +55,7 @@ export const NEW = "+new";
 const CONFIGURATION = "+configuration";
 const MCP = "+mcp";
 
-const PAGES = ["workspaces", "users", "clusters", "account"] as const;
+const PAGES = ["workspaces", "users", "clusters", "alerts", "account"] as const;
 /** Those that may only show one workspace. */
 const FILTERED_PAGES = ["infrastructure", "security", "bans", "quotas"] as const;
 
@@ -117,6 +119,7 @@ export function urlOf(route: Route): string {
     case "workspaces":
     case "users":
     case "clusters":
+    case "alerts":
     case "account":
       return join(route.page);
     case "workspace":

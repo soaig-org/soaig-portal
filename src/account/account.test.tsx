@@ -60,6 +60,19 @@ describe("account", () => {
     expect(screen.getByRole("rowheader", { name: "backup" })).toBeTruthy();
   });
 
+  it("creates a token that only opens the monitoring, and tells where the agent goes", async () => {
+    const { api, user } = openAs({}, "account");
+    await user.type(await screen.findByLabelText("Name of the token"), "watcher");
+    await user.click(screen.getByRole("radio", { name: "Monitoring only" }));
+    await user.click(screen.getByRole("button", { name: "Create a token" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Copy this token now" }));
+    expect(dialog.getByText(`${location.origin}/mcp`)).toBeTruthy();
+    await user.click(dialog.getByRole("button", { name: "I have copied it" }));
+    expect(api.tokens.at(-1)).toMatchObject({ name: "watcher", scope: "monitoring" });
+    expect(within(screen.getByRole("row", { name: /watcher/ })).getByText("Monitoring only")).toBeTruthy();
+    expect(within(screen.getByRole("row", { name: /^ci/ })).getByText("All your rights")).toBeTruthy();
+  });
+
   it("deletes a token", async () => {
     const { user } = openAs({}, "account");
     await user.click(await screen.findByRole("button", { name: "Delete ci" }));

@@ -454,8 +454,19 @@ export const fr: Record<string, string> = {
   "Your password is changed. Your other sessions are closed.":
     "Votre mot de passe est changé. Vos autres sessions sont fermées.",
   "Personal tokens": "Jetons personnels",
-  "For soaigctl and your scripts. They have the same rights as you.":
-    "Pour soaigctl et vos scripts. Ils ont les mêmes droits que vous.",
+  "For soaigctl, your scripts and your agents.": "Pour soaigctl, vos scripts et vos agents.",
+  Use: "Usage",
+  "What this token opens": "Ce que ce jeton ouvre",
+  "All your rights": "Tous vos droits",
+  "For soaigctl and your scripts. They can do what you can do.":
+    "Pour soaigctl et vos scripts. Ils peuvent faire ce que vous pouvez faire.",
+  "Monitoring only": "Surveillance seulement",
+  "For an AI agent that watches the gateways. It reads their state and changes nothing.":
+    "Pour un agent IA qui surveille les gateways. Il lit leur état et ne change rien.",
+  "Give it to your agent, with the address of the MCP server:":
+    "Donnez-le à votre agent, avec l’adresse du serveur MCP :",
+  "The server answers when the control plane runs with SOAIG_MCP=on, which is off by default.":
+    "Le serveur répond quand le control plane tourne avec SOAIG_MCP=on. Il est éteint par défaut.",
   "Name of the token": "Nom du jeton",
   "Create a token": "Créer un jeton",
   "Copy this token now": "Copiez ce jeton maintenant",
@@ -714,6 +725,30 @@ export const fr: Record<string, string> = {
   "These plugins ban nobody": "Ces plugins ne bannissent personne",
   "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.":
     "Ils comptent ce que d’autres plugins refusent. Sur les mêmes routes, activez waf en mode « block », ou une limite par adresse si « refusals » a un nombre.",
+
+  // Alerts
+  "Email alerts": "Alertes par email",
+  "One email when a problem starts, one when it ends, for every workspace and the control plane.":
+    "Un email quand un problème commence, un autre quand il finit, pour tous les workspaces et le control plane.",
+  "Each workspace also has its own addresses.": "Chaque workspace a aussi ses propres adresses.",
+  "One email when a problem of this workspace starts, and one when it ends.":
+    "Un email quand un problème de ce workspace commence, et un autre quand il finit.",
+  "No email leaves for now.": "Aucun email ne part pour l’instant.",
+  "Set SOAIG_SMTP_SERVER on the control plane, the server that sends the emails.":
+    "Définissez SOAIG_SMTP_SERVER sur le control plane : c’est le serveur qui envoie les emails.",
+  "Email addresses": "Adresses email",
+  "One per line. A new address receives a first email. Without any, no email is sent.":
+    "Une par ligne. Une nouvelle adresse reçoit un premier email. Sans adresse, aucun email n’est envoyé.",
+  "What is worth an email": "Ce qui mérite un email",
+  "Critical problems": "Les problèmes critiques",
+  "A service fails, or a cluster has no gateway left.":
+    "Un service est en panne, ou un cluster n’a plus de gateway.",
+  "Warnings too": "Les avertissements aussi",
+  "An attack, a gateway that stops or saturates, wrong passwords.":
+    "Une attaque, une gateway qui s’arrête ou sature, des mots de passe faux.",
+  "A quota nearly used up, a gateway to upgrade, a new administrator.":
+    "Un quota presque épuisé, une gateway à mettre à jour, un nouvel administrateur.",
+  "The alerts are saved.": "Les alertes sont enregistrées.",
 
   // Quotas
   Quotas: "Quotas",

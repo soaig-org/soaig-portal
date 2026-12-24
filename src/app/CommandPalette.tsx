@@ -117,7 +117,12 @@ function useCommands(): Command[] {
     { label: t("Configuration"), icon: "configuration", to: { page: "configuration", workspace } },
     { label: t("Workspaces"), icon: "workspaces", to: { page: "workspaces" } },
     { label: t("Audit log"), icon: "audit", to: { page: "audit" } },
-    ...(administrator ? [{ label: t("Users"), icon: "users", to: { page: "users" } } as const] : []),
+    ...(administrator
+      ? ([
+          { label: t("Users"), icon: "users", to: { page: "users" } },
+          { label: t("Email alerts"), icon: "alerts", to: { page: "alerts" } },
+        ] as const)
+      : []),
     { label: t("My account"), icon: "consumers", to: { page: "account" } },
     ...(mayEdit(workspace) ? KINDS : []).map((kind): Command => {
       return { label: t(KIND_DESCRIPTIONS[kind].create), icon: "plus", to: { page: "new", workspace, kind } };

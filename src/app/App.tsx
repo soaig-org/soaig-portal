@@ -1,5 +1,6 @@
 import { AccountPage } from "../account/AccountPage";
 import { AccountProvider, useAccount } from "../account/AccountProvider";
+import { AlertsPage } from "../alerts/AlertsPage";
 import { SessionProvider, useSession } from "../api/session";
 import { AuditPage } from "../audit/AuditPage";
 import { ClusterPage } from "../clusters/ClusterPage";
@@ -75,7 +76,8 @@ function keyOf(route: Route): string {
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */
 function needsAdministrator(route: Route): boolean {
   return (
-    ["users", "new-user", "user", "group"].includes(route.page) || (route.page === "cluster" && !route.name)
+    ["users", "new-user", "user", "group", "alerts"].includes(route.page) ||
+    (route.page === "cluster" && !route.name)
   );
 }
 
@@ -103,6 +105,8 @@ function Page({ route }: { route: Route }) {
       return <WorkspacesPage />;
     case "workspace":
       return <WorkspacePage name={route.workspace} tab={route.tab} plugin={route.plugin} />;
+    case "alerts":
+      return <AlertsPage />;
     case "account":
       return <AccountPage />;
     case "users":
