@@ -59,4 +59,4 @@ To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/C
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](LICENSE). The build writes the licenses of the libraries and fonts of the portal in `licenses.md`. Those of the whole project are in [`THIRD_PARTY.md`](https://github.com/soaig-org/soaig-core/blob/main/THIRD_PARTY.md), in soaig-core.
