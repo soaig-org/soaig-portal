@@ -322,7 +322,7 @@ describe("pairs", () => {
     });
     const [name, values] = screen.getAllByRole("textbox") as [HTMLElement, HTMLElement];
     await user.type(name, "X-Env");
-    await user.type(values, "prod, eu");
+    await user.type(values, "prod, eu, ");
     expect(current.value).toEqual({ "X-Env": ["prod", "eu"] });
   });
 });

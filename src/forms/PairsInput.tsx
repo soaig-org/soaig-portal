@@ -80,4 +80,9 @@ export function PairsInput({ schema, value, onChange, ...attributes }: PairsInpu
   );
 }
 
-const splitValues = (text: string) => text.split(",").map((value) => value.trim());
+/** A comma at the end does not add an empty value, which would match a header without content. */
+const splitValues = (text: string) =>
+  text
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
