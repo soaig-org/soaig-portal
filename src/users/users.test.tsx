@@ -30,7 +30,7 @@ it("creates a user with a role", async () => {
   await user.type(screen.getByLabelText("Password"), "a long password");
   await user.selectOptions(await screen.findByLabelText("staging"), "Editor");
   await user.selectOptions(screen.getByLabelText("Every workspace"), "Viewer");
-  await user.selectOptions(screen.getByLabelText("Every workspace"), "–");
+  await user.selectOptions(screen.getByLabelText("Every workspace"), "No access");
   await user.click(screen.getByRole("button", { name: "Create" }));
   expect(await screen.findByRole("link", { name: "carol" })).toBeTruthy();
   expect(api.users.at(-1)).toMatchObject({
@@ -44,18 +44,47 @@ it("creates a user with a role", async () => {
   });
 });
 
-it("makes someone an administrator, and keeps their password", async () => {
+it("makes someone an administrator, and leaves their profile alone", async () => {
   const { api, user } = openPortal("users/alice");
+  await user.click(await screen.findByRole("link", { name: "Role" }));
   await user.click(await screen.findByLabelText("Administrator"));
   expect(screen.queryByLabelText("Every workspace")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText("alice is saved.")).toBeTruthy();
   expect(JSON.parse(api.bodies[0] ?? "")).toEqual({
-    first_name: "Alice",
-    last_name: "Martin",
-    email: "alice@example.com",
     administrator: true,
     roles: { "*": "viewer", staging: "editor" },
+  });
+});
+
+it("tells which role applies in a workspace without its own", async () => {
+  const { user } = openPortal("users/alice?tab=role");
+  const inDefault = within(await screen.findByLabelText("default"));
+  expect(inDefault.getByRole("option", { name: "General role: Viewer" })).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Every workspace"), "No access");
+  expect(inDefault.getByRole("option", { name: "No access" })).toBeTruthy();
+});
+
+it("keeps the only administrator", async () => {
+  openPortal("users/bob?tab=role");
+  expect(await screen.findByText(/This is the only administrator/)).toBeTruthy();
+  expect(screen.getByLabelText("Member").closest("fieldset.fields")).toHaveProperty("disabled", true);
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+});
+
+it("keeps the rights that changed while the profile was open", async () => {
+  const { api, user } = openPortal("users/alice");
+  await user.type(await screen.findByLabelText("Last name"), "e");
+  api.users = api.users.map((other) => (other.name === "alice" ? { ...other, roles: {} } : other));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("alice is saved.")).toBeTruthy();
+  expect(JSON.parse(api.bodies[0] ?? "")).toEqual({
+    first_name: "Alice",
+    last_name: "Martine",
+    email: "alice@example.com",
+    administrator: false,
+    roles: {},
   });
 });
 
@@ -70,8 +99,9 @@ it("completes an account that has no name yet", async () => {
 it("applies at once a change of one's own rights", async () => {
   const api = new FakeAdminApi();
   api.signInAs({ name: "bob", administrator: true, roles: {} });
-  const { user } = openPortal("users/bob", api);
-  await user.click(await screen.findByLabelText("Administrator"));
+  api.users = api.users.map((user) => ({ ...user, administrator: true }));
+  const { user } = openPortal("users/bob?tab=role", api);
+  await user.click(await screen.findByLabelText("Member"));
   api.signInAs({ name: "bob", administrator: false, roles: {} });
   await user.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByText("bob is saved.");
@@ -85,8 +115,12 @@ it("only shows the rights of a user of the identity provider", async () => {
   const { user } = openPortal("users", api);
   expect(await screen.findByText("external")).toBeTruthy();
   await user.click(screen.getByRole("link", { name: "alice" }));
-  expect(await screen.findByText(/Its rights are those of its groups/)).toBeTruthy();
-  expect(screen.getByText("Alice Martin, alice@example.com")).toBeTruthy();
+  expect(await screen.findByText("Alice Martin, alice@example.com")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  await user.click(screen.getByRole("link", { name: "Role" }));
+  expect(await screen.findByText(/These rights are those of their groups/)).toBeTruthy();
+  expect(screen.getByLabelText("staging")).toHaveProperty("value", "editor");
+  expect(screen.getByLabelText("Member").closest("fieldset.fields")).toHaveProperty("disabled", true);
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
 });

@@ -24,7 +24,7 @@ it("does not speak of groups without one", async () => {
 
 it("changes the rights of a group", async () => {
   const { api, user } = openPortal("groups/%2Fteam%2Fadmin", apiWithProvider());
-  await user.click(await screen.findByLabelText("Administrator"));
+  await user.click(await screen.findByLabelText("Member"));
   await user.selectOptions(screen.getByLabelText("Every workspace"), "Viewer");
   await user.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByText("/team/admin is saved.");

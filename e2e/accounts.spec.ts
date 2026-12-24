@@ -33,6 +33,7 @@ test("gives someone a role, and follows what they change", async ({ page, worksp
     await page.getByRole("button", { name: "Sign out" }).click();
     await signIn(page);
     await page.goto(`users/${viewer.name}`);
+    await page.getByRole("link", { name: "Role", exact: true }).click();
     await page.getByRole("main").getByLabel(workspace).selectOption("Editor");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText(`${viewer.name} is saved.`)).toBeVisible();

@@ -490,7 +490,7 @@ main .list-input input {
 
 .roles > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 10rem;
+  grid-template-columns: minmax(0, 1fr) 13rem;
   gap: 1rem;
   align-items: center;
 }

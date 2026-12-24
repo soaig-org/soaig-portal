@@ -32,6 +32,7 @@ describe("routes", () => {
     ["/portal/users", { page: "users" }],
     ["/portal/users/+new", { page: "new-user" }],
     ["/portal/users/alice", { page: "user", name: "alice" }],
+    ["/portal/users/alice?tab=role", { page: "user", name: "alice", tab: "role" }],
     ["/portal/audit?kind=route&name=a+b", { page: "audit", filter: { kind: "route", name: "a b" } }],
     ["/portal/gateways/eu%2F1", { page: "gateway", name: "eu/1" }],
     ["/portal/w/default/+configuration", { page: "configuration", workspace: "default" }],

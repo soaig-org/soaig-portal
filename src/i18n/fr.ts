@@ -492,11 +492,23 @@ export const fr: Record<string, string> = {
   Administrator: "Administrateur",
   "Does everything, in every workspace, and manages the users.":
     "Peut tout faire, dans tous les workspaces, et gère les utilisateurs.",
-  Roles: "Rôles",
   Viewer: "Lecteur",
   Editor: "Éditeur",
-  "A viewer reads, an editor also changes. The role in a workspace replaces the general one.":
-    "Un lecteur lit, un éditeur modifie aussi. Le rôle dans un workspace remplace le rôle général.",
+  "A viewer reads, an editor also changes. The role in every workspace is the general one, for the next workspaces too. A role chosen in one workspace replaces it there.":
+    "Un lecteur lit, un éditeur modifie aussi. Le rôle dans tous les workspaces est le rôle général, y compris pour les prochains. Un rôle choisi dans un workspace l’y remplace.",
+  "On the platform": "Sur la plateforme",
+  "In the workspaces": "Dans les workspaces",
+  Member: "Membre",
+  "Has a role in each workspace, chosen below.": "A un rôle dans chaque workspace, choisi ci-dessous.",
+  "No access": "Aucun accès",
+  "General role: {role}": "Rôle général : {role}",
+  Profile: "Profil",
+  Role: "Rôle",
+  "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",
+  "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.":
+    "Ces droits sont ceux de ses groupes chez le fournisseur d’identité, relus à chaque connexion. Pour les changer, changez les droits d’un groupe, dans la page des utilisateurs.",
+  "This is the only administrator. Choose another one before you remove this right or this account.":
+    "C’est le seul administrateur. Choisissez-en un autre avant de retirer ce droit ou ce compte.",
   "Every workspace": "Tous les workspaces",
   "every workspace": "tous les workspaces",
   "{workspace}: {role}": "{workspace} : {role}",
@@ -588,8 +600,6 @@ export const fr: Record<string, string> = {
   "The code is wrong, was used, or has expired.": "Le code est faux, déjà utilisé ou expiré.",
   "The identity provider of your company manages this account and its rights.":
     "Le fournisseur d’identité de votre entreprise gère ce compte et ses droits.",
-  "The identity provider manages this account. Its rights are those of its groups, read again at each sign in.":
-    "Le fournisseur d’identité gère ce compte. Ses droits sont ceux de ses groupes, relus à chaque connexion.",
   external: "externe",
   "Groups of {provider}": "Groupes de {provider}",
   "New group": "Nouveau groupe",
