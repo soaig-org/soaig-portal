@@ -98,10 +98,13 @@ describe("preferences", () => {
   });
 });
 
-it("shows the version of the control plane at the top of every page", async () => {
+it("shows only the version of the control plane under the menu of every page", async () => {
   openPortal("workspaces");
-  const version = await screen.findByText("0.4.0");
-  expect(version.parentElement?.textContent).toBe("Control plane 0.4.0");
+  const footer = await screen.findByRole("contentinfo");
+  expect(footer.textContent).toBe("Control plane 0.4.0");
+  expect(footer.previousElementSibling).toBe(screen.getByRole("navigation", { name: "Main" }));
+  expect(screen.getAllByText("0.4.0")).toHaveLength(1);
+  expect(screen.queryByText(/Gateways synchronized/)).toBeNull();
 });
 
 it("opens and closes the menu of small windows", async () => {

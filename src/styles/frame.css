@@ -53,20 +53,18 @@
   flex-direction: column;
   gap: 1.25rem;
   height: calc(100vh - var(--top-bar));
-  padding: 1.25rem 0.75rem 1rem;
+  padding: 1.25rem 0.75rem 0;
   overflow-y: auto;
+  scroll-padding-bottom: 3.5rem;
   background: var(--ink);
   border-right: 1px solid var(--ink-line);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
   margin-right: auto;
 }
 
-.brand a,
+.brand,
 .brand-name {
   display: flex;
   align-items: center;
@@ -85,7 +83,13 @@
   height: 3rem;
 }
 
+/* It stays in view when the menu is higher than the window. */
 .version {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 0.75rem 0.6rem 1rem;
+  background: var(--ink);
   font-size: 0.8125rem;
 }
 
@@ -184,34 +188,6 @@
   background: var(--ink);
   border: 1px solid #5a628e;
   border-radius: var(--radius);
-}
-
-.configuration-state {
-  display: grid;
-  margin-top: auto;
-  padding: 0.25rem 0.6rem 0.25rem 1.35rem;
-  font-size: 0.8125rem;
-  position: relative;
-}
-
-.configuration-state::before {
-  content: "";
-  position: absolute;
-  top: 0.65rem;
-  left: 0.6rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--orange);
-  border-radius: 50%;
-}
-
-.configuration-state[data-complete="true"]::before {
-  background: #7fe3ae;
-}
-
-.configuration-state strong {
-  color: var(--on-ink);
-  font-weight: 500;
 }
 
 .preferences {

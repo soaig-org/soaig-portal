@@ -13,7 +13,7 @@ import { ReleaseBanner } from "./ReleaseBanner";
 import { Link, navigate, type Route, useRoute } from "./router";
 import { TopBar } from "./TopBar";
 
-/** The frame around every page: navigation, workspace, and state of the fleet. */
+/** The frame around every page: navigation, workspace, and version of the control plane. */
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
         </button>
         <Navigation onNavigate={() => setMenuOpen(false)} />
-        <ConfigurationState />
+        <Version />
       </div>
       <main id="content" tabIndex={-1}>
         <ReleaseBanner />
@@ -158,25 +158,13 @@ function WorkspaceSelect() {
   );
 }
 
-/** Follows a change of configuration until every gateway runs it. */
-function ConfigurationState() {
-  const { t, explain } = useI18n();
-  const { gateways, error } = useFleet();
+function Version() {
+  const { t } = useI18n();
+  const { gateways } = useFleet();
   if (!gateways) return null;
-  const online = gateways.items.filter(({ state }) => state !== "offline");
-  const updated = online.filter(({ state }) => state === "healthy");
-  const complete = !error && updated.length === online.length;
   return (
-    <div className="configuration-state" data-complete={complete} role="status">
-      <strong>{t("Configuration, version {version}", { version: gateways.snapshot_version })}</strong>
-      <span>
-        {error
-          ? explain(error.message)
-          : t("Gateways synchronized: {updated}/{online}", {
-              updated: updated.length,
-              online: online.length,
-            })}
-      </span>
-    </div>
+    <footer className="version">
+      {t("Control plane")} <strong>{gateways.control_plane_version}</strong>
+    </footer>
   );
 }

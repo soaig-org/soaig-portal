@@ -29,7 +29,6 @@ describe("FleetPage", () => {
     expect(offline.title).toMatch(/^Last report: /);
     // A gateway that answers reports every few seconds: its last report tells nothing.
     expect(screen.queryByText(/ago$/)).toBeNull();
-    expect(screen.getByText("Gateways synchronized: 1/3")).toBeTruthy();
   });
 
   it("warns about the gateways that run an older Soaig, in the cluster on screen", async () => {
