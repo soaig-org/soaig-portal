@@ -9,9 +9,15 @@ export function documentOf(object: StoredObject): ObjectDocument {
   return { name, ...document };
 }
 
+/**
+ * Writes a declarative file. soaigctl also follows rules of YAML 1.1, where a text such as 2023-06-01 or 1_000
+ * is a date or a number: the older version puts quotes around them.
+ */
+export const yamlOf = (content: object): string => stringify(content, { version: "1.1" });
+
 /** The object as an entry of a declarative file. */
 export function toYaml(kind: Kind, document: ObjectDocument): string {
-  return stringify({ [kind]: [document] });
+  return yamlOf({ [kind]: [document] });
 }
 
 /** The call to the Admin API that saves the object. */

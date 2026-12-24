@@ -13,6 +13,12 @@ it("writes an entry of a declarative file", () => {
   );
 });
 
+it("quotes the texts that soaigctl would read as a date or a number", () => {
+  expect(toYaml("plugins", { name: "1_000", config: { "anthropic-version": "2023-06-01" } })).toBe(
+    'plugins:\n  - name: "1_000"\n    config:\n      anthropic-version: "2023-06-01"\n',
+  );
+});
+
 it("protects the quotes in a shell command", () => {
   expect(toCurl("default", "consumers", { custom_id: "it's" })).toContain(`"it'\\''s"`);
   expect(toCurl("default", "consumers", {})).toContain("/consumers/NAME");
