@@ -7,6 +7,8 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
   const status = async (key = "") => (await fetch(GATEWAY + path, { headers: { "X-API-Key": key } })).status;
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const field = (name: string) => page.getByLabel(name, { exact: true });
+  const tab = (name: string) =>
+    page.getByRole("navigation", { name: "Tabs" }).getByRole("link", { name }).click();
   await signIn(page);
 
   await test.step("service", async () => {
@@ -22,6 +24,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
   });
 
   await test.step("route, from the page of its service", async () => {
+    await tab("Routes");
     await page.getByRole("link", { name: "New route" }).click();
     await field("Name").fill("health");
     await expect(field("Service")).toHaveValue("health");
@@ -32,15 +35,32 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
   });
 
   await test.step("plugin, from the page of its route", async () => {
-    await page.getByRole("link", { name: "New plugin" }).click();
+    await tab("Plugins");
+    await page.getByRole("link", { name: "Add a plugin" }).click();
     await page.getByRole("button", { name: /^key-auth/ }).click();
     await expect(field("Name")).toHaveValue("health-key-auth");
     await button("Create").click();
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(401);
   });
 
+  await test.step("plugin that answers before the authentication, then after it", async () => {
+    await page.getByRole("link", { name: "Add a plugin" }).click();
+    await page.getByRole("button", { name: /^mock/ }).click();
+    await field("Status").fill("204");
+    await button("Create").click();
+    const mock = page.getByRole("row", { name: /^health-mock/ });
+    await mock.dragTo(page.getByRole("row", { name: /^health-key-auth/ }));
+    await expect(page.getByText("Before the authentication: mock")).toBeVisible();
+    await expect.poll(() => status(), { timeout: 15_000 }).toBe(204);
+    await mock.getByRole("button", { name: "Move health-mock down" }).click();
+    await expect.poll(() => status(), { timeout: 15_000 }).toBe(401);
+    await mock.getByRole("button", { name: "Delete health-mock" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(mock).toHaveCount(0);
+  });
+
   await test.step("plugin off, then on again", async () => {
-    await page.getByRole("navigation").getByRole("link", { name: "Plugins" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Plugins" }).click();
     const protection = page.getByRole("switch", { name: "Turn on health-key-auth" });
     await protection.click();
     await expect(protection).not.toBeChecked();
@@ -68,6 +88,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await page.getByRole("link", { name: "New consumer" }).click();
     await field("Name").fill("app");
     await button("Create").click();
+    await tab("API keys");
     await page.getByRole("link", { name: "New API key" }).click();
     await field("Name").fill("app-key");
     await button("Create").click();

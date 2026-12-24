@@ -1,6 +1,14 @@
 import { type AnchorHTMLAttributes, type MouseEvent, useMemo, useSyncExternalStore } from "react";
 import { type AuditFilter, KINDS, type Kind } from "../api/types";
 
+/** What a page with tabs shows. */
+export interface Tab {
+  /** The first one when it is absent. */
+  tab?: string;
+  /** In the tab of the plugins, the one to change, or NEW. */
+  plugin?: string;
+}
+
 /** Every screen of the portal. */
 export type Route =
   /** cluster only shows the gateways of this one. */
@@ -15,8 +23,11 @@ export type Route =
   | { page: "route-security"; workspace: string; route: string }
   /** workspace only shows the consumers of this one. */
   | { page: "quotas"; workspace?: string }
+  /** The current month by default, in every workspace. */
+  | { page: "costs"; workspace?: string; month?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
+  | ({ page: "workspace"; workspace: string } & Tab)
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
@@ -30,14 +41,14 @@ export type Route =
   | { page: "list"; workspace: string; kind: Kind }
   /** preset fills in some fields of the new object, such as its service. */
   | { page: "new"; workspace: string; kind: Kind; preset?: Record<string, string> }
-  | { page: "edit"; workspace: string; kind: Kind; name: string }
+  | ({ page: "edit"; workspace: string; kind: Kind; name: string } & Tab)
   /** A service offered to AI agents. */
   | { page: "mcp"; workspace: string; service: string }
   | { page: "not-found" };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 // Names never start with a "+": these segments cannot be mistaken for one.
-const NEW = "+new";
+export const NEW = "+new";
 const CONFIGURATION = "+configuration";
 const MCP = "+mcp";
 
@@ -64,11 +75,17 @@ export function parseRoute(url: string): Route {
       const workspace = searchParams.get("workspace");
       return workspace ? { page: filtered, workspace } : { page: filtered };
     }
+    if (section === "costs") {
+      const [workspace, month] = ["workspace", "month"].map((name) => searchParams.get(name) || undefined);
+      return { page: "costs", workspace, month };
+    }
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
   if (section === "users" && first && !second)
     return first === NEW ? { page: "new-user" } : { page: "user", name: first };
   if (section === "gateways" && first && !second) return { page: "gateway", name: first };
+  if (section === "workspaces" && first && !second)
+    return { page: "workspace", workspace: first, ...tabOf(searchParams) };
   if ((section === "groups" || section === "clusters") && first && !second) {
     const page = section === "groups" ? "group" : "cluster";
     return first === NEW ? { page } : { page, name: first };
@@ -83,7 +100,12 @@ export function parseRoute(url: string): Route {
   if (!kind) return notFound;
   if (!third) return { page: "list", workspace, kind };
   if (third === NEW) return { page: "new", workspace, kind, preset: Object.fromEntries(searchParams) };
-  return { page: "edit", workspace, kind, name: third };
+  return { page: "edit", workspace, kind, name: third, ...tabOf(searchParams) };
+}
+
+function tabOf(parameters: URLSearchParams): Tab {
+  const [tab, plugin] = [parameters.get("tab"), parameters.get("plugin")];
+  return { ...(tab && { tab }), ...(plugin && { plugin }) };
 }
 
 export function urlOf(route: Route): string {
@@ -96,6 +118,8 @@ export function urlOf(route: Route): string {
     case "clusters":
     case "account":
       return join(route.page);
+    case "workspace":
+      return join("workspaces", route.workspace) + queryOfTab(route);
     case "new-user":
       return `${join("users")}/${NEW}`;
     case "user":
@@ -110,6 +134,14 @@ export function urlOf(route: Route): string {
     case "bans":
     case "quotas":
       return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
+    case "costs":
+      return (
+        join("costs") +
+        queryOf({
+          ...(route.workspace && { workspace: route.workspace }),
+          ...(route.month && { month: route.month }),
+        })
+      );
     case "route-security":
       return join("security", route.workspace, route.route);
     case "configuration":
@@ -119,7 +151,7 @@ export function urlOf(route: Route): string {
     case "new":
       return `${join("w", route.workspace, route.kind)}/${NEW}${queryOf(route.preset)}`;
     case "edit":
-      return join("w", route.workspace, route.kind, route.name);
+      return join("w", route.workspace, route.kind, route.name) + queryOfTab(route);
     case "mcp":
       return `${join("w", route.workspace, "services", route.service)}/${MCP}`;
     case "fleet":
@@ -128,6 +160,8 @@ export function urlOf(route: Route): string {
       return `${BASE}/`;
   }
 }
+
+const queryOfTab = ({ tab, plugin }: Tab) => queryOf({ ...(tab && { tab }), ...(plugin && { plugin }) });
 
 function queryOf(parameters: object = {}): string {
   const query = new URLSearchParams(Object.entries(parameters)).toString();

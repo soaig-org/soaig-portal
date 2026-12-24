@@ -1,6 +1,7 @@
 import { useI18n } from "../i18n";
 import { Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { identity } from "../users/profile";
 import { RightsSummary } from "../users/RightsSummary";
 import { useAccount } from "./AccountProvider";
 import { PasswordForm } from "./PasswordForm";
@@ -14,6 +15,7 @@ export function AccountPage() {
       <PageHeader title={account.name} />
       {account.isUser ? (
         <>
+          {identity(account) && <p>{identity(account)}</p>}
           <p className="summary">
             <RightsSummary rights={account} />
           </p>

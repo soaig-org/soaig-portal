@@ -30,7 +30,8 @@ export const fr: Record<string, string> = {
   "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
     "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
   "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
-  "Sign in with a name and a password": "Se connecter avec un nom et un mot de passe",
+  "Sign in with a password": "Se connecter avec un mot de passe",
+  "Username or email": "Identifiant ou e-mail",
   "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
@@ -74,6 +75,13 @@ export const fr: Record<string, string> = {
   None: "Aucun",
   "Choose…": "Choisir…",
   optional: "facultatif",
+  Example: "Exemple",
+  "not saved": "non enregistré",
+  "The filter is valid.": "Le filtre est valide.",
+  "The filter works.": "Le filtre fonctionne.",
+  "Line {line}, column {column}: {message}": "Ligne {line}, colonne {column} : {message}",
+  "The example is not valid JSON: {message}": "L’exemple n’est pas du JSON valide : {message}",
+  "This control plane cannot run filters.": "Ce control plane ne peut pas exécuter de filtres.",
   "This is not valid JSON.": "Ce n’est pas du JSON valide.",
   "The same in code": "La même chose en code",
   "{name} is created. The gateways apply it within seconds.":
@@ -100,7 +108,67 @@ export const fr: Record<string, string> = {
   "The request body is too large.": "Le contenu envoyé est trop volumineux.",
   "This object does not exist.": "Cet objet n’existe pas.",
   "An object with this name already exists.": "Un objet porte déjà ce nom.",
-  "Delete the content of the workspace first.": "Supprimez d’abord le contenu du workspace.",
+  "The workspace has content, or a cluster serves it.": "Le workspace a du contenu, ou un cluster le sert.",
+  "The default workspace cannot be deleted.": "Le workspace default ne peut pas être supprimé.",
+  "Gateways of this cluster reported in the last hour. Stop them first.":
+    "Des gateways de ce cluster ont donné signe de vie depuis une heure. Arrêtez-les d’abord.",
+  "The identity provider manages this user. Change the rights of their groups.":
+    "Le fournisseur d’identité gère cet utilisateur. Changez les droits de ses groupes.",
+  "Only an administrator may do this.": "Seul un administrateur peut faire cela.",
+  "Choose a workspace: you may not read all of them.":
+    "Choisissez un workspace : vous ne pouvez pas tous les lire.",
+  "The control plane answered with status {status}.": "Le control plane a répondu avec le statut {status}.",
+  "Try again": "Réessayer",
+  "The plugin {name} does not exist.": "Le plugin {name} n’existe pas.",
+  "The workspace {name} may not use the plugin {plugin}.":
+    "Le workspace {name} ne peut pas utiliser le plugin {plugin}.",
+  "{name} is there twice.": "{name} est présent deux fois.",
+  "Between {least} and {most} characters are needed.": "Il faut entre {least} et {most} caractères.",
+  "is not an email address": "n’est pas une adresse e-mail",
+  "belongs to another user": "appartient à un autre utilisateur",
+  "a plugin limited to a consumer cannot change the order, which is the same for every client":
+    "un plugin limité à un consumer ne peut pas changer l’ordre, qui est le même pour tous les clients",
+  "The database does not answer.": "La base de données ne répond pas.",
+  "This address may not use the Admin API.": "Cette adresse n’a pas accès à l’Admin API.",
+  "{name} is still used by:": "{name} est encore utilisé par :",
+  "The workspace {name} does not exist.": "Le workspace {name} n’existe pas.",
+  "The {kind} {name} does not exist.": "L’objet {kind} {name} n’existe pas.",
+  "A name has letters, digits, dots, dashes and underscores, and starts with a letter or a digit.":
+    "Un nom a des lettres sans accent, des chiffres, des points, des tirets et des tirets bas, et commence par une lettre ou un chiffre.",
+  "{value} is not a host name. Write it in lower case, without http://, port or path.":
+    "{value} n’est pas un nom d’hôte. Écrivez-le en minuscules, sans http://, port ni chemin.",
+  "{value} is not a web address. It starts with http:// or https://.":
+    "{value} n’est pas une adresse web. Elle commence par http:// ou https://.",
+  "{value} is not a path. It starts with / and has no space.":
+    "{value} n’est pas un chemin. Il commence par / et n’a pas d’espace.",
+  "Write {value} in capital letters.": "Écrivez {value} en majuscules.",
+  "{value} does not have the expected format.": "{value} n’a pas le format attendu.",
+  "{value} is not an IP address, nor a range such as 10.0.0.0/8.":
+    "{value} n’est ni une adresse IP, ni une plage comme 10.0.0.0/8.",
+  "Fill in at least one of these fields.": "Remplissez au moins un de ces champs.",
+  "Items needed, at least: {count}.": "Éléments nécessaires, au moins : {count}.",
+  "Items allowed, at most: {count}.": "Éléments autorisés, au plus : {count}.",
+  "Characters needed, at least: {count}.": "Caractères nécessaires, au moins : {count}.",
+  "Characters allowed, at most: {count}.": "Caractères autorisés, au plus : {count}.",
+  "The minimum is {limit}.": "Le minimum est {limit}.",
+  "The maximum is {limit}.": "Le maximum est {limit}.",
+  "Missing: {names}.": "Il manque : {names}.",
+  "Unknown: {names}.": "Inconnu : {names}.",
+  "Choose one of {values}.": "Choisissez parmi {values}.",
+  "The type {want} is expected, not {got}.": "Le type {want} est attendu, pas {got}.",
+  "The same item is there twice.": "Le même élément est présent deux fois.",
+  "{other} already runs the plugin {plugin} at the same place.":
+    "{other} exécute déjà le plugin {plugin} au même endroit.",
+  "The domain {host} is reserved: the workspace {name} may not serve it.":
+    "Le domaine {host} est réservé : le workspace {name} ne peut pas le servir.",
+  "The workspace {name} may not serve the domain {host}.":
+    "Le workspace {name} ne peut pas servir le domaine {host}.",
+  "this name is already used": "ce nom est déjà pris",
+  "this value is not allowed here": "cette valeur n’est pas acceptée ici",
+  "empty segments are not allowed": "le chemin ne peut pas contenir //",
+  "relative segments are not allowed": "le chemin ne peut pas contenir . ni ..",
+  "is required": "est obligatoire",
+  "is not your password": "n’est pas votre mot de passe",
   "The control plane hit an unexpected error.": "Le control plane a rencontré une erreur inattendue.",
 
   // Fleet
@@ -118,6 +186,10 @@ export const fr: Record<string, string> = {
   "Gateways online": "Gateways en ligne",
   "The chart starts with the second report of a gateway, within 20 seconds.":
     "La courbe commence au deuxième rapport d’une gateway, d’ici 20 secondes.",
+  "Requests by country, in the last hour": "Requêtes par pays, depuis une heure",
+  "{count} requests, {share}": "{count} requêtes, {share}",
+  Country: "Pays",
+  Share: "Part",
   "Requests in 2 minutes": "Requêtes en 2 minutes",
   "No gateway online": "Aucune gateway en ligne",
   "Services in trouble: {count}/{total}": "Services en difficulté : {count}/{total}",
@@ -155,8 +227,8 @@ export const fr: Record<string, string> = {
   "Waiting time: {average} on average, {longest} at most":
     "Attente : {average} en moyenne, {longest} au maximum",
   "This gateway is saturated": "Cette gateway est saturée",
-  "Requests wait for a worker, or half of the connections are taken. Add workers if CPUs are free, or a gateway.":
-    "Des requêtes attendent un worker, ou la moitié des connexions sont prises. Ajoutez des workers si des processeurs sont libres, ou une gateway.",
+  "Requests wait for a worker, or 40% of the connections are taken. Add workers if CPUs are free, or a gateway.":
+    "Des requêtes attendent un worker, ou 40 % des connexions sont prises. Ajoutez des workers si des processeurs sont libres, ou une gateway.",
   "Requests since the start": "Requêtes depuis le démarrage",
   "Shared memory": "Mémoire partagée",
   Control: "Contrôle",
@@ -252,6 +324,29 @@ export const fr: Record<string, string> = {
   Response: "Réponse",
   "After the response": "Après la réponse",
   "{name}, replaced by {other}, which is more specific": "{name}, remplacé par {other}, plus précis",
+  Tabs: "Onglets",
+  Settings: "Réglages",
+  "Add a plugin": "Ajouter un plugin",
+  "From the first to the last to run. To change the order, drag a plugin or use its arrows.":
+    "Du premier au dernier à s’exécuter. Pour changer l’ordre, glissez un plugin ou utilisez ses flèches.",
+  "From the first to the last to run. The order is the same for every consumer: change it on the workspace, a service or a route.":
+    "Du premier au dernier à s’exécuter. L’ordre est le même pour tous les consumers : changez-le sur le workspace, un service ou une route.",
+  "Before the authentication: {names}": "Avant l’authentification : {names}",
+  "They do not know the consumer there, and they also see the requests that are then refused.":
+    "Ils n’y connaissent pas le consumer, et voient aussi les requêtes refusées ensuite.",
+  "No plugin here yet, and none that applies from elsewhere.":
+    "Pas encore de plugin ici, et aucun qui s’applique depuis ailleurs.",
+  "Set on": "Réglé sur",
+  Order: "Ordre",
+  Here: "Ici",
+  "Inherited: {place}": "Hérité : {place}",
+  "Replaced by {name}": "Remplacé par {name}",
+  "Move {name} up": "Monter {name}",
+  "Move {name} down": "Descendre {name}",
+  "Usual place": "Place habituelle",
+  "Put {name} back in its usual place": "Remettre {name} à sa place habituelle",
+  "{name} moved. The gateways apply it within seconds.":
+    "{name} est déplacé. Les gateways l’appliquent d’ici quelques secondes.",
 
   // Configuration
   Configuration: "Configuration",
@@ -286,7 +381,6 @@ export const fr: Record<string, string> = {
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
   Domains: "Domaines",
-  "Domains of {name}": "Domaines de {name}",
   "The domains of {name} are saved.": "Les domaines de {name} sont enregistrés.",
   "What this workspace serves": "Ce que sert ce workspace",
   "All the traffic": "Tout le trafic",
@@ -301,6 +395,23 @@ export const fr: Record<string, string> = {
     "Ce workspace sert ces domaines : {hosts}. Une route sans hôte répond sur tous.",
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
+
+  "Allowed plugins": "Plugins autorisés",
+  "Only an administrator can change this.": "Seul un administrateur peut changer ce réglage.",
+  "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",
+  "What this workspace may use": "Ce que ce workspace peut utiliser",
+  "All the plugins": "Tous les plugins",
+  "Those of the next versions too.": "Ceux des prochaines versions aussi.",
+  "Chosen plugins": "Plugins choisis",
+  "The editors of the workspace cannot configure the others.":
+    "Les éditeurs du workspace ne peuvent pas configurer les autres.",
+  "In use": "Utilisé",
+  "To remove a plugin in use, first delete it from the workspace.":
+    "Pour retirer un plugin utilisé, supprimez-le d’abord du workspace.",
+  "An administrator chose the plugins of this workspace.":
+    "Un administrateur a choisi les plugins de ce workspace.",
+  "An administrator allows no plugin in this workspace.":
+    "Un administrateur n’autorise aucun plugin dans ce workspace.",
 
   // Account
   "My account": "Mon compte",
@@ -328,6 +439,13 @@ export const fr: Record<string, string> = {
   // Users
   Users: "Utilisateurs",
   "New user": "Nouvel utilisateur",
+  Username: "Identifiant",
+  "To sign in, and to sign the changes in the audit log. It never changes.":
+    "Pour se connecter, et pour signer les changements dans le journal d’audit. Il ne change jamais.",
+  "First name": "Prénom",
+  "Last name": "Nom",
+  "Full name": "Prénom et nom",
+  Email: "E-mail",
   "Who signs in, and what they may do in each workspace.":
     "Qui se connecte, avec quels droits dans chaque workspace.",
   "No users yet": "Aucun utilisateur pour l’instant",
@@ -364,7 +482,7 @@ export const fr: Record<string, string> = {
   "All of them": "Tous",
   Kind: "Type",
   Author: "Auteur",
-  Filter: "Filtrer",
+  "Apply the filter": "Filtrer",
   Date: "Date",
   Action: "Action",
   Object: "Objet",
@@ -500,6 +618,9 @@ export const fr: Record<string, string> = {
   Security: "Sécurité",
   "Suspicious requests in 24 hours": "Requêtes suspectes en 24 heures",
   "Suspicious requests by hour": "Requêtes suspectes par heure",
+  "Suspicious requests by country, in 24 hours": "Requêtes suspectes par pays, en 24 heures",
+  "Banned addresses: {count}": "Adresses bannies : {count}",
+  "Every country": "Tous les pays",
   "Let through": "Laissées passer",
   Refused: "Refusées",
   Passed: "Laissée passer",
@@ -556,15 +677,18 @@ export const fr: Record<string, string> = {
   "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.":
     "Les gateways remontent un bannissement en 10 secondes au plus. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
   "No address is banned": "Aucune adresse n’est bannie",
-  "An address appears here once waf refused enough of its attacks.":
-    "Une adresse apparaît ici quand waf a refusé assez de ses attaques.",
+  "An address appears here once enough of its requests were refused.":
+    "Une adresse apparaît ici quand assez de ses requêtes ont été refusées.",
   "No plugin bans the addresses that attack": "Aucun plugin ne bannit les adresses qui attaquent",
-  "The plugin ban refuses for a while the addresses whose attacks waf refused again and again.":
-    "Le plugin ban refuse pendant un temps les adresses dont waf a refusé plusieurs attaques.",
+  "The plugin ban refuses for a while the addresses that attack, or pass their limits, again and again.":
+    "Le plugin ban refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois.",
   "Turn on the plugin ban": "Activer le plugin ban",
+  Reason: "Motif",
+  "Attacks: {count}": "Attaques : {count}",
+  "Requests over a limit: {count}": "Requêtes au-dessus d’une limite : {count}",
   "These plugins ban nobody": "Ces plugins ne bannissent personne",
-  "They count the attacks that waf refuses. Turn on waf on the same routes, in the mode “block”.":
-    "Ils comptent les attaques que waf refuse. Activez waf sur les mêmes routes, en mode « block ».",
+  "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.":
+    "Ils comptent ce que d’autres plugins refusent. Sur les mêmes routes, activez waf en mode « block », ou une limite par adresse si « refusals » a un nombre.",
 
   // Quotas
   Quotas: "Quotas",
@@ -577,7 +701,7 @@ export const fr: Record<string, string> = {
   "Used up": "Épuisé",
   Nearly: "Bientôt épuisé",
   Period: "Période",
-  "This day": "Ce jour",
+  Today: "Aujourd’hui",
   "This month": "Ce mois",
   Consumption: "Consommation",
   "{used} of {limit}": "{used} sur {limit}",
@@ -594,5 +718,30 @@ export const fr: Record<string, string> = {
   "No quota on the models": "Aucun quota sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
+
+  // Costs
+  Costs: "Coûts",
+  Month: "Mois",
+  "Export as CSV": "Exporter en CSV",
+  "Group by": "Regrouper par",
+  "Without consumer": "Sans consumer",
+  Calls: "Appels",
+  "Part of the cost": "Part du coût",
+  Cost: "Coût",
+  "Detail of {name}": "Détail de {name}",
+  "Price of a call": "Prix par appel",
+  "Since the start of the month": "Depuis le début du mois",
+  "Whole month": "Mois complet",
+  "End of the month, at this pace": "Fin de mois, au même rythme",
+  "Month before": "Mois précédent",
+  "Calls counted": "Appels comptés",
+  "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.":
+    "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Les gateways envoient leurs comptes toutes les 10 secondes.",
+  "No cost this month": "Aucun coût ce mois-ci",
+  "No call has a price yet": "Aucun appel n’a encore de prix",
+  "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
+    "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
+  "Set a price": "Définir un prix",
+
   "Unknown country": "Pays inconnu",
 };

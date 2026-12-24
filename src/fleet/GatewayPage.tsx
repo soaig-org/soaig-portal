@@ -62,7 +62,7 @@ export function GatewayPage({ name }: { name: string }) {
           {isSaturated(gateway) && (
             <Notice tone="warning" title={t("This gateway is saturated")}>
               {t(
-                "Requests wait for a worker, or half of the connections are taken. Add workers if CPUs are free, or a gateway.",
+                "Requests wait for a worker, or 40% of the connections are taken. Add workers if CPUs are free, or a gateway.",
               )}
             </Notice>
           )}

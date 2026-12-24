@@ -19,6 +19,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["agent-guard", { tint: "M9 9h6v6H9z", line: "M19.5 7A9 9 0 1 0 21 12M20 3v4.5h-4.5" }],
   ["ban", { tint: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", line: "M5.7 5.7l12.6 12.6" }],
   [
+    "connection-limiting",
+    {
+      tint: "M9 6h6v12H9z",
+      line: "M2.5 8h3M2.5 12h3M2.5 16h3M15 12h6.5M18.5 9l3 3-3 3",
+    },
+  ],
+  [
     "correlation-id",
     {
       tint: "M5.5 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18.5 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
@@ -30,6 +37,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     {
       tint: "M12 6.8a6 6 0 0 1 0 10.4 6 6 0 0 1 0-10.4z",
       line: "M9 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM15 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+    },
+  ],
+  [
+    "data-mapper",
+    {
+      tint: "M3 4h7v6H3zM14 14h7v6h-7z",
+      line: "M14 7h4a2 2 0 0 1 2 2v2M10 17H6a2 2 0 0 1-2-2v-2M18 9.5l2 2 2-2M2 14.5l2-2 2 2",
     },
   ],
   [
@@ -85,6 +99,7 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   ["opentelemetry", { tint: "M3 4h11v4H3zM7 10h10v4H7zM12 16h9v4h-9z" }],
+  ["pricing", { tint: "M12.5 3H20v7.5L11 20l-8-8z", line: "M16 7h.01M8.5 12l3.5 3.5" }],
   ["prometheus", { tint: "M5 13h3v7H5zM10.5 5h3v15h-3zM16 10h3v10h-3z", line: "M3 20h18" }],
   ["rate-limiting", { tint: "M4.5 18a9 9 0 1 1 15 0z", line: "M12 14l3.5-4.5" }],
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],

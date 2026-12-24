@@ -6,11 +6,14 @@
 @import "./editor.css";
 @import "./data.css";
 @import "./traffic.css";
+@import "./countries.css";
 @import "./quotas.css";
+@import "./costs.css";
 @import "./security.css";
 @import "./mcp.css";
 @import "./infrastructure.css";
 @import "./request-path.css";
+@import "./plugins.css";
 @import "./windows.css";
 @import "./sign-in.css";
 @import "./small-screens.css";

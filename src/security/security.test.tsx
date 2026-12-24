@@ -1,10 +1,10 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { FindingCount, FindingRequest, Findings } from "../api/types";
+import type { Ban, FindingCount, FindingCountry, FindingRequest, Findings } from "../api/types";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { MANIFESTS, stored } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
-import { exceptionField, hoursOf, isIgnored, mayIgnore, routesOf } from "./security";
+import { countriesOf, exceptionField, hoursOf, isIgnored, mayIgnore, routesOf } from "./security";
 
 const SINCE = "2026-12-20T13:00:00Z";
 const LAST_HOUR = "2026-12-21T12:00:00Z";
@@ -14,7 +14,13 @@ const count = (fields: Partial<FindingCount> = {}): FindingCount => {
   return { ...route, at: LAST_HOUR, finding: "attack", refused: false, requests: 1, ...fields };
 };
 
-const findings = (counts: FindingCount[]): Findings => ({ since: SINCE, counts, rules: [], requests: [] });
+const findings = (counts: FindingCount[]): Findings => ({
+  since: SINCE,
+  counts,
+  countries: [],
+  rules: [],
+  requests: [],
+});
 
 describe("hoursOf", () => {
   it("shows every hour of the day, with the requests that look like attacks", () => {
@@ -51,6 +57,39 @@ describe("routesOf", () => {
       ["open", 2, 0, 0],
       ["blocked", 0, 9, 0],
       ["quiet", 0, 0, 4],
+    ]);
+  });
+});
+
+const from = (country: string, fields: Partial<FindingCountry> = {}): FindingCountry => {
+  const { at, ...kind } = count();
+  return { ...kind, country, ...fields };
+};
+
+const banIn = (country?: string): Ban => ({
+  workspace: "default",
+  address: "203.0.113.7",
+  country,
+  route: "orders",
+  attacks: 10,
+  bans: 1,
+  banned_at: LAST_HOUR,
+  expires_at: LAST_HOUR,
+});
+
+describe("countriesOf", () => {
+  it("starts with the countries that attack the most", () => {
+    const countries = [
+      from("FR"),
+      from("BR", { requests: 4 }),
+      from("BR", { route: "carts", refused: true, requests: 5 }),
+      from("US", { finding: "failed", requests: 100 }),
+    ];
+    const bans = [banIn("BR"), banIn("CA"), banIn("CA"), banIn()];
+    expect(countriesOf({ ...findings([]), countries }, bans)).toEqual([
+      { code: "BR", requests: 9, passed: 4, refused: 5, banned: 1 },
+      { code: "FR", requests: 1, passed: 1, refused: 0, banned: 0 },
+      { code: "CA", requests: 0, passed: 0, refused: 0, banned: 2 },
     ]);
   });
 });
@@ -119,6 +158,7 @@ function attacked() {
       count({ refused: true, requests: 34 }),
       count({ finding: "failed", requests: 7 }),
     ],
+    countries: [],
     rules: [
       { ...rule, ...sql, field: fields[0], requests: 1200 },
       { ...rule, name: "coupon", requests: 3 },
@@ -213,6 +253,85 @@ describe("the page Security", () => {
     api.fail("GET /v1/findings", 500, "The control plane hit an unexpected error.");
     openPortal("security", api);
     expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
+  });
+});
+
+describe("the attacks by country", () => {
+  const TITLE = "Suspicious requests by country, in 24 hours";
+
+  function attackedFromAbroad() {
+    const api = attacked();
+    api.workspaces = ["default", "staging"];
+    api.findings.counts.push(count({ workspace: "staging", route: "carts" }));
+    api.findings.countries = [
+      from("FR", { requests: 1200 }),
+      from("BR", { refused: true, requests: 34 }),
+      from("XX", { workspace: "staging", route: "carts" }),
+    ];
+    api.findings.requests = [request({ country: "FR" }), request({ path: "/brazil", country: "BR" })];
+    api.bans = [banIn("BR")];
+    return api;
+  }
+  const world = async () => within((await screen.findByText(TITLE)).closest("section") as HTMLElement);
+  const routes = () => screen.getByRole("table", { name: "Routes" }).textContent;
+
+  it("lists the countries, with their banned addresses", async () => {
+    openPortal("security", attackedFromAbroad());
+    const rows = (await world()).getAllByRole("row").map((row) => row.textContent);
+    expect(rows.slice(1)).toEqual(["France1,20000", "Brazil0341", "Unknown country100"]);
+  });
+
+  it("stays away when no country is known", async () => {
+    openPortal("security", attacked());
+    await screen.findByText("1,234");
+    expect(screen.queryByText(TITLE)).toBeNull();
+  });
+
+  it("shows the attacks of a country, then all of them again", async () => {
+    const { user } = openPortal("security", attackedFromAbroad());
+    const brazil = (await world()).getByRole("button", { name: "Brazil" });
+    await user.click(brazil);
+    expect(brazil.getAttribute("aria-pressed")).toBe("true");
+    expect(routes()).toContain("ordersdefault034");
+    expect(routes()).not.toContain("carts");
+    const requests = within(screen.getByRole("table", { name: "Last suspicious requests" }));
+    expect(requests.getAllByRole("button")).toHaveLength(1);
+    await user.click(requests.getByRole("button", { name: "Details of POST /brazil" }));
+    expect(within(screen.getByRole("dialog")).getByText("Brazil")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    await user.click(screen.getByRole("button", { name: "Every country" }));
+    expect(routes()).toContain("carts");
+    expect(brazil.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("chooses a country on the map, under the pointer", async () => {
+    openPortal("security", attackedFromAbroad());
+    const map = await world();
+    const [france] = document.querySelectorAll(".world circle");
+    if (!france) throw new Error("no disc");
+    fireEvent.pointerEnter(france);
+    expect(map.getByText("1,200 let through")).toBeTruthy();
+    fireEvent.pointerUp(france);
+    fireEvent.pointerLeave(france);
+    expect(screen.getByRole("heading", { name: "France" })).toBeTruthy();
+    const row = map.getByRole("row", { name: /Brazil/ });
+    fireEvent.pointerEnter(row);
+    expect(map.getByText("Banned addresses: 1")).toBeTruthy();
+    fireEvent.pointerLeave(row);
+    fireEvent.pointerUp(france);
+    expect(screen.queryByRole("heading", { name: "France" })).toBeNull();
+  });
+
+  it("forgets the country with the workspace", async () => {
+    const { user } = openPortal("security", attackedFromAbroad());
+    await user.click((await world()).getByRole("button", { name: "France" }));
+    await user.selectOptions(
+      within(screen.getByRole("main")).getByRole("combobox", { name: "Workspace" }),
+      "staging",
+    );
+    expect(screen.queryByRole("heading", { name: "France" })).toBeNull();
+    expect((await world()).getAllByRole("row")).toHaveLength(2);
   });
 });
 

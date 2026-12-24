@@ -5,7 +5,7 @@ import { highlight } from "../objects/highlight";
 import { ObjectSwitch } from "../objects/ObjectSwitch";
 import { CopyButton } from "../ui/CopyButton";
 import { Notice } from "../ui/Feedback";
-import { useWorkspaceHosts } from "../workspaces/WorkspacesProvider";
+import { useIsAllowed, useWorkspaceHosts } from "../workspaces/WorkspacesProvider";
 import { clientConfiguration, type Endpoint, EXAMPLE_HOST, type Exposure, endpointsOf } from "./mcp";
 
 interface ConnectionProps {
@@ -19,6 +19,7 @@ export function Connection({ exposure, binding, reload }: ConnectionProps) {
   const { t } = useI18n();
   const { workspace, name } = exposure.service;
   const endpoints = endpointsOf(exposure, useWorkspaceHosts(workspace));
+  const mayAskForKey = useIsAllowed(workspace, "key-auth");
   const [first] = endpoints;
   return (
     <section className="mcp-connection">
@@ -34,11 +35,13 @@ export function Connection({ exposure, binding, reload }: ConnectionProps) {
       ))}
       {endpoints.some(({ credentials }) => !credentials) && (
         <Notice tone="warning" title={t("Anyone who reaches the gateway can call these tools.")}>
-          <Link
-            to={{ page: "new", workspace, kind: "plugins", preset: { plugin: "key-auth", service: name } }}
-          >
-            {t("Ask for a key")}
-          </Link>
+          {mayAskForKey && (
+            <Link
+              to={{ page: "new", workspace, kind: "plugins", preset: { plugin: "key-auth", service: name } }}
+            >
+              {t("Ask for a key")}
+            </Link>
+          )}
         </Notice>
       )}
       {!first && (

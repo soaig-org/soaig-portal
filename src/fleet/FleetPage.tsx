@@ -4,6 +4,7 @@ import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
+import { CountryTraffic } from "./CountryTraffic";
 import { useFleet } from "./FleetProvider";
 import { GatewayTable } from "./GatewayTable";
 import { TrafficChart } from "./TrafficChart";
@@ -38,6 +39,7 @@ export function FleetPage({ cluster }: { cluster?: string }) {
             <Figures gateways={items} rate={points.at(-1)} />
             <TrafficChart points={points} />
           </section>
+          <CountryTraffic cluster={cluster} />
           <WorkspaceOverviews cluster={cluster} />
           <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
         </>

@@ -5,6 +5,8 @@ import {
   type Ban,
   type Change,
   type Cluster,
+  type Cost,
+  type CountryTraffic,
   type Findings,
   type Gateway,
   type Group,
@@ -26,6 +28,7 @@ export const PASSWORD = "a long password";
 
 const DATE = "2026-12-21T12:00:00Z";
 const DATES = { created_at: DATE, updated_at: DATE };
+const ALICE = { first_name: "Alice", last_name: "Martin", email: "alice@example.com" };
 const AUDIT_PAGE = 2;
 
 interface Failure {
@@ -41,6 +44,8 @@ export class FakeAdminApi {
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
   hosts: Record<string, string[] | null> = {};
+  /** Plugins of the workspaces that have a limit. */
+  allowedPlugins: Record<string, string[] | null> = {};
   objects: Record<Kind, StoredObject[]> = {
     services: [stored("orders", { protocol: "http", host: "orders.internal", port: 8080, path: "/" })],
     routes: [stored("orders", { service: "orders", paths: ["/orders"], strip_path: true })],
@@ -54,7 +59,7 @@ export class FakeAdminApi {
   changes: Change[] = [];
   me: Me = { name: "admin-token", administrator: true, roles: {} };
   users: User[] = [
-    { name: "alice", administrator: false, roles: { "*": "viewer", staging: "editor" }, ...DATES },
+    { name: "alice", administrator: false, roles: { "*": "viewer", staging: "editor" }, ...ALICE, ...DATES },
     { name: "bob", administrator: true, roles: {}, ...DATES, last_seen_at: DATE },
   ];
   tokens: Token[] = [{ name: "ci", created_at: DATE, expires_at: "2027-06-01T00:00:00Z" }];
@@ -70,9 +75,12 @@ export class FakeAdminApi {
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [], missing_secrets: [] };
   provided: Provided = { services: [], routes: [], plugins: [] };
-  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], rules: [], requests: [] };
+  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], countries: [], rules: [], requests: [] };
   bans: Ban[] = [];
   budgets: TokenBudget[] = [];
+  countries: CountryTraffic[] = [];
+  /** By month, the latest first. */
+  costs: Record<string, Cost[]> = {};
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -113,7 +121,7 @@ export class FakeAdminApi {
       this.signInAs({ name: "ada@example.com", administrator: true, roles: {}, external: true });
       return Response.json({ token: TOKEN });
     }
-    const user = this.users.find((candidate) => candidate.name === name);
+    const user = this.users.find((candidate) => [candidate.name, candidate.email].includes(name));
     if (user && password === PASSWORD) {
       this.signInAs(user);
       return Response.json({ token: TOKEN });
@@ -123,8 +131,8 @@ export class FakeAdminApi {
   }
 
   /** The token of the tests becomes the one of a user. */
-  signInAs({ name, administrator, roles, external = false }: Omit<Me, "expires_at">) {
-    this.me = { name, administrator, roles, external, expires_at: "2026-12-22T00:00:00Z" };
+  signInAs({ external = false, ...person }: Omit<Me, "expires_at">) {
+    this.me = { ...person, external, expires_at: "2026-12-22T00:00:00Z" };
   }
 
   private answer(method: string, url: URL, body: string): Response {
@@ -154,6 +162,8 @@ export class FakeAdminApi {
     if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
+    if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
+    if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {
@@ -165,12 +175,14 @@ export class FakeAdminApi {
     if (!workspace) {
       if (method === "POST") this.workspaces.push(JSON.parse(body).name);
       return Response.json({
-        items: this.workspaces.map((name) => ({ name, hosts: this.hosts[name] ?? null, created_at: DATE })),
+        items: this.workspaces.map((name) => this.describe(name)),
       });
     }
     if (!collection && method === "PUT") {
-      this.hosts[workspace] = JSON.parse(body).hosts;
-      return Response.json({ name: workspace, hosts: this.hosts[workspace], created_at: DATE });
+      const { hosts, plugins } = JSON.parse(body);
+      if (hosts !== undefined) this.hosts[workspace] = hosts;
+      if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
+      return Response.json(this.describe(workspace));
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
@@ -183,6 +195,22 @@ export class FakeAdminApi {
     }
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
+  }
+
+  private describe(name: string) {
+    return {
+      name,
+      hosts: this.hosts[name] ?? null,
+      plugins: this.allowedPlugins[name] ?? null,
+      created_at: DATE,
+    };
+  }
+
+  private answerCosts(query: URLSearchParams): Response {
+    if (query.get("format") === "csv") return new Response("month,workspace\n");
+    const [month, workspace] = [query.get("month") ?? "2026-12", query.get("workspace")];
+    const items = (this.costs[month] ?? []).filter((cost) => !workspace || cost.workspace === workspace);
+    return Response.json({ month, months: Object.keys(this.costs), items });
   }
 
   private answerTokens(method: string, body: string): Response {

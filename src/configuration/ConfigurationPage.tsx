@@ -163,7 +163,7 @@ interface ProblemListProps {
 }
 
 function ProblemList({ problems, onOpen }: ProblemListProps) {
-  const { t } = useI18n();
+  const { t, explain } = useI18n();
   if (problems.length === 0) return null;
   return (
     <ul aria-label={t("Errors")}>
@@ -177,7 +177,7 @@ function ProblemList({ problems, onOpen }: ProblemListProps) {
           {[entity, path].filter(Boolean).map((place) => (
             <code key={place}>{place}</code>
           ))}
-          <span>{message}</span>
+          <span>{explain(message)}</span>
         </li>
       ))}
     </ul>

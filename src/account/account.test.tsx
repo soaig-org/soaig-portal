@@ -18,7 +18,11 @@ describe("account", () => {
   });
 
   it("tells the rights and changes the password", async () => {
-    const { api, user } = openAs({ roles: { "*": "viewer", staging: "editor" } }, "account");
+    const { api, user } = openAs(
+      { roles: { "*": "viewer", staging: "editor" }, first_name: "Alice", email: "alice@example.com" },
+      "account",
+    );
+    expect(await screen.findByText("Alice, alice@example.com")).toBeTruthy();
     expect(await screen.findByText("every workspace: viewer, staging: editor")).toBeTruthy();
     await user.type(screen.getByLabelText("Current password"), "the old password");
     await user.type(screen.getByLabelText("New password"), "the new password");

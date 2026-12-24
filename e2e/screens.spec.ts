@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { adminApi, expect, signIn, signInAs, test } from "./fixtures";
+import { adminApi, expect, gatewaysUpToDate, signIn, signInAs, test } from "./fixtures";
+
+const GATEWAY = process.env.SOAIG_GATEWAY_URL ?? "http://localhost:8000";
 
 const declaration = {
   format: "soaig/v1",
@@ -9,9 +11,11 @@ const declaration = {
   services: [{ name: "orders", host: "gateway", upstream: "pool" }],
   routes: [
     { name: "orders", service: "orders", hosts: ["screens.example.com"], headers: { "X-Env": ["test"] } },
+    { name: "world", service: "orders", paths: ["/world"] },
   ],
   consumers: [{ name: "app", groups: ["partners"] }],
   plugins: [
+    { name: "countries", plugin: "geoip", route: "world", config: {} },
     { name: "cors", plugin: "cors", route: "orders", config: { origins: ["*"] } },
     {
       name: "orders-mcp",
@@ -19,6 +23,7 @@ const declaration = {
       service: "orders",
       config: { tools: [{ name: "listOrders", description: "Lists the orders.", path: "/orders" }] },
     },
+    { name: "mapper", plugin: "data-mapper", route: "orders", config: { response: { filter: "{ id }" } } },
   ],
 };
 
@@ -26,6 +31,8 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`every screen is accessible, ${colorScheme}`, async ({ page, workspace, viewer, cluster }) => {
     test.slow();
     await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+    await gatewaysUpToDate();
+    await fetch(`${GATEWAY}/world`);
     await page.emulateMedia({ colorScheme });
     const check = async (screen: string) => {
       await expect(page.getByText("Loading…")).toHaveCount(0);
@@ -38,6 +45,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await signIn(page);
     // Two reports of the gateway draw the chart.
     await expect(page.getByRole("slider")).toBeVisible({ timeout: 40_000 });
+    // This computer has no country: only the table can show it.
+    await expect(page.getByRole("row", { name: /Unknown country/ })).toBeVisible();
     await check("fleet");
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -60,6 +69,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/services/orders`,
       `w/${workspace}/services/orders/+mcp`,
       `w/${workspace}/routes/orders`,
+      `w/${workspace}/services/orders?tab=routes`,
+      `w/${workspace}/routes/orders?tab=plugins`,
+      `w/${workspace}/routes/orders?tab=plugins&plugin=cors`,
+      `w/${workspace}/routes/orders?tab=plugins&plugin=%2Bnew`,
+      `workspaces/${workspace}`,
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,
@@ -68,22 +82,30 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/plugins/+new`,
       `w/${workspace}/plugins/cors`,
       `w/${workspace}/plugins/orders-mcp`,
+      `w/${workspace}/plugins/mapper`,
       `w/${workspace}/+configuration`,
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
     }
-    await page.goto("workspaces");
-    await page.getByRole("button", { name: `Domains of ${workspace}` }).click();
+    await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");
+    await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
+    await page.getByLabel("Chosen plugins").check();
+    await check("plugins of a workspace");
     await page.goto(`audit?workspace=${workspace}`);
     await page.getByRole("button", { name: "Details of route/orders" }).click();
     await check("details of a change");
 
     await signInAs(page, viewer);
-    for (const path of ["account", `w/${workspace}/routes/orders`, `w/${workspace}/+configuration`]) {
+    for (const path of [
+      "account",
+      `w/${workspace}/routes/orders`,
+      `workspaces/${workspace}?tab=domains`,
+      `w/${workspace}/+configuration`,
+    ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(`${path}, for a viewer`);
@@ -105,6 +127,7 @@ test("fits a phone", async ({ page, workspace }) => {
     `w/${workspace}/services/orders/+mcp`,
     "infrastructure",
     `w/${workspace}/plugins`,
+    `w/${workspace}/routes/orders?tab=plugins`,
     `w/${workspace}/upstreams/pool`,
     `w/${workspace}/+configuration`,
   ]) {
@@ -113,6 +136,20 @@ test("fits a phone", async ({ page, workspace }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("keeps the addresses readable on a phone", async ({ page, workspace }) => {
+  await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await signIn(page);
+  await page.goto(`w/${workspace}/services`);
+  const address = await page.getByText("http://gateway").boundingBox();
+  expect(address?.width).toBeGreaterThan(150);
+
+  await page.goto(`w/${workspace}/upstreams/pool`);
+  const host = await page.getByLabel("Host", { exact: true }).boundingBox();
+  const port = await page.getByLabel("Port", { exact: true }).boundingBox();
+  expect(host?.width).toBeGreaterThan(port?.width ?? 0);
 });
 
 test("does not cut the button that copies a new key", async ({ page, workspace }) => {
@@ -139,6 +176,15 @@ test("closes the command palette with a click beside it", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(dialog).toHaveCount(0);
+});
+
+test("gives the focus back to the button that opened a window", async ({ page }) => {
+  await signIn(page);
+  const button = page.getByRole("button", { name: /^Go to/ });
+  await button.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
 
 test("saves with one click when the text being typed makes the form grow", async ({ page, workspace }) => {

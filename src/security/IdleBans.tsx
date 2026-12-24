@@ -12,7 +12,9 @@ export function IdleBans({ plugins }: { plugins: StoredObject[] }) {
   return (
     <Notice tone="warning" title={t("These plugins ban nobody")}>
       <p>
-        {t("They count the attacks that waf refuses. Turn on waf on the same routes, in the mode “block”.")}
+        {t(
+          "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.",
+        )}
       </p>
       <ul>
         {idle.map(({ id, workspace, name }) => (

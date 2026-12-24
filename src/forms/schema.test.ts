@@ -73,5 +73,15 @@ describe("withProperty", () => {
 it("finds the problems of a field", () => {
   const path = joinPath("", "limits", 0, "window");
   expect(path).toBe("limits.0.window");
-  expect(problemsAt([{ path, message: "is wrong" }, { message: "other" }], path)).toEqual(["is wrong"]);
+  const problems = [
+    { path, message: "is wrong" },
+    { path: `${path}.0`, message: "item" },
+    { message: "other" },
+  ];
+  expect(problemsAt(problems, path, { type: "array", items: { type: "string" } })).toEqual([
+    "is wrong",
+    "item",
+  ]);
+  // The rows have fields, which show their own problems.
+  expect(problemsAt(problems, path, { type: "array", items: { type: "object" } })).toEqual(["is wrong"]);
 });

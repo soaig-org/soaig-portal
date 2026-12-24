@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
-import type { Rights, User } from "../api/types";
+import type { Profile, Rights, User } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
@@ -11,6 +11,8 @@ import { NewPasswordField } from "../ui/NewPasswordField";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { useSubmit } from "../ui/useSubmit";
+import { ProfileFields } from "./ProfileFields";
+import { identity } from "./profile";
 import { RightsFields } from "./RightsFields";
 import { RightsSummary } from "./RightsSummary";
 
@@ -43,6 +45,7 @@ export function UserPage({ name }: { name: string }) {
       {!user && !error && <Loading />}
       {user?.external && (
         <>
+          {identity(user) && <p>{identity(user)}</p>}
           <p>
             <RightsSummary rights={user} />
           </p>
@@ -72,11 +75,16 @@ function UserForm({ user }: { user: User }) {
   const notify = useToast();
   const account = useAccount();
   const { name } = user;
-  const [rights, setRights] = useState<Rights>(user);
+  const [rights, setRights] = useState<Rights>({ administrator: user.administrator, roles: user.roles });
+  const [profile, setProfile] = useState<Profile>({
+    first_name: user.first_name,
+    last_name: user.last_name,
+    email: user.email,
+  });
   const [password, setPassword] = useState("");
 
   const { onSubmit, error, busy } = useSubmit(async () => {
-    await api.updateUser(name, rights, password || undefined);
+    await api.updateUser(name, { ...profile, ...rights, password: password || undefined });
     setPassword("");
     notify(t("{name} is saved.", { name }));
     if (name === account.name) account.reload();
@@ -85,6 +93,7 @@ function UserForm({ user }: { user: User }) {
   return (
     <form className="small-form" onSubmit={onSubmit}>
       {error && <ErrorNotice error={error} />}
+      <ProfileFields profile={profile} onChange={setProfile} />
       <RightsFields rights={rights} onChange={setRights} />
       <NewPasswordField label={t("New password, if they lost it")} value={password} onChange={setPassword} />
       <button type="submit" className="button primary" disabled={busy}>

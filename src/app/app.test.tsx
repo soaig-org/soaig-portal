@@ -14,7 +14,7 @@ describe("session", () => {
 
   it("opens with a name and a password, and closes on demand", async () => {
     const { api, user } = openDoor();
-    await user.type(screen.getByLabelText("Name"), "alice");
+    await user.type(screen.getByLabelText("Username or email"), "alice");
     await user.type(screen.getByLabelText("Password"), "wrong{Enter}");
     expect(await screen.findByText("The name or the password is wrong.")).toBeTruthy();
     await user.clear(screen.getByLabelText("Password"));
@@ -50,7 +50,7 @@ describe("session", () => {
       await userEvent.click(screen.getByRole("button", { name: /administrator token/ }));
       await userEvent.type(screen.getByLabelText("Administrator token"), "a{Enter}");
     } else {
-      await userEvent.type(screen.getByLabelText("Name"), "a");
+      await userEvent.type(screen.getByLabelText("Username or email"), "a");
       await userEvent.type(screen.getByLabelText("Password"), "a{Enter}");
     }
     expect(await screen.findByText("The control plane does not answer.")).toBeTruthy();
@@ -59,9 +59,11 @@ describe("session", () => {
   it("does not show the portal without the rights of the caller", async () => {
     const api = new FakeAdminApi();
     api.fail("GET /v1/me", 500, "Something failed.");
-    openPortal("", api);
+    const { user } = openPortal("", api);
     expect(await screen.findByText("Something failed.")).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
   });
 
   it("ends when the token is no longer accepted", async () => {

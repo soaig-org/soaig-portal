@@ -58,6 +58,27 @@ main .field [aria-invalid] {
   border-color: var(--critical);
 }
 
+/* A filter, and what it does to an example. */
+.filter,
+.filter-trial {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.filter-trial {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+main .filter textarea {
+  font: 0.8125rem / 1.6 var(--mono);
+  font-variant-ligatures: none;
+}
+
+main .filter textarea[readonly] {
+  background: var(--raised);
+}
+
 .check {
   display: inline-flex;
   align-items: center;
@@ -102,6 +123,21 @@ main .field [aria-invalid] {
 .placement {
   max-width: 32rem;
   margin-bottom: 1.5rem;
+}
+
+.plugin-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.plugin-choices .check {
+  font-weight: 400;
+}
+
+.plugin-choices small {
+  margin-left: 0.5rem;
+  color: var(--text-soft);
 }
 
 /* One click for the usual durations. The buttons stay a radio group for the keyboard. */
@@ -214,6 +250,12 @@ main .list-input input {
 
 .row .field {
   flex: 1;
+  min-width: 0;
+}
+
+/* Numbers are short: they leave the room to the texts, such as a host. */
+.row .field:has(> input[type="number"]) {
+  flex: 0 1 5.5rem;
 }
 
 .row-details {

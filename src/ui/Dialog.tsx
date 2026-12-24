@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef } from "react";
+import { type MouseEvent, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 
 interface DialogProps {
   title: string;
@@ -21,7 +21,8 @@ export function Dialog({ title, onClose, closesOutside = true, children }: Dialo
   // Selecting a text may end beside the window: the press counts too, not only the release.
   const pressedOutside = useRef(false);
 
-  useEffect(() => {
+  // Closed while it is still in the page: the browser gives the focus back to what opened it.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();

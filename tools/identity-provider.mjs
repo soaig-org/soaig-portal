@@ -17,7 +17,7 @@ function sign(claims) {
 function identityToken(code) {
   const { name, groups, nonce, client } = decode(code);
   const now = Math.floor(Date.now() / 1000);
-  const claims = { sub: name, preferred_username: name, groups: groups.split(/[\s,]+/), nonce };
+  const claims = { sub: name, preferred_username: name, email: name, groups: groups.split(/[\s,]+/), nonce };
   return sign({ iss: ISSUER, aud: client, iat: now, exp: now + 60, ...claims });
 }
 

@@ -42,7 +42,7 @@ export function QuotaTable({ budgets, plugins, everyWorkspace }: QuotaTableProps
                   <StateOfQuota budget={budget} />
                 </th>
                 {everyWorkspace && <td>{workspace}</td>}
-                <td className="nowrap">{window === "day" ? t("This day") : t("This month")}</td>
+                <td className="nowrap">{window === "day" ? t("Today") : t("This month")}</td>
                 <td>
                   <Consumption budget={budget} />
                 </td>
@@ -77,7 +77,7 @@ function Consumption({ budget }: { budget: TokenBudget }) {
   const { t, number } = useI18n();
   const { consumer, window, used, limit } = budget;
   const share = shareOf(budget);
-  const period = window === "day" ? t("This day") : t("This month");
+  const period = window === "day" ? t("Today") : t("This month");
   return (
     <div className="usage">
       <span>{t("{used} of {limit}", { used: number(used), limit: number(limit) })}</span>

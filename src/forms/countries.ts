@@ -1,5 +1,8 @@
 import type { Language } from "../i18n";
 
+/** Stands for the addresses whose country is not known. */
+export const UNKNOWN_COUNTRY = "XX";
+
 const ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const CODES = ALPHABET.flatMap((first) => ALPHABET.map((second) => first + second));
 /** Codes that browsers name, and that are not countries: unions, tests of translations, unknown region. */

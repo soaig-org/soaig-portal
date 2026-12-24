@@ -23,8 +23,8 @@
   margin: 0;
 }
 
-/* Beside the button that sets a quota. */
-main .page-header select:has(~ .button) {
+/* Beside the button that sets a quota, or that exports the costs. */
+main .page-header select:is(:has(~ .button, ~ form, ~ select), select ~ *) {
   width: auto;
   max-width: 100%;
 }

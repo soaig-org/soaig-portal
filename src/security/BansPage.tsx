@@ -69,7 +69,7 @@ function Nothing({ isOn, workspace }: { isOn: boolean; workspace?: string }) {
     return (
       <div className="empty">
         <h2>{t("No address is banned")}</h2>
-        <p>{t("An address appears here once waf refused enough of its attacks.")}</p>
+        <p>{t("An address appears here once enough of its requests were refused.")}</p>
       </div>
     );
   }
@@ -77,7 +77,9 @@ function Nothing({ isOn, workspace }: { isOn: boolean; workspace?: string }) {
     <div className="empty">
       <h2>{t("No plugin bans the addresses that attack")}</h2>
       <p>
-        {t("The plugin ban refuses for a while the addresses whose attacks waf refused again and again.")}
+        {t(
+          "The plugin ban refuses for a while the addresses that attack, or pass their limits, again and again.",
+        )}
       </p>
       {mayEdit(target) && (
         <Link

@@ -16,8 +16,15 @@ export interface Rights {
 
 export const EVERY_WORKSPACE = "*";
 
+/** Who someone is. What is unknown is absent. */
+export interface Profile {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
+
 /** Who the portal speaks for. */
-export interface Me extends Rights {
+export interface Me extends Rights, Profile {
   name: string;
   /** Signed in with the identity provider, which decides of the rights. */
   external?: boolean;
@@ -25,7 +32,12 @@ export interface Me extends Rights {
   expires_at?: string;
 }
 
-export interface User extends Rights {
+/** What a user form saves. */
+export interface UserDocument extends Rights, Profile {
+  password?: string;
+}
+
+export interface User extends Rights, Profile {
   name: string;
   /** Managed by the identity provider: no password, no tokens, and the rights of the groups. */
   external?: boolean;
@@ -122,10 +134,16 @@ export interface StoredObject extends NamedObject {
   updated_at: string;
 }
 
-export interface Workspace {
-  name: string;
+/** What an administrator lets a workspace use. */
+export interface WorkspaceLimits {
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
+  /** The only ones that it may configure. Null when it may use all of them. */
+  plugins: string[] | null;
+}
+
+export interface Workspace extends WorkspaceLimits {
+  name: string;
   created_at: string;
 }
 
@@ -195,6 +213,12 @@ export interface ToolProposal extends McpConfig {
   skipped: SkippedOperation[];
 }
 
+/** What a filter of jq gives on an example, or what is wrong. */
+export interface FilterOutcome {
+  output?: string;
+  error?: { source: "filter" | "input" | "result"; message: string; line?: number; column?: number };
+}
+
 export interface Change {
   action: "create" | "update" | "delete";
   kind: string;
@@ -220,7 +244,7 @@ export interface GatewayStatus {
   connections_active?: number;
   /** What the workers can hold. A request on its way to a service takes a second connection. */
   connections_limit?: number;
-  /** A worker is full, or half of the connections are taken. Missing from the gateways before 0.4.0. */
+  /** A worker is full, or 40% of the connections are taken. Missing from the gateways before 0.4.0. */
   saturated?: boolean;
   worker_load?: WorkerLoad[];
   /** Requests since the start of the gateway. */
@@ -319,6 +343,12 @@ export interface FindingCount {
   requests: number;
 }
 
+/** The same requests, all the hours together, when the plugin geoip found the country. */
+export interface FindingCountry extends Omit<FindingCount, "at"> {
+  /** Two letters, XX when it is not known. */
+  country: string;
+}
+
 /** A rule that found something. One of the administrator has a name, the others a number and a message. */
 export interface MatchedRule {
   id?: number;
@@ -348,6 +378,8 @@ export interface FindingRequest {
   method: string;
   path: string;
   client: string;
+  /** Absent when no plugin looked for it. */
+  country?: string;
   consumer?: string;
   finding: FindingName;
   refused: boolean;
@@ -360,9 +392,14 @@ export interface Ban {
   workspace: string;
   /** An IPv6 client is banned with its network, such as `2001:db8:1:2::/64`. */
   address: string;
-  /** Where the last attack arrived. */
+  /** Absent when no plugin looked for it. */
+  country?: string;
+  /** Where the last refused request arrived. */
   route: string;
+  /** 0 when the ban is for requests over a limit. */
   attacks: number;
+  /** Requests over a limit that led to the ban, if it is for them. */
+  refusals?: number;
   /** What AbuseIPDB says of the address, from 0 to 100, if it was asked. */
   abuse_score?: number;
   /** How many bans the address had lately, with this one. */
@@ -376,6 +413,7 @@ export interface Findings {
   /** Start of the oldest hour. */
   since: string;
   counts: FindingCount[];
+  countries: FindingCountry[];
   rules: FindingRule[];
   requests: FindingRequest[];
 }
@@ -394,6 +432,45 @@ export interface TokenBudget {
   /** The gateways count together. Otherwise, each one applies the limit alone. */
   shared: boolean;
   last_used_at: string;
+}
+
+/** Requests of the last hour from a country. */
+export interface CountryTraffic {
+  workspace: string;
+  /** Absent for the gateways without cluster. */
+  cluster?: string;
+  /** Two letters, XX when the country is not known. */
+  country: string;
+  requests: number;
+}
+
+/** What the calls of a consumer to a route cost over a month, at one price. */
+export interface Cost {
+  workspace: string;
+  service: string;
+  route: string;
+  /** Absent for the calls without consumer. */
+  consumer?: string;
+  /** Price of one call. */
+  price: number;
+  /** Such as EUR. */
+  currency: string;
+  calls: number;
+  cost: number;
+}
+
+export interface Costs {
+  /** Such as 2026-12, in UTC. */
+  month: string;
+  /** Those that have costs, the latest first. */
+  months: string[];
+  items: Cost[];
+}
+
+/** The current month and every workspace by default. */
+export interface CostFilter {
+  month?: string;
+  workspace?: string;
 }
 
 /** The part of JSON Schema that the forms understand. */
