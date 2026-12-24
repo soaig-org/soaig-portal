@@ -8,6 +8,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
 import { useSubmit } from "../ui/useSubmit";
+import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { BudgetTable } from "./BudgetTable";
 import { DetailTable, GROUPING_TITLES, GroupTable } from "./CostTables";
@@ -20,7 +21,6 @@ const SHOWN = 20;
 /** What the calls of a month cost, for those that have a price. */
 export function CostsPage({ workspace, month }: { workspace?: string; month?: string }) {
   const { t, month: nameOf } = useI18n();
-  const { workspaces = [] } = useWorkspaces();
   const { data: costs, error } = useCosts(month, workspace);
   const shown = costs?.month ?? month;
   const months = [...new Set([...(shown ? [shown] : []), ...(costs?.months ?? [])])].sort().reverse();
@@ -38,16 +38,10 @@ export function CostsPage({ workspace, month }: { workspace?: string; month?: st
             </option>
           ))}
         </select>
-        <select
-          aria-label={t("Workspace")}
-          value={workspace ?? ""}
-          onChange={(e) => navigate({ page: "costs", workspace: e.target.value, month })}
-        >
-          <option value="">{t("Every workspace")}</option>
-          {workspaces.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <WorkspaceFilter
+          value={workspace}
+          onChange={(name) => navigate({ page: "costs", workspace: name, month })}
+        />
         {costs && costs.items.length > 0 && <Export month={costs.month} workspace={workspace} />}
       </PageHeader>
       {error && <ErrorNotice error={error} />}

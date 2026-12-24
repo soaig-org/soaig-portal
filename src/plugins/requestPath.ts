@@ -20,7 +20,7 @@ export const defaultPriority = ({ plugin }: StoredObject, manifests: PluginManif
   manifests.find(({ name }) => name === plugin)?.priority ?? 0;
 
 /** Orders the plugins as the gateways run them: the highest priority first, then by name. */
-export function byPriority(manifests: PluginManifest[]) {
+function byPriority(manifests: PluginManifest[]) {
   const priorities = new Map(manifests.map(({ name, priority }) => [name, priority ?? 0]));
   const priorityOf = ({ plugin, priority }: NamedObject) =>
     (priority as number | undefined) ?? priorities.get(plugin as string) ?? 0;

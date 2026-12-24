@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
 /** Long enough to not check each letter of a word. */
-export const CHECK_DELAY = 800;
+const CHECK_DELAY = 800;
 
 interface Check {
   text: string;
