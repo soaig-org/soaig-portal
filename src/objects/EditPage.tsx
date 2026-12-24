@@ -120,7 +120,7 @@ export function EditPage({ workspace, kind, name, tab, plugin: opened }: EditPag
           {/* Stays there behind the other tabs, with what is not saved. */}
           <div hidden={!isFirstTab}>
             {plugin && <MissingSecrets workspace={workspace} config={documentOf(object)} />}
-            <EditForm kind={kind} object={object} onSaved={reload} />
+            <EditForm kind={kind} object={object} isHidden={!isFirstTab} onSaved={reload} />
             {hasPaths && <ProvidedObjects workspace={workspace} plugin={name} />}
           </div>
           {relation && <RelatedObjects key={tab} workspace={workspace} name={name} {...relation} />}

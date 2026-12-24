@@ -38,7 +38,7 @@ interface FormOptions {
 
 /**
  * Adapts the schema of a kind to the form: the name of an existing object never changes, the hash of a key
- * is computed by the control plane, and the settings of a plugin follow its own schema.
+ * is computed by the control plane, and a plugin brings the schema of its settings and its usual priority.
  */
 export function formSchema(
   kind: Kind,
@@ -56,6 +56,8 @@ export function formSchema(
       if (manifest?.scopes && !manifest.scopes.includes(scope)) delete properties[scope];
     }
     if (placement === "paths") required.push("paths");
+    if (properties.priority && manifest?.priority !== undefined)
+      properties.priority = { ...properties.priority, default: manifest.priority };
     if (manifest) properties.config = { ...settingsOf(manifest.schema, placement), default: {} };
     if (Object.keys(manifest?.schema.properties ?? {}).length === 0) delete properties.config;
   }

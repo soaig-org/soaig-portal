@@ -2,7 +2,7 @@ import { EVERY_WORKSPACE, type Rights, type Role } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 
-export const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", editor: "Editor" };
+export const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", editor: "Editor", none: "No access" };
 
 /** What someone may do, in a few words. */
 export function RightsSummary({ rights: { administrator, roles } }: { rights: Rights }) {

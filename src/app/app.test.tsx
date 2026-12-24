@@ -98,10 +98,20 @@ describe("preferences", () => {
   });
 });
 
-it("shows the version of the control plane at the top of every page", async () => {
+it("shows only the version of the control plane under the menu of every page", async () => {
   openPortal("workspaces");
-  const version = await screen.findByText("0.4.0");
-  expect(version.parentElement?.textContent).toBe("Control plane 0.4.0");
+  const footer = await screen.findByRole("contentinfo");
+  expect(footer.textContent).toBe("Control plane 0.4.0");
+  expect(footer.previousElementSibling).toBe(screen.getByRole("navigation", { name: "Main" }));
+  expect(screen.getAllByText("0.4.0")).toHaveLength(1);
+  expect(screen.queryByText(/Gateways synchronized/)).toBeNull();
+});
+
+it("puts the clusters right after the infrastructure in the menu", async () => {
+  openPortal();
+  const menu = within(await screen.findByRole("navigation", { name: "Main" }));
+  const labels = menu.getAllByRole("link").map((link) => link.textContent?.trim());
+  expect(labels.slice(0, 4)).toEqual(["Fleet", "Infrastructure", "Clusters", "Security"]);
 });
 
 it("opens and closes the menu of small windows", async () => {
@@ -146,7 +156,7 @@ describe("command palette", () => {
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
     await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}{ArrowDown}");
     const results = within(screen.getByRole("listbox"));
-    expect(results.getByRole("option", { selected: true }).textContent).toContain("Security");
+    expect(results.getByRole("option", { selected: true }).textContent).toContain("Clusters");
     await user.click(results.getByRole("option", { name: "Routes" }));
     expect(location.pathname).toBe("/portal/w/default/routes");
   });

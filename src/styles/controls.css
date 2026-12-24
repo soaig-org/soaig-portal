@@ -11,14 +11,14 @@
   font: inherit;
   font-weight: 500;
   text-decoration: none;
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: 2rem;
   cursor: pointer;
 }
 
 .button:hover {
-  border-color: var(--orange);
+  border-color: var(--hover-line);
 }
 
 .button.primary {
@@ -28,7 +28,7 @@
 }
 
 .button.primary:enabled {
-  box-shadow: 0 0 1.75rem rgb(255 159 69 / 35%);
+  box-shadow: 0 0 1.75rem light-dark(transparent, rgb(255 159 69 / 35%));
 }
 
 .button.primary:hover {
@@ -69,6 +69,21 @@
 
 .icon-button:hover {
   color: var(--critical);
+}
+
+.manager {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Inside a line of text: it must not make the line higher. */
+.manager .icon-button {
+  margin-block: -0.6rem;
+}
+
+.manager .icon-button:hover {
+  color: var(--accent);
 }
 
 main :is(input:not([type="checkbox"]), select, textarea),
@@ -173,7 +188,7 @@ main .search {
 
 .tabs a[aria-current] {
   color: var(--text);
-  box-shadow: inset 0 -2px var(--orange);
+  box-shadow: inset 0 -2px var(--trace);
 }
 
 .tabs a:focus-visible {

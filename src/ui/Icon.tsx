@@ -1,16 +1,17 @@
 /** Outlines on a grid of 24, drawn for the portal. */
 const PATHS = {
-  alerts: "M3 6h18v12H3zM3 7l9 6 9-6",
   audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7v5l3 3",
   down: "M12 5v14M6 13l6 6 6-6",
   back: "M15 5l-7 7 7 7",
   close: "M6 6l12 12M18 6L6 18",
   clusters:
     "M12 3l4 2.3v4.6l-4 2.3-4-2.3V5.3zM7 12l4 2.3v4.6L7 21.2l-4-2.3v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
   configuration: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   consumers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   costs: "M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6M9 12h6",
+  email: "M3 6h18v12H3zM3 7l9 6 9-6",
   fleet: "M3 12h4l3-7 4 14 3-7h4",
   infrastructure: "M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3M15 6h-3v12h3",
   keys: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h9M18 12v4M15 12v3",

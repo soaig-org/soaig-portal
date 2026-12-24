@@ -63,6 +63,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "clusters/+new",
       `clusters/${cluster}`,
       `users/${viewer.name}`,
+      `users/${viewer.name}?tab=role`,
       "account",
       `audit?workspace=${workspace}`,
       `w/${workspace}/services`,
@@ -76,6 +77,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `workspaces/${workspace}`,
       `workspaces/${workspace}?tab=alerts`,
       `workspaces/${workspace}?tab=status-page`,
+      `workspaces/${workspace}?tab=manager`,
       "alerts",
       "marketplace",
       `w/${workspace}/upstreams/pool`,
@@ -93,6 +95,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
     }
+    await page.goto(`w/${workspace}/routes/orders`);
+    await page.getByRole("button", { name: "Code" }).click();
+    await expect(page.getByRole("dialog", { name: "The same in code" })).toBeVisible();
+    await check("code of an object");
     await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");

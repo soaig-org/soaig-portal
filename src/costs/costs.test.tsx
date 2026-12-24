@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Cost } from "../api/types";
+import type { Cost, CostBudget } from "../api/types";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { groupCosts, monthAfter, paceOf, totalsOf } from "./costs";
@@ -172,6 +172,69 @@ describe("the page Costs", () => {
     api.fail("GET /v1/costs?format=json&month=2026-12", 500, "The control plane hit an unexpected error.");
     openPortal("costs?month=2026-12", api);
     expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
+  });
+});
+
+describe("the budgets", () => {
+  const budget = (name: string, spent: number, fields: Partial<CostBudget> = {}): CostBudget => ({
+    plugin_id: name,
+    workspace: "default",
+    name,
+    currency: "EUR",
+    budget: 200,
+    spent,
+    alert_at: 0.8,
+    over_budget: "alert",
+    ...fields,
+  });
+  const budgets = "Budgets of the month";
+
+  it("tell what is spent, the closest to their end first", async () => {
+    const api = priced({ "2026-12": december, "2026-11": [cost(1, 7)] });
+    api.costBudgets = [
+      budget("all", 20, { workspace: "staging" }),
+      budget("maps", 199.99, { service: "maps", over_budget: "block" }),
+      budget("sms", 210, { route: "sms", consumer: "ann", over_budget: "block" }),
+      budget("mail", 200, { service: "mail" }),
+    ];
+    const { user } = openPortal("costs", api);
+    const found = await table(budgets);
+    expect(rowsOf(found)).toEqual([
+      "default €210.00 of €200.00105% Route sms, Consumer ann The calls are refused",
+      "default €200.00 of €200.00100% Service mail An alert only",
+      "default €199.99 of €200.0099% Service maps The calls are refused",
+      "staging €20.00 of €200.0010% The whole workspace An alert only",
+    ]);
+    const names = within(found).getAllByRole("rowheader");
+    expect(names.map((name) => name.textContent)).toEqual([
+      "sms Calls refused",
+      "mail Over budget",
+      "maps Nearly spent",
+      "all ",
+    ]);
+    expect(within(found).getByRole("link", { name: "maps" }).getAttribute("href")).toMatch(
+      /w\/default\/plugins\/maps$/,
+    );
+    await user.selectOptions(screen.getByLabelText("Month"), "November 2026");
+    await waitFor(() => expect(screen.queryByRole("table", { name: budgets })).toBeNull());
+  });
+
+  it("are shown before the first call, in one workspace", async () => {
+    const api = priced({});
+    api.costBudgets = [budget("all", 0), budget("other", 0, { workspace: "staging" })];
+    openPortal("costs?workspace=default", api);
+    expect(rowsOf(await table(budgets))).toEqual(["€0.00 of €200.000% The whole workspace An alert only"]);
+    expect(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Costs" }),
+    ).toBeTruthy();
+  });
+
+  it("say what failed", async () => {
+    const api = priced({ "2026-12": december });
+    api.fail("GET /v1/cost-budgets", 500, "The control plane hit an unexpected error.");
+    openPortal("costs", api);
+    expect(await screen.findByText("The control plane hit an unexpected error.")).toBeTruthy();
+    expect(await table("Costs")).toBeTruthy();
   });
 });
 

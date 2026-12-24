@@ -106,10 +106,10 @@ function useCommands(): Command[] {
   return [
     { label: t("Fleet"), icon: "fleet", to: { page: "fleet" } },
     { label: t("Infrastructure"), icon: "infrastructure", to: { page: "infrastructure" } },
+    { label: t("Clusters"), icon: "clusters", to: { page: "clusters" } },
     { label: t("Security"), icon: "security", to: { page: "security" } },
     { label: t("Quotas"), icon: "quotas", to: { page: "quotas" } },
     { label: t("Costs"), icon: "costs", to: { page: "costs" } },
-    { label: t("Clusters"), icon: "clusters", to: { page: "clusters" } },
     ...KINDS.map((kind): Command => {
       const { title, icon } = KIND_DESCRIPTIONS[kind];
       return { label: t(title), icon, to: { page: "list", workspace, kind } };
@@ -120,7 +120,7 @@ function useCommands(): Command[] {
     ...(administrator
       ? ([
           { label: t("Users"), icon: "users", to: { page: "users" } },
-          { label: t("Email alerts"), icon: "alerts", to: { page: "alerts" } },
+          { label: t("Email alerts"), icon: "email", to: { page: "alerts" } },
           { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
         ] as const)
       : []),

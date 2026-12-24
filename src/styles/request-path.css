@@ -1,11 +1,10 @@
-/* Way of a request through the plugins, on ink in both themes. pathLayout.ts holds the sizes. */
+/* Way of a request through the plugins. pathLayout.ts holds the sizes. */
 
 .request-path {
-  color-scheme: dark;
   margin-bottom: 1.5rem;
   overflow: hidden;
-  color: var(--on-ink);
-  background: var(--ink);
+  color: var(--on-panel);
+  background: var(--panel);
   border: 1px solid var(--violet-line);
   border-radius: 1rem;
 }
@@ -29,7 +28,7 @@
 }
 
 .request-path label {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
 }
 
 .request-path select {
@@ -55,7 +54,7 @@
   flex: none;
   width: 8.5rem;
   padding: 2.25rem 0 0.5rem;
-  background: var(--ink);
+  background: var(--panel);
 }
 
 .path-lanes li {
@@ -67,12 +66,12 @@
 }
 
 .path-lanes li + li {
-  border-top: 1px solid var(--ink-line);
+  border-top: 1px solid var(--panel-line);
 }
 
 .path-lanes small {
   overflow: hidden;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.8125rem;
   font-weight: 400;
   text-overflow: ellipsis;
@@ -94,12 +93,12 @@
 
 .path-map > svg path {
   fill: none;
-  stroke: var(--orange);
+  stroke: var(--trace);
   stroke-width: 2;
 }
 
 .path-map > svg path.border {
-  stroke: var(--ink-line);
+  stroke: var(--panel-line);
   stroke-width: 1;
 }
 
@@ -112,7 +111,7 @@
   position: absolute;
   top: -1.75rem;
   margin: 0 0 0 -1.1rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.8125rem;
   font-weight: 400;
   white-space: nowrap;
@@ -141,7 +140,7 @@
   display: grid;
   gap: 0.35rem;
   justify-items: center;
-  color: var(--on-ink);
+  color: var(--on-panel);
   text-decoration: none;
 }
 
@@ -151,11 +150,11 @@
 }
 
 .path-stop a:hover {
-  color: var(--orange);
+  color: var(--panel-accent);
 }
 
 .path-stop a:hover .plugin-logo {
-  border-color: var(--orange);
+  border-color: var(--hover-line);
 }
 
 .path-end {
@@ -167,13 +166,13 @@
   width: 2.25rem;
   height: 2.25rem;
   padding: 0.5rem;
-  background: var(--ink);
-  border: 2px solid var(--orange);
+  background: var(--panel);
+  border: 2px solid var(--trace);
   border-radius: 50%;
 }
 
 .path-stop[data-replaced="true"] a:not(:hover) {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
 }
 
 .path-stop[data-replaced="true"] span {
@@ -182,6 +181,6 @@
 
 .path-stop[data-replaced="true"] .plugin-logo {
   background: none;
-  border-style: dashed;
+  border: 1px dashed light-dark(#868da1, rgb(156 134 255 / 35%));
   opacity: 0.6;
 }

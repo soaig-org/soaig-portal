@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useApi } from "../api/session";
-import type { Costs } from "../api/types";
+import type { CostBudgets, Costs } from "../api/types";
 import { type Resource, useResource } from "../api/useResource";
 
 // The gateways report every 10 seconds.
@@ -25,11 +25,22 @@ export function useCosts(month?: string, workspace?: string): Resource<Costs> {
   return costs;
 }
 
-/** Tells whether a call ever had a price: the menu stays short without the plugin. */
+/** Follows what is spent of the budgets this month. */
+export function useCostBudgets(workspace?: string): Resource<CostBudgets> {
+  const api = useApi();
+  const budgets = useResource(`cost budgets in ${workspace}`, () => api.costBudgets(workspace));
+  useRepeated(budgets, PERIOD);
+  return budgets;
+}
+
+/** Tells whether a call ever had a price, or has a budget: the menu stays short without the plugin. */
 export function useHasCosts(): boolean {
   const api = useApi();
-  const costs = useResource("first cost", () => api.costs({}));
-  const hasCosts = (costs.data?.months.length ?? 0) > 0;
-  useRepeated(costs, FIRST_COST_PERIOD, hasCosts);
+  const first = useResource("first cost", async () => {
+    const { months } = await api.costs({});
+    return months.length > 0 || (await api.costBudgets()).items.length > 0;
+  });
+  const hasCosts = first.data ?? false;
+  useRepeated(first, FIRST_COST_PERIOD, hasCosts);
   return hasCosts;
 }

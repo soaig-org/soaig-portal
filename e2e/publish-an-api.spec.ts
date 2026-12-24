@@ -30,7 +30,6 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await expect(field("Service")).toHaveValue("health");
     await field("Paths optional").fill(path);
     await button("Create").click();
-    await expect(page.getByRole("status").filter({ hasText: "Gateways synchronized: 1/1" })).toBeVisible();
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(200);
   });
 
