@@ -107,6 +107,8 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
 
   await test.step("removal of the protection, from the declarative file", async () => {
     await page.getByRole("link", { name: "Configuration", exact: true }).click();
+    // The refused change is still in the form.
+    await button("Leave without saving").click();
     const file = page.getByLabel("Declarative file");
     const yaml = await file.inputValue();
     await file.fill(`${yaml.slice(0, yaml.indexOf("plugins:"))}plugins: []\n`);

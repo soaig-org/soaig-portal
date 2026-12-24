@@ -1,7 +1,10 @@
 import { type FormEvent, useState } from "react";
+import { useUnsaved } from "../app/useUnsaved";
 
 interface Submission {
   onSubmit(event: FormEvent<HTMLFormElement>): Promise<void>;
+  /** For the forms whose changes are worth a question before they are lost. */
+  onChange(): void;
   /** Why the last attempt failed. */
   error?: Error;
   busy: boolean;
@@ -12,6 +15,9 @@ export function useSubmit(action: (form: HTMLFormElement) => Promise<void>): Sub
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
 
+  const [changed, setChanged] = useState(false);
+  useUnsaved(changed);
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -19,10 +25,11 @@ export function useSubmit(action: (form: HTMLFormElement) => Promise<void>): Sub
     setError(undefined);
     try {
       await action(form);
+      setChanged(false);
     } catch (failure) {
       setError(failure as Error);
     }
     setBusy(false);
   };
-  return { onSubmit, error, busy };
+  return { onSubmit, onChange: () => setChanged(true), error, busy };
 }

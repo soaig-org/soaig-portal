@@ -52,7 +52,7 @@ export function PluginsTab({ workspace, place, opened, to }: PluginsTabProps) {
           onCreated={({ name, paths }) => {
             reload();
             // On its own paths, it is not in this list.
-            navigate(paths ? { page: "edit", workspace, kind: "plugins", name } : to());
+            navigate(paths ? { page: "edit", workspace, kind: "plugins", name } : to(), { replace: true });
           }}
         />
       )}

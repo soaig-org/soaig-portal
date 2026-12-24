@@ -28,7 +28,7 @@ import { UsersPage } from "../users/UsersPage";
 import { WorkspacePage } from "../workspaces/WorkspacePage";
 import { WorkspacesPage } from "../workspaces/WorkspacesPage";
 import { WorkspacesProvider } from "../workspaces/WorkspacesProvider";
-import { Link, type Route, urlOf, useRoute } from "./router";
+import { Link, pageOf, type Route, useRoute } from "./router";
 import { Shell } from "./Shell";
 import { SignInPage } from "./SignInPage";
 
@@ -69,7 +69,7 @@ function Portal() {
 function keyOf(route: Route): string {
   if (["fleet", "infrastructure", "security", "bans", "quotas", "costs"].includes(route.page))
     return route.page;
-  return urlOf("tab" in route ? { ...route, tab: undefined, plugin: undefined } : route);
+  return pageOf(route);
 }
 
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */

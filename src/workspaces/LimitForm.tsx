@@ -8,9 +8,9 @@ import { useSubmit } from "../ui/useSubmit";
 export function LimitForm({ onSave, children }: { onSave(): Promise<void>; children: ReactNode }) {
   const { t } = useI18n();
   const { administrator } = useAccount();
-  const { onSubmit, error, busy } = useSubmit(onSave);
+  const { onSubmit, onChange, error, busy } = useSubmit(onSave);
   return (
-    <form className="small-form" onSubmit={onSubmit}>
+    <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {error && <ErrorNotice error={error} />}
       {!administrator && <Notice tone="neutral">{t("Only an administrator can change this.")}</Notice>}
       <fieldset className="fields" disabled={!administrator}>
