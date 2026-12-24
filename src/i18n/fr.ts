@@ -917,6 +917,21 @@ export const fr: Record<string, string> = {
   "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
     "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
   "Set a price": "Définir un prix",
+  "Budgets of the month": "Budgets du mois",
+  "Calls covered": "Appels concernés",
+  Spent: "Dépensé",
+  "Once it is spent": "Une fois dépensé",
+  "The calls are refused": "Les appels sont refusés",
+  "An alert only": "Une alerte seulement",
+  "Calls refused": "Appels refusés",
+  "Nearly spent": "Bientôt dépensé",
+  "Service {name}": "Service {name}",
+  "Route {name}": "Route {name}",
+  "Consumer {name}": "Consumer {name}",
+  "The whole workspace": "Tout le workspace",
+  "Part of the budget {name} that is spent": "Part dépensée du budget {name}",
+  "The budgets start again on {date}. To let the calls pass before, raise the budget.":
+    "Les budgets repartent de zéro le {date}. Pour laisser passer les appels avant, augmentez le budget.",
 
   "Unknown country": "Pays inconnu",
 };

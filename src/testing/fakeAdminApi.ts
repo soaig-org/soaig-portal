@@ -7,6 +7,7 @@ import {
   type Change,
   type Cluster,
   type Cost,
+  type CostBudget,
   type CountryTraffic,
   type Findings,
   type Gateway,
@@ -87,6 +88,7 @@ export class FakeAdminApi {
   countries: CountryTraffic[] = [];
   /** By month, the latest first. */
   costs: Record<string, Cost[]> = {};
+  costBudgets: CostBudget[] = [];
   /** Who receives the problems, by path. */
   alerts: Record<string, Alerts> = {};
   statusPage?: StatusPage;
@@ -177,6 +179,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
     if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
+    if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
     if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, pathname, body);
@@ -231,6 +234,11 @@ export class FakeAdminApi {
     const [month, workspace] = [query.get("month") ?? "2026-12", query.get("workspace")];
     const items = (this.costs[month] ?? []).filter((cost) => !workspace || cost.workspace === workspace);
     return Response.json({ month, months: Object.keys(this.costs), items });
+  }
+
+  private answerCostBudgets(workspace: string | null): Response {
+    const items = this.costBudgets.filter((budget) => !workspace || budget.workspace === workspace);
+    return Response.json({ month: "2026-12", resets_at: "2027-01-01T00:00:00Z", items });
   }
 
   private answerTokens(method: string, body: string): Response {
