@@ -3,7 +3,6 @@ import { useAccount } from "../account/AccountProvider";
 import { useSession } from "../api/session";
 import { LANGUAGES, useI18n } from "../i18n";
 import { Icon, type IconName } from "../ui/Icon";
-import logo from "../ui/soaig-logo-dark.svg";
 import { Link } from "./router";
 import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
 
@@ -15,7 +14,7 @@ export function TopBar({ children }: { children: ReactNode }) {
   return (
     <header className="top-bar">
       <Link to={{ page: "fleet" }} className="brand">
-        <img src={logo} alt="" /> Soaig
+        <span className="logo" /> Soaig
       </Link>
       <div className="preferences">
         <LanguageSelect />

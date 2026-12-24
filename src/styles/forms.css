@@ -178,19 +178,20 @@ main .filter textarea[readonly] {
   position: relative;
   padding: 0.35rem 0.9rem;
   white-space: nowrap;
+  background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: 2rem;
 }
 
 .durations label:hover {
-  border-color: var(--orange);
+  border-color: var(--hover-line);
 }
 
 .durations label:has(:checked) {
   color: var(--ink);
   font-weight: 500;
   background: var(--orange);
-  border-color: var(--orange);
+  border-color: var(--trace);
 }
 
 .durations label:has(:focus-visible) {
@@ -214,6 +215,7 @@ main .filter textarea[readonly] {
   flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.3rem;
+  background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
 }
@@ -287,6 +289,7 @@ main .list-input input {
 
 .row-details {
   width: 100%;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -330,12 +333,12 @@ main .list-input input {
   display: flex;
   gap: 0.25rem;
   padding: 0.4rem 0.6rem 0.4rem 4.5rem;
-  border-bottom: 1px solid var(--ink-line);
+  border-bottom: 1px solid var(--panel-line);
 }
 
 .code-header .tab {
   padding: 0.2rem 0.7rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font: inherit;
   font-size: 0.8125rem;
   background: transparent;
@@ -345,8 +348,8 @@ main .list-input input {
 }
 
 .code-header .tab[aria-pressed="true"] {
-  color: var(--on-ink);
-  background: var(--ink-raised);
+  color: var(--on-panel);
+  background: var(--panel-raised);
 }
 
 .code-header .button {
@@ -391,26 +394,26 @@ main .list-input input {
   text-transform: uppercase;
 }
 
-/* A plugin is a dark card, as in the path of a request on the site. */
+/* A plugin is a card, on ink in the dark theme, as in the path of a request on the site. */
 .catalog .card {
   display: grid;
   gap: 0.25rem;
   grid-template-rows: auto auto 1fr;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font: inherit;
   text-align: left;
-  background: var(--ink);
-  border-color: #9c86ff;
-  box-shadow: 0 0.5rem 1.75rem -0.5rem rgb(124 98 255 / 45%);
+  background: var(--panel);
+  border-color: light-dark(#dfe2e9, #9c86ff);
+  box-shadow: 0 0.5rem 1.75rem -0.5rem light-dark(transparent, rgb(124 98 255 / 45%));
   cursor: pointer;
 }
 
 .catalog .card:hover {
-  border-color: var(--orange);
+  border-color: var(--hover-line);
 }
 
 .catalog .card strong {
-  color: #ffc078;
+  color: light-dark(#0b0d1c, #ffc078);
   font: 500 0.875rem / 1.5 var(--mono);
 }
 

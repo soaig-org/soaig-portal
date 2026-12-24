@@ -6,10 +6,10 @@ dialog {
   color: var(--text);
   background:
     linear-gradient(var(--background), var(--background)) padding-box,
-    var(--gradient) border-box;
+    var(--edge) border-box;
   border: 1px solid transparent;
   border-radius: 1rem;
-  box-shadow: 0 1.5rem 5rem -0.5rem rgb(124 98 255 / 45%);
+  box-shadow: 0 1.5rem 5rem -0.5rem light-dark(rgb(11 13 28 / 35%), rgb(124 98 255 / 45%));
 }
 
 dialog::backdrop {
