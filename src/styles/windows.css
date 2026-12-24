@@ -12,9 +12,11 @@ dialog {
   box-shadow: 0 1.5rem 5rem -0.5rem rgb(124 98 255 / 45%);
 }
 
-/* Code has long lines. */
-dialog:has(.code) {
+dialog.bare {
   width: min(48rem, calc(100vw - 2rem));
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 dialog::backdrop {

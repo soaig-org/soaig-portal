@@ -36,7 +36,7 @@ function CodeDialog({ workspace, kind, document, onClose }: CodeProps & { onClos
   const [format, setFormat] = useState<"yaml" | "curl">("yaml");
   const code = format === "yaml" ? toYaml(kind, document) : toCurl(workspace, kind, document);
   return (
-    <Dialog title={t("The same in code")} onClose={onClose}>
+    <Dialog title={t("The same in code")} isBare onClose={onClose}>
       <div className="code terminal">
         <div className="code-header">
           {(["yaml", "curl"] as const).map((option) => (
@@ -54,11 +54,6 @@ function CodeDialog({ workspace, kind, document, onClose }: CodeProps & { onClos
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard must be able to scroll it */}
         <pre tabIndex={0}>{highlight(code)}</pre>
-      </div>
-      <div className="actions">
-        <button type="button" className="button" onClick={onClose}>
-          {t("Close")}
-        </button>
       </div>
     </Dialog>
   );

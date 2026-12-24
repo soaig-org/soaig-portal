@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -316,7 +316,7 @@ describe("CodeButton", () => {
     await user.click(within(panel).getByRole("button", { name: "Copy" }));
     expect(await within(panel).findByText("Copied")).toBeTruthy();
     expect(await navigator.clipboard.readText()).toContain("curl -X PUT");
-    await user.click(within(panel).getByRole("button", { name: "Close" }));
+    fireEvent(panel, new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -332,7 +332,7 @@ describe("CodeButton", () => {
     await user.click(await screen.findByRole("link", { name: "orders-quota" }));
     await user.click(await screen.findByRole("button", { name: "Code" }));
     expect(screen.getByRole("dialog").textContent).toContain("plugins:\n  - name: orders-quota");
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     await user.click(screen.getByRole("link", { name: "All the plugins" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Code" })).toBeNull());
   });
