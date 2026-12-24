@@ -38,7 +38,7 @@ main .yaml-editor textarea {
   padding: 0.5rem 0 1rem var(--gutter);
   overflow: hidden;
   color: transparent;
-  caret-color: var(--on-ink);
+  caret-color: var(--on-panel);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -65,9 +65,9 @@ main .yaml-editor textarea {
   display: inline-block;
   width: var(--gutter);
   padding-right: 1rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   text-align: right;
-  background: var(--ink);
+  background: var(--panel);
 }
 
 .yaml-editor .wrong {
@@ -81,19 +81,19 @@ main .yaml-editor textarea {
 }
 
 .yaml-editor .key {
-  color: #ff9ab5;
+  color: light-dark(#1f3f8f, #ff9ab5);
 }
 
 .yaml-editor .comment {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
 }
 
 .editor-status {
   min-height: 2.4rem;
   padding: 0.5rem 1.1rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.875rem;
-  border-top: 1px solid var(--ink-line);
+  border-top: 1px solid var(--panel-line);
 }
 
 .editor-status ul {
@@ -102,7 +102,7 @@ main .yaml-editor textarea {
   max-height: 10rem;
   margin-top: 0.35rem;
   overflow: auto;
-  color: #e3e6f6;
+  color: light-dark(#0b0d1c, #e3e6f6);
 }
 
 .editor-status li {
@@ -114,7 +114,7 @@ main .yaml-editor textarea {
 
 .editor-status .link {
   padding: 0;
-  color: #ff9aa8;
+  color: var(--critical);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;

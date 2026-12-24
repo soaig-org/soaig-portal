@@ -4,7 +4,6 @@ import { useSession } from "../api/session";
 import { useFleet } from "../fleet/FleetProvider";
 import { LANGUAGES, useI18n } from "../i18n";
 import { Icon, type IconName } from "../ui/Icon";
-import logo from "../ui/soaig-logo-dark.svg";
 import { Link } from "./router";
 import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
 
@@ -18,7 +17,7 @@ export function TopBar({ children }: { children: ReactNode }) {
     <header className="top-bar">
       <div className="brand">
         <Link to={{ page: "fleet" }}>
-          <img src={logo} alt="" /> Soaig
+          <span className="logo" /> Soaig
         </Link>
         {gateways && (
           <span className="version">

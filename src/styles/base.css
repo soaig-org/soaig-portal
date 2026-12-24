@@ -1,26 +1,47 @@
-/* Ink and orange, as on soaig.org. Each color holds its light and its dark value. */
+/* Ink and orange, as on soaig.org. Each color holds its light and its dark value.
+   In the light theme, everything is light: ink only draws the logos, the gateways and the toasts. */
 :root {
   color-scheme: light dark;
   --ink: #0b0d1c;
   --ink-raised: #171a33;
   --on-ink: #ffffff;
-  --on-ink-soft: #b4bada;
-  --ink-line: rgb(255 255 255 / 12%);
   --orange: #ff9f45;
-  /* Two series side by side on ink: told apart by everyone, and as bright as each other. */
-  --chart-orange: #e07b1a;
-  --chart-violet: #8b73f5;
+  /* Two series side by side: told apart by everyone, and as bright as each other. */
+  --chart-orange: light-dark(#d9700f, #e07b1a);
+  --chart-violet: light-dark(#5a4bc4, #8b73f5);
   --gradient: linear-gradient(100deg, #ff9f45, #ff7a9c 50%, #9c86ff);
-  --violet-line: rgb(156 134 255 / 35%);
-  --violet-glow: 0 1.25rem 4rem -1.25rem rgb(124 98 255 / 40%);
+  /* The lights only shine in the dark. */
+  --edge: linear-gradient(
+    100deg,
+    light-dark(#dfe2e9, #ff9f45),
+    light-dark(#dfe2e9, #ff7a9c) 50%,
+    light-dark(#dfe2e9, #9c86ff)
+  );
+  --violet-line: light-dark(#dfe2e9, rgb(156 134 255 / 35%));
+  --violet-glow: 0 1.25rem 4rem -1.25rem light-dark(transparent, rgb(124 98 255 / 40%));
 
+  --page: light-dark(#f3f4f7, #0b0d1c);
   --background: light-dark(#ffffff, #0b0d1c);
-  --raised: light-dark(#f8f7ff, #171a33);
+  --raised: light-dark(#f3f4f7, #171a33);
+  --card: light-dark(#ffffff, #171a33);
+  /* Lifts a control or a table from the page in the light theme, where the page is gray. */
+  --surface: light-dark(#ffffff, transparent);
   --text: light-dark(#0b0d1c, #edeffa);
-  --text-soft: light-dark(#565d80, #a3aacb);
-  --line: light-dark(#e2e2f0, #2a2f52);
-  --control-line: light-dark(#8a90ad, #636b97);
-  --accent: light-dark(#b45309, #f7a654);
+  --text-soft: light-dark(#525870, #a3aacb);
+  --line: light-dark(#dfe2e9, #2a2f52);
+  --control-line: light-dark(#868da1, #636b97);
+  --accent: light-dark(#1f2a5c, #f7a654);
+  --hover-line: light-dark(#0b0d1c, #ff9f45);
+
+  /* The menu, the charts, the maps and the code. */
+  --panel: light-dark(#ffffff, #0b0d1c);
+  --panel-raised: light-dark(#f3f4f7, #171a33);
+  --on-panel: light-dark(#0b0d1c, #ffffff);
+  --on-panel-soft: light-dark(#525870, #b4bada);
+  --panel-line: light-dark(#e4e7ed, rgb(255 255 255 / 12%));
+  --panel-accent: light-dark(#1f2a5c, #ff9f45);
+  /* A line drawn in orange, dark enough on white. */
+  --trace: light-dark(#d9700f, #ff9f45);
 
   --good: light-dark(#14653a, #7fe3ae);
   --good-background: light-dark(#e2f5ea, #12352b);
@@ -36,7 +57,7 @@
     system-ui,
     sans-serif;
   color: var(--text);
-  background: var(--background);
+  background: var(--page);
 }
 
 *,

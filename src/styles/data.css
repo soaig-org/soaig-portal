@@ -2,6 +2,7 @@
 
 .table-scroll {
   overflow-x: auto;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
 }
@@ -29,9 +30,12 @@ tbody > tr > * {
   border-top: 1px solid var(--line);
 }
 
-tbody tr:hover,
-thead tr {
+tbody tr:hover {
   background: var(--raised);
+}
+
+thead tr {
+  background: light-dark(transparent, #171a33);
 }
 
 thead th {
@@ -66,9 +70,9 @@ tbody th .gateway-node {
   text-decoration: none;
   white-space: nowrap;
   background: var(--ink);
-  border: 2px solid var(--orange);
+  border: 2px solid light-dark(#0b0d1c, #ff9f45);
   border-radius: 0.6rem;
-  box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
+  box-shadow: 0 0 0.9rem light-dark(transparent, rgb(124 98 255 / 40%));
 }
 
 tr:has(.gateway-node, .plugin, .check) > * {
@@ -226,8 +230,8 @@ td code {
   padding: 4rem 1rem;
   text-align: center;
   background:
-    linear-gradient(var(--raised), var(--raised)) padding-box,
-    var(--gradient) border-box;
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--edge) border-box;
   border: 1px solid transparent;
   border-radius: 1rem;
   box-shadow: var(--violet-glow);
@@ -251,7 +255,7 @@ td code {
 
 .card {
   padding: 1rem 1.1rem;
-  background: var(--raised);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
@@ -297,7 +301,7 @@ td code {
 
 .neutral {
   --tone: var(--text);
-  --tone-background: var(--raised);
+  --tone-background: light-dark(#e6e9ef, #171a33);
 }
 
 .nowrap {

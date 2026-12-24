@@ -27,7 +27,7 @@
     align-items: start;
   }
 
-  .brand img {
+  .brand .logo {
     display: none;
   }
 
