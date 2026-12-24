@@ -59,9 +59,11 @@ describe("session", () => {
   it("does not show the portal without the rights of the caller", async () => {
     const api = new FakeAdminApi();
     api.fail("GET /v1/me", 500, "Something failed.");
-    openPortal("", api);
+    const { user } = openPortal("", api);
     expect(await screen.findByText("Something failed.")).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
   });
 
   it("ends when the token is no longer accepted", async () => {
