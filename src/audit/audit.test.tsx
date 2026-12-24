@@ -69,6 +69,16 @@ it("stays in one workspace for a user who cannot read all of them", async () => 
   expect(within(select).queryByRole("option", { name: "All of them" })).toBeNull();
 });
 
+it("asks for a workspace from someone kept out of another one", async () => {
+  const api = new FakeAdminApi();
+  api.signInAs({ name: "carol", administrator: false, roles: { "*": "viewer", staging: "none" } });
+  openPortal("audit", api);
+  await screen.findByText("No change matches.");
+  expect(api.requests).toContain("GET /v1/audit?workspace=default");
+  const select = screen.getByLabelText("Workspace", { selector: "main *" });
+  expect(within(select).queryByRole("option", { name: "All of them" })).toBeNull();
+});
+
 it("explains a refusal", async () => {
   const api = new FakeAdminApi();
   api.fail("GET /v1/audit?", 403, "Not for you.");

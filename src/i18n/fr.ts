@@ -494,14 +494,14 @@ export const fr: Record<string, string> = {
     "Peut tout faire, dans tous les workspaces, et gère les utilisateurs.",
   Viewer: "Lecteur",
   Editor: "Éditeur",
-  "A viewer reads, an editor also changes. The role in every workspace is the general one, for the next workspaces too. A role chosen in one workspace replaces it there.":
-    "Un lecteur lit, un éditeur modifie aussi. Le rôle dans tous les workspaces est le rôle général, y compris pour les prochains. Un rôle choisi dans un workspace l’y remplace.",
+  "A viewer reads, an editor also changes. Each workspace inherits the role in every workspace, the next ones too. A role chosen in one workspace replaces it there.":
+    "Un lecteur lit, un éditeur modifie aussi. Chaque workspace hérite du rôle dans tous les workspaces, y compris les prochains. Un rôle choisi dans un workspace l’y remplace.",
   "On the platform": "Sur la plateforme",
   "In the workspaces": "Dans les workspaces",
   Member: "Membre",
   "Has a role in each workspace, chosen below.": "A un rôle dans chaque workspace, choisi ci-dessous.",
   "No access": "Aucun accès",
-  "General role: {role}": "Rôle général : {role}",
+  "Inherited: {role}": "Hérité : {role}",
   Profile: "Profil",
   Role: "Rôle",
   "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",

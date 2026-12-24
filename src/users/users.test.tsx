@@ -57,12 +57,17 @@ it("makes someone an administrator, and leaves their profile alone", async () =>
   });
 });
 
-it("tells which role applies in a workspace without its own", async () => {
-  const { user } = openPortal("users/alice?tab=role");
-  const inDefault = within(await screen.findByLabelText("default"));
-  expect(inDefault.getByRole("option", { name: "General role: Viewer" })).toBeTruthy();
-  await user.selectOptions(screen.getByLabelText("Every workspace"), "No access");
-  expect(inDefault.getByRole("option", { name: "No access" })).toBeTruthy();
+it("shows the inherited role in each workspace, and replaces it by no access", async () => {
+  const { api, user } = openPortal("users/alice?tab=role");
+  const inDefault = await screen.findByLabelText("default");
+  expect(within(inDefault).getByRole("option", { name: "Inherited: Viewer" })).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Every workspace"), "Editor");
+  expect(within(inDefault).getByRole("option", { name: "Inherited: Editor" })).toBeTruthy();
+  await user.selectOptions(inDefault, "No access");
+  await user.selectOptions(screen.getByLabelText("staging"), "Inherited: Editor");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("alice is saved.");
+  expect(JSON.parse(api.bodies[0] ?? "").roles).toEqual({ "*": "editor", default: "none" });
 });
 
 it("keeps the only administrator", async () => {

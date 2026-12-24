@@ -15,7 +15,7 @@ export function RightsFields({ rights, onChange }: RightsFieldsProps) {
   const { t } = useI18n();
   const { workspaces = [] } = useWorkspaces();
   const { administrator, roles } = rights;
-  const general = roles[EVERY_WORKSPACE];
+  const general = t(ROLE_LABELS[roles[EVERY_WORKSPACE] ?? "none"]);
 
   const setRole = (workspace: string, role?: Role) => {
     const { [workspace]: _, ...others } = roles;
@@ -42,20 +42,22 @@ export function RightsFields({ rights, onChange }: RightsFieldsProps) {
           <legend>{t("In the workspaces")}</legend>
           <p className="hint">
             {t(
-              "A viewer reads, an editor also changes. The role in every workspace is the general one, for the next workspaces too. A role chosen in one workspace replaces it there.",
+              "A viewer reads, an editor also changes. Each workspace inherits the role in every workspace, the next ones too. A role chosen in one workspace replaces it there.",
             )}
           </p>
           <RoleSelect
             label={t("Every workspace")}
-            none={t("No access")}
-            role={general}
+            otherwise={t("No access")}
+            choices={["viewer", "editor"]}
+            role={roles[EVERY_WORKSPACE]}
             onChange={(role) => setRole(EVERY_WORKSPACE, role)}
           />
           {workspaces.map(({ name }) => (
             <RoleSelect
               key={name}
               label={name}
-              none={general ? t("General role: {role}", { role: t(ROLE_LABELS[general]) }) : t("No access")}
+              otherwise={t("Inherited: {role}", { role: general })}
+              choices={["viewer", "editor", "none"]}
               role={roles[name]}
               onChange={(role) => setRole(name, role)}
             />
@@ -69,22 +71,23 @@ export function RightsFields({ rights, onChange }: RightsFieldsProps) {
 interface RoleSelectProps {
   label: string;
   /** What applies when no role is chosen here. */
-  none: string;
+  otherwise: string;
+  choices: Role[];
   role?: Role;
   onChange(role?: Role): void;
 }
 
-function RoleSelect({ label, none, role, onChange }: RoleSelectProps) {
+function RoleSelect({ label, otherwise, choices, role, onChange }: RoleSelectProps) {
   const { t } = useI18n();
   const id = useId();
   return (
     <div>
       <label htmlFor={id}>{label}</label>
       <select id={id} value={role ?? ""} onChange={(e) => onChange((e.target.value || undefined) as Role)}>
-        <option value="">{none}</option>
-        {Object.entries(ROLE_LABELS).map(([value, title]) => (
-          <option key={value} value={value}>
-            {t(title)}
+        <option value="">{otherwise}</option>
+        {choices.map((choice) => (
+          <option key={choice} value={choice}>
+            {t(ROLE_LABELS[choice])}
           </option>
         ))}
       </select>

@@ -19,6 +19,20 @@ test("creates an account, which opens with the email address", async ({ page, wo
   await adminApi("DELETE", `/v1/users/${user.name}`);
 });
 
+test("closes one workspace to someone who reads all the others", async ({ page, workspace, viewer }) => {
+  await signIn(page);
+  await page.goto(`users/${viewer.name}?tab=role`);
+  await page.getByLabel("Every workspace").selectOption("Viewer");
+  await page.getByRole("main").getByLabel(workspace).selectOption("No access");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(`${viewer.name} is saved.`)).toBeVisible();
+
+  await signInAs(page, viewer);
+  await page.goto("workspaces");
+  await expect(page.getByRole("main").getByRole("link", { name: "default" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: workspace })).toHaveCount(0);
+});
+
 test("gives someone a role, and follows what they change", async ({ page, workspace, viewer }) => {
   const newService = page.getByRole("link", { name: "New service" });
 
