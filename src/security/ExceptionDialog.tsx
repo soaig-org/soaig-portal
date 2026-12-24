@@ -72,7 +72,7 @@ export function ExceptionDialog({ target, onSaved, onClose }: ExceptionDialogPro
           <button type="button" className="button" onClick={onClose}>
             {t("Cancel")}
           </button>
-          <button type="submit" className="button primary" disabled={busy}>
+          <button type="submit" className="button primary" aria-disabled={busy}>
             {t("Add the exception")}
           </button>
         </div>

@@ -19,6 +19,8 @@ interface ObjectFormProps {
   entities?: Record<string, Reference>;
   initial: ObjectDocument;
   submitLabel: string;
+  /** Whether the form starts again after it was saved: its button takes back the focus. */
+  isSaved?: boolean;
   onSave(document: ObjectDocument): Promise<void>;
 }
 
@@ -31,6 +33,7 @@ export function ObjectForm({
   entities,
   initial,
   submitLabel,
+  isSaved,
   onSave,
 }: ObjectFormProps) {
   const { t } = useI18n();
@@ -48,6 +51,7 @@ export function ObjectForm({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(undefined);
     try {
@@ -77,7 +81,8 @@ export function ObjectForm({
         </fieldset>
         {!readOnly && (
           <div className="form-footer">
-            <button type="submit" className="button primary" disabled={busy}>
+            {/* biome-ignore lint/a11y/noAutofocus: the focus was already there, on the button of the previous form */}
+            <button type="submit" className="button primary" aria-disabled={busy} autoFocus={isSaved}>
               {t(submitLabel)}
             </button>
           </div>

@@ -25,6 +25,7 @@ export function UnderAttackNotice({ plugin, findings, onChange }: UnderAttackNot
   const refused = findings ? countOf(inWorkspace(findings, workspace), "under_attack") : 0;
 
   const apply = async (fields: ObjectDocument, done: string) => {
+    if (busy) return;
     setBusy(true);
     await change(plugin, fields, done);
     setBusy(false);
@@ -55,11 +56,11 @@ export function UnderAttackNotice({ plugin, findings, onChange }: UnderAttackNot
       {mayEdit(workspace) && (
         <div className="actions">
           {ends_at && (
-            <button type="button" className="button" disabled={busy} onClick={() => extend(ends_at)}>
+            <button type="button" className="button" aria-disabled={busy} onClick={() => extend(ends_at)}>
               {t("One hour more")}
             </button>
           )}
-          <button type="button" className="button primary" disabled={busy} onClick={stop}>
+          <button type="button" className="button primary" aria-disabled={busy} onClick={stop}>
             {t("Stop")}
           </button>
         </div>

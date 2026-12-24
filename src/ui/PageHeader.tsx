@@ -25,7 +25,7 @@ export function PageHeader({ title, parent, logo, children }: PageHeaderProps) {
             {parent.label}
           </Link>
         )}
-        <h1>
+        <h1 tabIndex={-1}>
           {logo}
           {title}
         </h1>

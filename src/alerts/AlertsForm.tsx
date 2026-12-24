@@ -75,7 +75,7 @@ function Recipients({ workspace, alerts }: AlertsFormProps & { alerts: Alerts })
           },
         ]}
       />
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Save")}
       </button>
     </form>

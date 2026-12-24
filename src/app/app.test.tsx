@@ -155,8 +155,43 @@ describe("command palette", () => {
     const { user } = openPortal();
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
     await user.type(screen.getByRole("combobox", { name: /Search a page/ }), "zzz{Enter}");
-    expect(screen.getByText("Nothing matches “zzz”.")).toBeTruthy();
+    expect(within(screen.getByRole("dialog")).getByRole("status").textContent).toBe("Nothing matches “zzz”.");
     fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("focus", () => {
+  it("goes to the title of the page that a link opens", async () => {
+    const { user } = openPortal();
+    await screen.findByRole("heading", { name: "Fleet" });
+    expect(document.activeElement).toBe(document.body);
+    await user.click(screen.getByRole("link", { name: "Routes" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Routes" }));
+  });
+
+  it("stays on the list that changes the page", async () => {
+    const { user } = openPortal();
+    await screen.findByRole("option", { name: "staging" });
+    const list = screen.getByLabelText("Workspace");
+    await user.selectOptions(list, "staging");
+    await screen.findByRole("heading", { name: "Services" });
+    expect(document.activeElement).toBe(list);
+  });
+});
+
+describe("menu of a small screen", () => {
+  const isOpen = () => screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded");
+
+  it("closes with Escape, or when the focus reaches the page behind it", async () => {
+    const { user } = openPortal();
+    const button = await screen.findByRole("button", { name: "Menu" });
+    await user.click(button);
+    expect(isOpen()).toBe("true");
+    await user.keyboard("{Escape}");
+    expect(isOpen()).toBe("false");
+    await user.click(button);
+    act(() => screen.getByRole("main").focus());
+    expect(isOpen()).toBe("false");
   });
 });

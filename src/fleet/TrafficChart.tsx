@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useState } from "react";
 import { useI18n } from "../i18n";
+import { useEscape } from "../ui/useEscape";
 import type { Rate } from "./traffic";
 
 export interface ChartPoint extends Rate {
@@ -15,6 +16,7 @@ const SHORTEST_SPAN = 5 * 60 * 1000;
 export function TrafficChart({ points }: { points: ChartPoint[] }) {
   const { t, number, language } = useI18n();
   const [selected, setSelected] = useState<number | null>(null);
+  useEscape(selected !== null, () => setSelected(null));
 
   const last = points.at(-1);
   if (!last || points.length < 2) {

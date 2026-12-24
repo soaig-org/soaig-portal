@@ -60,7 +60,12 @@ export function InstallDialog({ offer, current, onInstalled, onClose }: InstallD
           <button type="button" className="button" onClick={onClose}>
             {t("Cancel")}
           </button>
-          <button type="submit" className="button primary" disabled={busy || version === current}>
+          <button
+            type="submit"
+            className="button primary"
+            aria-disabled={busy}
+            disabled={version === current}
+          >
             {current ? t("Change version") : t("Install")}
           </button>
         </div>

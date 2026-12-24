@@ -172,6 +172,9 @@ describe("InfrastructurePage", () => {
     expect(screen.getByRole("link", { name: "mobile-app" }).title).toMatch("mobile-app used fine, broken");
     expect(screen.getByText("Without cluster")).toBeTruthy();
     expect(screen.getByText("No gateway connected")).toBeTruthy();
+    // What the curves draw.
+    expect(screen.getByText("Serves every workspace")).toBeTruthy();
+    expect(screen.getAllByText(/^Workspaces served: /).length).toBeGreaterThan(0);
   });
 
   it("shows the connections of what is pointed at", async () => {

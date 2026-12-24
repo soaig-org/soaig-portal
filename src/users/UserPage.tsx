@@ -96,7 +96,7 @@ function UserForm({ user }: { user: User }) {
       <ProfileFields profile={profile} onChange={setProfile} />
       <RightsFields rights={rights} onChange={setRights} />
       <NewPasswordField label={t("New password, if they lost it")} value={password} onChange={setPassword} />
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Save")}
       </button>
     </form>

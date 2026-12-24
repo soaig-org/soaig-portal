@@ -43,6 +43,16 @@ describe("TrafficChart", () => {
     expect(screen.queryByText("30 req/s")).toBeNull();
   });
 
+  it("closes with Escape what hides the chart", () => {
+    show();
+    const plot = screen.getByRole("slider");
+    fireEvent(plot, new MouseEvent("pointermove", { bubbles: true, clientX: 52 }));
+    fireEvent.keyDown(document.body, { key: "a" });
+    expect(screen.getByText("30 req/s")).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByText("30 req/s")).toBeNull();
+  });
+
   it("reads the points with the arrow keys", () => {
     show();
     const plot = screen.getByRole("slider");

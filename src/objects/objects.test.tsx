@@ -148,6 +148,7 @@ describe("NewPage", () => {
     await user.type(screen.getByLabelText("Host"), "!");
     await user.click(screen.getByRole("button", { name: "Create" }));
     expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Create" }));
     expect(screen.getByLabelText("Host").getAttribute("aria-invalid")).toBe("true");
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("a");
   });
@@ -228,6 +229,7 @@ describe("EditPage", () => {
     await user.type(host, "new.internal");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/orders is saved/)).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save" })));
     expect(api.requests).toContain("PUT /v1/workspaces/default/services/orders");
     expect(lastBody(api)).toMatchObject({ name: "orders", host: "new.internal" });
     expect(lastBody(api)).not.toHaveProperty("id");

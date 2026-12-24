@@ -6,6 +6,7 @@ import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
+import { useEscape } from "../ui/useEscape";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { CommandPalette } from "./CommandPalette";
 import { LeaveDialog } from "./LeaveDialog";
@@ -28,6 +29,8 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", open);
     return () => window.removeEventListener("keydown", open);
   }, []);
+
+  useEscape(menuOpen, () => setMenuOpen(false));
 
   return (
     <div className="shell">
@@ -52,7 +55,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <Navigation onNavigate={() => setMenuOpen(false)} />
         <ConfigurationState />
       </div>
-      <main id="content" tabIndex={-1}>
+      {/* On a small screen, the menu would hide what gets the focus. */}
+      <main id="content" tabIndex={-1} onFocus={() => setMenuOpen(false)}>
         <ReleaseBanner />
         {children}
       </main>

@@ -899,5 +899,8 @@ export const fr: Record<string, string> = {
     "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
   "Set a price": "Définir un prix",
 
+  "Workspaces served: {names}": "Workspaces servis : {names}",
+  "Serves every workspace": "Sert tous les workspaces",
+
   "Unknown country": "Pays inconnu",
 };

@@ -33,6 +33,7 @@ import { WorkspacesProvider } from "../workspaces/WorkspacesProvider";
 import { Link, pageOf, type Route, useRoute } from "./router";
 import { Shell } from "./Shell";
 import { SignInPage } from "./SignInPage";
+import { useArrival } from "./useArrival";
 
 export function App() {
   return (
@@ -54,13 +55,19 @@ function Portal() {
         <FleetProvider>
           <ToastProvider>
             <Shell>
-              <Page key={keyOf(route)} route={route} />
+              <CurrentPage route={route} />
             </Shell>
           </ToastProvider>
         </FleetProvider>
       </WorkspacesProvider>
     </AccountProvider>
   );
+}
+
+function CurrentPage({ route }: { route: Route }) {
+  const key = keyOf(route);
+  useArrival(key);
+  return <Page key={key} route={route} />;
 }
 
 /**

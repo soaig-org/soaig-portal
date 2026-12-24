@@ -91,6 +91,11 @@ kbd {
   font-size: 0.8125rem;
 }
 
+/* The title of a page gets the focus when it opens: it is not a control. */
+h1:focus {
+  outline: 0;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -105,4 +110,14 @@ kbd {
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Only for screen readers: what a drawing says. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

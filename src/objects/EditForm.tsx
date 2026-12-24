@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useApi } from "../api/session";
 import type { Kind, ObjectDocument, StoredObject } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
@@ -26,6 +26,7 @@ export function EditForm({ kind, object, hidden, onSaved }: EditFormProps) {
   const { refresh } = useFleet();
   const { workspace, name } = object;
   const { data: resources, error } = useFormResources(workspace, kind);
+  const [openedAt] = useState(object.updated_at);
   const initial = useMemo(() => documentOf(object), [object]);
 
   const save = async (document: ObjectDocument) => {
@@ -57,6 +58,7 @@ export function EditForm({ kind, object, hidden, onSaved }: EditFormProps) {
       entities={settingsReferences(resources.candidates, manifest)}
       initial={initial}
       submitLabel="Save"
+      isSaved={object.updated_at !== openedAt}
       onSave={save}
     />
   );

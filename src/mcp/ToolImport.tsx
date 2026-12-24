@@ -82,7 +82,7 @@ function DocumentForm({ onRead }: { onRead(content: string): Promise<void> }) {
           onChange={(e) => setContent(e.target.value)}
         />
       </div>
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Read the operations")}
       </button>
     </form>
@@ -140,7 +140,7 @@ function ToolChoice({ exposure: { service, binding }, proposal, onSaved, onCance
         required
       />
       <div className="form-footer">
-        <button type="submit" className="button primary" disabled={busy || count === 0}>
+        <button type="submit" className="button primary" aria-disabled={busy} disabled={count === 0}>
           {t("Expose the selected tools ({count})", { count })}
         </button>
         <button type="button" className="button" onClick={onCancel}>

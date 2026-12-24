@@ -17,7 +17,7 @@ export function LimitForm({ onSave, children }: { onSave(): Promise<void>; child
         {children}
       </fieldset>
       {administrator && (
-        <button type="submit" className="button primary" disabled={busy}>
+        <button type="submit" className="button primary" aria-disabled={busy}>
           {t("Save")}
         </button>
       )}

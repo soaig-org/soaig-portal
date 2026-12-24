@@ -150,7 +150,7 @@ function Arrows({ row: { binding, position }, up, down, onMove }: ArrowsProps) {
         type="button"
         className="icon-button"
         aria-label={t("Move {name} up", { name })}
-        disabled={!up}
+        aria-disabled={!up}
         onClick={() => up && onMove(up)}
       >
         <Icon name="up" />
@@ -159,7 +159,7 @@ function Arrows({ row: { binding, position }, up, down, onMove }: ArrowsProps) {
         type="button"
         className="icon-button"
         aria-label={t("Move {name} down", { name })}
-        disabled={!down}
+        aria-disabled={!down}
         onClick={() => down && onMove(down)}
       >
         <Icon name="down" />

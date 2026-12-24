@@ -57,7 +57,7 @@ export function StatusPageForm({ workspace, page, services, onSaved }: StatusPag
           ))}
         </select>
       </div>
-      <button type="submit" className="button primary" disabled={busy || chosen.length === 0}>
+      <button type="submit" className="button primary" aria-disabled={busy} disabled={chosen.length === 0}>
         {page ? t("Save") : t("Publish")}
       </button>
     </form>

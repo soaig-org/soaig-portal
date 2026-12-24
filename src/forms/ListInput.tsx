@@ -45,6 +45,7 @@ export function ListInput({
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
   const isPressed = useIsPressed();
+  const input = useRef<HTMLInputElement>(null);
 
   const change = (next: string[]) => onChange(next.length > 0 ? next : undefined);
 
@@ -79,7 +80,11 @@ export function ListInput({
           <button
             type="button"
             aria-label={t("Remove {name}", { name: describe(item) })}
-            onClick={() => change(value.filter((other) => other !== item))}
+            onClick={() => {
+              // This button goes with its item: the focus must not be lost.
+              input.current?.focus();
+              change(value.filter((other) => other !== item));
+            }}
           >
             <Icon name="close" />
           </button>
@@ -87,6 +92,7 @@ export function ListInput({
       ))}
       <input
         {...attributes}
+        ref={input}
         type="text"
         autoComplete="off"
         spellCheck={false}

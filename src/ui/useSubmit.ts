@@ -7,6 +7,7 @@ interface Submission {
   onChange(): void;
   /** Why the last attempt failed. */
   error?: Error;
+  /** For aria-disabled: a button that is disabled while it works would lose the focus. */
   busy: boolean;
 }
 
@@ -20,6 +21,7 @@ export function useSubmit(action: (form: HTMLFormElement) => Promise<void>): Sub
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     const form = event.currentTarget;
     setBusy(true);
     setError(undefined);
