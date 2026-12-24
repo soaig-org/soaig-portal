@@ -1,31 +1,22 @@
 import { type ReactNode, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useSession } from "../api/session";
-import { useFleet } from "../fleet/FleetProvider";
 import { LANGUAGES, useI18n } from "../i18n";
 import { Icon, type IconName } from "../ui/Icon";
 import logo from "../ui/soaig-logo-dark.svg";
 import { Link } from "./router";
 import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
 
-/** The product and its version, then what belongs to the person who is signed in. */
+/** The product, then what belongs to the person who is signed in. */
 export function TopBar({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { signOut } = useSession();
   const { name } = useAccount();
-  const { gateways } = useFleet();
   return (
     <header className="top-bar">
-      <div className="brand">
-        <Link to={{ page: "fleet" }}>
-          <img src={logo} alt="" /> Soaig
-        </Link>
-        {gateways && (
-          <span className="version">
-            {t("Control plane")} <strong>{gateways.control_plane_version}</strong>
-          </span>
-        )}
-      </div>
+      <Link to={{ page: "fleet" }} className="brand">
+        <img src={logo} alt="" /> Soaig
+      </Link>
       <div className="preferences">
         <LanguageSelect />
         <ThemeSelect />
