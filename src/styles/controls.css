@@ -71,6 +71,21 @@
   color: var(--critical);
 }
 
+.manager {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Inside a line of text: it must not make the line higher. */
+.manager .icon-button {
+  margin-block: -0.6rem;
+}
+
+.manager .icon-button:hover {
+  color: var(--accent);
+}
+
 main :is(input:not([type="checkbox"]), select, textarea),
 .sign-in input,
 dialog input {

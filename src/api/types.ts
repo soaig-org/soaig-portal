@@ -177,16 +177,20 @@ export interface StoredObject extends NamedObject {
   updated_at: string;
 }
 
-/** What an administrator lets a workspace use. */
-export interface WorkspaceLimits {
+/** What an administrator decides for a workspace. */
+export interface WorkspaceSettings {
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
   /** The only ones that it may configure. Null when it may use all of them. */
   plugins: string[] | null;
+  /** The user to contact, who gets no right from it. Null when there is none. */
+  manager: string | null;
 }
 
-export interface Workspace extends WorkspaceLimits {
+export interface Workspace extends WorkspaceSettings {
   name: string;
+  /** Absent without a manager. */
+  manager_profile?: Profile;
   created_at: string;
 }
 

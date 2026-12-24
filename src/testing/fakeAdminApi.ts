@@ -50,6 +50,8 @@ export class FakeAdminApi {
   hosts: Record<string, string[] | null> = {};
   /** Plugins of the workspaces that have a limit. */
   allowedPlugins: Record<string, string[] | null> = {};
+  /** Users who manage a workspace. */
+  managers: Record<string, string | null> = {};
   objects: Record<Kind, StoredObject[]> = {
     services: [stored("orders", { protocol: "http", host: "orders.internal", port: 8080, path: "/" })],
     routes: [stored("orders", { service: "orders", paths: ["/orders"], strip_path: true })],
@@ -192,9 +194,10 @@ export class FakeAdminApi {
       });
     }
     if (!collection && method === "PUT") {
-      const { hosts, plugins } = JSON.parse(body);
+      const { hosts, plugins, manager } = JSON.parse(body);
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
+      if (manager !== undefined) this.managers[workspace] = manager;
       return Response.json(this.describe(workspace));
     }
     if (!collection) {
@@ -211,10 +214,14 @@ export class FakeAdminApi {
   }
 
   private describe(name: string) {
+    const manager = this.managers[name] ?? null;
+    const { first_name, last_name, email } = this.users.find((user) => user.name === manager) ?? {};
     return {
       name,
       hosts: this.hosts[name] ?? null,
       plugins: this.allowedPlugins[name] ?? null,
+      manager,
+      manager_profile: manager ? { first_name, last_name, email } : undefined,
       created_at: DATE,
     };
   }
