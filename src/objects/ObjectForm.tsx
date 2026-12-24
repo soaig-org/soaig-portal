@@ -7,7 +7,7 @@ import { FormContext, type Reference } from "../forms/FormContext";
 import { PropertyFields } from "../forms/SchemaField";
 import { useI18n } from "../i18n";
 import { ErrorNotice, ReadOnlyNotice } from "../ui/Feedback";
-import { CodePanel } from "./CodePanel";
+import { CodeButton } from "./CodeButton";
 import { HostLimit } from "./HostLimit";
 
 interface ObjectFormProps {
@@ -19,10 +19,12 @@ interface ObjectFormProps {
   entities?: Record<string, Reference>;
   initial: ObjectDocument;
   submitLabel: string;
+  /** Whether another tab of the page hides the form. */
+  isHidden?: boolean;
   onSave(document: ObjectDocument): Promise<void>;
 }
 
-/** Edits an object next to its code. The Admin API checks it: its problems appear on the fields. */
+/** Edits an object, and shows its code. The Admin API checks it: its problems appear on the fields. */
 export function ObjectForm({
   workspace,
   kind,
@@ -31,6 +33,7 @@ export function ObjectForm({
   entities,
   initial,
   submitLabel,
+  isHidden = false,
   onSave,
 }: ObjectFormProps) {
   const { t } = useI18n();
@@ -83,7 +86,7 @@ export function ObjectForm({
           </div>
         )}
       </form>
-      <CodePanel workspace={workspace} kind={kind} document={document} />
+      {!isHidden && <CodeButton workspace={workspace} kind={kind} document={document} />}
     </div>
   );
 }

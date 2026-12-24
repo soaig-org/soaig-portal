@@ -22,6 +22,7 @@ import { QuotasPage } from "../quotas/QuotasPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
+import { PageActionsProvider } from "../ui/PageActions";
 import { PageHeader } from "../ui/PageHeader";
 import { ToastProvider } from "../ui/Toast";
 import { NewUserPage } from "../users/NewUserPage";
@@ -54,7 +55,9 @@ function Portal() {
         <FleetProvider>
           <ToastProvider>
             <Shell>
-              <Page key={keyOf(route)} route={route} />
+              <PageActionsProvider>
+                <Page key={keyOf(route)} route={route} />
+              </PageActionsProvider>
             </Shell>
           </ToastProvider>
         </FleetProvider>

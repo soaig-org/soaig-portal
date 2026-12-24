@@ -7,6 +7,7 @@ const PATHS = {
   close: "M6 6l12 12M18 6L6 18",
   clusters:
     "M12 3l4 2.3v4.6l-4 2.3-4-2.3V5.3zM7 12l4 2.3v4.6L7 21.2l-4-2.3v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
   configuration: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   consumers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",

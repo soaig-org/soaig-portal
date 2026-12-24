@@ -294,6 +294,11 @@ main {
   min-width: 0;
 }
 
+/* Its actions line up with those of the page. */
+.page-actions {
+  display: contents;
+}
+
 .page-header .parent {
   display: inline-flex;
   gap: 0.35rem;
