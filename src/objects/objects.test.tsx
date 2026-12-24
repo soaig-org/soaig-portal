@@ -205,9 +205,34 @@ describe("NewPage", () => {
     expect(screen.queryByLabelText(/Consumer/)).toBeNull();
     expect(screen.queryByText("Config")).toBeNull();
   });
+
+  it.each([
+    ["the usual priority of a plugin", /^rate-limiting/, "900"],
+    ["nothing when a plugin tells none", /^ping/, ""],
+  ])("shows %s in the empty field, without saving it", async (_, plugin, placeholder) => {
+    const { user } = openPortal("w/default/plugins/+new");
+    await user.click(await screen.findByRole("button", { name: plugin }));
+    const priority = screen.getByLabelText<HTMLInputElement>(/^Priority/);
+    expect(priority.placeholder).toBe(placeholder);
+    expect(priority.value).toBe("");
+  });
 });
 
 describe("EditPage", () => {
+  it("shows the usual priority of a plugin once its own is emptied", async () => {
+    const api = new FakeAdminApi();
+    const config = { limits: [{ window: "day", limit: 5 }] };
+    api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, priority: 1100, config }));
+    const { user } = openPortal("w/default/plugins/orders-quota", api);
+    const priority = await screen.findByLabelText<HTMLInputElement>(/^Priority/);
+    expect(priority.value).toBe("1100");
+    await user.clear(priority);
+    expect(priority.placeholder).toBe("900");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText(/orders-quota is saved/);
+    expect(lastBody(api)).not.toHaveProperty("priority");
+  });
+
   it("does not undo what someone else changed meanwhile", async () => {
     const { api, user } = openPortal("w/default/services/orders");
     await screen.findByLabelText("Host");
