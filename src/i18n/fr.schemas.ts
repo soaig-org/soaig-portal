@@ -390,8 +390,11 @@ export const frSchemas: Record<string, string> = {
     "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
   "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
     "Demande la consommation des flux Chat Completions avec `stream_options`. À désactiver pour un service qui refuse ce champ.",
+  // The text of version 0.6.0, then the one of the next version.
   "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
     "Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
+  "Deprecated: version 1.0 removes this option. Use `providers`, on paths of the plugin, in its place. Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
+    "Dépassé : la version 1.0 retire cette option. Utilisez à la place `providers`, sur des chemins propres au plugin. Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
   "Name of the service that calls this provider, in the same workspace. It needs no route.":
     "Nom du service qui appelle ce fournisseur, dans le même workspace. Il n’a pas besoin de route.",
   "Name of the file that holds the key of this provider. Leave it out for a service without key.":
