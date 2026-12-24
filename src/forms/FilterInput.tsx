@@ -55,15 +55,15 @@ export function FilterInput({ value, onChange, ...attributes }: FilterInputProps
 }
 
 function FilterState({ trial }: { trial?: Trial }) {
-  const { t } = useI18n();
+  const { t, explain } = useI18n();
   if (!trial) return t("Checking…");
   const { problem, outcome } = trial;
   if (!problem) return outcome?.output === undefined ? t("The filter is valid.") : t("The filter works.");
+  const message = explain(problem);
   const { line = 0, column = 0 } = outcome?.error ?? {};
-  if (line) return t("Line {line}, column {column}: {message}", { line, column, message: problem });
-  if (outcome?.error?.source === "input")
-    return t("The example is not valid JSON: {message}", { message: problem });
-  return t(problem);
+  if (line) return t("Line {line}, column {column}: {message}", { line, column, message });
+  if (outcome?.error?.source === "input") return t("The example is not valid JSON: {message}", { message });
+  return message;
 }
 
 interface Trial {

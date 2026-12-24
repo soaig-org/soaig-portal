@@ -70,6 +70,17 @@ describe("createI18n", () => {
     ["must have between 12 and 200 characters", /^Between 12 and 200 characters/],
     ["minProperties: got 0, want 1", /^Fill in at least one/],
     ["maximum: got 70,000, want 65,535", /^The maximum is 65,535\.$/],
+    [
+      "'{ a: .b' is not valid jq: line 1, column 8: expected closing brace, found the end",
+      /^The filter has a mistake at line 1, column 8\.$/,
+    ],
+    ["expected closing brace, found the end", /^A closing brace is missing/],
+    ["expected term, found the end", /^The filter is not complete\.$/],
+    ['expected term, found "}"', /^} is not expected here\.$/],
+    ["unknown filter sum", /^The function sum does not exist\.$/],
+    ["unknown variable $x", /^The variable \$x does not exist\.$/],
+    ['cannot index 3 with "bar"', /^"bar" cannot be read in 3\.$/],
+    ["key must be a string at line 1 column 2", /^line 1, column 2$/],
     ['The workspace "shop" does not exist.', /^The workspace shop does not exist\.$/],
   ])("explains %s", (message, expected) => {
     expect(english.explain(message)).toMatch(expected);

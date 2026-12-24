@@ -1,5 +1,6 @@
 import { type AnchorHTMLAttributes, type MouseEvent, useMemo, useSyncExternalStore } from "react";
 import { type AuditFilter, KINDS, type Kind } from "../api/types";
+import { currentUrl, follow, moveTo } from "./leaving";
 
 /** What a page with tabs shows. */
 export interface Tab {
@@ -161,6 +162,11 @@ export function urlOf(route: Route): string {
   }
 }
 
+/** The same for the addresses of one page: its tabs only change what it shows. */
+export function pageOf(route: Route): string {
+  return urlOf("tab" in route || "plugin" in route ? { ...route, tab: undefined, plugin: undefined } : route);
+}
+
 const queryOfTab = ({ tab, plugin }: Tab) => queryOf({ ...(tab && { tab }), ...(plugin && { plugin }) });
 
 function queryOf(parameters: object = {}): string {
@@ -178,10 +184,16 @@ function decode(segment: string): string {
 
 const NAVIGATION = "soaig:navigation";
 
+/** Asks first when the page has changes that are not saved. With replace, the page is finished: it never asks. */
 export function navigate(route: Route, { replace = false } = {}) {
-  history[replace ? "replaceState" : "pushState"](null, "", urlOf(route));
-  window.dispatchEvent(new Event(NAVIGATION));
-  window.scrollTo(0, 0);
+  const url = urlOf(route);
+  const show = (change: "replaceState" | "pushState") => () => {
+    history[change](null, "", url);
+    window.dispatchEvent(new Event(NAVIGATION));
+    window.scrollTo(0, 0);
+  };
+  if (replace) follow(show("replaceState"));
+  else moveTo(url, show("pushState"));
 }
 
 function subscribe(listener: () => void) {
@@ -194,7 +206,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useRoute(): Route {
-  const url = useSyncExternalStore(subscribe, () => location.pathname + location.search);
+  const url = useSyncExternalStore(subscribe, currentUrl);
   return useMemo(() => parseRoute(url), [url]);
 }
 

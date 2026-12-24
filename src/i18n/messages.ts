@@ -63,6 +63,33 @@ const MESSAGES: [RegExp, string][] = [
     /^the workspace "(?<name>.*)" may not serve (?<host>\S+)$/,
     "The workspace {name} may not serve the domain {host}.",
   ],
+
+  // What soaig-mapper says of a filter of jq, and of the document that it reads.
+  [
+    /^'[\s\S]*' is not valid jq: line (?<line>\d+), column (?<column>\d+): /,
+    "The filter has a mistake at line {line}, column {column}.",
+  ],
+  [/^expected closing brace, /, "A closing brace is missing: }"],
+  [/^expected closing bracket, /, "A closing bracket is missing: ]"],
+  [/^expected closing parenthesis, /, "A closing parenthesis is missing: )"],
+  [/^expected closing quote, /, 'A closing quote is missing: "'],
+  [/^expected .+, found the end$/, "The filter is not complete."],
+  [/^expected .+, found "(?<found>.*)"$/, "{found} is not expected here."],
+  [/^unknown filter (?<name>.+)$/, "The function {name} does not exist."],
+  [/^unknown variable (?<name>.+)$/, "The variable {name} does not exist."],
+  [/^files cannot be read$/, "A filter cannot read files."],
+  [/^the filter gives no result$/, "The filter gives no result."],
+  [
+    /^the filter gives several results/,
+    "The filter gives several results: put it between [ and ] to make a list.",
+  ],
+  [/^the filter takes too long or too much memory$/, "The filter takes too long, or too much memory."],
+  [/^the result holds bytes/, "The result holds bytes, which JSON does not have."],
+  [/^the result has a key that is not a text$/, "The result has a key that is not a text."],
+  [/^cannot index (?<value>.+) with (?<key>.+)$/, "{key} cannot be read in {value}."],
+  [/^cannot calculate (?<operation>.+)$/, "This cannot be calculated: {operation}."],
+  [/^cannot use (?<value>.+) as (?<type>.+)$/, "{value} is not of the type {type}."],
+  [/ at line (?<line>\d+) column (?<column>\d+)$/, "line {line}, column {column}"],
 ];
 
 /** The texts that explain() may give, for the test of the translations. */

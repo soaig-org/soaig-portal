@@ -21,7 +21,7 @@ export function ClusterForm({ cluster }: { cluster?: Cluster }) {
   const [workspaces, setWorkspaces] = useState(cluster?.workspaces ?? []);
   const [accounts, setAccounts] = useState(cluster?.service_accounts ?? []);
 
-  const { onSubmit, error, busy } = useSubmit(async () => {
+  const { onSubmit, onChange, error, busy } = useSubmit(async () => {
     const saved = cluster?.name ?? name;
     // Saving replaces: a new cluster must not take the place of another one.
     if (!cluster && (await api.clusters()).some((other) => other.name === saved))
@@ -33,7 +33,7 @@ export function ClusterForm({ cluster }: { cluster?: Cluster }) {
   });
 
   return (
-    <form className="small-form" onSubmit={onSubmit}>
+    <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {error && <ErrorNotice error={error} />}
       {!cluster && (
         <TextField

@@ -196,3 +196,18 @@ test("saves with one click when the text being typed makes the form grow", async
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("acl is created")).toBeVisible();
 });
+
+test("asks before the back button of the browser loses changes", async ({ page, workspace }) => {
+  await adminApi("POST", `/v1/workspaces/${workspace}/services`, { name: "orders", host: "orders.internal" });
+  await signIn(page);
+  await page.goto(`w/${workspace}/services`);
+  await page.getByRole("link", { name: "orders", exact: true }).click();
+  await page.getByLabel("Host", { exact: true }).fill("new.internal");
+  await page.goBack();
+  const question = page.getByRole("dialog", { name: "Leave without saving?" });
+  await question.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.getByLabel("Host", { exact: true })).toHaveValue("new.internal");
+  await page.goBack();
+  await question.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page.getByRole("heading", { name: "Services" })).toBeVisible();
+});
