@@ -15,7 +15,7 @@ export function AccountPage() {
       <PageHeader title={account.name} />
       {account.isUser ? (
         <>
-          {identity(account) && <p>{identity(account)}</p>}
+          {identity(account) && <p className="summary">{identity(account)}</p>}
           <p className="summary">
             <RightsSummary rights={account} />
           </p>
