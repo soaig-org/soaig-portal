@@ -11,6 +11,8 @@ export interface FormContextValue {
   problems: Problem[];
   /** Fields to choose from a list, by path. */
   references: Record<string, Reference>;
+  /** The same for the settings of a plugin that name an object, by "x-soaig-entity". */
+  entities?: Record<string, Reference>;
 }
 
 export const FormContext = createContext<FormContextValue>({ problems: [], references: {} });

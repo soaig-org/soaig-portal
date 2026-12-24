@@ -16,8 +16,15 @@ export interface Rights {
 
 export const EVERY_WORKSPACE = "*";
 
+/** Who someone is. What is unknown is absent. */
+export interface Profile {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
+
 /** Who the portal speaks for. */
-export interface Me extends Rights {
+export interface Me extends Rights, Profile {
   name: string;
   /** Signed in with the identity provider, which decides of the rights. */
   external?: boolean;
@@ -25,7 +32,12 @@ export interface Me extends Rights {
   expires_at?: string;
 }
 
-export interface User extends Rights {
+/** What a user form saves. */
+export interface UserDocument extends Rights, Profile {
+  password?: string;
+}
+
+export interface User extends Rights, Profile {
   name: string;
   /** Managed by the identity provider: no password, no tokens, and the rights of the groups. */
   external?: boolean;
@@ -109,19 +121,29 @@ export interface AuditPage {
 /** An object as its author writes it. Its fields are described by the JSON Schema of its kind. */
 export type ObjectDocument = Record<string, unknown>;
 
-/** An object as the Admin API returns it. */
-export interface StoredObject extends ObjectDocument {
+/** An object of a workspace, written by someone or brought by a plugin. */
+export interface NamedObject extends ObjectDocument {
   id: string;
   name: string;
   workspace: string;
+}
+
+/** An object as the Admin API returns it. */
+export interface StoredObject extends NamedObject {
   created_at: string;
   updated_at: string;
 }
 
-export interface Workspace {
-  name: string;
+/** What an administrator lets a workspace use. */
+export interface WorkspaceLimits {
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
+  /** The only ones that it may configure. Null when it may use all of them. */
+  plugins: string[] | null;
+}
+
+export interface Workspace extends WorkspaceLimits {
+  name: string;
   created_at: string;
 }
 
@@ -131,6 +153,9 @@ export interface Snapshot {
 }
 
 export type Scope = "global" | "service" | "route" | "consumer";
+
+/** A plugin with paths of its own needs no service, route or consumer. */
+export const OWN_PATHS = "paths";
 
 export interface PluginManifest {
   name: string;
@@ -143,9 +168,21 @@ export interface PluginManifest {
   priority?: number;
   /** When it runs, such as "access", before the service. */
   phases?: string[];
-  scopes?: Scope[];
+  scopes?: (Scope | typeof OWN_PATHS)[];
+  /** The services that it knows by name, and that nobody has to create. */
+  services?: Record<string, ObjectDocument>;
   schema: JsonSchema;
 }
+
+/** What a plugin brings to its workspace. It follows the plugin, and nobody can change it. */
+export interface ProvidedObject extends NamedObject {
+  /** Name of the plugin. */
+  provided_by: string;
+}
+
+export const PROVIDED_KINDS = ["services", "routes", "plugins"] as const;
+export type ProvidedKind = (typeof PROVIDED_KINDS)[number];
+export type Provided = Record<ProvidedKind, ProvidedObject[]>;
 
 /** An operation of an API that agents may call. The plugin `mcp` describes the other fields. */
 export interface McpTool {
@@ -288,6 +325,8 @@ export interface ConsumerActivity {
 export interface Activity {
   services: ServiceActivity[];
   consumers: ConsumerActivity[];
+  /** Files that a plugin needs and that a gateway does not find. Absent in an older control plane. */
+  missing_secrets?: { workspace: string; name: string }[];
 }
 
 /** `attack` and `unreadable` are suspicious. The others say that the request was not inspected to the end. */
@@ -302,6 +341,12 @@ export interface FindingCount {
   finding: FindingName;
   refused: boolean;
   requests: number;
+}
+
+/** The same requests, all the hours together, when the plugin geoip found the country. */
+export interface FindingCountry extends Omit<FindingCount, "at"> {
+  /** Two letters, XX when it is not known. */
+  country: string;
 }
 
 /** A rule that found something. One of the administrator has a name, the others a number and a message. */
@@ -333,6 +378,8 @@ export interface FindingRequest {
   method: string;
   path: string;
   client: string;
+  /** Absent when no plugin looked for it. */
+  country?: string;
   consumer?: string;
   finding: FindingName;
   refused: boolean;
@@ -345,9 +392,14 @@ export interface Ban {
   workspace: string;
   /** An IPv6 client is banned with its network, such as `2001:db8:1:2::/64`. */
   address: string;
-  /** Where the last attack arrived. */
+  /** Absent when no plugin looked for it. */
+  country?: string;
+  /** Where the last refused request arrived. */
   route: string;
+  /** 0 when the ban is for requests over a limit. */
   attacks: number;
+  /** Requests over a limit that led to the ban, if it is for them. */
+  refusals?: number;
   /** What AbuseIPDB says of the address, from 0 to 100, if it was asked. */
   abuse_score?: number;
   /** How many bans the address had lately, with this one. */
@@ -361,6 +413,7 @@ export interface Findings {
   /** Start of the oldest hour. */
   since: string;
   counts: FindingCount[];
+  countries: FindingCountry[];
   rules: FindingRule[];
   requests: FindingRequest[];
 }
@@ -381,6 +434,45 @@ export interface TokenBudget {
   last_used_at: string;
 }
 
+/** Requests of the last hour from a country. */
+export interface CountryTraffic {
+  workspace: string;
+  /** Absent for the gateways without cluster. */
+  cluster?: string;
+  /** Two letters, XX when the country is not known. */
+  country: string;
+  requests: number;
+}
+
+/** What the calls of a consumer to a route cost over a month, at one price. */
+export interface Cost {
+  workspace: string;
+  service: string;
+  route: string;
+  /** Absent for the calls without consumer. */
+  consumer?: string;
+  /** Price of one call. */
+  price: number;
+  /** Such as EUR. */
+  currency: string;
+  calls: number;
+  cost: number;
+}
+
+export interface Costs {
+  /** Such as 2026-12, in UTC. */
+  month: string;
+  /** Those that have costs, the latest first. */
+  months: string[];
+  items: Cost[];
+}
+
+/** The current month and every workspace by default. */
+export interface CostFilter {
+  month?: string;
+  workspace?: string;
+}
+
 /** The part of JSON Schema that the forms understand. */
 export interface JsonSchema {
   type?: string | string[];
@@ -394,6 +486,7 @@ export interface JsonSchema {
   maximum?: number;
   minLength?: number;
   maxLength?: number;
+  minItems?: number;
   contentMediaType?: string;
   items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
@@ -401,4 +494,6 @@ export interface JsonSchema {
   additionalProperties?: boolean | JsonSchema;
   /** Kind of the object of the workspace that this value names, such as "service". */
   "x-soaig-entity"?: string;
+  /** Where a plugin must run for this setting to exist. Everywhere without it. */
+  "x-soaig-scopes"?: string[];
 }

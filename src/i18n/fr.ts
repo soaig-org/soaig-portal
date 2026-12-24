@@ -30,7 +30,8 @@ export const fr: Record<string, string> = {
   "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
     "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
   "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
-  "Sign in with a name and a password": "Se connecter avec un nom et un mot de passe",
+  "Sign in with a password": "Se connecter avec un mot de passe",
+  "Username or email": "Identifiant ou e-mail",
   "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
@@ -62,6 +63,7 @@ export const fr: Record<string, string> = {
   "Remove {name}": "Retirer {name}",
   "Row {number}": "Ligne {number}",
   "Remove row {number}": "Retirer la ligne {number}",
+  "Move row {number} up": "Monter la ligne {number}",
   Copy: "Copier",
   Copied: "Copié",
   "Select the text to copy it": "Sélectionnez le texte pour le copier",
@@ -91,6 +93,8 @@ export const fr: Record<string, string> = {
     "{name} est désactivé. Les requêtes de ses routes reçoivent une réponse 503.",
   "{name} is off. Its requests get a 503 answer.":
     "{name} est désactivé. Ses requêtes reçoivent une réponse 503.",
+  "{name} is off. The requests on its paths get a 503 answer.":
+    "{name} est désactivé. Les requêtes vers ses chemins reçoivent une réponse 503.",
   "{name} is off. If it protects an API, that API is now open.":
     "{name} est désactivé. S’il protège une API, cette API est maintenant ouverte.",
   "{name} is saved. The gateways apply it within seconds.":
@@ -122,6 +126,10 @@ export const fr: Record<string, string> = {
   "Gateways online": "Gateways en ligne",
   "The chart starts with the second report of a gateway, within 20 seconds.":
     "La courbe commence au deuxième rapport d’une gateway, d’ici 20 secondes.",
+  "Requests by country, in the last hour": "Requêtes par pays, depuis une heure",
+  "{count} requests, {share}": "{count} requêtes, {share}",
+  Country: "Pays",
+  Share: "Part",
   "Requests in 2 minutes": "Requêtes en 2 minutes",
   "No gateway online": "Aucune gateway en ligne",
   "Services in trouble: {count}/{total}": "Services en difficulté : {count}/{total}",
@@ -179,6 +187,24 @@ export const fr: Record<string, string> = {
   "The APIs behind the gateway.": "Les API derrière la gateway.",
   "The gateway forgets this API. A service that a route still uses cannot be deleted.":
     "La gateway oublie cette API. Un service encore utilisé par une route ne peut pas être supprimé.",
+  // Plugins with paths of their own
+  "Where it answers": "Où il répond",
+  "On its own paths": "Sur ses propres chemins",
+  "Nothing else to create: Soaig adds the route, the services and the protection by key.":
+    "Rien d’autre à créer : Soaig ajoute la route, les services et la protection par clé.",
+  "On a service that you created": "Sur un service que vous avez créé",
+  "For a server of your own, or for settings that differ from one consumer to another.":
+    "Pour votre propre serveur, ou pour des réglages différents d’un consumer à l’autre.",
+  "Created by this plugin": "Créé par ce plugin",
+  "Created by plugins": "Créé par des plugins",
+  "Soaig keeps these in step with the plugin, and removes them with it.":
+    "Soaig suit les réglages du plugin, et retire tout avec lui.",
+  "Its paths will get a 404 answer. The route and the services that it created go with it.":
+    "Ses chemins recevront une réponse 404. La route et les services qu’il a créés disparaissent avec lui.",
+  "A key is missing on the gateways": "Il manque une clé sur les gateways",
+  "Write each key alone in its file, on every gateway. It is read within 10 seconds.":
+    "Écrivez chaque clé, seule dans son fichier, sur toutes les gateways. Elle est lue en 10 secondes au plus.",
+
   Service: "Service",
   Upstream: "Upstream",
   Consumer: "Consumer",
@@ -238,6 +264,29 @@ export const fr: Record<string, string> = {
   Response: "Réponse",
   "After the response": "Après la réponse",
   "{name}, replaced by {other}, which is more specific": "{name}, remplacé par {other}, plus précis",
+  Tabs: "Onglets",
+  Settings: "Réglages",
+  "Add a plugin": "Ajouter un plugin",
+  "From the first to the last to run. To change the order, drag a plugin or use its arrows.":
+    "Du premier au dernier à s’exécuter. Pour changer l’ordre, glissez un plugin ou utilisez ses flèches.",
+  "From the first to the last to run. The order is the same for every consumer: change it on the workspace, a service or a route.":
+    "Du premier au dernier à s’exécuter. L’ordre est le même pour tous les consumers : changez-le sur le workspace, un service ou une route.",
+  "Before the authentication: {names}": "Avant l’authentification : {names}",
+  "They do not know the consumer there, and they also see the requests that are then refused.":
+    "Ils n’y connaissent pas le consumer, et voient aussi les requêtes refusées ensuite.",
+  "No plugin here yet, and none that applies from elsewhere.":
+    "Pas encore de plugin ici, et aucun qui s’applique depuis ailleurs.",
+  "Set on": "Réglé sur",
+  Order: "Ordre",
+  Here: "Ici",
+  "Inherited: {place}": "Hérité : {place}",
+  "Replaced by {name}": "Remplacé par {name}",
+  "Move {name} up": "Monter {name}",
+  "Move {name} down": "Descendre {name}",
+  "Usual place": "Place habituelle",
+  "Put {name} back in its usual place": "Remettre {name} à sa place habituelle",
+  "{name} moved. The gateways apply it within seconds.":
+    "{name} est déplacé. Les gateways l’appliquent d’ici quelques secondes.",
 
   // Configuration
   Configuration: "Configuration",
@@ -272,7 +321,6 @@ export const fr: Record<string, string> = {
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
   Domains: "Domaines",
-  "Domains of {name}": "Domaines de {name}",
   "The domains of {name} are saved.": "Les domaines de {name} sont enregistrés.",
   "What this workspace serves": "Ce que sert ce workspace",
   "All the traffic": "Tout le trafic",
@@ -287,6 +335,23 @@ export const fr: Record<string, string> = {
     "Ce workspace sert ces domaines : {hosts}. Une route sans hôte répond sur tous.",
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
+
+  "Allowed plugins": "Plugins autorisés",
+  "Only an administrator can change this.": "Seul un administrateur peut changer ce réglage.",
+  "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",
+  "What this workspace may use": "Ce que ce workspace peut utiliser",
+  "All the plugins": "Tous les plugins",
+  "Those of the next versions too.": "Ceux des prochaines versions aussi.",
+  "Chosen plugins": "Plugins choisis",
+  "The editors of the workspace cannot configure the others.":
+    "Les éditeurs du workspace ne peuvent pas configurer les autres.",
+  "In use": "Utilisé",
+  "To remove a plugin in use, first delete it from the workspace.":
+    "Pour retirer un plugin utilisé, supprimez-le d’abord du workspace.",
+  "An administrator chose the plugins of this workspace.":
+    "Un administrateur a choisi les plugins de ce workspace.",
+  "An administrator allows no plugin in this workspace.":
+    "Un administrateur n’autorise aucun plugin dans ce workspace.",
 
   // Account
   "My account": "Mon compte",
@@ -314,6 +379,13 @@ export const fr: Record<string, string> = {
   // Users
   Users: "Utilisateurs",
   "New user": "Nouvel utilisateur",
+  Username: "Identifiant",
+  "To sign in, and to sign the changes in the audit log. It never changes.":
+    "Pour se connecter, et pour signer les changements dans le journal d’audit. Il ne change jamais.",
+  "First name": "Prénom",
+  "Last name": "Nom",
+  "Full name": "Prénom et nom",
+  Email: "E-mail",
   "Who signs in, and what they may do in each workspace.":
     "Qui se connecte, avec quels droits dans chaque workspace.",
   "No users yet": "Aucun utilisateur pour l’instant",
@@ -486,6 +558,9 @@ export const fr: Record<string, string> = {
   Security: "Sécurité",
   "Suspicious requests in 24 hours": "Requêtes suspectes en 24 heures",
   "Suspicious requests by hour": "Requêtes suspectes par heure",
+  "Suspicious requests by country, in 24 hours": "Requêtes suspectes par pays, en 24 heures",
+  "Banned addresses: {count}": "Adresses bannies : {count}",
+  "Every country": "Tous les pays",
   "Let through": "Laissées passer",
   Refused: "Refusées",
   Passed: "Laissée passer",
@@ -542,15 +617,18 @@ export const fr: Record<string, string> = {
   "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.":
     "Les gateways remontent un bannissement en 10 secondes au plus. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
   "No address is banned": "Aucune adresse n’est bannie",
-  "An address appears here once waf refused enough of its attacks.":
-    "Une adresse apparaît ici quand waf a refusé assez de ses attaques.",
+  "An address appears here once enough of its requests were refused.":
+    "Une adresse apparaît ici quand assez de ses requêtes ont été refusées.",
   "No plugin bans the addresses that attack": "Aucun plugin ne bannit les adresses qui attaquent",
-  "The plugin ban refuses for a while the addresses whose attacks waf refused again and again.":
-    "Le plugin ban refuse pendant un temps les adresses dont waf a refusé plusieurs attaques.",
+  "The plugin ban refuses for a while the addresses that attack, or pass their limits, again and again.":
+    "Le plugin ban refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois.",
   "Turn on the plugin ban": "Activer le plugin ban",
+  Reason: "Motif",
+  "Attacks: {count}": "Attaques : {count}",
+  "Requests over a limit: {count}": "Requêtes au-dessus d’une limite : {count}",
   "These plugins ban nobody": "Ces plugins ne bannissent personne",
-  "They count the attacks that waf refuses. Turn on waf on the same routes, in the mode “block”.":
-    "Ils comptent les attaques que waf refuse. Activez waf sur les mêmes routes, en mode « block ».",
+  "They count what other plugins refuse. On the same routes, turn on waf in the mode “block”, or a limit by address if “refusals” has a number.":
+    "Ils comptent ce que d’autres plugins refusent. Sur les mêmes routes, activez waf en mode « block », ou une limite par adresse si « refusals » a un nombre.",
 
   // Quotas
   Quotas: "Quotas",
@@ -580,5 +658,30 @@ export const fr: Record<string, string> = {
   "No quota on the models": "Aucun quota sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
+
+  // Costs
+  Costs: "Coûts",
+  Month: "Mois",
+  "Export as CSV": "Exporter en CSV",
+  "Group by": "Regrouper par",
+  "Without consumer": "Sans consumer",
+  Calls: "Appels",
+  "Part of the cost": "Part du coût",
+  Cost: "Coût",
+  "Detail of {name}": "Détail de {name}",
+  "Price of a call": "Prix par appel",
+  "Since the start of the month": "Depuis le début du mois",
+  "Whole month": "Mois complet",
+  "End of the month, at this pace": "Fin de mois, au même rythme",
+  "Month before": "Mois précédent",
+  "Calls counted": "Appels comptés",
+  "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.":
+    "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Les gateways envoient leurs comptes toutes les 10 secondes.",
+  "No cost this month": "Aucun coût ce mois-ci",
+  "No call has a price yet": "Aucun appel n’a encore de prix",
+  "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
+    "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
+  "Set a price": "Définir un prix",
+
   "Unknown country": "Pays inconnu",
 };

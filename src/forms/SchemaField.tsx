@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { createElement, type ReactNode, useId } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
 import { CountriesInput } from "./CountriesInput";
@@ -9,7 +9,17 @@ import { JsonInput } from "./JsonInput";
 import { ListInput } from "./ListInput";
 import { PairsInput } from "./PairsInput";
 import { RowsInput } from "./RowsInput";
-import { emptyValue, isSwitchable, joinPath, labelOf, problemsAt, widgetOf, withProperty } from "./schema";
+import {
+  canBeEmpty,
+  choiceOf,
+  emptyValue,
+  isSwitchable,
+  joinPath,
+  labelOf,
+  problemsAt,
+  widgetOf,
+  withProperty,
+} from "./schema";
 
 export interface FieldProps {
   schema: JsonSchema;
@@ -24,9 +34,9 @@ export interface FieldProps {
 
 /** Edits any value described by a JSON Schema. */
 export function SchemaField(props: FieldProps) {
-  const { references } = useFormContext();
+  const { references, entities = {} } = useFormContext();
   const widget = widgetOf(props.schema);
-  const reference = references[props.path] ?? references[props.schema["x-soaig-entity"] ?? ""];
+  const reference = references[props.path] ?? entities[props.schema["x-soaig-entity"] ?? ""];
   if (reference) return <SelectField {...props} options={reference.options} />;
   if (widget === "select") return <SelectField {...props} />;
   if (widget === "checkbox") return <CheckboxField {...props} />;
@@ -59,13 +69,19 @@ interface DescribedProps {
   id: string;
 }
 
+/** Shows as code what the description of a schema writes between backticks. */
+function Hint({ text }: { text: string }) {
+  const parts = text.split("`").map((part, i) => (i % 2 === 1 ? createElement("code", null, part) : part));
+  return createElement("p", { className: "hint" }, ...parts);
+}
+
 /** The help and the problems of a field, linked to it by their identifier. */
 function Notes({ schema, path, id }: DescribedProps) {
   const { t } = useI18n();
   const messages = problemsAt(useFormContext().problems, path);
   return (
     <div id={`${id}-notes`} className="notes">
-      {schema.description && <p className="hint">{t(schema.description)}</p>}
+      {schema.description && <Hint text={t(schema.description)} />}
       {messages.map((message) => (
         <p key={message} className="problem">
           {message}
@@ -277,7 +293,7 @@ function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
   const selected = (value ?? schema.default ?? []) as string[];
   const toggle = (option: string) => {
     const next = options.filter((o) => selected.includes(o) !== (o === option));
-    onChange(next.length > 0 ? next : undefined);
+    onChange(next.length > 0 || canBeEmpty(schema) ? next : undefined);
   };
   return (
     <fieldset className="field" aria-describedby={`${id}-notes`}>
@@ -286,7 +302,7 @@ function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
         {options.map((option) => (
           <label key={option} className="check">
             <input type="checkbox" checked={selected.includes(option)} onChange={() => toggle(option)} />
-            {option}
+            {t(choiceOf(option))}
           </label>
         ))}
       </div>

@@ -87,10 +87,12 @@ const FINDINGS: Record<Exclude<FindingName, "attack">, string> = {
 
 interface RequestTableProps {
   requests: FindingRequest[];
+  /** Tells on which route each request arrived. */
+  everyRoute?: boolean;
   onShow(request: FindingRequest): void;
 }
 
-export function RequestTable({ requests, onShow }: RequestTableProps) {
+export function RequestTable({ requests, everyRoute = false, onShow }: RequestTableProps) {
   const { t, date } = useI18n();
   return (
     <div className="table-scroll">
@@ -100,6 +102,7 @@ export function RequestTable({ requests, onShow }: RequestTableProps) {
           <tr>
             <th>{t("Date")}</th>
             <th>{t("Request")}</th>
+            {everyRoute && <th>{t("Route")}</th>}
             <th>{t("Client")}</th>
             <th>{t("Result")}</th>
             <td />
@@ -115,6 +118,13 @@ export function RequestTable({ requests, onShow }: RequestTableProps) {
                 </code>
                 {request.finding !== "attack" && <small> {t(FINDINGS[request.finding])}</small>}
               </td>
+              {everyRoute && (
+                <td>
+                  <Link to={{ page: "route-security", workspace: request.workspace, route: request.route }}>
+                    {request.route}
+                  </Link>
+                </td>
+              )}
               <td>{request.consumer ?? request.client}</td>
               <td>
                 {request.refused ? (

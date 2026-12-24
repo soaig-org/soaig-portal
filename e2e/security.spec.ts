@@ -11,6 +11,7 @@ test("shows an attack, then ignores a false positive", async ({ page, workspace 
     services: [{ name: "api", host: "api.internal", port: 80 }],
     routes: [{ name: "notes", service: "api", paths: [`/${workspace}`] }],
     plugins: [
+      { name: "countries", plugin: "geoip", route: "notes", config: {} },
       { name: "firewall", plugin: "waf", route: "notes", config: { mode: "block" } },
       { name: "answer", plugin: "mock", route: "notes", config: { status: 200, body: "ok" } },
     ],
@@ -46,9 +47,13 @@ test("shows an attack, then ignores a false positive", async ({ page, workspace 
     expect(overflow).toBeLessThanOrEqual(0);
     if (size) await page.setViewportSize(size);
   };
+  // The private network of the tests has no country.
+  await page.getByRole("button", { name: "Unknown country" }).click();
+  await expect(page.getByRole("table", { name: "Last suspicious requests" })).toContainText("notes");
   await check("security");
   await fitsOnPhone();
 
+  await page.getByRole("button", { name: "Every country" }).click();
   await route.click();
   const requests = page.getByRole("table", { name: "Last suspicious requests" });
   await expect(requests).toContainText(`POST /${workspace}/notes`);

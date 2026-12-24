@@ -70,9 +70,12 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       name: { type: "string" },
       plugin: { type: "string" },
       enabled: { type: "boolean", default: true },
+      priority: { type: "integer", minimum: 1, maximum: 10000 },
       service: { type: "string" },
       route: { type: "string" },
       consumer: { type: "string" },
+      paths: { type: "array", items: { type: "string" } },
+      hosts: { type: "array", items: { type: "string" } },
       config: { type: "object", default: {} },
     },
   },
@@ -126,10 +129,43 @@ export const MANIFESTS: PluginManifest[] = [
     },
   },
   {
+    name: "key-auth",
+    version: "0.1.0",
+    category: "authentication",
+    priority: 1000,
+    phases: ["access"],
+    scopes: ["global", "service", "route"],
+    schema: { type: "object", properties: {} },
+  },
+  {
     name: "ping",
     version: "1.0.0",
     scopes: ["global", "route"],
     schema: { type: "object", properties: {} },
+  },
+  {
+    name: "llm",
+    version: "0.2.0",
+    priority: 780,
+    phases: ["access"],
+    scopes: ["paths", "service", "route"],
+    services: { openai: { host: "api.openai.com" }, orders: { host: "known.example.com" } },
+    schema: {
+      type: "object",
+      required: ["providers", "format"],
+      properties: {
+        providers: {
+          "x-soaig-scopes": ["paths"],
+          type: "array",
+          items: {
+            type: "object",
+            required: ["provider"],
+            properties: { provider: { type: "string", "x-soaig-entity": "service" } },
+          },
+        },
+        format: { "x-soaig-scopes": ["service", "route"], enum: ["openai", "anthropic"] },
+      },
+    },
   },
 ];
 

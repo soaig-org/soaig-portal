@@ -12,16 +12,20 @@ interface Options {
   required?: boolean;
   problems?: Problem[];
   references?: Record<string, Reference>;
+  entities?: Record<string, Reference>;
 }
 
 /** Shows a field called "Field" and gives access to its current value. */
-function show(schema: JsonSchema, { value, required, problems = [], references = {} }: Options = {}) {
+function show(
+  schema: JsonSchema,
+  { value, required, problems = [], references = {}, entities }: Options = {},
+) {
   const current = { value };
   const Form = () => {
     const [state, setState] = useState(value);
     current.value = state;
     return (
-      <FormContext value={{ problems, references }}>
+      <FormContext value={{ problems, references, entities }}>
         <SchemaField
           schema={schema}
           value={state}
@@ -55,6 +59,15 @@ describe("text", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     const notes = document.getElementById(input.getAttribute("aria-describedby") ?? "");
     expect(notes?.textContent).toBe("Some help.is wrong");
+  });
+
+  it("shows as code what the help writes between backticks", () => {
+    show({ type: "string", description: "`none` for the token alone, `Bearer` by default." });
+    expect([...document.querySelectorAll(".hint code")].map((code) => code.textContent)).toEqual([
+      "none",
+      "Bearer",
+    ]);
+    expect(document.querySelector(".hint")?.textContent).toBe("none for the token alone, Bearer by default.");
   });
 
   it("accepts several lines for a certificate", async () => {
@@ -136,13 +149,47 @@ describe("choice", () => {
     ]);
   });
 
+  it("keeps the fields of each row together when rows move or go", async () => {
+    const { user, current } = show(
+      {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            provider: { type: "string" },
+            models: { type: "object", additionalProperties: { type: "string" } },
+          },
+        },
+      },
+      {
+        value: [
+          { provider: "a", models: { fast: "a-1" } },
+          { provider: "b", models: { fast: "b-1" } },
+        ],
+      },
+    );
+    const values = () => screen.getAllByLabelText<HTMLInputElement>("Value").map((input) => input.value);
+    expect(screen.queryByRole("button", { name: "Move row 1 up" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Move row 2 up" }));
+    expect(current.value).toEqual([
+      { provider: "b", models: { fast: "b-1" } },
+      { provider: "a", models: { fast: "a-1" } },
+    ]);
+    expect(values()).toEqual(["b-1", "a-1"]);
+    // The first button removes the pair, the second one the row.
+    await user.click(screen.getAllByRole("button", { name: "Remove row 1" })[1] as HTMLElement);
+    expect(values()).toEqual(["a-1"]);
+    await user.click(screen.getAllByRole("button", { name: "Add" }).at(-1) as HTMLElement);
+    expect(values()).toEqual(["a-1", ""]);
+  });
+
   it("proposes the services when a setting of a plugin names one", async () => {
     const { user, current } = show(
       {
         type: "array",
         items: { type: "object", properties: { service: { type: "string", "x-soaig-entity": "service" } } },
       },
-      { value: [{}], references: { service: { options: ["orders"] } } },
+      { value: [{}], entities: { service: { options: ["orders"] } } },
     );
     await user.selectOptions(screen.getByRole("combobox"), "orders");
     expect(current.value).toEqual([{ service: "orders" }]);
@@ -155,12 +202,28 @@ describe("choice", () => {
   });
 
   it("checks several values", async () => {
-    const { user, current } = show({ type: "array", items: { enum: ["a", "b"] }, default: ["a"] });
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["a", "b"] },
+      minItems: 1,
+      default: ["a"],
+    });
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toEqual(["a", "b"]);
     await user.click(screen.getByLabelText("a"));
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toBeUndefined();
+  });
+
+  it("keeps an empty choice, which is not the default value", async () => {
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["request_body"] },
+      default: ["request_body"],
+    });
+    await user.click(screen.getByLabelText("Request body"));
+    expect(current.value).toEqual([]);
+    expect(screen.getByRole("checkbox", { checked: false })).toBeTruthy();
   });
 });
 

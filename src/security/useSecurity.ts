@@ -3,7 +3,7 @@ import { useApi } from "../api/session";
 import type { Ban, Findings, PluginManifest, StoredObject } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
-import { BAN, WAF } from "./security";
+import { WAF } from "./security";
 
 // The gateways report every 10 seconds.
 const PERIOD = 10_000;
@@ -11,7 +11,7 @@ const PERIOD = 10_000;
 interface Security {
   findings?: Findings;
   bans?: Ban[];
-  /** The plugins that look for attacks or ban addresses, in every workspace that the user reads. */
+  /** The plugins of every workspace that the user reads. */
   plugins?: StoredObject[];
   manifest?: PluginManifest;
   error?: Error;
@@ -45,7 +45,7 @@ export function useSecurity(): Security {
     ]);
     return {
       manifest: manifests.find(({ name }) => name === WAF),
-      plugins: plugins.flat().filter(({ plugin }) => plugin === WAF || plugin === BAN),
+      plugins: plugins.flat(),
     };
   });
 

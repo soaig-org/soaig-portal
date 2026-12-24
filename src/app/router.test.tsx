@@ -6,6 +6,12 @@ describe("routes", () => {
   it.each<[string, Route]>([
     ["/portal/", { page: "fleet" }],
     ["/portal/workspaces", { page: "workspaces" }],
+    ["/portal/workspaces/shop", { page: "workspace", workspace: "shop" }],
+    ["/portal/workspaces/shop?tab=domains", { page: "workspace", workspace: "shop", tab: "domains" }],
+    [
+      "/portal/w/default/routes/orders?tab=plugins&plugin=%2Bnew",
+      { page: "edit", workspace: "default", kind: "routes", name: "orders", tab: "plugins", plugin: "+new" },
+    ],
     ["/portal/account", { page: "account" }],
     ["/portal/?cluster=payments", { page: "fleet", cluster: "payments" }],
     ["/portal/infrastructure", { page: "infrastructure" }],

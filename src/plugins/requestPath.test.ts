@@ -37,6 +37,19 @@ describe("pathOf", () => {
     expect(names(path.end)).toEqual(["b", "a"]);
   });
 
+  it("follows the priority of the settings that win, without those of a consumer", () => {
+    const plugins = [
+      plugin("a", "key"),
+      plugin("b", "limit", { priority: 500 }),
+      plugin("c", "limit", { route: "orders", priority: 1100 }),
+      plugin("d", "limit", { consumer: "app" }),
+    ];
+    expect(names(pathOf(plugins, MANIFESTS, route, "app").request)).toEqual(["d", "a"]);
+    expect(names(pathOf(plugins, MANIFESTS, route).request)).toEqual(["c", "a"]);
+    const other = stored("other", { service: "shop" });
+    expect(names(pathOf(plugins, MANIFESTS, other).request)).toEqual(["a", "b"]);
+  });
+
   it("leaves out what is off, and what belongs to another object", () => {
     const plugins = [
       plugin("off", "key", { enabled: false }),

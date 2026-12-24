@@ -120,6 +120,26 @@ main .filter textarea[readonly] {
   margin: 0.15rem 0 0 1.6rem;
 }
 
+.placement {
+  max-width: 32rem;
+  margin-bottom: 1.5rem;
+}
+
+.plugin-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.plugin-choices .check {
+  font-weight: 400;
+}
+
+.plugin-choices small {
+  margin-left: 0.5rem;
+  color: var(--text-soft);
+}
+
 /* One click for the usual durations. The buttons stay a radio group for the keyboard. */
 .durations {
   display: flex;
@@ -251,8 +271,15 @@ main .list-input input {
   padding: 0.5rem 0.75rem 0.75rem;
 }
 
-.row > .icon-button {
+.row > .row-actions {
+  display: flex;
   margin-top: 1.75rem;
+}
+
+.row.folding > .row-actions {
+  justify-content: end;
+  min-width: 4.5rem;
+  margin-top: 0.15rem;
 }
 
 .form-footer {
@@ -306,6 +333,10 @@ main .list-input input {
 
 .related .summary {
   margin: 0.25rem 0 0.75rem;
+}
+
+.related > .hint {
+  margin-bottom: 0.6rem;
 }
 
 .related header {

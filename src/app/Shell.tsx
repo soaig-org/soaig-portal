@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { KINDS } from "../api/types";
+import { useHasCosts } from "../costs/useCosts";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
@@ -69,6 +70,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
   const { administrator } = useAccount();
+  const hasCosts = useHasCosts();
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
@@ -90,6 +92,8 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
         )}
         {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
         {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
+        {(hasCosts || route.page === "costs") &&
+          item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
         {item(
           { page: "clusters" },
           "clusters",
@@ -126,6 +130,7 @@ function WorkspaceSelect() {
 
   const change = (workspace: string) => {
     if (route.page === "configuration") navigate({ page: "configuration", workspace });
+    else if (route.page === "workspace") navigate({ page: "workspace", workspace, tab: route.tab });
     else navigate({ page: "list", workspace, kind: "kind" in route ? route.kind : "services" });
   };
   return (

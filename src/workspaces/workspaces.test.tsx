@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -35,11 +35,18 @@ it("explains why a workspace is refused", async () => {
 });
 
 it("deletes a workspace, but never the default one", async () => {
-  const { user } = openPortal("workspaces");
-  await user.click(await screen.findByRole("button", { name: "Delete staging" }));
-  expect(screen.queryByRole("button", { name: "Delete default" })).toBeNull();
+  openPortal("workspaces/default");
+  await screen.findByRole("link", { name: "Add a plugin" });
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  cleanup();
+
+  const { api, user } = openPortal("workspaces/staging");
+  await user.click(await screen.findByRole("button", { name: "Delete" }));
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+  await user.click(screen.getByRole("button", { name: "Delete" }));
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
-  await waitFor(() => expect(screen.queryByRole("link", { name: "staging" })).toBeNull());
+  await waitFor(() => expect(location.pathname).toBe("/portal/workspaces"));
+  expect(api.workspaces).toEqual(["default"]);
 });
 
 it("switches from one workspace to another on the same page", async () => {
@@ -51,6 +58,10 @@ it("switches from one workspace to another on the same page", async () => {
   await user.click(screen.getByRole("link", { name: "Configuration" }));
   await user.selectOptions(select, "default");
   expect(location.pathname).toBe("/portal/w/default/+configuration");
+  await user.click(screen.getByRole("link", { name: "Manage the workspaces" }));
+  await user.click(await screen.findByRole("link", { name: "default" }));
+  await user.selectOptions(select, "staging");
+  expect(location.pathname).toBe("/portal/workspaces/staging");
 });
 
 it("remembers the last workspace on the other pages", async () => {
@@ -70,8 +81,14 @@ it("opens a workspace that the user may read", async () => {
     "/portal/w/staging/services",
   );
   expect(screen.queryByLabelText("New workspace")).toBeNull();
-  expect(screen.queryByRole("button", { name: "Delete staging" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Domains of staging" })).toBeNull();
+  cleanup();
+  openPortal("workspaces/staging?tab=domains", api);
+  expect(await screen.findByText("Only an administrator can change this.")).toBeTruthy();
+  expect(screen.getByRole<HTMLInputElement>("radio", { name: "All the traffic" }).matches(":disabled")).toBe(
+    true,
+  );
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
 });
 
 it("goes back to the default workspace when the last one is gone", async () => {
@@ -82,52 +99,47 @@ it("goes back to the default workspace when the last one is gone", async () => {
   expect(link.getAttribute("href")).toBe("/portal/w/default/services");
 });
 
+it("says that a workspace does not exist", async () => {
+  openPortal("workspaces/unknown");
+  expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+});
+
 it("gives domains to a workspace, then all the traffic again", async () => {
-  const { api, user } = openPortal("workspaces");
-  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
-  expect(screen.queryByLabelText("Domains")).toBeNull();
-  await user.click(screen.getByLabelText("Specific domains"));
+  const { api, user } = openPortal("workspaces/staging?tab=domains");
+  await user.click(await screen.findByLabelText("Specific domains"));
   await user.type(
-    screen.getByLabelText("Domains"),
+    screen.getByRole("textbox", { name: "Domains" }),
     "staging.example.com{Enter}*.staging.example.com, staging.example.com",
   );
   await user.click(screen.getByRole("button", { name: "Save" }));
-  expect(
-    await screen.findByRole("cell", { name: "staging.example.com, *.staging.example.com" }),
-  ).toBeTruthy();
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(await screen.findByText("The domains of staging are saved.")).toBeTruthy();
   expect(api.requests).toContain("PUT /v1/workspaces/staging");
   expect(api.hosts.staging).toEqual(["staging.example.com", "*.staging.example.com"]);
 
-  await user.click(screen.getByRole("button", { name: "Domains of staging" }));
   await user.click(screen.getByLabelText("All the traffic"));
   await user.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(screen.getAllByRole("cell", { name: "All the traffic" })).toHaveLength(2));
-  expect(api.hosts.staging).toBeNull();
+  await waitFor(() => expect(api.hosts.staging).toBeNull());
 });
 
 it("keeps an empty list apart from no limit", async () => {
   const api = new FakeAdminApi();
   api.hosts = { staging: ["staging.example.com"] };
-  const { user } = openPortal("workspaces", api);
-  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
-  await user.clear(screen.getByLabelText("Domains"));
+  const { user } = openPortal("workspaces/staging?tab=domains", api);
+  await user.clear(await screen.findByRole("textbox", { name: "Domains" }));
   await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(api.hosts.staging).toEqual([]));
+  await user.click(screen.getByRole("link", { name: "Manage the workspaces" }));
   expect(await screen.findByRole("cell", { name: "None" })).toBeTruthy();
-  expect(api.hosts.staging).toEqual([]);
 });
 
 it("explains which route prevents a limit", async () => {
-  const { api, user } = openPortal("workspaces");
+  const { api, user } = openPortal("workspaces/staging?tab=domains");
   const message = 'the workspace "default" may not serve api.example.com, which is reserved';
   api.fail("PUT /v1/workspaces/staging", 422, "The configuration is not valid.", [
     { entity: "route/orders", path: "hosts.0", message },
   ]);
-  await user.click(await screen.findByRole("button", { name: "Domains of staging" }));
-  await user.click(screen.getByRole("button", { name: "Save" }));
+  await user.click(await screen.findByRole("button", { name: "Save" }));
   expect(await screen.findByText(new RegExp(message))).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("tells the author of a route which hosts are allowed", async () => {

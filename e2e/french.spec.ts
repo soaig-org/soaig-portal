@@ -1,5 +1,5 @@
 import { type JsonSchema, KINDS, type PluginManifest } from "../src/api/types";
-import { labelOf } from "../src/forms/schema";
+import { choiceOf, labelOf } from "../src/forms/schema";
 import { fr } from "../src/i18n/fr";
 import { adminApi, expect, test } from "./fixtures";
 
@@ -12,7 +12,12 @@ function textsOf(schema: JsonSchema): string[] {
   return Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
     if (HIDDEN.includes(name)) return [];
     const { description = labelOf(name), items = {} } = property;
-    return [labelOf(name), description, ...textsOf(property), ...textsOf(items)];
+    // The other choices are names, such as "ES256".
+    const choices = (items.enum ?? [])
+      .map(String)
+      .filter((option) => option.includes("_"))
+      .map(choiceOf);
+    return [labelOf(name), description, ...choices, ...textsOf(property), ...textsOf(items)];
   });
 }
 

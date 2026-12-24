@@ -8,7 +8,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
 import { TextField } from "../ui/TextField";
-import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { QuotaTable } from "./QuotaTable";
 import { countConsumers, quotasOf, stateOf, TOKEN_BUDGET } from "./quotas";
 import { useQuotas } from "./useQuotas";
@@ -23,6 +23,7 @@ export function QuotasPage({ workspace }: { workspace?: string }) {
   const { budgets, plugins, error } = useQuotas();
   const visible = budgets && quotasOf(budgets, workspace);
   const target = workspace ?? current;
+  const isAllowed = useIsAllowed(target, TOKEN_BUDGET);
   return (
     <>
       <PageHeader title={t("Token quotas")}>
@@ -36,7 +37,7 @@ export function QuotasPage({ workspace }: { workspace?: string }) {
             <option key={name}>{name}</option>
           ))}
         </select>
-        {mayEdit(target) && (
+        {mayEdit(target) && isAllowed && (
           <Link
             to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: TOKEN_BUDGET } }}
             className="button primary"
