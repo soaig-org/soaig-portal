@@ -18,14 +18,14 @@
   pointer-events: none;
 }
 
-/* Larger than the band, which cuts it: its edges never show while it moves. */
+/* Larger than the band, which cuts it: its edges never show. It stops after 5 seconds, not to distract. */
 .lights::before {
   inset: -4rem;
   background:
     radial-gradient(42rem 27rem at 74% 42%, rgb(124 98 255 / 42%), transparent 70%),
     radial-gradient(32rem 21rem at 88% 88%, rgb(255 122 156 / 24%), transparent 70%),
     radial-gradient(35rem 22rem at 12% 0%, rgb(255 159 69 / 20%), transparent 70%);
-  animation: drift 16s ease-in-out infinite alternate;
+  animation: drift 5s ease-out both;
 }
 
 .lights::after {

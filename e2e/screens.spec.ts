@@ -227,3 +227,13 @@ test("asks before the back button of the browser loses changes", async ({ page, 
   await question.getByRole("button", { name: "Leave without saving" }).click();
   await expect(page.getByRole("heading", { name: "Services" })).toBeVisible();
 });
+
+test("moves nothing without an end", async ({ page }) => {
+  await page.goto("");
+  await expect(page.getByRole("main")).toBeVisible();
+  const ends = await page.evaluate(() =>
+    document.getAnimations().map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
+  );
+  expect(ends.length).toBeGreaterThan(0);
+  expect(Math.max(...ends)).toBeLessThanOrEqual(5000);
+});
