@@ -92,16 +92,16 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           "Infrastructure",
           route.page === "infrastructure",
         )}
-        {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
-        {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
-        {(hasCosts || route.page === "costs") &&
-          item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
         {item(
           { page: "clusters" },
           "clusters",
           "Clusters",
           route.page === "clusters" || route.page === "cluster",
         )}
+        {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
+        {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
+        {(hasCosts || route.page === "costs") &&
+          item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
       </ul>
       <WorkspaceSelect />
       <ul>

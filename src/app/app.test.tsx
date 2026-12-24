@@ -107,6 +107,13 @@ it("shows only the version of the control plane under the menu of every page", a
   expect(screen.queryByText(/Gateways synchronized/)).toBeNull();
 });
 
+it("puts the clusters right after the infrastructure in the menu", async () => {
+  openPortal();
+  const menu = within(await screen.findByRole("navigation", { name: "Main" }));
+  const labels = menu.getAllByRole("link").map((link) => link.textContent?.trim());
+  expect(labels.slice(0, 4)).toEqual(["Fleet", "Infrastructure", "Clusters", "Security"]);
+});
+
 it("opens and closes the menu of small windows", async () => {
   const { user } = openPortal();
   const menu = await screen.findByRole("button", { name: "Menu" });
@@ -149,7 +156,7 @@ describe("command palette", () => {
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
     await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}{ArrowDown}");
     const results = within(screen.getByRole("listbox"));
-    expect(results.getByRole("option", { selected: true }).textContent).toContain("Security");
+    expect(results.getByRole("option", { selected: true }).textContent).toContain("Clusters");
     await user.click(results.getByRole("option", { name: "Routes" }));
     expect(location.pathname).toBe("/portal/w/default/routes");
   });
