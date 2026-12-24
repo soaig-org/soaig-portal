@@ -23,6 +23,7 @@ export function DeleteDialog({ name, action, title, consequence, onDelete, onClo
   const [busy, setBusy] = useState(false);
 
   const confirm = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       await onDelete();
@@ -40,7 +41,7 @@ export function DeleteDialog({ name, action, title, consequence, onDelete, onClo
         <button type="button" className="button" onClick={onClose}>
           {t("Cancel")}
         </button>
-        <button type="button" className="button danger" disabled={busy} onClick={confirm}>
+        <button type="button" className="button danger" aria-disabled={busy} onClick={confirm}>
           {action ?? t("Delete")}
         </button>
       </div>

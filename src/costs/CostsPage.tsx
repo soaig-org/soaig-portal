@@ -90,7 +90,7 @@ function Export({ month, workspace }: { month: string; workspace?: string }) {
   });
   return (
     <form onSubmit={onSubmit}>
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Export as CSV")}
       </button>
       {error && <ErrorNotice error={error} />}

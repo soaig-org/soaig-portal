@@ -88,7 +88,7 @@ export function UnderAttackDialog({
           <button type="button" className="button" onClick={onClose}>
             {t("Cancel")}
           </button>
-          <button type="submit" className="button primary" disabled={busy}>
+          <button type="submit" className="button primary" aria-disabled={busy}>
             {t("Turn on")}
           </button>
         </div>

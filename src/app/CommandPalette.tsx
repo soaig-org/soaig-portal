@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { KINDS } from "../api/types";
@@ -37,6 +37,11 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
     })
     .slice(0, MOST_SHOWN);
 
+  // On a small screen or with a large zoom, the list is taller than the window.
+  useEffect(() => {
+    document.getElementById(`${listId}-${selected}`)?.scrollIntoView({ block: "nearest" });
+  }, [listId, selected]);
+
   const run = ({ to }: Command) => {
     onClose();
     navigate(to);
@@ -60,7 +65,7 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
         role="combobox"
         aria-label={t("Search a page, an object or an action")}
         placeholder={t("Search a page, an object or an action")}
-        aria-expanded="true"
+        aria-expanded={found.length > 0}
         aria-controls={listId}
         aria-activedescendant={found[selected] && `${listId}-${selected}`}
         autoComplete="off"
@@ -88,7 +93,9 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
           </div>
         ))}
       </div>
-      {found.length === 0 && <p className="hint">{t("Nothing matches “{search}”.", { search })}</p>}
+      <p className="hint" role="status">
+        {found.length === 0 && t("Nothing matches “{search}”.", { search })}
+      </p>
     </Dialog>
   );
 }

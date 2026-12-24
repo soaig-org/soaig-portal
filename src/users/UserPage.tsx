@@ -113,7 +113,7 @@ function ProfileForm({ user, onSaved }: { user: User; onSaved(): void }) {
       {error && <ErrorNotice error={error} />}
       <ProfileFields profile={profile} onChange={setProfile} />
       <NewPasswordField label={t("New password, if they lost it")} value={password} onChange={setPassword} />
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Save")}
       </button>
     </form>

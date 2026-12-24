@@ -129,7 +129,7 @@ function CreateToken({ onCreated }: { onCreated(): void }) {
         value={expiresAt}
         onChange={setExpiresAt}
       />
-      <button type="submit" className="button" disabled={busy}>
+      <button type="submit" className="button" aria-disabled={busy}>
         {t("Create a token")}
       </button>
       {created && (

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import { useI18n } from "../i18n";
@@ -13,6 +13,9 @@ export function SignInPage() {
   const [withToken, setWithToken] = useState(false);
   const Form = withToken ? TokenForm : PasswordForm;
   const { provider, error, begin } = useSingleSignOn();
+  useEffect(() => {
+    document.title = `${t("Sign in")} · Soaig`;
+  }, [t]);
 
   return (
     <main className="sign-in lights">
@@ -115,7 +118,7 @@ function SignInForm({ open, children }: SignInFormProps) {
       {expired && !error && <Notice tone="warning">{t("The session has ended. Sign in again.")}</Notice>}
       {error && <ErrorNotice error={error} />}
       {children}
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Sign in")}
       </button>
     </form>

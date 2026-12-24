@@ -43,7 +43,7 @@ export function NewUserPage() {
         <ProfileFields required profile={profile} onChange={setProfile} />
         <NewPasswordField label={t("Password")} required value={password} onChange={setPassword} />
         <RightsFields rights={rights} onChange={setRights} />
-        <button type="submit" className="button primary" disabled={busy}>
+        <button type="submit" className="button primary" aria-disabled={busy}>
           {t("Create")}
         </button>
       </form>

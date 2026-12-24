@@ -50,7 +50,7 @@
   font-size: 0.8125rem;
 }
 
-.button:disabled {
+.button:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.5;
   cursor: default;
 }

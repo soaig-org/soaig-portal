@@ -71,7 +71,7 @@ export function BanTable({ bans, everyWorkspace, onLifted }: BanTableProps) {
                       type="button"
                       className="button small"
                       aria-label={t("Lift the ban of {address}", { address: ban.address })}
-                      disabled={busy}
+                      aria-disabled={busy}
                       onClick={() => lift(ban)}
                     >
                       {t("Lift the ban")}
@@ -95,6 +95,7 @@ function useLift(onLifted: () => void) {
   const [error, setError] = useState<Error>();
 
   const lift = async ({ workspace, address }: Ban) => {
+    if (busy) return;
     setBusy(true);
     setError(undefined);
     try {

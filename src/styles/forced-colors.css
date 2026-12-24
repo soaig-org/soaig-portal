@@ -1,0 +1,25 @@
+/* High contrast of the system: it removes the backgrounds and the shadows, which here tell a state. */
+
+@media (forced-colors: active) {
+  :is(.sidebar nav a, .tabs a)[aria-current],
+  .code-header [aria-pressed="true"],
+  .results [aria-selected="true"],
+  .durations label:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .switch button::before {
+    background: ButtonText;
+  }
+
+  /* Colors that carry data. */
+  .switch [aria-checked="true"],
+  .configuration-state::before,
+  .figures dt[data-series]::before,
+  .chart-column span,
+  .chart-dot,
+  .chart-cursor {
+    forced-color-adjust: none;
+  }
+}

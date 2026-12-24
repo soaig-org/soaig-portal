@@ -22,7 +22,11 @@ export function RowsInput({ items, value, onChange, path }: RowsInputProps) {
   // Some fields have a state of their own: it must follow its row.
   const [ids, setIds] = useState(() => value.map((_, index) => index));
 
+  const addButton = useRef<HTMLButtonElement>(null);
+
   const remove = (index: number) => {
+    // The button that was pressed goes with its row: the focus must not be lost.
+    addButton.current?.focus();
     setIds(ids.toSpliced(index, 1));
     onChange(value.toSpliced(index, 1));
   };
@@ -54,7 +58,7 @@ export function RowsInput({ items, value, onChange, path }: RowsInputProps) {
           />
         </Row>
       ))}
-      <button type="button" className="button small" onClick={add}>
+      <button ref={addButton} type="button" className="button small" onClick={add}>
         <Icon name="plus" /> {t("Add")}
       </button>
     </div>
@@ -63,6 +67,9 @@ export function RowsInput({ items, value, onChange, path }: RowsInputProps) {
 
 const movedUp = <T,>(list: T[], index: number) =>
   list.toSpliced(index, 1).toSpliced(index - 1, 0, list[index] as T);
+
+const firstControlOf = (row: Element | null) =>
+  row?.querySelector<HTMLElement>("summary, input, select, textarea");
 
 interface RowProps {
   items: JsonSchema;
@@ -87,7 +94,11 @@ function Row({ items, row, number, onRemove, onMoveUp, children }: RowProps) {
           type="button"
           className="icon-button"
           aria-label={t("Move row {number} up", { number })}
-          onClick={onMoveUp}
+          onClick={(event) => {
+            onMoveUp();
+            // The first row has no such button: the focus stays in the row that moved.
+            if (number === 2) firstControlOf(event.currentTarget.closest(".row"))?.focus();
+          }}
         >
           <Icon name="up" />
         </button>

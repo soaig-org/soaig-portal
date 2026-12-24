@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useEscape } from "../ui/useEscape";
 import type { CountryRequests } from "./countries";
 import { LAND, MAP_HEIGHT, MAP_WIDTH, PLACES } from "./worldMap";
 
@@ -30,6 +31,7 @@ export function WorldMap<T extends CountryRequests>({
   });
   const most = discs[0]?.country.requests || 1;
   const tip = discs.find(({ country }) => country.code === selected);
+  useEscape(Boolean(tip), () => onSelect(undefined));
   return (
     <div className="world" aria-hidden="true">
       <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">

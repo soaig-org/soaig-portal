@@ -36,7 +36,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     const check = async (screen: string) => {
       await expect(page.getByText("Loading…")).toHaveCount(0);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .options({ rules: { "target-size": { enabled: true } } })
+        .analyze();
       expect(violations, screen).toEqual([]);
     };
 
@@ -197,6 +199,16 @@ test("gives the focus back to the button that opened a window", async ({ page })
   await expect(button).toBeFocused();
 });
 
+test("never hides what has the focus behind the menu of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await signIn(page);
+  await page.getByRole("button", { name: "Menu" }).press("Enter");
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await menu.getByRole("link").last().press("Tab");
+  await expect(menu).toBeHidden();
+  await expect(page.locator("main :focus")).toBeVisible();
+});
+
 test("saves with one click when the text being typed makes the form grow", async ({ page, workspace }) => {
   await signIn(page);
   await page.goto(`w/${workspace}/plugins/+new?plugin=acl`);
@@ -220,4 +232,14 @@ test("asks before the back button of the browser loses changes", async ({ page, 
   await page.goBack();
   await question.getByRole("button", { name: "Leave without saving" }).click();
   await expect(page.getByRole("heading", { name: "Services" })).toBeVisible();
+});
+
+test("moves nothing without an end", async ({ page }) => {
+  await page.goto("");
+  await expect(page.getByRole("main")).toBeVisible();
+  const ends = await page.evaluate(() =>
+    document.getAnimations().map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
+  );
+  expect(ends.length).toBeGreaterThan(0);
+  expect(Math.max(...ends)).toBeLessThanOrEqual(5000);
 });

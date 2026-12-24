@@ -43,12 +43,12 @@
   align-items: center;
 }
 
-.arrows .icon-button:disabled {
+.arrows .icon-button[aria-disabled="true"] {
   opacity: 0.35;
   cursor: default;
 }
 
-.arrows .icon-button:enabled:hover {
+.arrows .icon-button[aria-disabled="false"]:hover {
   color: var(--accent);
 }
 

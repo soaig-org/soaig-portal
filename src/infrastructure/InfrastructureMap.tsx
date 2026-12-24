@@ -98,7 +98,7 @@ function ControlPlane({ style }: { style: CSSProperties }) {
 function ClusterBox({ cluster, link }: { cluster: Layout["clusters"]["groups"][number]; link: LinkTo }) {
   const { t } = useI18n();
   const { id, group, rows, level, y, height, problems, total } = cluster;
-  const { name } = group;
+  const { name, workspaces } = group;
   return (
     <section className="map-group" data-level={level} style={at(COLUMNS.clusters, y, height)}>
       <h3>
@@ -110,6 +110,11 @@ function ClusterBox({ cluster, link }: { cluster: Layout["clusters"]["groups"][n
           critical={problems.some(isOffline)}
         />
       </h3>
+      <span className="visually-hidden">
+        {name
+          ? t("Workspaces served: {names}", { names: workspaces.join(", ") || t("None") })
+          : t("Serves every workspace")}
+      </span>
       <Rows
         rows={rows}
         empty={level === "details" && t("No gateway connected")}

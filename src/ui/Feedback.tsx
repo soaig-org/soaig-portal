@@ -12,9 +12,10 @@ export function Loading() {
   );
 }
 
+/** Read out at once, unless it only informs. */
 export function Notice({ tone, title, children }: { tone: Tone; title?: string; children?: ReactNode }) {
   return (
-    <div className={`notice ${tone}`} role="alert">
+    <div className={`notice ${tone}`} role={tone === "neutral" ? undefined : "alert"}>
       {title && <strong>{title}</strong>}
       {children}
     </div>

@@ -73,6 +73,7 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
     setFailure(undefined);
   };
   const attempt = async (action: () => Promise<void>) => {
+    if (busy) return;
     setBusy(true);
     setFailure(undefined);
     try {
@@ -135,14 +136,15 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
       {!readOnly && (
         <div className="form-footer">
           {changes && changes.length > 0 ? (
-            <button type="button" className="button primary" disabled={busy} onClick={apply}>
+            <button type="button" className="button primary" aria-disabled={busy} onClick={apply}>
               {t("Apply these changes")}
             </button>
           ) : (
             <button
               type="button"
               className="button primary"
-              disabled={busy || !edited || problems.length > 0}
+              aria-disabled={busy}
+              disabled={!edited || problems.length > 0}
               onClick={review}
             >
               {t("Review the changes")}

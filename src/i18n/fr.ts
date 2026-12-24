@@ -933,5 +933,8 @@ export const fr: Record<string, string> = {
   "The budgets start again on {date}. To let the calls pass before, raise the budget.":
     "Les budgets repartent de zéro le {date}. Pour laisser passer les appels avant, augmentez le budget.",
 
+  "Workspaces served: {names}": "Workspaces servis : {names}",
+  "Serves every workspace": "Sert tous les workspaces",
+
   "Unknown country": "Pays inconnu",
 };

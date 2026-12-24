@@ -176,6 +176,8 @@ describe("choice", () => {
       { provider: "a", models: { fast: "a-1" } },
     ]);
     expect(values()).toEqual(["b-1", "a-1"]);
+    // The button is gone, not the focus.
+    expect((document.activeElement as HTMLInputElement).tagName).toBe("SUMMARY");
     // The first button removes the pair, the second one the row.
     await user.click(screen.getAllByRole("button", { name: "Remove row 1" })[1] as HTMLElement);
     expect(values()).toEqual(["a-1"]);
@@ -251,6 +253,7 @@ describe("list of texts", () => {
     const { user, current } = show(schema, { value: ["a", "b"] });
     await user.click(screen.getByRole("button", { name: "Remove a" }));
     expect(current.value).toEqual(["b"]);
+    expect(document.activeElement).toBe(screen.getByRole("textbox"));
     await user.type(screen.getByRole("textbox"), "{Backspace}");
     expect(current.value).toBeUndefined();
   });
@@ -290,6 +293,7 @@ describe("rows", () => {
     await user.type(screen.getByLabelText("Host"), "a");
     expect(current.value).toEqual([{ host: "a" }]);
     await user.click(screen.getByRole("button", { name: "Remove row 1" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add" }));
     expect(current.value).toBeUndefined();
   });
 
@@ -311,6 +315,7 @@ describe("pairs", () => {
     await user.type(inputs[3] as HTMLElement, "prod, eu");
     expect(current.value).toEqual({ "X-Team": "a", "X-Env": "prod, eu" });
     await user.click(screen.getByRole("button", { name: "Remove row 2" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("button", { name: "Remove row 1" }));
     expect(current.value).toBeUndefined();
   });

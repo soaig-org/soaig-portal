@@ -35,7 +35,7 @@ export function PasswordForm() {
           onChange={setCurrent}
         />
         <NewPasswordField label={t("New password")} required value={next} onChange={setNext} />
-        <button type="submit" className="button" disabled={busy}>
+        <button type="submit" className="button" aria-disabled={busy}>
           {t("Change my password")}
         </button>
       </form>

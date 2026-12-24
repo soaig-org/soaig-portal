@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 import { niceCeiling } from "../fleet/TrafficChart";
 import { useI18n } from "../i18n";
+import { useEscape } from "../ui/useEscape";
 import type { Hour } from "./security";
 
 /** Suspicious requests by hour. The pointer or the arrow keys read an hour. */
@@ -18,6 +19,7 @@ export function AttackChart({ hours }: { hours: Hour[] }) {
   const read = hours[selected ?? last];
   const shown = selected === null ? undefined : hours[selected];
 
+  useEscape(selected !== null, () => setSelected(null));
   const move = (event: KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;

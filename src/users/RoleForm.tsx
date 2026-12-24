@@ -45,7 +45,7 @@ export function RoleForm({ user, isOnlyAdministrator, onSaved }: RoleFormProps) 
         <RightsFields rights={rights} onChange={setRights} />
       </fieldset>
       {!isLocked && (
-        <button type="submit" className="button primary" disabled={busy}>
+        <button type="submit" className="button primary" aria-disabled={busy}>
           {t("Save")}
         </button>
       )}

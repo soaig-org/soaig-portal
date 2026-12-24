@@ -90,7 +90,7 @@ function GroupForm({ group, groups }: { group?: Group; groups: Group[] }) {
         />
       )}
       <RightsFields rights={rights} onChange={setRights} />
-      <button type="submit" className="button primary" disabled={busy}>
+      <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Save")}
       </button>
     </form>

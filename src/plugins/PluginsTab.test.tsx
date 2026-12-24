@@ -65,8 +65,10 @@ describe("PluginsTab", () => {
   it("changes the order with the arrows, and back", async () => {
     const { api, user } = openPortal(ROUTE, withPlugins());
     expect(await names()).toEqual(["orders-quota", "everywhere", "ping"]);
-    const up = screen.getByRole<HTMLButtonElement>("button", { name: "Move orders-quota up" });
-    expect(up.disabled).toBe(true);
+    const up = screen.getByRole("button", { name: "Move orders-quota up" });
+    expect(up.getAttribute("aria-disabled")).toBe("true");
+    await user.click(up);
+    expect(priorityOf(api, "orders-quota")).toBeUndefined();
 
     await user.click(screen.getByRole("button", { name: "Move orders-quota down" }));
     await waitFor(async () => expect(await names()).toEqual(["everywhere", "orders-quota", "ping"]));
