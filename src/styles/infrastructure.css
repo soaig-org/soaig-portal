@@ -1,7 +1,6 @@
-/* Map of the infrastructure, on ink in both themes. layout.ts holds the same heights. */
+/* Map of the infrastructure. layout.ts holds the same heights. */
 
 .map-band {
-  color-scheme: dark;
   margin-bottom: 1.25rem;
   border: 1px solid var(--violet-line);
   border-radius: 1rem;
@@ -25,7 +24,7 @@
 
 .map-titles h2 {
   position: absolute;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -40,13 +39,13 @@
 
 .map > svg path {
   fill: none;
-  stroke: rgb(156 134 255 / 70%);
+  stroke: light-dark(#98a0b5, rgb(156 134 255 / 70%));
   stroke-width: 1.5;
   transition: opacity 0.15s;
 }
 
 .map > svg path.configuration {
-  stroke: var(--orange);
+  stroke: var(--trace);
   stroke-dasharray: 4 5;
 }
 
@@ -76,8 +75,8 @@
 
 .map-group,
 .map-control-plane {
-  background: var(--ink-raised);
-  border: 1px solid var(--violet-line);
+  background: var(--card);
+  border: 1px solid light-dark(#cfd4de, rgb(156 134 255 / 35%));
   border-radius: 0.75rem;
 }
 
@@ -87,9 +86,10 @@
   place-content: center;
   justify-items: center;
   font-size: 0.8125rem;
+  color: var(--on-ink);
   background: var(--ink);
-  border: 2px solid var(--orange);
-  box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
+  border: 2px solid light-dark(#0b0d1c, #ff9f45);
+  box-shadow: 0 0 0.9rem light-dark(transparent, rgb(124 98 255 / 40%));
 }
 
 .map-control-plane img {
@@ -125,13 +125,13 @@
 }
 
 .map p {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
 }
 
 .map h3 > small {
   flex: none;
   margin-left: auto;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.75rem;
   font-weight: 400;
 }
@@ -147,12 +147,12 @@
 .map h3 > span {
   min-width: 0;
   overflow: hidden;
-  color: var(--on-ink);
+  color: var(--on-panel);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .map a:hover {
-  color: var(--orange);
+  color: var(--panel-accent);
 }

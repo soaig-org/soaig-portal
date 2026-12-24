@@ -5,7 +5,7 @@ import { useI18n } from "../i18n";
 import { Alternatives } from "../ui/Alternatives";
 import { LinesField } from "../ui/LinesField";
 import { listOf } from "../ui/listOf";
-import { LimitForm } from "./LimitForm";
+import { SettingForm } from "./SettingForm";
 
 interface HostsFormProps {
   workspace: Workspace;
@@ -20,12 +20,12 @@ export function HostsForm({ workspace: { name, hosts }, onSaved }: HostsFormProp
   const [text, setText] = useState(hosts?.join("\n") ?? "");
 
   const save = async () => {
-    await api.limitWorkspace(name, { hosts: limited ? listOf(text) : null });
+    await api.updateWorkspace(name, { hosts: limited ? listOf(text) : null });
     onSaved();
   };
 
   return (
-    <LimitForm onSave={save}>
+    <SettingForm onSave={save}>
       <Alternatives
         legend={t("What this workspace serves")}
         value={limited ? "some" : "all"}
@@ -55,6 +55,6 @@ export function HostsForm({ workspace: { name, hosts }, onSaved }: HostsFormProp
           onChange={setText}
         />
       )}
-    </LimitForm>
+    </SettingForm>
   );
 }

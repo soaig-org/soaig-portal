@@ -22,13 +22,14 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 
 - **Fleet**: the requests per second, the errors and the state of each gateway, read again every 5 seconds. Each workspace has its line too: its services in trouble, its requests, its errors and its active consumers.
 - **Configuration**: services, routes, upstreams, consumers, API keys and plugins, in each workspace. The forms come from the JSON Schemas of the control plane, so a new plugin has its form without a change here. A switch turns a plugin off and keeps its settings.
-- **The same in code**: next to each form, the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
+- **The same in code**: the button "Code" of each form shows the YAML and the `curl` command that do the same thing. A whole workspace can be exported, edited, reviewed and applied as one file.
 - **AI agents**: give the OpenAPI document of a service, choose the operations, and the gateway offers them as MCP tools. A tool can have an interface, that chat applications with MCP Apps show in the conversation. The page then shows how to connect an agent.
 - **Infrastructure**: a map of the control plane, the clusters and their gateways, the workspaces and their services, and the active consumers. Each service shows OK or its last HTTP error.
 - **Quotas**: the tokens that each consumer used of its quota, the closest to their limit first.
 - **Costs**: what the calls of a month cost by consumer, service, route or workspace, with an estimate for the end of the month and an export as CSV. The menu shows it once a call has a price.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
 - **Marketplace**: install a plugin on every gateway, change its version or remove it, without a restart. A warning tells when it comes from a third party.
+- **Managers**: who to ask about each workspace, with a button that opens an email to them. An administrator chooses them among the users.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.
 - **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.
 

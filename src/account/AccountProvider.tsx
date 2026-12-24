@@ -46,10 +46,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 function accountOf(me: Me, reload: () => void): Account {
   const roleIn = (workspace: string) =>
     me.administrator ? "editor" : (me.roles[workspace] ?? me.roles[EVERY_WORKSPACE]);
+  const isKeptOut = !me.administrator && Object.values(me.roles).includes("none");
   return {
     ...me,
     isUser: me.expires_at !== undefined,
-    readsEveryWorkspace: roleIn(EVERY_WORKSPACE) !== undefined,
+    readsEveryWorkspace: roleIn(EVERY_WORKSPACE) !== undefined && !isKeptOut,
     mayEdit: (workspace) => roleIn(workspace) === "editor",
     reload,
   };

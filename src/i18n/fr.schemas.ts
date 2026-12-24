@@ -390,8 +390,11 @@ export const frSchemas: Record<string, string> = {
     "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
   "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
     "Demande la consommation des flux Chat Completions avec `stream_options`. À désactiver pour un service qui refuse ce champ.",
+  // The text of version 0.6.0, then the one of the next version.
   "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
     "Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
+  "Deprecated: version 1.0 removes this option. Use `providers`, on paths of the plugin, in its place. Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
+    "Dépassé : la version 1.0 retire cette option. Utilisez à la place `providers`, sur des chemins propres au plugin. Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
   "Name of the service that calls this provider, in the same workspace. It needs no route.":
     "Nom du service qui appelle ce fournisseur, dans le même workspace. Il n’a pas besoin de route.",
   "Name of the file that holds the key of this provider. Leave it out for a service without key.":
@@ -499,10 +502,20 @@ export const frSchemas: Record<string, string> = {
   // Price of the calls
   "Gives a price to each call, for a cost by month, consumer and service.":
     "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
+  "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.":
+    "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service.",
   "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
     "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
   "Code of the currency, such as EUR or USD. Each currency has its own total.":
     "Code de la devise, comme EUR ou USD. Chaque devise a son propre total.",
+  "Most that the calls may cost in a month, in the same currency. Every call to the same service or route counts, even when another setting gives it another price.":
+    "Coût maximal des appels sur un mois, dans la même devise. Chaque appel au même service ou à la même route compte, même quand un autre réglage lui donne un autre prix.",
+  "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of the budget that gives a first warning, such as 0.8.":
+    "Part du budget qui déclenche une première alerte, comme 0,8.",
+  Budget: "Budget",
+  "Over budget": "Budget dépassé",
   Price: "Prix",
   Currency: "Devise",
 

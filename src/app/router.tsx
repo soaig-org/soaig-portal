@@ -36,7 +36,7 @@ export type Route =
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
-  | { page: "user"; name: string }
+  | ({ page: "user"; name: string } & Tab)
   /** Without a name, a new one. */
   | { page: "group"; name?: string }
   | { page: "clusters" }
@@ -87,7 +87,7 @@ export function parseRoute(url: string): Route {
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
   if (section === "users" && first && !second)
-    return first === NEW ? { page: "new-user" } : { page: "user", name: first };
+    return first === NEW ? { page: "new-user" } : { page: "user", name: first, ...tabOf(searchParams) };
   if (section === "gateways" && first && !second) return { page: "gateway", name: first };
   if (section === "workspaces" && first && !second)
     return { page: "workspace", workspace: first, ...tabOf(searchParams) };
@@ -130,7 +130,7 @@ export function urlOf(route: Route): string {
     case "new-user":
       return `${join("users")}/${NEW}`;
     case "user":
-      return join("users", route.name);
+      return join("users", route.name) + queryOfTab(route);
     case "group":
     case "cluster":
       return route.name ? join(`${route.page}s`, route.name) : `${join(`${route.page}s`)}/${NEW}`;

@@ -17,8 +17,6 @@ export const fr: Record<string, string> = {
   "Light theme": "Thème clair",
   "Dark theme": "Thème sombre",
   "Sign out": "Se déconnecter",
-  "Configuration, version {version}": "Configuration, version {version}",
-  "Gateways synchronized: {updated}/{online}": "Gateways synchronisées : {updated}/{online}",
   "This page does not exist": "Cette page n’existe pas",
   "Go to the fleet": "Aller à la flotte",
   "Go to…": "Aller à…",
@@ -108,6 +106,7 @@ export const fr: Record<string, string> = {
   "{value} is not of the type {type}.": "{value} n’est pas du type {type}.",
   "line {line}, column {column}": "ligne {line}, colonne {column}",
   "This is not valid JSON.": "Ce n’est pas du JSON valide.",
+  Code: "Code",
   "The same in code": "La même chose en code",
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
@@ -421,6 +420,16 @@ export const fr: Record<string, string> = {
   "An administrator gave no domain to this workspace: it cannot have a route.":
     "Un administrateur n’a donné aucun domaine à ce workspace : il ne peut pas avoir de route.",
 
+  Manager: "Responsable",
+  "Manager:": "Responsable :",
+  Nobody: "Personne",
+  "Send an email to {name}": "Envoyer un e-mail à {name}",
+  "Everyone who reads this workspace sees their name and their address. It gives them no right.":
+    "Toutes les personnes qui lisent ce workspace voient son nom et son adresse. Cela ne lui donne aucun droit.",
+  "This user has no email address: nobody can write to them from here.":
+    "Cet utilisateur n’a pas d’adresse e-mail : personne ne peut lui écrire d’ici.",
+  "The manager of {name} is saved.": "Le responsable de {name} est enregistré.",
+
   "Allowed plugins": "Plugins autorisés",
   "Only an administrator can change this.": "Seul un administrateur peut changer ce réglage.",
   "The plugins of {name} are saved.": "Les plugins de {name} sont enregistrés.",
@@ -492,11 +501,23 @@ export const fr: Record<string, string> = {
   Administrator: "Administrateur",
   "Does everything, in every workspace, and manages the users.":
     "Peut tout faire, dans tous les workspaces, et gère les utilisateurs.",
-  Roles: "Rôles",
   Viewer: "Lecteur",
   Editor: "Éditeur",
-  "A viewer reads, an editor also changes. The role in a workspace replaces the general one.":
-    "Un lecteur lit, un éditeur modifie aussi. Le rôle dans un workspace remplace le rôle général.",
+  "A viewer reads, an editor also changes. Each workspace inherits the role in every workspace, the next ones too. A role chosen in one workspace replaces it there.":
+    "Un lecteur lit, un éditeur modifie aussi. Chaque workspace hérite du rôle dans tous les workspaces, y compris les prochains. Un rôle choisi dans un workspace l’y remplace.",
+  "On the platform": "Sur la plateforme",
+  "In the workspaces": "Dans les workspaces",
+  Member: "Membre",
+  "Has a role in each workspace, chosen below.": "A un rôle dans chaque workspace, choisi ci-dessous.",
+  "No access": "Aucun accès",
+  "Inherited: {role}": "Hérité : {role}",
+  Profile: "Profil",
+  Role: "Rôle",
+  "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",
+  "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.":
+    "Ces droits sont ceux de ses groupes chez le fournisseur d’identité, relus à chaque connexion. Pour les changer, changez les droits d’un groupe, dans la page des utilisateurs.",
+  "This is the only administrator. Choose another one before you remove this right or this account.":
+    "C’est le seul administrateur. Choisissez-en un autre avant de retirer ce droit ou ce compte.",
   "Every workspace": "Tous les workspaces",
   "every workspace": "tous les workspaces",
   "{workspace}: {role}": "{workspace} : {role}",
@@ -588,8 +609,6 @@ export const fr: Record<string, string> = {
   "The code is wrong, was used, or has expired.": "Le code est faux, déjà utilisé ou expiré.",
   "The identity provider of your company manages this account and its rights.":
     "Le fournisseur d’identité de votre entreprise gère ce compte et ses droits.",
-  "The identity provider manages this account. Its rights are those of its groups, read again at each sign in.":
-    "Le fournisseur d’identité gère ce compte. Ses droits sont ceux de ses groupes, relus à chaque connexion.",
   external: "externe",
   "Groups of {provider}": "Groupes de {provider}",
   "New group": "Nouveau groupe",
@@ -898,6 +917,21 @@ export const fr: Record<string, string> = {
   "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
     "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
   "Set a price": "Définir un prix",
+  "Budgets of the month": "Budgets du mois",
+  "Calls covered": "Appels concernés",
+  Spent: "Dépensé",
+  "Once it is spent": "Une fois dépensé",
+  "The calls are refused": "Les appels sont refusés",
+  "An alert only": "Une alerte seulement",
+  "Calls refused": "Appels refusés",
+  "Nearly spent": "Bientôt dépensé",
+  "Service {name}": "Service {name}",
+  "Route {name}": "Route {name}",
+  "Consumer {name}": "Consumer {name}",
+  "The whole workspace": "Tout le workspace",
+  "Part of the budget {name} that is spent": "Part dépensée du budget {name}",
+  "The budgets start again on {date}. To let the calls pass before, raise the budget.":
+    "Les budgets repartent de zéro le {date}. Pour laisser passer les appels avant, augmentez le budget.",
 
   "Workspaces served: {names}": "Workspaces servis : {names}",
   "Serves every workspace": "Sert tous les workspaces",

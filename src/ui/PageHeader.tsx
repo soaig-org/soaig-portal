@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { Link, type Route } from "../app/router";
 import { Icon } from "./Icon";
+import { PageActionsPlace } from "./PageActions";
 
 interface PageHeaderProps {
   title: string;
@@ -30,7 +31,10 @@ export function PageHeader({ title, parent, logo, children }: PageHeaderProps) {
           {title}
         </h1>
       </div>
-      <div className="actions">{children}</div>
+      <div className="actions">
+        <PageActionsPlace />
+        {children}
+      </div>
     </header>
   );
 }

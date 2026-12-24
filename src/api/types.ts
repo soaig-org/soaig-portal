@@ -5,7 +5,8 @@ export const KINDS = ["services", "routes", "upstreams", "consumers", "keys", "p
 /** A collection of a workspace, as named in URLs and in declarative files. */
 export type Kind = (typeof KINDS)[number];
 
-export type Role = "viewer" | "editor";
+/** none closes a workspace that the role in EVERY_WORKSPACE opens. */
+export type Role = "viewer" | "editor" | "none";
 
 /** What someone may do. An administrator may do everything, and needs no role. */
 export interface Rights {
@@ -176,16 +177,20 @@ export interface StoredObject extends NamedObject {
   updated_at: string;
 }
 
-/** What an administrator lets a workspace use. */
-export interface WorkspaceLimits {
+/** What an administrator decides for a workspace. */
+export interface WorkspaceSettings {
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
   /** The only ones that it may configure. Null when it may use all of them. */
   plugins: string[] | null;
+  /** The user to contact, who gets no right from it. Null when there is none. */
+  manager: string | null;
 }
 
-export interface Workspace extends WorkspaceLimits {
+export interface Workspace extends WorkspaceSettings {
   name: string;
+  /** Absent without a manager. */
+  manager_profile?: Profile;
   created_at: string;
 }
 
@@ -540,6 +545,30 @@ export interface Costs {
   /** Those that have costs, the latest first. */
   months: string[];
   items: Cost[];
+}
+
+/** What the calls may cost in a month: all those of a workspace, or of a service, a route or a consumer. */
+export interface CostBudget {
+  /** The plugin that sets it. */
+  plugin_id: string;
+  workspace: string;
+  name: string;
+  service?: string;
+  route?: string;
+  consumer?: string;
+  currency: string;
+  budget: number;
+  spent: number;
+  /** Part of the budget that gives a first warning, from 0 to 1. */
+  alert_at: number;
+  over_budget: "alert" | "block";
+}
+
+export interface CostBudgets {
+  /** The current one, in UTC. */
+  month: string;
+  resets_at: string;
+  items: CostBudget[];
 }
 
 /** The current month and every workspace by default. */

@@ -13,6 +13,8 @@ import { Tabs } from "../ui/Tabs";
 import { useToast } from "../ui/Toast";
 import { AllowedPluginsForm } from "./AllowedPluginsForm";
 import { HostsForm } from "./HostsForm";
+import { Manager } from "./Manager";
+import { ManagerForm } from "./ManagerForm";
 import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
 
 /** What applies to a whole workspace: its plugins, and the limits that an administrator sets. */
@@ -45,6 +47,11 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           </button>
         )}
       </PageHeader>
+      {workspace && (
+        <p className="summary">
+          {t("Manager:")} <Manager workspace={workspace} />
+        </p>
+      )}
       <Tabs
         tabs={[
           { label: t("Plugins"), to: at(), isCurrent: tab === undefined },
@@ -54,7 +61,10 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
             ? [{ label: t("Email alerts"), to: at("alerts"), isCurrent: tab === "alerts" }]
             : []),
           ...(administrator
-            ? [{ label: t("Status page"), to: at("status-page"), isCurrent: tab === "status-page" }]
+            ? [
+                { label: t("Status page"), to: at("status-page"), isCurrent: tab === "status-page" },
+                { label: t("Manager"), to: at("manager"), isCurrent: tab === "manager" },
+              ]
             : []),
         ]}
       />
@@ -91,6 +101,15 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
         </>
       )}
       {workspace && tab === "status-page" && <StatusPageTab workspace={name} />}
+      {workspace && administrator && tab === "manager" && (
+        <ManagerForm
+          workspace={workspace}
+          onSaved={() => {
+            reload();
+            notify(t("The manager of {name} is saved.", { name }));
+          }}
+        />
+      )}
       {isDeleting && (
         <DeleteDialog
           name={name}

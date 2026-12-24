@@ -6,6 +6,7 @@ import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { Manager } from "./Manager";
 import { useWorkspaces } from "./WorkspacesProvider";
 
 export function WorkspacesPage() {
@@ -31,6 +32,7 @@ export function WorkspacesPage() {
             <thead>
               <tr>
                 <th>{t("Name")}</th>
+                <th>{t("Manager")}</th>
                 <th className="numeric">{t("Services")}</th>
                 <th>{t("Domains")}</th>
                 <th>{t("Plugins")}</th>
@@ -38,12 +40,16 @@ export function WorkspacesPage() {
               </tr>
             </thead>
             <tbody>
-              {workspaces.map(({ name, hosts, plugins, created_at }) => {
+              {workspaces.map((workspace) => {
+                const { name, hosts, plugins, created_at } = workspace;
                 return (
                   <tr key={name}>
                     <th scope="row">
                       <Link to={{ page: "workspace", workspace: name }}>{name}</Link>
                     </th>
+                    <td>
+                      <Manager workspace={workspace} />
+                    </td>
                     <td className="numeric">
                       <ServiceCount workspace={name} />
                     </td>

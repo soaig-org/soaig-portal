@@ -4,8 +4,8 @@ import { useI18n } from "../i18n";
 import { ErrorNotice, Notice } from "../ui/Feedback";
 import { useSubmit } from "../ui/useSubmit";
 
-/** The form of a limit of a workspace. Everyone who reads the workspace sees it, an administrator changes it. */
-export function LimitForm({ onSave, children }: { onSave(): Promise<void>; children: ReactNode }) {
+/** The form of a setting of a workspace. Everyone who reads the workspace sees it, an administrator changes it. */
+export function SettingForm({ onSave, children }: { onSave(): Promise<void>; children: ReactNode }) {
   const { t } = useI18n();
   const { administrator } = useAccount();
   const { onSubmit, onChange, error, busy } = useSubmit(onSave);

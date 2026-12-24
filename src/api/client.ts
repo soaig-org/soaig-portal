@@ -8,6 +8,7 @@ import type {
   Change,
   Cluster,
   ClusterDocument,
+  CostBudgets,
   CostFilter,
   Costs,
   CountryTraffic,
@@ -37,7 +38,7 @@ import type {
   User,
   UserDocument,
   Workspace,
-  WorkspaceLimits,
+  WorkspaceSettings,
 } from "./types";
 
 const PAGE_SIZE = 1000;
@@ -99,6 +100,8 @@ export interface AdminApi {
   costs(filter: CostFilter): Promise<Costs>;
   /** The same, for a spreadsheet. */
   costsFile(filter: CostFilter): Promise<Blob>;
+  /** What is spent of the budgets this month. */
+  costBudgets(workspace?: string): Promise<CostBudgets>;
   pluginManifests(): Promise<PluginManifest[]>;
   /** What can be installed. Fails with status 409 when the control plane has no marketplace. */
   marketplace(): Promise<OfferedPlugin[]>;
@@ -123,7 +126,7 @@ export interface AdminApi {
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
-  limitWorkspace(name: string, limits: Partial<WorkspaceLimits>): Promise<Workspace>;
+  updateWorkspace(name: string, settings: Partial<WorkspaceSettings>): Promise<Workspace>;
   deleteWorkspace(name: string): Promise<void>;
   /** Every object of a kind, by name. */
   list(workspace: string, kind: Kind): Promise<StoredObject[]>;
@@ -233,6 +236,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     countries: () => items("/v1/traffic/countries"),
     costs: (filter) => request("GET", costsPath(filter)),
     costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
+    costBudgets: (workspace) =>
+      request("GET", `/v1/cost-budgets${workspace ? `?${new URLSearchParams({ workspace })}` : ""}`),
     pluginManifests: () => items("/v1/plugins"),
     marketplace: () => items("/v1/marketplace"),
     installedPlugins: () => items("/v1/installed-plugins"),
@@ -248,7 +253,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     deleteStatusPage: (workspace) => request("DELETE", statusPageOf(workspace)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
-    limitWorkspace: (name, limits) => send("PUT", at("workspaces", name), limits),
+    updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),
     deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),

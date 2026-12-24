@@ -47,7 +47,7 @@ npm run build && npm run e2e    # needs the stack
 - A form never knows a plugin: everything comes from its JSON Schema. Only the logos of the official plugins are drawn here, in `src/ui/pluginDrawings.ts`: a new one comes with its logo, and the tests in a browser find the missing ones.
 - The control plane serves the portal with a strict Content Security Policy: no inline script or `style` element, nothing loaded from another host.
 - A text is written in English in `t("…")`, with its French translation in the same commit. The tests find the missing ones.
-- Colors come from the variables in `src/styles/base.css`, which hold the light and the dark value. Violet and pink are lights, never the color of a text, except in code.
+- Colors come from the variables in `src/styles/base.css`, which hold the light and the dark value. Violet and pink are lights, never the color of a text, except in code. They only shine in the dark theme: the light one is light everywhere, the menu, the charts and the code included. Only the sign in page is dark in both.
 - Every screen works with the keyboard and passes the axe checks, in both themes.
 - Coverage stays above 95%. Never lower a threshold, disable a rule or skip a test to pass.
 

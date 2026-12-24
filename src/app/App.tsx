@@ -22,6 +22,7 @@ import { QuotasPage } from "../quotas/QuotasPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
+import { PageActionsProvider } from "../ui/PageActions";
 import { PageHeader } from "../ui/PageHeader";
 import { ToastProvider } from "../ui/Toast";
 import { NewUserPage } from "../users/NewUserPage";
@@ -55,7 +56,9 @@ function Portal() {
         <FleetProvider>
           <ToastProvider>
             <Shell>
-              <CurrentPage route={route} />
+              <PageActionsProvider>
+                <CurrentPage route={route} />
+              </PageActionsProvider>
             </Shell>
           </ToastProvider>
         </FleetProvider>
@@ -124,7 +127,7 @@ function Page({ route }: { route: Route }) {
     case "new-user":
       return <NewUserPage />;
     case "user":
-      return <UserPage name={route.name} />;
+      return <UserPage name={route.name} tab={route.tab} />;
     case "group":
       return <GroupPage name={route.name} />;
     case "clusters":

@@ -28,9 +28,8 @@
 
 .top-bar,
 .sidebar {
-  --accent: var(--orange);
-  color: var(--on-ink-soft);
-  color-scheme: dark;
+  --accent: var(--panel-accent);
+  color: var(--on-panel-soft);
 }
 
 .top-bar {
@@ -42,8 +41,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0 1.5rem 0 1.25rem;
-  background: radial-gradient(24rem 8rem at 0% 0%, rgb(255 159 69 / 14%), transparent 70%), var(--ink);
-  border-bottom: 1px solid var(--ink-line);
+  background:
+    radial-gradient(24rem 8rem at 0% 0%, light-dark(transparent, rgb(255 159 69 / 14%)), transparent 70%),
+    var(--panel);
+  border-bottom: 1px solid var(--panel-line);
 }
 
 .sidebar {
@@ -53,25 +54,23 @@
   flex-direction: column;
   gap: 1.25rem;
   height: calc(100vh - var(--top-bar));
-  padding: 1.25rem 0.75rem 1rem;
+  padding: 1.25rem 0.75rem 0;
   overflow-y: auto;
-  background: var(--ink);
-  border-right: 1px solid var(--ink-line);
+  scroll-padding-bottom: 3.5rem;
+  background: var(--panel);
+  border-right: 1px solid var(--panel-line);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
   margin-right: auto;
 }
 
-.brand a,
+.brand,
 .brand-name {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--on-ink);
+  color: var(--on-panel);
   font:
     400 1.375rem / 1 "Unbounded Variable",
     sans-serif;
@@ -79,18 +78,26 @@
   text-decoration: none;
 }
 
-.brand img,
-.brand-name img {
+/* One drawing for both themes: navy on white, white on ink. */
+.logo {
   width: 3rem;
   height: 3rem;
+  background: light-dark(#1b1f3b, #ffffff);
+  mask: url("../ui/soaig-logo-dark.svg") center / contain no-repeat;
 }
 
+/* It stays in view when the menu is higher than the window. */
 .version {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 0.75rem 0.6rem 1rem;
+  background: var(--panel);
   font-size: 0.8125rem;
 }
 
 .version strong {
-  color: var(--on-ink);
+  color: var(--on-panel);
   font-weight: 500;
 }
 
@@ -115,7 +122,7 @@
   gap: 0.6rem;
   padding: 0.45rem 0.6rem;
   text-align: left;
-  background: var(--ink-raised);
+  background: var(--panel-raised);
   border-radius: var(--radius);
 }
 
@@ -128,7 +135,7 @@
 .sidebar nav ul a:hover,
 .workspace a:hover,
 .preferences > :hover {
-  color: var(--on-ink);
+  color: var(--on-panel);
 }
 
 .sidebar nav {
@@ -146,6 +153,10 @@
   border-radius: var(--radius);
 }
 
+.sidebar nav ul a:hover {
+  background: light-dark(#f3f4f7, transparent);
+}
+
 .sidebar nav ul a[aria-current] {
   color: var(--ink);
   font-weight: 500;
@@ -155,7 +166,7 @@
 
 .sidebar .administration {
   padding-top: 1rem;
-  border-top: 1px solid var(--ink-line);
+  border-top: 1px solid var(--panel-line);
 }
 
 .workspace {
@@ -165,7 +176,7 @@
   gap: 0.25rem;
   padding: 1rem 0.6rem 0;
   font-size: 0.8125rem;
-  border-top: 1px solid var(--ink-line);
+  border-top: 1px solid var(--panel-line);
 }
 
 .workspace a {
@@ -179,39 +190,11 @@
 .workspace select {
   grid-column: 1 / -1;
   padding: 0.4rem;
-  color: var(--on-ink);
+  color: var(--on-panel);
   font-size: 0.9375rem;
-  background: var(--ink);
-  border: 1px solid #5a628e;
+  background: var(--panel);
+  border: 1px solid light-dark(#868da1, #5a628e);
   border-radius: var(--radius);
-}
-
-.configuration-state {
-  display: grid;
-  margin-top: auto;
-  padding: 0.25rem 0.6rem 0.25rem 1.35rem;
-  font-size: 0.8125rem;
-  position: relative;
-}
-
-.configuration-state::before {
-  content: "";
-  position: absolute;
-  top: 0.65rem;
-  left: 0.6rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--orange);
-  border-radius: 50%;
-}
-
-.configuration-state[data-complete="true"]::before {
-  background: #7fe3ae;
-}
-
-.configuration-state strong {
-  color: var(--on-ink);
-  font-weight: 500;
 }
 
 .preferences {
@@ -244,7 +227,7 @@
 }
 
 .preferences option {
-  background: var(--ink);
+  background: var(--panel);
 }
 
 main {
@@ -261,7 +244,7 @@ main {
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 0.35rem 0.5rem 0.35rem 1rem;
-  background: var(--raised);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -292,6 +275,11 @@ main {
 /* A long name in a list must not push the page. */
 .page-header .actions {
   min-width: 0;
+}
+
+/* Its actions line up with those of the page. */
+.page-actions {
+  display: contents;
 }
 
 .page-header .parent {

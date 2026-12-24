@@ -6,7 +6,7 @@ import { useI18n } from "../i18n";
 import { Alternatives } from "../ui/Alternatives";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PluginLogo } from "../ui/PluginLogo";
-import { LimitForm } from "./LimitForm";
+import { SettingForm } from "./SettingForm";
 
 interface AllowedPluginsFormProps {
   workspace: Workspace;
@@ -44,14 +44,14 @@ function PluginsForm({ workspace, manifests, used, onSaved }: PluginsFormProps) 
 
   const save = async () => {
     const plugins = manifests.map(({ name }) => name).filter((name) => chosen.has(name));
-    await api.limitWorkspace(workspace.name, { plugins: scope === "some" ? plugins : null });
+    await api.updateWorkspace(workspace.name, { plugins: scope === "some" ? plugins : null });
     onSaved();
   };
   const toggle = (name: string, isChosen: boolean) =>
     setChosen(new Set(isChosen ? [...chosen, name] : [...chosen].filter((other) => other !== name)));
 
   return (
-    <LimitForm onSave={save}>
+    <SettingForm onSave={save}>
       <Alternatives<"all" | "some">
         legend={t("What this workspace may use")}
         value={scope}
@@ -90,6 +90,6 @@ function PluginsForm({ workspace, manifests, used, onSaved }: PluginsFormProps) 
           )}
         </fieldset>
       )}
-    </LimitForm>
+    </SettingForm>
   );
 }
