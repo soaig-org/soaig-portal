@@ -83,7 +83,7 @@ function UserForm({ user }: { user: User }) {
   });
   const [password, setPassword] = useState("");
 
-  const { onSubmit, error, busy } = useSubmit(async () => {
+  const { onSubmit, onChange, error, busy } = useSubmit(async () => {
     await api.updateUser(name, { ...profile, ...rights, password: password || undefined });
     setPassword("");
     notify(t("{name} is saved.", { name }));
@@ -91,7 +91,7 @@ function UserForm({ user }: { user: User }) {
   });
 
   return (
-    <form className="small-form" onSubmit={onSubmit}>
+    <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {error && <ErrorNotice error={error} />}
       <ProfileFields profile={profile} onChange={setProfile} />
       <RightsFields rights={rights} onChange={setRights} />

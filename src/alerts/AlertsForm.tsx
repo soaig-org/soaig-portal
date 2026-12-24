@@ -34,13 +34,13 @@ function Recipients({ workspace, alerts }: AlertsFormProps & { alerts: Alerts })
   const notify = useToast();
   const [addresses, setAddresses] = useState(alerts.addresses.join("\n"));
   const [severity, setSeverity] = useState(alerts.min_severity);
-  const { onSubmit, error, busy } = useSubmit(async () => {
+  const { onSubmit, onChange, error, busy } = useSubmit(async () => {
     await api.saveAlerts({ addresses: listOf(addresses), min_severity: severity }, workspace);
     notify(t("The alerts are saved."));
   });
 
   return (
-    <form className="small-form" onSubmit={onSubmit}>
+    <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {!alerts.enabled && (
         <Notice tone="warning" title={t("No email leaves for now.")}>
           {t("Set SOAIG_SMTP_SERVER on the control plane, the server that sends the emails.")}

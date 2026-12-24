@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -72,4 +72,17 @@ it("leads from the audit log to the alerts that changed", async () => {
     "/portal/workspaces/staging?tab=alerts",
     "/portal/alerts",
   ]);
+});
+
+it("asks before the changes are lost, and not once they are saved", async () => {
+  const { user } = openPortal("alerts");
+  const fleet = () => user.click(screen.getByRole("link", { name: "Fleet" }));
+  await user.type(await screen.findByLabelText("Email addresses"), "ops@example.com");
+  await fleet();
+  const dialog = within(await screen.findByRole("dialog", { name: "Leave without saving?" }));
+  await user.click(dialog.getByRole("button", { name: "Keep editing" }));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("The alerts are saved.");
+  await fleet();
+  expect(location.pathname).toBe("/portal/");
 });

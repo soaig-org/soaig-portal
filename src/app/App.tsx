@@ -1,5 +1,5 @@
 import { AccountPage } from "../account/AccountPage";
-import { AccountProvider } from "../account/AccountProvider";
+import { AccountProvider, useAccount } from "../account/AccountProvider";
 import { AlertsPage } from "../alerts/AlertsPage";
 import { SessionProvider, useSession } from "../api/session";
 import { AuditPage } from "../audit/AuditPage";
@@ -29,7 +29,7 @@ import { UsersPage } from "../users/UsersPage";
 import { WorkspacePage } from "../workspaces/WorkspacePage";
 import { WorkspacesPage } from "../workspaces/WorkspacesPage";
 import { WorkspacesProvider } from "../workspaces/WorkspacesProvider";
-import { Link, type Route, urlOf, useRoute } from "./router";
+import { Link, pageOf, type Route, useRoute } from "./router";
 import { Shell } from "./Shell";
 import { SignInPage } from "./SignInPage";
 
@@ -70,10 +70,20 @@ function Portal() {
 function keyOf(route: Route): string {
   if (["fleet", "infrastructure", "security", "bans", "quotas", "costs"].includes(route.page))
     return route.page;
-  return urlOf("tab" in route ? { ...route, tab: undefined, plugin: undefined } : route);
+  return pageOf(route);
+}
+
+/** Their menu entries and buttons are hidden from the others, who may still have the address. */
+function needsAdministrator(route: Route): boolean {
+  return (
+    ["users", "new-user", "user", "group", "alerts"].includes(route.page) ||
+    (route.page === "cluster" && !route.name)
+  );
 }
 
 function Page({ route }: { route: Route }) {
+  const { administrator } = useAccount();
+  if (!administrator && needsAdministrator(route)) return <AdministratorsOnly />;
   switch (route.page) {
     case "fleet":
       return <FleetPage cluster={route.cluster} />;
@@ -141,6 +151,18 @@ function NotFoundPage() {
   return (
     <>
       <PageHeader title={t("This page does not exist")} />
+      <Link to={{ page: "fleet" }} className="button">
+        {t("Go to the fleet")}
+      </Link>
+    </>
+  );
+}
+
+function AdministratorsOnly() {
+  const { t } = useI18n();
+  return (
+    <>
+      <PageHeader title={t("Only an administrator may do this.")} />
       <Link to={{ page: "fleet" }} className="button">
         {t("Go to the fleet")}
       </Link>

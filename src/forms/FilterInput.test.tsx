@@ -55,11 +55,14 @@ it("only checks a filter without example", async () => {
 
 it.each<[FilterOutcome | Error, string]>([
   [
-    { error: { source: "filter", message: "expected term", line: 2, column: 5 } },
-    "Line 2, column 5: expected term",
+    { error: { source: "filter", message: "expected term, found the end", line: 2, column: 5 } },
+    "Line 2, column 5: The filter is not complete.",
   ],
-  [{ error: { source: "input", message: "EOF" } }, "The example is not valid JSON: EOF"],
-  [{ error: { source: "result", message: "the filter gives no result" } }, "the filter gives no result"],
+  [
+    { error: { source: "input", message: "EOF while parsing a value at line 1 column 2" } },
+    "The example is not valid JSON: line 1, column 2",
+  ],
+  [{ error: { source: "result", message: "the filter gives no result" } }, "The filter gives no result."],
   [new Error("This control plane cannot run filters."), "This control plane cannot run filters."],
 ])("tells what is wrong", async (outcome, message) => {
   const user = show(outcome);

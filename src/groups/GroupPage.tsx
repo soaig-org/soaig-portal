@@ -65,7 +65,7 @@ function GroupForm({ group, groups }: { group?: Group; groups: Group[] }) {
   const [name, setName] = useState("");
   const [rights, setRights] = useState<Rights>(group ?? { administrator: false, roles: {} });
 
-  const { onSubmit, error, busy } = useSubmit(async () => {
+  const { onSubmit, onChange, error, busy } = useSubmit(async () => {
     const saved = group?.name ?? name;
     // Saving replaces: a new group must not take the place of another one.
     if (!group && groups.some((other) => other.name === saved))
@@ -76,7 +76,7 @@ function GroupForm({ group, groups }: { group?: Group; groups: Group[] }) {
   });
 
   return (
-    <form className="small-form" onSubmit={onSubmit}>
+    <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {error && <ErrorNotice error={error} />}
       {!group && (
         <TextField

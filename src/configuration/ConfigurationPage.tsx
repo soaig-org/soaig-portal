@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { useApi } from "../api/session";
 import type { Change } from "../api/types";
 import { useResource } from "../api/useResource";
+import { useUnsaved } from "../app/useUnsaved";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { ActionBadge } from "../ui/ActionBadge";
@@ -57,6 +58,7 @@ function DeclarationEditor({ workspace, saved, onApplied }: DeclarationEditorPro
   const statusId = useId();
 
   const edited = yaml !== saved;
+  useUnsaved(edited);
   const text = useMemo(() => parseText(yaml), [yaml]);
   const listChanges = () => api.apply(workspace, yaml, { dryRun: true });
   const toCheck = edited && text.syntaxProblems.length === 0;
