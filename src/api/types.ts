@@ -69,10 +69,10 @@ export interface Cluster extends ClusterDocument {
   data_planes: number;
 }
 
-/** A personal token, for scripts. */
 /** Missing when a token has all the rights of its user. */
 export type TokenScope = "monitoring";
 
+/** A personal token, for scripts and agents. */
 export interface Token {
   name: string;
   created_at: string;
