@@ -1,10 +1,7 @@
 /* Forms. */
 
 .editor {
-  display: grid;
-  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: start;
+  max-width: 44rem;
 }
 
 .editor form,
@@ -324,11 +321,6 @@ main .list-input input {
   margin-top: 1rem;
 }
 
-.code-panel {
-  position: sticky;
-  top: calc(var(--top-bar) + 2rem);
-}
-
 .code-header {
   display: flex;
   gap: 0.25rem;
@@ -356,8 +348,8 @@ main .list-input input {
   margin-left: auto;
 }
 
-.code-panel pre {
-  max-height: 70vh;
+.code pre {
+  max-height: 60vh;
   padding: 1rem 1.1rem;
   overflow: auto;
   line-height: 1.65;

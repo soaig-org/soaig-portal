@@ -15,11 +15,13 @@ interface EditFormProps {
   object: StoredObject;
   /** Fields that the page around the form already decides. */
   hidden?: string[];
+  /** Whether another tab of the page hides the form. */
+  isHidden?: boolean;
   onSaved(): void;
 }
 
 /** The form of an object that exists. */
-export function EditForm({ kind, object, hidden, onSaved }: EditFormProps) {
+export function EditForm({ kind, object, hidden, isHidden, onSaved }: EditFormProps) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
@@ -57,6 +59,7 @@ export function EditForm({ kind, object, hidden, onSaved }: EditFormProps) {
       entities={settingsReferences(resources.candidates, manifest)}
       initial={initial}
       submitLabel="Save"
+      isHidden={isHidden}
       onSave={save}
     />
   );

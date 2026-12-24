@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
@@ -330,22 +330,43 @@ describe("EditPage", () => {
   });
 });
 
-describe("CodePanel", () => {
+describe("CodeButton", () => {
   it("shows the YAML and the call to the API, and copies them", async () => {
     const { user } = openPortal("w/default/consumers/mobile-app");
-    const panel = await screen.findByRole("complementary", { name: "The same in code" });
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    const panel = screen.getByRole("dialog", { name: "The same in code" });
     expect(panel.textContent).toContain("consumers:\n  - name: mobile-app");
     await user.click(within(panel).getByRole("button", { name: "curl" }));
     expect(panel.textContent).toContain("/v1/workspaces/default/consumers/mobile-app");
     await user.click(within(panel).getByRole("button", { name: "Copy" }));
     expect(await within(panel).findByText("Copied")).toBeTruthy();
     expect(await navigator.clipboard.readText()).toContain("curl -X PUT");
+    fireEvent(panel, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows what is typed before it is saved", async () => {
+    const { user } = openPortal("w/default/services/+new");
+    await user.type(await screen.findByLabelText("Host"), "new.internal");
+    await user.click(screen.getByRole("button", { name: "Code" }));
+    expect(screen.getByRole("dialog").textContent).toContain("host: new.internal");
+  });
+
+  it("follows the form of the open tab", async () => {
+    const { user } = openPortal("w/default/routes/orders?tab=plugins");
+    await user.click(await screen.findByRole("link", { name: "orders-quota" }));
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    expect(screen.getByRole("dialog").textContent).toContain("plugins:\n  - name: orders-quota");
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    await user.click(screen.getByRole("link", { name: "All the plugins" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Code" })).toBeNull());
   });
 
   it("proposes to select the text without access to the clipboard", async () => {
     const { user } = openPortal("w/default/consumers/mobile-app");
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
-    await user.click(await screen.findByRole("button", { name: "Copy" }));
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
     await waitFor(() => expect(screen.getByText("Select the text to copy it")).toBeTruthy());
   });
 });

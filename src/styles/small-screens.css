@@ -1,15 +1,5 @@
 /* Small windows. */
 
-@media (max-width: 70rem) {
-  .editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .code-panel {
-    position: static;
-  }
-}
-
 @media (max-width: 52rem) {
   .shell {
     display: block;

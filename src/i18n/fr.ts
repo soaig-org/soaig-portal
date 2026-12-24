@@ -106,6 +106,7 @@ export const fr: Record<string, string> = {
   "{value} is not of the type {type}.": "{value} n’est pas du type {type}.",
   "line {line}, column {column}": "ligne {line}, colonne {column}",
   "This is not valid JSON.": "Ce n’est pas du JSON valide.",
+  Code: "Code",
   "The same in code": "La même chose en code",
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
