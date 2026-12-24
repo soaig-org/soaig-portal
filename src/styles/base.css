@@ -40,7 +40,7 @@
   --on-panel-soft: light-dark(#525870, #b4bada);
   --panel-line: light-dark(#e4e7ed, rgb(255 255 255 / 12%));
   --panel-accent: light-dark(#1f2a5c, #ff9f45);
-  /* A line drawn in orange, dark enough on white. */
+  /* A line drawn in orange: 3:1 at least on white and on the gray of the page. */
   --trace: light-dark(#d9700f, #ff9f45);
 
   --good: light-dark(#14653a, #7fe3ae);

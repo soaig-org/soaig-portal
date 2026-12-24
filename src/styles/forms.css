@@ -191,7 +191,7 @@ main .filter textarea[readonly] {
   color: var(--ink);
   font-weight: 500;
   background: var(--orange);
-  border-color: var(--orange);
+  border-color: var(--trace);
 }
 
 .durations label:has(:focus-visible) {
