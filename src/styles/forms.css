@@ -250,6 +250,12 @@ main .list-input input {
 
 .row .field {
   flex: 1;
+  min-width: 0;
+}
+
+/* Numbers are short: they leave the room to the texts, such as a host. */
+.row .field:has(> input[type="number"]) {
+  flex: 0 1 5.5rem;
 }
 
 .row-details {

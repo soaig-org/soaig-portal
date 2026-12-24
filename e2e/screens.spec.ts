@@ -138,6 +138,20 @@ test("fits a phone", async ({ page, workspace }) => {
   }
 });
 
+test("keeps the addresses readable on a phone", async ({ page, workspace }) => {
+  await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await signIn(page);
+  await page.goto(`w/${workspace}/services`);
+  const address = await page.getByText("http://gateway").boundingBox();
+  expect(address?.width).toBeGreaterThan(150);
+
+  await page.goto(`w/${workspace}/upstreams/pool`);
+  const host = await page.getByLabel("Host", { exact: true }).boundingBox();
+  const port = await page.getByLabel("Port", { exact: true }).boundingBox();
+  expect(host?.width).toBeGreaterThan(port?.width ?? 0);
+});
+
 test("does not cut the button that copies a new key", async ({ page, workspace }) => {
   await adminApi("PUT", `/v1/workspaces/${workspace}/config`, { ...declaration, workspace });
   await signIn(page);

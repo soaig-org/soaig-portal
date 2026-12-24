@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
-import { Link } from "../app/router";
+import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
@@ -12,6 +12,12 @@ export function WorkspacesPage() {
   const { t, date } = useI18n();
   const { administrator } = useAccount();
   const { workspaces, error, reload } = useWorkspaces();
+
+  /** A new workspace becomes the current one: what comes next is its first service. */
+  const open = (name: string) => {
+    reload();
+    navigate({ page: "list", workspace: name, kind: "services" });
+  };
 
   return (
     <>
@@ -43,7 +49,7 @@ export function WorkspacesPage() {
                     </td>
                     <td>{hosts ? hosts.join(", ") || t("None") : t("All the traffic")}</td>
                     <td>{plugins ? plugins.length || t("None") : t("All the plugins")}</td>
-                    <td>{date(created_at)}</td>
+                    <td className="nowrap">{date(created_at)}</td>
                   </tr>
                 );
               })}
@@ -51,7 +57,7 @@ export function WorkspacesPage() {
           </table>
         </div>
       )}
-      {administrator && <CreateWorkspace onCreated={reload} />}
+      {administrator && <CreateWorkspace onCreated={open} />}
     </>
   );
 }
@@ -63,7 +69,7 @@ function ServiceCount({ workspace }: { workspace: string }) {
   return services ? number(services.length) : "–";
 }
 
-function CreateWorkspace({ onCreated }: { onCreated(): void }) {
+function CreateWorkspace({ onCreated }: { onCreated(name: string): void }) {
   const { t } = useI18n();
   const api = useApi();
   const [name, setName] = useState("");
@@ -74,8 +80,7 @@ function CreateWorkspace({ onCreated }: { onCreated(): void }) {
     setError(undefined);
     try {
       await api.createWorkspace(name);
-      setName("");
-      onCreated();
+      onCreated(name);
     } catch (failure) {
       setError(failure as Error);
     }

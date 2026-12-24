@@ -99,7 +99,10 @@ export function joinPath(...segments: (string | number)[]): string {
   return segments.filter((segment) => segment !== "").join(".");
 }
 
-/** The messages of the Admin API about one field. */
-export function problemsAt(problems: Problem[], path: string): string[] {
-  return problems.filter((problem) => problem.path === path).map((problem) => problem.message);
+/** The messages of the Admin API about one field, and about its items when they have no field of their own. */
+export function problemsAt(problems: Problem[], path: string, schema: JsonSchema): string[] {
+  const hasFields = ["group", "rows"].includes(widgetOf(schema));
+  return problems
+    .filter((problem) => problem.path === path || (!hasFields && problem.path?.startsWith(`${path}.`)))
+    .map(({ message }) => message);
 }

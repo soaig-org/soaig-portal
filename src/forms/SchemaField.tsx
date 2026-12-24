@@ -77,23 +77,23 @@ function Hint({ text }: { text: string }) {
 
 /** The help and the problems of a field, linked to it by their identifier. */
 function Notes({ schema, path, id }: DescribedProps) {
-  const { t } = useI18n();
-  const messages = problemsAt(useFormContext().problems, path);
+  const { t, explain } = useI18n();
+  const messages = problemsAt(useFormContext().problems, path, schema);
   return (
     <div id={`${id}-notes`} className="notes">
       {schema.description && <Hint text={t(schema.description)} />}
       {messages.map((message) => (
         <p key={message} className="problem">
-          {message}
+          {explain(message)}
         </p>
       ))}
     </div>
   );
 }
 
-function useField(path: string) {
+function useField({ path, schema }: Pick<FieldProps, "path" | "schema">) {
   const id = useId();
-  const invalid = problemsAt(useFormContext().problems, path).length > 0;
+  const invalid = problemsAt(useFormContext().problems, path, schema).length > 0;
   return { id, attributes: { id, "aria-describedby": `${id}-notes`, "aria-invalid": invalid || undefined } };
 }
 
@@ -114,7 +114,7 @@ function Label({ schema, required, id, children }: LabelProps) {
 
 function InputField({ schema, value, onChange, path, label, required }: FieldProps) {
   const { t } = useI18n();
-  const { id, attributes } = useField(path);
+  const { id, attributes } = useField({ path, schema });
   const placeholder = schema.default === undefined ? undefined : String(schema.default);
   const text = (value ?? "") as string | number;
   const changeText = (next: string) => onChange(next === "" ? undefined : next);
@@ -215,7 +215,7 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
 
 /** The only dates of the Admin API that a person writes tell when something expires. */
 function DateField({ schema, value, onChange, path, label, required }: FieldProps) {
-  const { id, attributes } = useField(path);
+  const { id, attributes } = useField({ path, schema });
   return (
     <ExpiryField
       label={label}
@@ -240,7 +240,7 @@ function SelectField({
   ...props
 }: FieldProps & { options?: string[] }) {
   const { t } = useI18n();
-  const { id, attributes } = useField(path);
+  const { id, attributes } = useField({ path, schema });
   const options = props.options ?? (schema.enum ?? []).map(String);
   const selected = String(value ?? schema.default ?? "");
   // A value that is no longer offered stays visible.
@@ -269,7 +269,7 @@ function SelectField({
 
 function CheckboxField({ schema, value, onChange, path, label }: FieldProps) {
   const { t } = useI18n();
-  const { id, attributes } = useField(path);
+  const { id, attributes } = useField({ path, schema });
   return (
     <div className="field">
       <label className="check">
@@ -288,7 +288,7 @@ function CheckboxField({ schema, value, onChange, path, label }: FieldProps) {
 
 function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
   const { t } = useI18n();
-  const { id } = useField(path);
+  const { id } = useField({ path, schema });
   const options = (schema.items?.enum ?? []).map(String);
   const selected = (value ?? schema.default ?? []) as string[];
   const toggle = (option: string) => {
@@ -313,7 +313,7 @@ function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
 
 function RowsField({ schema, value, onChange, path, label, required }: FieldProps) {
   const { t } = useI18n();
-  const { id } = useField(path);
+  const { id } = useField({ path, schema });
   const items = schema.items ?? {};
   return (
     <fieldset className="field" aria-describedby={`${id}-notes`}>
@@ -332,7 +332,7 @@ function RowsField({ schema, value, onChange, path, label, required }: FieldProp
 
 function GroupField({ schema, value, onChange, path, label, required = false }: FieldProps) {
   const { t } = useI18n();
-  const { id } = useField(path);
+  const { id } = useField({ path, schema });
   const switchable = isSwitchable(schema, required);
   const shown = !switchable || value !== undefined;
   return (
