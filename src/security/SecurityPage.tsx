@@ -5,6 +5,7 @@ import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { AttackChart } from "./AttackChart";
 import { AttacksByCountry } from "./AttacksByCountry";
@@ -20,7 +21,6 @@ import { useSecurity } from "./useSecurity";
 /** The attacks of the last 24 hours, and the routes that they target. */
 export function SecurityPage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
-  const { workspaces = [] } = useWorkspaces();
   const { findings, bans = [], plugins, attackManifest, error, reload } = useSecurity();
   const visible = findings && inWorkspace(findings, workspace);
   const routes = visible && routesOf(visible);
@@ -33,19 +33,13 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
         <UnderAttackNotice key={plugin.id} plugin={plugin} findings={findings} onChange={reload} />
       ))}
       <PageHeader title={t("Security")}>
-        <select
-          aria-label={t("Workspace")}
-          value={workspace ?? ""}
-          onChange={(e) => {
+        <WorkspaceFilter
+          value={workspace}
+          onChange={(name) => {
             setCountry(undefined);
-            navigate({ page: "security", workspace: e.target.value });
+            navigate({ page: "security", workspace: name });
           }}
-        >
-          <option value="">{t("Every workspace")}</option>
-          {workspaces.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        />
         <Link to={{ page: "bans", workspace }} className="button">
           {t("Banned addresses")}
         </Link>

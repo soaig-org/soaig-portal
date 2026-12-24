@@ -4,6 +4,7 @@ import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
+import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { BanTable } from "./BanTable";
 import { IdleBans } from "./IdleBans";
@@ -15,7 +16,6 @@ const SHOWN = 20;
 /** The addresses that the gateways refuse for a while, and how to let one in again. */
 export function BansPage({ workspace }: { workspace?: string }) {
   const { t, number } = useI18n();
-  const { workspaces = [] } = useWorkspaces();
   const { findings, bans, plugins, error, reloadBans } = useSecurity();
   const visible = bans && bansOf(bans, workspace);
   const present = plugins?.filter((plugin) => !workspace || plugin.workspace === workspace);
@@ -26,16 +26,7 @@ export function BansPage({ workspace }: { workspace?: string }) {
         title={t("Banned addresses")}
         parent={{ label: t("Security"), to: { page: "security", workspace } }}
       >
-        <select
-          aria-label={t("Workspace")}
-          value={workspace ?? ""}
-          onChange={(e) => navigate({ page: "bans", workspace: e.target.value })}
-        >
-          <option value="">{t("Every workspace")}</option>
-          {workspaces.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <WorkspaceFilter value={workspace} onChange={(name) => navigate({ page: "bans", workspace: name })} />
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {(!visible || !present) && !error && <Loading />}

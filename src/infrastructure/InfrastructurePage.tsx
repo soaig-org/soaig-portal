@@ -2,6 +2,7 @@ import { navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { InfrastructureMap } from "./InfrastructureMap";
 import { describeInfrastructure } from "./infrastructure";
 import { layOut } from "./layout";
@@ -14,16 +15,11 @@ export function InfrastructurePage({ workspace }: { workspace?: string }) {
   return (
     <>
       <PageHeader title={t("Infrastructure")}>
-        <select
-          aria-label={t("Workspace")}
-          value={workspace ?? ""}
-          onChange={(e) => navigate({ page: "infrastructure", workspace: e.target.value })}
-        >
-          <option value="">{t("Every workspace")}</option>
-          {Object.keys(sources?.services ?? {}).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <WorkspaceFilter
+          value={workspace}
+          names={Object.keys(sources?.services ?? {})}
+          onChange={(name) => navigate({ page: "infrastructure", workspace: name })}
+        />
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!sources && !error && <Loading />}

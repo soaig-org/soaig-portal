@@ -2,10 +2,8 @@ import type { StoredObject, TokenBudget } from "../api/types";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { Usage } from "../ui/Usage";
 import { NEARLY, shareOf, stateOf } from "./quotas";
-
-/** A bar cannot go past its end: it turns red just before. */
-const ALMOST_ALL = 0.9999;
 
 interface QuotaTableProps {
   budgets: TokenBudget[];
@@ -76,20 +74,13 @@ function StateOfQuota({ budget }: { budget: TokenBudget }) {
 function Consumption({ budget }: { budget: TokenBudget }) {
   const { t, number } = useI18n();
   const { consumer, window, used, limit } = budget;
-  const share = shareOf(budget);
   const period = window === "day" ? t("Today") : t("This month");
   return (
-    <div className="usage">
-      <span>{t("{used} of {limit}", { used: number(used), limit: number(limit) })}</span>
-      {/* Rounded down: 100% means that nothing is left. */}
-      <span>{number(Math.floor(share * 100) / 100, { style: "percent" })}</span>
-      <meter
-        aria-label={t("Consumption of {name}, {period}", { name: consumer, period })}
-        value={share}
-        low={NEARLY}
-        high={ALMOST_ALL}
-        optimum={0}
-      />
-    </div>
+    <Usage
+      text={t("{used} of {limit}", { used: number(used), limit: number(limit) })}
+      label={t("Consumption of {name}, {period}", { name: consumer, period })}
+      share={shareOf(budget)}
+      warnsAt={NEARLY}
+    />
   );
 }

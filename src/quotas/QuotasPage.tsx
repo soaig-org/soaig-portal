@@ -8,6 +8,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
 import { TextField } from "../ui/TextField";
+import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { QuotaTable } from "./QuotaTable";
 import { countConsumers, quotasOf, stateOf, TOKEN_BUDGET } from "./quotas";
@@ -19,7 +20,7 @@ const SHOWN = 20;
 export function QuotasPage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
   const { mayEdit } = useAccount();
-  const { workspaces = [], current } = useWorkspaces();
+  const { current } = useWorkspaces();
   const { budgets, plugins, error } = useQuotas();
   const visible = budgets && quotasOf(budgets, workspace);
   const target = workspace ?? current;
@@ -27,16 +28,10 @@ export function QuotasPage({ workspace }: { workspace?: string }) {
   return (
     <>
       <PageHeader title={t("Token quotas")}>
-        <select
-          aria-label={t("Workspace")}
-          value={workspace ?? ""}
-          onChange={(e) => navigate({ page: "quotas", workspace: e.target.value })}
-        >
-          <option value="">{t("Every workspace")}</option>
-          {workspaces.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <WorkspaceFilter
+          value={workspace}
+          onChange={(name) => navigate({ page: "quotas", workspace: name })}
+        />
         {mayEdit(target) && isAllowed && (
           <Link
             to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: TOKEN_BUDGET } }}

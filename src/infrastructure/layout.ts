@@ -87,7 +87,7 @@ export interface Layout {
   height: number;
 }
 
-export const CONTROL_PLANE = "control-plane";
+const CONTROL_PLANE = "control-plane";
 export const clusterId = (name = "") => `cluster/${name}`;
 export const workspaceId = (name: string) => `workspace/${name}`;
 export const serviceId = (workspace: string, name: string) => `service/${workspace}/${name}`;
