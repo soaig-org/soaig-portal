@@ -238,7 +238,7 @@ export interface GatewayStatus {
   connections_active?: number;
   /** What the workers can hold. A request on its way to a service takes a second connection. */
   connections_limit?: number;
-  /** A worker is full, or half of the connections are taken. Missing from the gateways before 0.4.0. */
+  /** A worker is full, or 40% of the connections are taken. Missing from the gateways before 0.4.0. */
   saturated?: boolean;
   worker_load?: WorkerLoad[];
   /** Requests since the start of the gateway. */

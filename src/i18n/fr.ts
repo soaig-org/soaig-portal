@@ -220,8 +220,8 @@ export const fr: Record<string, string> = {
   "Waiting time: {average} on average, {longest} at most":
     "Attente : {average} en moyenne, {longest} au maximum",
   "This gateway is saturated": "Cette gateway est saturée",
-  "Requests wait for a worker, or half of the connections are taken. Add workers if CPUs are free, or a gateway.":
-    "Des requêtes attendent un worker, ou la moitié des connexions sont prises. Ajoutez des workers si des processeurs sont libres, ou une gateway.",
+  "Requests wait for a worker, or 40% of the connections are taken. Add workers if CPUs are free, or a gateway.":
+    "Des requêtes attendent un worker, ou 40 % des connexions sont prises. Ajoutez des workers si des processeurs sont libres, ou une gateway.",
   "Requests since the start": "Requêtes depuis le démarrage",
   "Shared memory": "Mémoire partagée",
   Control: "Contrôle",
