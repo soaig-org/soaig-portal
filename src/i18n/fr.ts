@@ -112,6 +112,15 @@ export const fr: Record<string, string> = {
     "Choisissez un workspace : vous ne pouvez pas tous les lire.",
   "The control plane answered with status {status}.": "Le control plane a répondu avec le statut {status}.",
   "Try again": "Réessayer",
+  "The plugin {name} does not exist.": "Le plugin {name} n’existe pas.",
+  "The workspace {name} may not use the plugin {plugin}.":
+    "Le workspace {name} ne peut pas utiliser le plugin {plugin}.",
+  "{name} is there twice.": "{name} est présent deux fois.",
+  "Between {least} and {most} characters are needed.": "Il faut entre {least} et {most} caractères.",
+  "is not an email address": "n’est pas une adresse e-mail",
+  "belongs to another user": "appartient à un autre utilisateur",
+  "a plugin limited to a consumer cannot change the order, which is the same for every client":
+    "un plugin limité à un consumer ne peut pas changer l’ordre, qui est le même pour tous les clients",
   "The database does not answer.": "La base de données ne répond pas.",
   "This address may not use the Admin API.": "Cette adresse n’a pas accès à l’Admin API.",
   "{name} is still used by:": "{name} est encore utilisé par :",
