@@ -49,6 +49,10 @@
     display: none;
   }
 
+  .menu-size {
+    display: none;
+  }
+
   .menu-button {
     display: grid;
     place-items: center;

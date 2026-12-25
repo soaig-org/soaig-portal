@@ -19,6 +19,7 @@ const PATHS = {
   leave: "M10 4H5v16h5M9 12h12M17 8l4 4-4 4",
   marketplace: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
   menu: "M4 7h16M4 12h16M4 17h16",
+  narrowMenu: "M4 5h16v14H4zM9 5v14M16 9.5L13.5 12l2.5 2.5",
   plugins: "M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3",
   plus: "M12 5v14M5 12h14",
   quotas: "M4.5 18a9 9 0 1 1 15 0M12 13l4-4M12 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
@@ -34,6 +35,7 @@ const PATHS = {
   upstreams: "M3 12h5M8 12c5 0 4-6 9-6h4M8 12c5 0 4 6 9 6h4M8 12h13",
   users:
     "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3-5.2 6.5-5.2s5.9 1.8 6.5 5.2M16 4.3a3.5 3.5 0 0 1 0 6.4M18 15.3c1.9.7 3.1 2.3 3.5 4.7",
+  widenMenu: "M4 5h16v14H4zM9 5v14M13.5 9.5L16 12l-2.5 2.5",
   workspaces: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
 } as const;
 

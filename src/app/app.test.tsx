@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
@@ -130,6 +130,17 @@ it("opens and closes the menu of small windows", async () => {
   expect(menu.getAttribute("aria-expanded")).toBe("true");
   await user.click(screen.getByRole("link", { name: "Routes" }));
   expect(menu.getAttribute("aria-expanded")).toBe("false");
+});
+
+it("reduces the menu to its icons, and remembers it", async () => {
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("button", { name: "Reduce the menu" }));
+  expect(screen.getByRole("link", { name: "Routes" }).title).toBe("Routes");
+  cleanup();
+  openPortal();
+  await user.click(await screen.findByRole("button", { name: "Widen the menu" }));
+  expect(screen.getByRole("link", { name: "Routes" }).title).toBe("");
+  expect(screen.getByRole("button", { name: "Reduce the menu" })).toBeTruthy();
 });
 
 it("says that a page does not exist", async () => {

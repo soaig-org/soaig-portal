@@ -53,6 +53,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog")).toBeVisible();
     await check("command palette");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Reduce the menu" }).click();
+    await check("narrow menu");
+    await page.getByRole("button", { name: "Widen the menu" }).click();
 
     for (const path of [
       "gateways/gateway-1",

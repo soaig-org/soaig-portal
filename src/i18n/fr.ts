@@ -17,6 +17,8 @@ export const fr: Record<string, string> = {
   "Light theme": "Thème clair",
   "Dark theme": "Thème sombre",
   "Sign out": "Se déconnecter",
+  "Reduce the menu": "Réduire le menu",
+  "Widen the menu": "Agrandir le menu",
   "This page does not exist": "Cette page n’existe pas",
   "Go to the fleet": "Aller à la flotte",
   "Go to…": "Aller à…",

@@ -1,0 +1,85 @@
+/* The menu, reduced to its icons. On a small screen, it opens over the page and keeps its texts. */
+
+@media (min-width: 52.01rem) {
+  .shell[data-narrow="true"] {
+    --icon-cell: 2.325rem;
+    grid-template-columns: calc(var(--icon-cell) + 1.5rem + 1px) minmax(0, 1fr);
+  }
+
+  /* Who reduces the menu wants a larger page, on a large screen too. */
+  [data-narrow="true"] main {
+    max-width: none;
+  }
+
+  [data-narrow="true"] .sidebar {
+    scrollbar-width: none;
+  }
+
+  [data-narrow="true"] .menu-tools {
+    flex-direction: column;
+  }
+
+  [data-narrow="true"] .menu-size {
+    height: var(--icon-cell);
+  }
+
+  /* The text stays there for screen readers, beyond the edge of the cell. */
+  [data-narrow="true"] :is(.palette-button, nav ul a, .workspace label) {
+    width: var(--icon-cell);
+    overflow: clip;
+    white-space: nowrap;
+  }
+
+  [data-narrow="true"] .palette-button {
+    flex: none;
+  }
+
+  [data-narrow="true"] .workspace {
+    grid-template-columns: var(--icon-cell);
+    justify-items: center;
+    padding-inline: 0;
+  }
+
+  [data-narrow="true"] .workspace label {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 0.7rem;
+    height: 2rem;
+    padding-inline: 0.6rem;
+    border-radius: var(--radius);
+  }
+
+  [data-narrow="true"] .workspace label .icon {
+    display: block;
+  }
+
+  /* The list lies on the icon, transparent. */
+  [data-narrow="true"] .workspace select {
+    grid-area: 1 / 1;
+    width: 100%;
+    opacity: 0;
+  }
+
+  [data-narrow="true"] .workspace:has(select:hover) label {
+    color: var(--on-panel);
+  }
+
+  [data-narrow="true"] .workspace:has(select:focus-visible) label {
+    outline: 2px solid var(--accent);
+  }
+
+  [data-narrow="true"] .version {
+    flex: none;
+    padding-inline: 0;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-narrow="true"] .version span {
+    display: none;
+  }
+}
