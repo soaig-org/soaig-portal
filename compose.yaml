@@ -8,7 +8,7 @@ services:
     # The portal needs the features of the next version, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#e31db2c1363d154cf2059ba29913a9743e002a06
+      context: &core https://github.com/soaig-org/soaig-core.git#11c12cdf996cb0bfda869664166ae61d99e0b499
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
@@ -35,12 +35,15 @@ services:
       context: *core
       dockerfile: docker/control-plane.Dockerfile
     user: "65532:65532"
-    ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000"]
+    ports: ["127.0.0.1:8001:8001", "127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
     environment:
       SOAIG_DATABASE_URL: "postgres://soaig:${SOAIG_POSTGRES_PASSWORD}@postgres:5432/soaig?sslmode=disable"
       SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?run tools/stack.sh}"
       SOAIG_TLS_DIR: /tls/control-plane
       SOAIG_PUBLIC_URL: http://localhost:8002
+      SOAIG_SMTP_SERVER: localhost:2525
+      SOAIG_SMTP_FROM: soaig@example.com
+      SOAIG_SMTP_TLS: "off"
       # The tests never ask a real authority.
       SOAIG_ACME_DIRECTORY: https://authority.invalid/directory
       SOAIG_MARKETPLACE: /tls/market
@@ -63,6 +66,14 @@ services:
     network_mode: service:control-plane
     command: [node, /identity-provider.mjs]
     volumes: ["./tools/identity-provider.mjs:/identity-provider.mjs:ro"]
+
+  # Receives the emails, and shows them at http://localhost:9001/<address>
+  mailbox:
+    image: node:24-alpine
+    user: "65532:65532"
+    network_mode: service:control-plane
+    command: [node, /mailbox.mjs]
+    volumes: ["./tools/mailbox.mjs:/mailbox.mjs:ro"]
 
   gateway:
     # Built for the service "certificates", that starts first.

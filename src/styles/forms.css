@@ -122,14 +122,50 @@ main .filter textarea[readonly] {
   margin-bottom: 1.5rem;
 }
 
-.plugin-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.5rem 1rem;
+/* Wider than the other fields: the categories stand side by side when there is room. */
+.small-form:has(.plugin-choice) {
+  max-width: 60rem;
 }
 
-.plugin-choices .check {
+.small-form:has(.plugin-choice) > .fields {
+  width: 100%;
+}
+
+.small-form:has(.plugin-choice) :is(.field, .alternatives):not(.plugin-choice) {
+  max-width: 28rem;
+}
+
+.plugin-categories {
+  columns: 13.5rem;
+  column-gap: 1.5rem;
+}
+
+.plugin-categories fieldset {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
+}
+
+.plugin-categories legend {
+  margin-bottom: 0.35rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.plugin-categories legend::first-letter {
+  text-transform: uppercase;
+}
+
+.plugin-categories .check {
   font-weight: 400;
+}
+
+.plugin-categories .plugin-logo {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0.2rem;
+  border-radius: 0.45rem;
 }
 
 .public-services {
@@ -159,7 +195,7 @@ main .filter textarea[readonly] {
   margin: 0.75rem 0 1.5rem;
 }
 
-.plugin-choices small {
+.plugin-categories small {
   margin-left: 0.5rem;
   color: var(--text-soft);
 }

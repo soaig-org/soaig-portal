@@ -49,6 +49,10 @@
     display: none;
   }
 
+  .menu-size {
+    display: none;
+  }
+
   .menu-button {
     display: grid;
     place-items: center;
@@ -75,6 +79,13 @@
 
   .brand-name {
     margin-bottom: 1.5rem;
+  }
+}
+
+/* The smallest phones have no room for it. */
+@media (max-width: 22rem) {
+  .full-screen {
+    display: none;
   }
 }
 

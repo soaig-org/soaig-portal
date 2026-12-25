@@ -30,7 +30,7 @@ export function RoleForm({ user, isOnlyAdministrator, onSaved }: RoleFormProps) 
       {user.external && (
         <Notice tone="neutral">
           {t(
-            "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.",
+            "These rights are those of their groups in the identity provider, read again at each sign in, and the workspace that they created. To change them, change the rights of a group, in the page of the users.",
           )}
         </Notice>
       )}

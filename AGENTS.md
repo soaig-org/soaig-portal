@@ -21,6 +21,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/alerts/`, `src/statusPage/` | Who receives the problems by email, public status page of a workspace |
 | `src/account/` | Who is signed in, their rights, password and tokens |
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
+| `src/signUp/` | Accounts that people create themselves: their forms, and who may do it |
 | `src/certificates/` | Certificates of the domains of a workspace |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
 | `src/marketplace/` | Plugins to install on the gateways, and their versions |
@@ -30,7 +31,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/ui/`, `src/styles/` | Shared components, styles. `site.css` holds what comes from soaig.org |
 | `src/testing/` | Fake Admin API and helpers of the unit tests |
 | `e2e/` | Tests in a browser, on a real control plane and gateway |
-| `tools/` | Development stack with its identity provider and its marketplace, check of the commit messages |
+| `tools/` | Development stack with its identity provider, its mailbox and its marketplace, check of the commit messages |
 
 ## Commands
 
