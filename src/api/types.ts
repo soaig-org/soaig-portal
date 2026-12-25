@@ -157,6 +157,7 @@ export const AUDITED_KINDS = [
   "workspace",
   "cluster",
   "user",
+  "token",
   "group",
   "ban",
   "alerts",
