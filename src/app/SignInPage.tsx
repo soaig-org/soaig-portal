@@ -7,26 +7,14 @@ import { ErrorNotice, Notice } from "../ui/Feedback";
 import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
+import { AdministratorForm, FirstAdministratorHint } from "./AdministratorForm";
 import { ProviderButton } from "./ProviderButton";
-import { useSingleSignOn } from "./useSingleSignOn";
+import { useDoorTitle } from "./useDoorTitle";
+import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
 
 export function SignInPage() {
   const { t } = useI18n();
-  const [code, setCode] = useState(takeCode);
-  const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
-  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = useSingleSignOn();
-  const signingUp = asksToSignUp || newcomer !== undefined;
-  const title = signingUp ? t("Create an account") : t("Sign in");
-  useEffect(() => {
-    document.title = `${title} · Soaig`;
-  }, [title]);
-
-  const leaveSignUp = () => {
-    setAsksToSignUp(false);
-    setCode(undefined);
-    forgetNewcomer();
-  };
-
+  const adminCode = useAdminCode();
   return (
     <main className="sign-in lights">
       <div className="welcome">
@@ -38,37 +26,66 @@ export function SignInPage() {
         </h1>
         <p>{t("Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.")}</p>
       </div>
-      <div className="door">
-        {error && <ErrorNotice error={error} />}
-        {signingUp ? (
-          <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
-        ) : (
-          <SignIn provider={provider} begin={begin} />
-        )}
-        {signingUp && (
-          <button type="button" className="link" onClick={leaveSignUp}>
-            {t("I already have an account")}
-          </button>
-        )}
-        {!signingUp && invitation && (
-          <button type="button" className="link" onClick={() => setAsksToSignUp(true)}>
-            {t("Create an account")}
-          </button>
-        )}
-      </div>
+      <div className="door">{adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}</div>
     </main>
   );
 }
 
-interface SignInProps {
-  provider?: string;
-  begin(): void;
+/** For those who have an account, or who create theirs. */
+function Entrance() {
+  const { t } = useI18n();
+  const [code, setCode] = useState(() => takeCode("sign-up"));
+  const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
+  const methods = useSingleSignOn();
+  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
+  const signingUp = asksToSignUp || newcomer !== undefined;
+  useDoorTitle(signingUp ? t("Create an account") : t("Sign in"));
+
+  const leaveSignUp = () => {
+    setAsksToSignUp(false);
+    setCode(undefined);
+    forgetNewcomer();
+  };
+
+  return (
+    <>
+      {error && <ErrorNotice error={error} />}
+      {signingUp ? (
+        <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
+      ) : (
+        <SignIn {...methods} />
+      )}
+      {signingUp && (
+        <button type="button" className="link" onClick={leaveSignUp}>
+          {t("I already have an account")}
+        </button>
+      )}
+      {!signingUp && invitation && (
+        <button type="button" className="link" onClick={() => setAsksToSignUp(true)}>
+          {t("Create an account")}
+        </button>
+      )}
+    </>
+  );
 }
 
-function SignIn({ provider, begin }: SignInProps) {
+/** The link may open in a tab that already shows this page: only the fragment changes then. */
+function useAdminCode(): string | undefined {
+  const [code, setCode] = useState(() => takeCode("admin-link"));
+  useEffect(() => {
+    const read = () => setCode((previous) => takeCode("admin-link") ?? previous);
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+  return code;
+}
+
+type SignInProps = Pick<SingleSignOn, "provider" | "begin" | "hasAdminToken" | "needsAdministrator">;
+
+function SignIn({ provider, begin, hasAdminToken, needsAdministrator }: SignInProps) {
   const { t } = useI18n();
   const [withToken, setWithToken] = useState(false);
-  const Form = withToken ? TokenForm : PasswordForm;
+  const WithoutToken = needsAdministrator ? FirstAdministratorHint : PasswordForm;
   return (
     <>
       {provider && (
@@ -77,10 +94,12 @@ function SignIn({ provider, begin }: SignInProps) {
           <p className="or">{t("or")}</p>
         </>
       )}
-      <Form />
-      <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
-        {withToken ? t("Sign in with a password") : t("Sign in with the administrator token")}
-      </button>
+      {withToken ? <TokenForm /> : <WithoutToken />}
+      {hasAdminToken && (
+        <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
+          {withToken ? t("Sign in without the token") : t("Sign in with the administrator token")}
+        </button>
+      )}
     </>
   );
 }

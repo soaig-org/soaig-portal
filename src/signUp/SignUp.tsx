@@ -11,8 +11,8 @@ import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
 
 /** Reads the code of the link that opened the portal, once. It does not stay in the history. */
-export function takeCode(): string | undefined {
-  const code = new URLSearchParams(location.hash.slice(1)).get("sign-up");
+export function takeCode(link: "sign-up" | "admin-link"): string | undefined {
+  const code = new URLSearchParams(location.hash.slice(1)).get(link);
   if (!code) return undefined;
   history.replaceState(null, "", location.pathname);
   return code;

@@ -75,6 +75,8 @@ export class FakeAdminApi {
   auditLog: AuditEntry[] = [];
   /** Name of the identity provider, if any. */
   provider?: string;
+  /** Whether the control plane has an administrator token. */
+  adminToken = true;
   /** Whether people receive the link of a sign-up. */
   sendsEmails = true;
   groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
@@ -144,12 +146,18 @@ export class FakeAdminApi {
         password: true,
         oidc: this.provider ? { name: this.provider } : null,
         sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
+        admin_token: this.adminToken,
+        first_administrator: this.users.length === 0,
       });
     }
     if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
     if (request === "POST /v1/sign-up/accounts") {
       const { name } = JSON.parse(String(body));
       this.signInAs({ name, administrator: false, roles: { [name]: "editor" } });
+      return Response.json({ token: TOKEN });
+    }
+    if (request === "POST /v1/session/admin-link") {
+      this.signInAs({ name: JSON.parse(String(body)).name, administrator: true, roles: {} });
       return Response.json({ token: TOKEN });
     }
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
