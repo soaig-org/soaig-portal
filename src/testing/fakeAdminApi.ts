@@ -20,6 +20,7 @@ import {
   type OfferedPlugin,
   type Provided,
   type Release,
+  type Settings,
   type StatusPage,
   type StoredObject,
   type Token,
@@ -46,6 +47,7 @@ interface Failure {
 export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
+  settings: Settings = { control_plane: [], gateways: [] };
   newerRelease: Release | null = null;
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
@@ -182,6 +184,7 @@ export class FakeAdminApi {
         control_plane_version: "0.4.0",
         newer_release: this.newerRelease,
       });
+    if (pathname === "/v1/settings") return Response.json(this.settings);
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });

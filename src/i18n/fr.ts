@@ -999,4 +999,20 @@ export const fr: Record<string, string> = {
   "must be a private key in PEM, without a password": "Il faut une clé privée en PEM, sans mot de passe.",
   "is not the one of this certificate": "Ce n’est pas celle de ce certificat.",
   "names no host of the workspace": "Il ne nomme aucun domaine du workspace.",
+
+  // Settings of the control plane and of the gateways
+  "System settings": "Paramètres",
+  "The active settings of the control plane and of the gateways. They only change where each one is started. The secrets are never shown.":
+    "Les paramètres actifs du control plane et des gateways. Ils ne se changent que là où chacun est démarré. Les secrets ne sont jamais affichés.",
+  "Settings of": "Paramètres de",
+  Setting: "Paramètre",
+  "Active value": "Valeur active",
+  Default: "Par défaut",
+  "Set, hidden": "Défini, masqué",
+  "Not set": "Non défini",
+  "Only what differs from the default values": "Seulement ce qui diffère des valeurs par défaut",
+  "No gateway has the name {name}.": "Aucune gateway ne porte le nom {name}.",
+  "This gateway runs an older version, which does not tell its settings.":
+    "Cette gateway a une version plus ancienne, qui ne donne pas ses paramètres.",
+  "Copy as JSON": "Copier en JSON",
 };
