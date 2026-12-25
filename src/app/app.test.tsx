@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { App } from "./App";
@@ -141,6 +141,40 @@ it("reduces the menu to its icons, and remembers it", async () => {
   await user.click(await screen.findByRole("button", { name: "Widen the menu" }));
   expect(screen.getByRole("link", { name: "Routes" }).title).toBe("");
   expect(screen.getByRole("button", { name: "Reduce the menu" })).toBeTruthy();
+});
+
+describe("full screen", () => {
+  /** jsdom has no full screen. */
+  function allowFullScreen() {
+    const show = (element: Element | null) => async () => {
+      Object.assign(document, { fullscreenElement: element });
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+    Object.assign(document, { fullscreenEnabled: true, exitFullscreen: show(null) });
+    document.documentElement.requestFullscreen = show(document.documentElement);
+  }
+
+  afterEach(() => {
+    for (const name of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"])
+      Reflect.deleteProperty(document, name);
+    Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  });
+
+  it("opens and closes from the header", async () => {
+    allowFullScreen();
+    const { user } = openPortal();
+    await user.click(await screen.findByRole("button", { name: "Full screen" }));
+    expect(document.fullscreenElement).toBe(document.documentElement);
+    await user.click(screen.getByRole("button", { name: "Leave the full screen" }));
+    expect(document.fullscreenElement).toBeNull();
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy();
+  });
+
+  it("is not offered by a browser that cannot", async () => {
+    openPortal();
+    await screen.findByRole("button", { name: "Sign out" });
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
+  });
 });
 
 it("says that a page does not exist", async () => {

@@ -17,6 +17,8 @@ export const fr: Record<string, string> = {
   "Light theme": "Thème clair",
   "Dark theme": "Thème sombre",
   "Sign out": "Se déconnecter",
+  "Full screen": "Plein écran",
+  "Leave the full screen": "Quitter le plein écran",
   "Reduce the menu": "Réduire le menu",
   "Widen the menu": "Agrandir le menu",
   "This page does not exist": "Cette page n’existe pas",

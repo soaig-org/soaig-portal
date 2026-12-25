@@ -82,6 +82,13 @@
   }
 }
 
+/* The smallest phones have no room for it. */
+@media (max-width: 22rem) {
+  .full-screen {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lights::before {
     animation: none;

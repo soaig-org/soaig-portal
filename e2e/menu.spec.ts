@@ -35,3 +35,12 @@ test("the menu shrinks to its icons and leaves its room to the page", async ({ p
   await page.getByRole("button", { name: "Widen the menu" }).click();
   await expect.poll(width).toBe(before);
 });
+
+test("the portal goes full screen from the header", async ({ page }) => {
+  await signIn(page);
+  const isFull = () => page.evaluate(() => document.fullscreenElement === document.documentElement);
+  await page.getByRole("button", { name: "Full screen" }).click();
+  await expect.poll(isFull).toBe(true);
+  await page.getByRole("button", { name: "Leave the full screen" }).click();
+  await expect.poll(isFull).toBe(false);
+});
