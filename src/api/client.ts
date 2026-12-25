@@ -22,6 +22,7 @@ import type {
   JsonSchema,
   Kind,
   Me,
+  NewAccount,
   ObjectDocument,
   OfferedPlugin,
   PluginManifest,
@@ -29,6 +30,8 @@ import type {
   Provided,
   Rights,
   SignInMethods,
+  SignUp,
+  SignUpDocument,
   Snapshot,
   StatusPage,
   StatusPageDocument,
@@ -63,6 +66,12 @@ export interface AdminApi {
   openSession(name: string, password: string): Promise<{ token: string }>;
   /** The same, with what the identity provider gave. */
   redeemCode(code: string, verifier: string): Promise<{ token: string }>;
+  /** Sends a link to the address. */
+  requestSignUp(email: string): Promise<void>;
+  /** Creates an account and its workspace, and returns the token of a session. */
+  createAccount(account: NewAccount): Promise<{ token: string }>;
+  signUp(): Promise<SignUp>;
+  saveSignUp(document: SignUpDocument): Promise<SignUp>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
@@ -209,6 +218,10 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
     redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
+    requestSignUp: (email) => send("POST", "/v1/sign-up/requests", { email }),
+    createAccount: (account) => send("POST", "/v1/sign-up/accounts", account),
+    signUp: () => request("GET", "/v1/sign-up"),
+    saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),

@@ -36,6 +36,8 @@ export type Route =
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
+  /** Who may create their own account. */
+  | { page: "sign-up" }
   | ({ page: "user"; name: string } & Tab)
   /** Without a name, a new one. */
   | { page: "group"; name?: string }
@@ -57,7 +59,7 @@ export const NEW = "+new";
 const CONFIGURATION = "+configuration";
 const MCP = "+mcp";
 
-const PAGES = ["workspaces", "users", "clusters", "alerts", "marketplace", "account"] as const;
+const PAGES = ["workspaces", "users", "sign-up", "clusters", "alerts", "marketplace", "account"] as const;
 /** Those that may only show one workspace. */
 const FILTERED_PAGES = ["infrastructure", "security", "bans", "quotas"] as const;
 
@@ -120,6 +122,7 @@ export function urlOf(route: Route): string {
       return join("gateways", route.name);
     case "workspaces":
     case "users":
+    case "sign-up":
     case "clusters":
     case "alerts":
     case "marketplace":
