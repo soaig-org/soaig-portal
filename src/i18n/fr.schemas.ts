@@ -655,4 +655,31 @@ export const frSchemas: Record<string, string> = {
     "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
+
+  // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
+  Events: "Événements",
+  "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
+    "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots.",
+  "Address that receives the entries in POST requests.":
+    "Adresse qui reçoit les entrées dans des requêtes POST.",
+  "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "Name of the file that holds the token of the receiver, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.":
+    "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`.",
+  "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul.",
+  "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.":
+    "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`.",
+  "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.":
+    "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF.",
+  "Address that receives the events in POST requests.":
+    "Adresse qui reçoit les événements dans des requêtes POST.",
+  "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.":
+    "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
+  "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
+  "Seconds to wait for more events before sending.": "Secondes d’attente d’autres événements avant l’envoi.",
 };
