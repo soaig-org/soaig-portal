@@ -59,6 +59,14 @@ it("filters by its address, so that a link can be shared", async () => {
   expect(api.requests).toContain("GET /v1/audit?workspace=staging&kind=route&author=bob");
 });
 
+it("filters the personal tokens", async () => {
+  const { api, user } = openPortal("audit");
+  await user.selectOptions(await screen.findByLabelText("Kind"), "token");
+  await user.click(screen.getByRole("button", { name: "Apply the filter" }));
+  await screen.findByText("No change matches.");
+  expect(api.requests).toContain("GET /v1/audit?kind=token");
+});
+
 it("stays in one workspace for a user who cannot read all of them", async () => {
   const api = new FakeAdminApi();
   api.signInAs({ name: "carol", administrator: false, roles: { default: "viewer" } });
