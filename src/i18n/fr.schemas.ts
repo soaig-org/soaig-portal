@@ -677,8 +677,8 @@ export const frSchemas: Record<string, string> = {
     "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d’`embeddings`.",
   "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.":
     "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d’un agent qui a appelé un autre outil n’est pas gardée.",
-  "Keep the answers of each client apart: by consumer, or by IP address without one. Turn it off to share them between everyone.":
-    "Sépare les réponses de chaque client : par consumer, ou par adresse IP sans consumer. Désactivez pour les partager entre tous.",
+  "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.":
+    "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous.",
   "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.":
     "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l’appel continue sans le cache.",
   "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
