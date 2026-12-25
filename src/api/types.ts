@@ -64,19 +64,16 @@ export interface Invitation {
   email_domains: string[];
   /** The workspace `shop` serves `shop.<host_domain>`. */
   host_domain: string;
+  /** False when only the identity provider can tell who owns an address. */
+  emails: boolean;
 }
 
-export interface NewAccount {
-  /** The one of the link. */
-  code: string;
-  /** Of the user and of their workspace. */
-  name: string;
-  password: string;
-  first_name: string;
-  last_name: string;
-}
+/** Of someone who opened the link of an email, or who comes back from the identity provider. */
+export type NewAccount =
+  | { code: string; name: string; password: string; first_name: string; last_name: string }
+  | { code: string; verifier: string; name: string };
 
-export interface SignUpDocument extends Invitation {
+export interface SignUpDocument extends Omit<Invitation, "emails"> {
   enabled: boolean;
   /** The only ones that the new workspaces may use. Null for all of them. */
   plugins: string[] | null;
@@ -86,7 +83,7 @@ export interface SignUpDocument extends Invitation {
 
 /** Who may create an account and a workspace. */
 export interface SignUp extends SignUpDocument {
-  /** False when the control plane cannot send the links. */
+  /** False when the control plane has no way to know who people are. */
   available: boolean;
 }
 

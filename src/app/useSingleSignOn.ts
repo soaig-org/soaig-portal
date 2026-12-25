@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
-import { prepareSignIn, takeAnswer } from "../api/singleSignOn";
+import { type Proof, prepareSignIn, takeAnswer } from "../api/singleSignOn";
 import type { Invitation } from "../api/types";
 import { useResource } from "../api/useResource";
 
@@ -22,6 +22,9 @@ interface SingleSignOn {
   invitation?: Invitation;
   error?: Error;
   begin(): Promise<void>;
+  /** Whoever comes back without any right, and may create a workspace. */
+  newcomer?: Proof;
+  forgetNewcomer(): void;
 }
 
 /** Signs in with the identity provider: leaves the portal, then finishes when the person comes back. */
@@ -29,12 +32,17 @@ export function useSingleSignOn(): SingleSignOn {
   const { signIn } = useSession();
   const { data: methods } = useResource("methods", () => createAdminApi().signInMethods());
   const [error, setError] = useState<Error>();
+  const [newcomer, setNewcomer] = useState<Proof>();
 
   const finish = useEffectEvent(async () => {
     const answer = takeAnswer();
     if (!answer) return;
     if ("error" in answer) {
       setError(new Error(REASONS[answer.error] ?? REFUSED));
+      return;
+    }
+    if (answer.isNewcomer) {
+      setNewcomer(answer);
       return;
     }
     try {
@@ -48,5 +56,12 @@ export function useSingleSignOn(): SingleSignOn {
   }, []);
 
   const begin = async () => location.assign(await prepareSignIn());
-  return { provider: methods?.oidc?.name, invitation: methods?.sign_up ?? undefined, error, begin };
+  return {
+    provider: methods?.oidc?.name,
+    invitation: methods?.sign_up ?? undefined,
+    error,
+    begin,
+    newcomer,
+    forgetNewcomer: () => setNewcomer(undefined),
+  };
 }

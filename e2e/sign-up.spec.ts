@@ -53,7 +53,9 @@ test("a person creates an account and works in their own workspace", async ({ pa
   await page.getByLabel("Your name, and the one of your workspace").fill(name);
   await page.getByLabel("First name").fill("Ann");
   await page.getByLabel("Last name").fill("Martin");
-  await page.getByLabel("Password").fill(randomUUID());
+  const password = randomUUID();
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("The same password again").fill(password);
   await expect(page.getByText(`Your APIs will answer on ${name}.apis.example.com.`)).toBeVisible();
   await checkAccess(page);
   await page.getByRole("button", { name: "Create my account" }).click();
@@ -68,4 +70,39 @@ test("a person creates an account and works in their own workspace", async ({ pa
 
   await adminApi("DELETE", `/v1/workspaces/${name}`);
   await adminApi("DELETE", `/v1/users/${name}`);
+});
+
+test("a person of the identity provider creates their workspace, and finds it again", async ({ page }) => {
+  const name = `ada-${randomUUID().slice(0, 8)}`;
+  const address = `${name}@example.com`;
+  await adminApi("PUT", "/v1/sign-up", {
+    ...CLOSED,
+    enabled: true,
+    email_domains: ["example.com"],
+    host_domain: "apis.example.com",
+  });
+  const comeFromProvider = async (button: string) => {
+    await page.getByRole("button", { name: button }).click();
+    await page.getByLabel("Name").fill(address);
+    await page.getByRole("button", { name: "Continue" }).click();
+  };
+
+  await page.goto("");
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await checkAccess(page);
+  await comeFromProvider("Sign up with Company");
+  await page.getByLabel("Name of your workspace").fill(name);
+  await expect(page.getByText(`Your APIs will answer on ${name}.apis.example.com.`)).toBeVisible();
+  await checkAccess(page);
+  await page.getByRole("button", { name: "Create my workspace" }).click();
+  await expect(page.getByRole("heading", { name: "Fleet" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await comeFromProvider("Sign in with Company");
+  await expect(page.getByRole("heading", { name: "Fleet" })).toBeVisible();
+  await page.goto(`w/${name}/services`);
+  await expect(page.getByRole("link", { name: "New service" }).first()).toBeVisible();
+
+  await adminApi("DELETE", `/v1/workspaces/${name}`);
+  await adminApi("DELETE", `/v1/users/${encodeURIComponent(address)}`);
 });

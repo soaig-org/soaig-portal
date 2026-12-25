@@ -75,6 +75,8 @@ export class FakeAdminApi {
   auditLog: AuditEntry[] = [];
   /** Name of the identity provider, if any. */
   provider?: string;
+  /** Whether people receive the link of a sign-up. */
+  sendsEmails = true;
   groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
   clusters: Cluster[] = [
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
@@ -141,7 +143,7 @@ export class FakeAdminApi {
       return Response.json({
         password: true,
         oidc: this.provider ? { name: this.provider } : null,
-        sign_up: enabled ? { email_domains, host_domain } : null,
+        sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
       });
     }
     if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });

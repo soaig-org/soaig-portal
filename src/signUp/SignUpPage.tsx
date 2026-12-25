@@ -68,7 +68,9 @@ function SignUpForm({ signUp, manifests, clusters }: SignUpFormProps) {
     <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {!signUp.available && (
         <Notice tone="warning" title={t("Nobody can sign up for now.")}>
-          {t("Set SOAIG_SMTP_SERVER and SOAIG_PUBLIC_URL on the control plane: each person receives a link.")}
+          {t(
+            "Set SOAIG_PUBLIC_URL on the control plane, and SOAIG_SMTP_SERVER or an identity provider: each person proves who they are.",
+          )}
         </Notice>
       )}
       {error && <ErrorNotice error={error} />}

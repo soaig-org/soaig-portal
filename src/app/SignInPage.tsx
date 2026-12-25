@@ -7,21 +7,24 @@ import { ErrorNotice, Notice } from "../ui/Feedback";
 import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
+import { ProviderButton } from "./ProviderButton";
 import { useSingleSignOn } from "./useSingleSignOn";
 
 export function SignInPage() {
   const { t } = useI18n();
   const [code, setCode] = useState(takeCode);
-  const [signingUp, setSigningUp] = useState(code !== undefined);
-  const { provider, invitation, error, begin } = useSingleSignOn();
+  const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
+  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = useSingleSignOn();
+  const signingUp = asksToSignUp || newcomer !== undefined;
   const title = signingUp ? t("Create an account") : t("Sign in");
   useEffect(() => {
     document.title = `${title} · Soaig`;
   }, [title]);
 
   const leaveSignUp = () => {
-    setSigningUp(false);
+    setAsksToSignUp(false);
     setCode(undefined);
+    forgetNewcomer();
   };
 
   return (
@@ -38,7 +41,7 @@ export function SignInPage() {
       <div className="door">
         {error && <ErrorNotice error={error} />}
         {signingUp ? (
-          <SignUp code={code} invitation={invitation} />
+          <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
         ) : (
           <SignIn provider={provider} begin={begin} />
         )}
@@ -48,7 +51,7 @@ export function SignInPage() {
           </button>
         )}
         {!signingUp && invitation && (
-          <button type="button" className="link" onClick={() => setSigningUp(true)}>
+          <button type="button" className="link" onClick={() => setAsksToSignUp(true)}>
             {t("Create an account")}
           </button>
         )}
@@ -70,9 +73,7 @@ function SignIn({ provider, begin }: SignInProps) {
     <>
       {provider && (
         <>
-          <button type="button" className="button primary" onClick={begin}>
-            {t("Sign in with {provider}", { provider })}
-          </button>
+          <ProviderButton label={t("Sign in with {provider}", { provider })} begin={begin} />
           <p className="or">{t("or")}</p>
         </>
       )}

@@ -50,6 +50,11 @@ describe("a person without account", () => {
     await user.type(screen.getByLabelText("First name"), "Ann");
     await user.type(screen.getByLabelText("Last name"), "Martin");
     await user.type(screen.getByLabelText("Password"), "a long password");
+    const again = screen.getByLabelText("The same password again");
+    await user.type(again, "a long passwort{Enter}");
+    expect(await screen.findByText("The two passwords are different.")).toBeTruthy();
+    expect(api.bodies).toEqual([]);
+    await user.type(again, "{Backspace}d");
     await user.click(screen.getByRole("button", { name: "Create my account" }));
     expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
     expect(JSON.parse(api.bodies[0] ?? "")).toEqual({
@@ -59,6 +64,34 @@ describe("a person without account", () => {
       first_name: "Ann",
       last_name: "Martin",
     });
+  });
+
+  it("creates a workspace after the identity provider, without password", async () => {
+    sessionStorage.setItem("soaig.sign-in", '{"verifier":"v","address":"/portal/"}');
+    const { api, user } = openDoor("#new-workspace=soaig_code");
+    await user.type(await screen.findByLabelText("Name of your workspace"), "ann");
+    expect(location.hash).toBe("");
+    expect(screen.queryByLabelText("The same password again")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Create my workspace" }));
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
+    expect(JSON.parse(api.bodies[0] ?? "")).toEqual({ code: "soaig_code", verifier: "v", name: "ann" });
+  });
+
+  it("may give up after the identity provider", async () => {
+    sessionStorage.setItem("soaig.sign-in", '{"verifier":"v","address":"/portal/"}');
+    const { user } = openDoor("#new-workspace=soaig_code");
+    await screen.findByLabelText("Name of your workspace");
+    await user.click(screen.getByRole("button", { name: "I already have an account" }));
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+  });
+
+  it.each([true, false])("chooses how to prove who they are, with emails: %s", async (sendsEmails) => {
+    const api = new FakeAdminApi();
+    Object.assign(api, { provider: "Company", sendsEmails });
+    const { user } = openDoor("", api);
+    await user.click(await screen.findByRole("button", { name: "Create an account" }));
+    expect(screen.getByRole("button", { name: "Sign up with Company" })).toBeTruthy();
+    expect(screen.queryByLabelText("Work email") !== null).toBe(sendsEmails);
   });
 
   it("is not invited when only administrators create accounts", async () => {

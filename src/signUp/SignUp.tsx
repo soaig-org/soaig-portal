@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
+import type { Proof } from "../api/singleSignOn";
 import type { Invitation } from "../api/types";
+import { ProviderButton } from "../app/ProviderButton";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Notice } from "../ui/Feedback";
 import { NewPasswordField } from "../ui/NewPasswordField";
@@ -19,16 +21,36 @@ export function takeCode(): string | undefined {
 interface SignUpProps {
   /** Absent until the person opens the link of the email. */
   code?: string;
+  /** Absent until the person comes back from the identity provider. */
+  newcomer?: Proof;
   /** Absent while it loads, and when nobody may sign up. */
+  invitation?: Invitation;
+  /** Name of the identity provider, if any. */
+  provider?: string;
+  /** Leaves for the identity provider. */
+  begin(): void;
+}
+
+/** Creates an account: the person proves who they are first, then chooses its name. */
+export function SignUp({ code, newcomer, invitation, provider, begin }: SignUpProps) {
+  const { t } = useI18n();
+  if (newcomer) return <WorkspaceForm proof={newcomer} invitation={invitation} />;
+  if (code) return <AccountForm code={code} invitation={invitation} />;
+  const sendsEmails = invitation?.emails ?? true;
+  return (
+    <>
+      {provider && <ProviderButton label={t("Sign up with {provider}", { provider })} begin={begin} />}
+      {provider && sendsEmails && <p className="or">{t("or")}</p>}
+      {sendsEmails && <AddressForm invitation={invitation} />}
+    </>
+  );
+}
+
+interface InvitedProps {
   invitation?: Invitation;
 }
 
-/** Creates an account: an address first, then what goes with the link that it received. */
-export function SignUp({ code, invitation }: SignUpProps) {
-  return code ? <AccountForm code={code} invitation={invitation} /> : <AddressForm invitation={invitation} />;
-}
-
-function AddressForm({ invitation }: SignUpProps) {
+function AddressForm({ invitation }: InvitedProps) {
   const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [asked, setAsked] = useState<string>();
@@ -68,32 +90,28 @@ function AddressForm({ invitation }: SignUpProps) {
   );
 }
 
-function AccountForm({ code, invitation }: SignUpProps & { code: string }) {
+function AccountForm({ code, invitation }: InvitedProps & { code: string }) {
   const { t } = useI18n();
   const { signIn } = useSession();
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
+  const [repeated, setRepeated] = useState("");
   const { onSubmit, error, busy } = useSubmit(async () => {
+    if (repeated !== password) throw new Error("The two passwords are different.");
     const account = { code, name, password, first_name: firstName, last_name: lastName };
     signIn((await createAdminApi().createAccount(account)).token);
   });
-  const host = invitation && `${name || "…"}.${invitation.host_domain}`;
 
   return (
     <form onSubmit={onSubmit}>
       {error && <ErrorNotice error={error} />}
-      <TextField
+      <NameField
         label={t("Your name, and the one of your workspace")}
-        autoComplete="username"
-        autoCapitalize="none"
-        pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?"
-        title={t("Lowercase letters, digits and hyphens")}
-        required
+        invitation={invitation}
         value={name}
         onChange={setName}
-        help={host && t("Your APIs will answer on {host}. It never changes.", { host })}
       />
       <TextField
         label={t("First name")}
@@ -112,9 +130,66 @@ function AccountForm({ code, invitation }: SignUpProps & { code: string }) {
         onChange={setLastName}
       />
       <NewPasswordField label={t("Password")} required value={password} onChange={setPassword} />
+      <TextField
+        label={t("The same password again")}
+        type="password"
+        autoComplete="new-password"
+        required
+        value={repeated}
+        onChange={setRepeated}
+      />
       <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Create my account")}
       </button>
     </form>
+  );
+}
+
+/** The identity provider already told who the person is. */
+function WorkspaceForm({ proof, invitation }: InvitedProps & { proof: Proof }) {
+  const { t } = useI18n();
+  const { signIn } = useSession();
+  const [name, setName] = useState("");
+  const { onSubmit, error, busy } = useSubmit(async () => {
+    const { code, verifier } = proof;
+    signIn((await createAdminApi().createAccount({ code, verifier, name })).token);
+  });
+  return (
+    <form onSubmit={onSubmit}>
+      {error && <ErrorNotice error={error} />}
+      <NameField
+        label={t("Name of your workspace")}
+        invitation={invitation}
+        value={name}
+        onChange={setName}
+      />
+      <button type="submit" className="button primary" aria-disabled={busy}>
+        {t("Create my workspace")}
+      </button>
+    </form>
+  );
+}
+
+interface NameFieldProps extends InvitedProps {
+  label: string;
+  value: string;
+  onChange(name: string): void;
+}
+
+/** A name that begins the host of the workspace. */
+function NameField({ invitation, value, ...field }: NameFieldProps) {
+  const { t } = useI18n();
+  const host = invitation && `${value || "…"}.${invitation.host_domain}`;
+  return (
+    <TextField
+      {...field}
+      value={value}
+      autoComplete="username"
+      autoCapitalize="none"
+      pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?"
+      title={t("Lowercase letters, digits and hyphens")}
+      required
+      help={host && t("Your APIs will answer on {host}. It never changes.", { host })}
+    />
   );
 }

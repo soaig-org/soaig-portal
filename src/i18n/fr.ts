@@ -40,6 +40,7 @@ export const fr: Record<string, string> = {
   "I already have an account": "J’ai déjà un compte",
   "Work email": "E-mail professionnel",
   "In one of these domains: {domains}.": "Dans un de ces domaines : {domains}.",
+  "Sign up with {provider}": "S’inscrire avec {provider}",
   "Receive a link": "Recevoir un lien",
   "Open the link that you receive": "Ouvrez le lien que vous recevez",
   "We write to {email}. The link works for an hour.":
@@ -50,15 +51,21 @@ export const fr: Record<string, string> = {
   "Lowercase letters, digits and hyphens": "Des minuscules, des chiffres et des tirets",
   "Your APIs will answer on {host}. It never changes.":
     "Vos API répondront sur {host}. Ce nom ne change jamais.",
+  "The same password again": "Le même mot de passe, encore une fois",
+  "The two passwords are different.": "Les deux mots de passe sont différents.",
   "Create my account": "Créer mon compte",
+  "Name of your workspace": "Nom de votre workspace",
+  "Create my workspace": "Créer mon workspace",
+  "No email can leave. Sign up with the identity provider.":
+    "Aucun e-mail ne peut partir. Inscrivez-vous avec le fournisseur d’identité.",
   "Self-service sign-up": "Inscription en self-service",
   "Let people create their own account.": "Laisser chacun créer son compte.",
   "People create their own account, and a workspace that they edit. They see no other one.":
     "Chacun crée son compte, et un workspace qu’il modifie. Il n’en voit aucun autre.",
   "The sign-up is saved.": "L’inscription est enregistrée.",
   "Nobody can sign up for now.": "Personne ne peut s’inscrire pour l’instant.",
-  "Set SOAIG_SMTP_SERVER and SOAIG_PUBLIC_URL on the control plane: each person receives a link.":
-    "Réglez SOAIG_SMTP_SERVER et SOAIG_PUBLIC_URL sur le control plane : chaque personne reçoit un lien.",
+  "Set SOAIG_PUBLIC_URL on the control plane, and SOAIG_SMTP_SERVER or an identity provider: each person proves who they are.":
+    "Réglez SOAIG_PUBLIC_URL sur le control plane, et SOAIG_SMTP_SERVER ou un fournisseur d’identité : chaque personne prouve qui elle est.",
   "Who creates the accounts": "Qui crée les comptes",
   "Administrators only": "Les administrateurs seulement",
   "The accounts that exist stay.": "Les comptes existants restent.",
@@ -85,8 +92,8 @@ export const fr: Record<string, string> = {
     "Personne ne peut s’inscrire ici. Demandez un compte à un administrateur.",
   "Too many people are signing up. Try again in an hour.":
     "Trop de personnes s’inscrivent. Réessayez dans une heure.",
-  "needs the portal, SOAIG_SMTP_SERVER and SOAIG_PUBLIC_URL on the control plane":
-    "demande le portail, SOAIG_SMTP_SERVER et SOAIG_PUBLIC_URL sur le control plane",
+  "needs the portal, SOAIG_PUBLIC_URL, and SOAIG_SMTP_SERVER or SOAIG_OIDC_ISSUER on the control plane":
+    "demande le portail, SOAIG_PUBLIC_URL, et SOAIG_SMTP_SERVER ou SOAIG_OIDC_ISSUER sur le control plane",
   "is required to open the sign-up": "est obligatoire pour ouvrir l’inscription",
   "must be the domain of email addresses, such as example.com":
     "Il faut le domaine d’adresses e-mail, par exemple example.com.",
@@ -572,7 +579,7 @@ export const fr: Record<string, string> = {
   Profile: "Profil",
   Role: "Rôle",
   "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",
-  "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.":
+  "These rights are those of their groups in the identity provider, read again at each sign in, and the workspace that they created. To change them, change the rights of a group, in the page of the users.":
     "Ces droits sont ceux de ses groupes chez le fournisseur d’identité, relus à chaque connexion. Pour les changer, changez les droits d’un groupe, dans la page des utilisateurs.",
   "This is the only administrator. Choose another one before you remove this right or this account.":
     "C’est le seul administrateur. Choisissez-en un autre avant de retirer ce droit ou ce compte.",
