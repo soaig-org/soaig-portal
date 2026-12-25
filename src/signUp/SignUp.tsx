@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { createAdminApi } from "../api/client";
-import { useSession } from "../api/session";
 import type { Proof } from "../api/singleSignOn";
-import type { Invitation } from "../api/types";
+import type { Invitation, SignInAnswer } from "../api/types";
 import { ProviderButton } from "../app/ProviderButton";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Notice } from "../ui/Feedback";
@@ -29,13 +28,15 @@ interface SignUpProps {
   provider?: string;
   /** Leaves for the identity provider. */
   begin(): void;
+  /** Receives the session of the new account, or what is still needed to open it. */
+  onAnswer(answer: SignInAnswer): void;
 }
 
 /** Creates an account: the person proves who they are first, then chooses its name. */
-export function SignUp({ code, newcomer, invitation, provider, begin }: SignUpProps) {
+export function SignUp({ code, newcomer, invitation, provider, begin, onAnswer }: SignUpProps) {
   const { t } = useI18n();
-  if (newcomer) return <WorkspaceForm proof={newcomer} invitation={invitation} />;
-  if (code) return <AccountForm code={code} invitation={invitation} />;
+  if (newcomer) return <WorkspaceForm proof={newcomer} invitation={invitation} onAnswer={onAnswer} />;
+  if (code) return <AccountForm code={code} invitation={invitation} onAnswer={onAnswer} />;
   const sendsEmails = invitation?.emails ?? true;
   return (
     <>
@@ -90,9 +91,10 @@ function AddressForm({ invitation }: InvitedProps) {
   );
 }
 
-function AccountForm({ code, invitation }: InvitedProps & { code: string }) {
+type AccountFormProps = InvitedProps & Pick<SignUpProps, "onAnswer">;
+
+function AccountForm({ code, invitation, onAnswer }: AccountFormProps & { code: string }) {
   const { t } = useI18n();
-  const { signIn } = useSession();
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -101,7 +103,7 @@ function AccountForm({ code, invitation }: InvitedProps & { code: string }) {
   const { onSubmit, error, busy } = useSubmit(async () => {
     if (repeated !== password) throw new Error("The two passwords are different.");
     const account = { code, name, password, first_name: firstName, last_name: lastName };
-    signIn((await createAdminApi().createAccount(account)).token);
+    onAnswer(await createAdminApi().createAccount(account));
   });
 
   return (
@@ -146,13 +148,12 @@ function AccountForm({ code, invitation }: InvitedProps & { code: string }) {
 }
 
 /** The identity provider already told who the person is. */
-function WorkspaceForm({ proof, invitation }: InvitedProps & { proof: Proof }) {
+function WorkspaceForm({ proof, invitation, onAnswer }: AccountFormProps & { proof: Proof }) {
   const { t } = useI18n();
-  const { signIn } = useSession();
   const [name, setName] = useState("");
   const { onSubmit, error, busy } = useSubmit(async () => {
     const { code, verifier } = proof;
-    signIn((await createAdminApi().createAccount({ code, verifier, name })).token);
+    onAnswer(await createAdminApi().createAccount({ code, verifier, name }));
   });
   return (
     <form onSubmit={onSubmit}>

@@ -31,7 +31,53 @@ export interface Me extends Rights, Profile {
   external?: boolean;
   /** End of the session. Absent for SOAIG_ADMIN_TOKEN, which is not a user. */
   expires_at?: string;
+  /** Absent when no authenticator application can sign this person in. */
+  authenticator?: Authenticator;
 }
+
+/** What a person has besides their password. */
+export interface Authenticator {
+  active: boolean;
+  /** How many are left. */
+  recovery_codes: number;
+}
+
+/** What may be required after a password. */
+export const FACTORS = ["app", "email"] as const;
+export type Factor = (typeof FACTORS)[number];
+
+export interface SecondFactor {
+  /** One of them is required. None of them when a password is enough. */
+  methods: Factor[];
+  /** Those that the control plane can check. */
+  available: Factor[];
+  /** How many users could not receive a code by email. */
+  users_without_email: number;
+}
+
+/** What to type in an application, and the same for a QR code. */
+export interface AuthenticatorSecret {
+  secret: string;
+  uri: string;
+}
+
+/** The password is right: what comes next. */
+export interface Challenge {
+  challenge: string;
+  method: Factor;
+  /** A part of the address that received the code. */
+  sent_to?: string;
+  /** The application to add. Absent when the person already has one. */
+  setup?: AuthenticatorSecret;
+}
+
+export interface OpenedSession {
+  token: string;
+  /** When an application was just added. They are never shown again. */
+  recovery_codes?: string[];
+}
+
+export type SignInAnswer = OpenedSession | Challenge;
 
 /** What a user form saves. */
 export interface UserDocument extends Rights, Profile {
@@ -42,6 +88,8 @@ export interface User extends Rights, Profile {
   name: string;
   /** Managed by the identity provider: no password, no tokens, and the rights of the groups. */
   external?: boolean;
+  /** Has an authenticator application. */
+  authenticator?: boolean;
   created_at: string;
   updated_at: string;
   last_seen_at?: string;
@@ -176,6 +224,7 @@ export const AUDITED_KINDS = [
   "installed_plugin",
   "certificate",
   "sign_up",
+  "second_factor",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 

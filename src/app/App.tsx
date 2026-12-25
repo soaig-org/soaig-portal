@@ -19,6 +19,7 @@ import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
 import { QuotasPage } from "../quotas/QuotasPage";
+import { SecondFactorPage } from "../secondFactor/SecondFactorPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
@@ -88,7 +89,9 @@ function keyOf(route: Route): string {
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */
 function needsAdministrator(route: Route): boolean {
   return (
-    ["users", "new-user", "user", "sign-up", "group", "alerts", "marketplace"].includes(route.page) ||
+    ["users", "new-user", "user", "sign-up", "second-factor", "group", "alerts", "marketplace"].includes(
+      route.page,
+    ) ||
     (route.page === "cluster" && !route.name)
   );
 }
@@ -129,6 +132,8 @@ function Page({ route }: { route: Route }) {
       return <NewUserPage />;
     case "sign-up":
       return <SignUpPage />;
+    case "second-factor":
+      return <SecondFactorPage />;
     case "user":
       return <UserPage name={route.name} tab={route.tab} />;
     case "group":

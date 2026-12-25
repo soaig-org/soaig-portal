@@ -5,6 +5,7 @@ import {
   type AuditEntry,
   type Ban,
   type Certificates,
+  type Challenge,
   type Change,
   type Cluster,
   type Cost,
@@ -20,6 +21,7 @@ import {
   type OfferedPlugin,
   type Provided,
   type Release,
+  type SecondFactor,
   type SignUp,
   type StatusPage,
   type StoredObject,
@@ -32,6 +34,9 @@ import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
 export const PASSWORD = "a long password";
+/** The code that the application, or the email, gives. */
+export const CODE = "123456";
+export const RECOVERY_CODES = ["AAAA-BBBB-CCCC-DDDD", "EEEE-FFFF-GGGG-HHHH"];
 
 const DATE = "2026-12-21T12:00:00Z";
 const DATES = { created_at: DATE, updated_at: DATE };
@@ -105,6 +110,9 @@ export class FakeAdminApi {
     plugins: null,
     cluster: null,
   };
+  secondFactor: SecondFactor = { methods: [], available: ["app", "email"], users_without_email: 1 };
+  /** What the sign in asks for after the password, if anything. */
+  challenge?: Omit<Challenge, "challenge">;
   statusPage?: StatusPage;
   /** Workspaces whose certificates an authority signs. */
   automatic: Record<string, boolean> = {};
@@ -153,13 +161,13 @@ export class FakeAdminApi {
     if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
     if (request === "POST /v1/sign-up/accounts") {
       const { name } = JSON.parse(String(body));
-      this.signInAs({ name, administrator: false, roles: { [name]: "editor" } });
-      return Response.json({ token: TOKEN });
+      return this.enter({ name, administrator: false, roles: { [name]: "editor" } });
     }
     if (request === "POST /v1/session/admin-link") {
       this.signInAs({ name: JSON.parse(String(body)).name, administrator: true, roles: {} });
       return Response.json({ token: TOKEN });
     }
+    if (request === "POST /v1/session/second-factor") return this.answerChallenge(JSON.parse(String(body)));
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
       const message = "A valid administrator token is required.";
@@ -174,12 +182,31 @@ export class FakeAdminApi {
       return Response.json({ token: TOKEN });
     }
     const user = this.users.find((candidate) => [candidate.name, candidate.email].includes(name));
-    if (user && password === PASSWORD) {
-      this.signInAs(user);
-      return Response.json({ token: TOKEN });
-    }
+    if (user && password === PASSWORD) return this.enter(user);
     const message = "The name or the password is wrong.";
     return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
+  }
+
+  /** After a right password. */
+  private enter({ authenticator, ...person }: Omit<Me, "authenticator"> & { authenticator?: boolean }) {
+    this.signInAs(person);
+    if (!this.challenge) return Response.json({ token: TOKEN });
+    return Response.json({ challenge: "soaig_challenge", ...this.challenge }, { status: 202 });
+  }
+
+  private answerChallenge({ code = "" }: { code?: string }): Response {
+    if (![CODE, ...RECOVERY_CODES].includes(code)) return wrongCode();
+    return Response.json({ token: TOKEN, ...(this.challenge?.setup && { recovery_codes: RECOVERY_CODES }) });
+  }
+
+  private answerAuthenticator(method: string, body: string): Response {
+    if (method === "POST") {
+      const setup = { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/Soaig:alice?secret=JBSWY3DPEHPK3PXP" };
+      return Response.json({ challenge: "soaig_challenge", method: "app", setup }, { status: 201 });
+    }
+    if (JSON.parse(body).code !== CODE) return wrongCode();
+    this.me.authenticator = { active: true, recovery_codes: RECOVERY_CODES.length };
+    return Response.json({ recovery_codes: RECOVERY_CODES });
   }
 
   /** The token of the tests becomes the one of a user. */
@@ -190,6 +217,15 @@ export class FakeAdminApi {
   private answer(method: string, url: URL, body: string): Response {
     const { pathname } = url;
     if (pathname.startsWith("/v1/me/tokens")) return this.answerTokens(method, body);
+    if (pathname === "/v1/me/authenticator") return this.answerAuthenticator(method, body);
+    if (pathname === "/v1/second-factor") {
+      if (method === "PUT") this.secondFactor = { ...this.secondFactor, ...JSON.parse(body) };
+      return Response.json(this.secondFactor);
+    }
+    if (pathname.endsWith("/authenticator")) {
+      this.users = this.users.map((user) => ({ ...user, authenticator: false }));
+      return new Response(null, { status: 204 });
+    }
     if (pathname.startsWith("/v1/users")) return this.answerUsers(method, pathname.split("/")[3], body);
     if (pathname.startsWith("/v1/groups")) {
       this.groups = change(this.groups, method, pathname, body);
@@ -381,6 +417,12 @@ export class FakeAdminApi {
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
   }
+}
+
+function wrongCode(): Response {
+  const problems = [{ path: "code", message: "is wrong, or was already used" }];
+  const error = { code: "invalid", message: "The object is not valid.", problems };
+  return Response.json({ error }, { status: 422 });
 }
 
 const nameIn = (path: string) => decodeURIComponent(path.split("/")[3] ?? "");

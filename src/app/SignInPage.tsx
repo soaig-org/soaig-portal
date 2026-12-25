@@ -1,7 +1,9 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
+import type { Challenge, SignInAnswer } from "../api/types";
 import { useI18n } from "../i18n";
+import { SecondFactorStep } from "../secondFactor/SecondFactorStep";
 import { SignUp, takeCode } from "../signUp/SignUp";
 import { ErrorNotice, Notice } from "../ui/Feedback";
 import logo from "../ui/soaig-logo-dark.svg";
@@ -34,6 +36,8 @@ export function SignInPage() {
 /** For those who have an account, or who create theirs. */
 function Entrance() {
   const { t } = useI18n();
+  const { signIn } = useSession();
+  const [challenge, setChallenge] = useState<Challenge>();
   const [code, setCode] = useState(() => takeCode("sign-up"));
   const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
   const methods = useSingleSignOn();
@@ -47,13 +51,28 @@ function Entrance() {
     forgetNewcomer();
   };
 
+  const enter = (answer: SignInAnswer) => {
+    if ("token" in answer) return signIn(answer.token);
+    // An account that was just created exists: starting again is signing in.
+    leaveSignUp();
+    setChallenge(answer);
+  };
+
+  if (challenge) return <SecondFactorStep challenge={challenge} onRestart={() => setChallenge(undefined)} />;
   return (
     <>
       {error && <ErrorNotice error={error} />}
       {signingUp ? (
-        <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
+        <SignUp
+          code={code}
+          newcomer={newcomer}
+          invitation={invitation}
+          provider={provider}
+          begin={begin}
+          onAnswer={enter}
+        />
       ) : (
-        <SignIn {...methods} />
+        <SignIn {...methods} onAnswer={enter} />
       )}
       {signingUp && (
         <button type="button" className="link" onClick={leaveSignUp}>
@@ -80,12 +99,18 @@ function useAdminCode(): string | undefined {
   return code;
 }
 
-type SignInProps = Pick<SingleSignOn, "provider" | "begin" | "hasAdminToken" | "needsAdministrator">;
+type SignInProps = Pick<SingleSignOn, "provider" | "begin" | "hasAdminToken" | "needsAdministrator"> &
+  AnswerProps;
 
-function SignIn({ provider, begin, hasAdminToken, needsAdministrator }: SignInProps) {
+interface AnswerProps {
+  /** Receives the session, or what is still needed to open it. */
+  onAnswer(answer: SignInAnswer): void;
+}
+
+function SignIn({ provider, begin, hasAdminToken, needsAdministrator, onAnswer }: SignInProps) {
   const { t } = useI18n();
   const [withToken, setWithToken] = useState(false);
-  const WithoutToken = needsAdministrator ? FirstAdministratorHint : PasswordForm;
+  const withoutToken = needsAdministrator ? <FirstAdministratorHint /> : <PasswordForm onAnswer={onAnswer} />;
   return (
     <>
       {provider && (
@@ -94,7 +119,7 @@ function SignIn({ provider, begin, hasAdminToken, needsAdministrator }: SignInPr
           <p className="or">{t("or")}</p>
         </>
       )}
-      {withToken ? <TokenForm /> : <WithoutToken />}
+      {withToken ? <TokenForm onAnswer={onAnswer} /> : withoutToken}
       {hasAdminToken && (
         <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
           {withToken ? t("Sign in without the token") : t("Sign in with the administrator token")}
@@ -104,13 +129,13 @@ function SignIn({ provider, begin, hasAdminToken, needsAdministrator }: SignInPr
   );
 }
 
-function PasswordForm() {
+function PasswordForm({ onAnswer }: AnswerProps) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
 
   return (
-    <SignInForm open={async () => (await createAdminApi().openSession(name.trim(), password)).token}>
+    <SignInForm open={() => createAdminApi().openSession(name.trim(), password)} onAnswer={onAnswer}>
       <TextField
         label={t("Username or email")}
         autoComplete="username"
@@ -130,7 +155,7 @@ function PasswordForm() {
   );
 }
 
-function TokenForm() {
+function TokenForm({ onAnswer }: AnswerProps) {
   const { t } = useI18n();
   const [token, setToken] = useState("");
 
@@ -142,11 +167,11 @@ function TokenForm() {
       const refused = failure instanceof ApiError && failure.status === 401;
       throw refused ? new Error("This token is not the one of the control plane.") : failure;
     }
-    return candidate;
+    return { token: candidate };
   };
 
   return (
-    <SignInForm open={check}>
+    <SignInForm open={check} onAnswer={onAnswer}>
       <TextField
         label={t("Administrator token")}
         type="password"
@@ -160,16 +185,15 @@ function TokenForm() {
   );
 }
 
-interface SignInFormProps {
-  /** Returns the token of the session. */
-  open(): Promise<string>;
+interface SignInFormProps extends AnswerProps {
+  open(): Promise<SignInAnswer>;
   children: ReactNode;
 }
 
-function SignInForm({ open, children }: SignInFormProps) {
+function SignInForm({ open, onAnswer, children }: SignInFormProps) {
   const { t } = useI18n();
-  const { signIn, expired } = useSession();
-  const { onSubmit, error, busy } = useSubmit(async () => signIn(await open()));
+  const { expired } = useSession();
+  const { onSubmit, error, busy } = useSubmit(async () => onAnswer(await open()));
   return (
     <form onSubmit={onSubmit}>
       {expired && !error && <Notice tone="warning">{t("The session has ended. Sign in again.")}</Notice>}

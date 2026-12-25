@@ -1,6 +1,6 @@
-import { type InputHTMLAttributes, useId } from "react";
+import { type ComponentProps, useId } from "react";
 
-interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> {
+interface TextFieldProps extends Omit<ComponentProps<"input">, "onChange"> {
   label: string;
   help?: string;
   value: string;
