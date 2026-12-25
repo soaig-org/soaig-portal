@@ -132,6 +132,7 @@ export const AUDITED_KINDS = [
   "alerts",
   "status_page",
   "installed_plugin",
+  "certificate",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -185,6 +186,8 @@ export interface WorkspaceSettings {
   plugins: string[] | null;
   /** The user to contact, who gets no right from it. Null when there is none. */
   manager: string | null;
+  /** Whether an authority signs a certificate for each of its domains. */
+  automatic_certificates: boolean;
 }
 
 export interface Workspace extends WorkspaceSettings {
@@ -192,6 +195,52 @@ export interface Workspace extends WorkspaceSettings {
   /** Absent without a manager. */
   manager_profile?: Profile;
   created_at: string;
+}
+
+/** What a certificate says. */
+export interface CertificateDescription {
+  names: string[];
+  /** Who signed it. */
+  issuer: string;
+  fingerprint: string;
+  not_before: string;
+  not_after: string;
+}
+
+/** A certificate that an administrator gave. */
+export interface Certificate extends CertificateDescription {
+  name: string;
+  /** The domains of the workspace that the gateways serve with it. */
+  hosts: string[];
+  /** False when the control plane lost the key that opens its private key. */
+  readable: boolean;
+  updated_at: string;
+}
+
+/** What the control plane obtains for a domain. */
+export interface AutomaticCertificate {
+  host: string;
+  /** Absent before the first one. */
+  certificate?: CertificateDescription;
+  /** Why the last attempt failed. */
+  problem?: string;
+  /** Next attempt, or next look at a certificate that is fine. */
+  next_at: string;
+}
+
+export interface Certificates {
+  /** False when the control plane has no key to encrypt the private ones. */
+  available: boolean;
+  items: Certificate[];
+  /** Address of the authority that signs the automatic ones. */
+  authority: string;
+  automatic: AutomaticCertificate[];
+}
+
+/** Both in PEM. */
+export interface CertificateDocument {
+  certificate: string;
+  private_key: string;
 }
 
 export interface Snapshot {

@@ -467,6 +467,18 @@ main .list-input input {
   margin: 0;
 }
 
+.certificates {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-top: 2rem;
+}
+
+.certificates > :is(.table-scroll, .small-form, .hint, h2) {
+  width: 100%;
+  margin: 0;
+}
+
 .fields {
   display: grid;
   gap: 1.25rem;

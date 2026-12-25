@@ -21,6 +21,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/alerts/`, `src/statusPage/` | Who receives the problems by email, public status page of a workspace |
 | `src/account/` | Who is signed in, their rights, password and tokens |
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
+| `src/certificates/` | Certificates of the domains of a workspace |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
 | `src/marketplace/` | Plugins to install on the gateways, and their versions |
 | `src/mcp/` | Services offered to AI agents, from their OpenAPI document |

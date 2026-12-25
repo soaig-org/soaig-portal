@@ -104,6 +104,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");
+    await adminApi("PUT", `/v1/workspaces/${workspace}`, { hosts: ["screens.example.com"] });
+    await page.goto(`workspaces/${workspace}?tab=certificates`);
+    await check("certificates of a workspace");
+    await page.getByRole("button", { name: "Add a certificate" }).click();
+    await check("new certificate");
     await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
     await page.getByLabel("Chosen plugins").check();
     await check("plugins of a workspace");
