@@ -150,7 +150,7 @@ function Navigation({ open, narrow, onNavigate }: NavigationProps) {
           route.page === "clusters" || route.page === "cluster",
         )}
         {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
-        {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
+        {item({ page: "quotas" }, "quotas", "Token budgets", route.page === "quotas")}
         {(hasCosts || route.page === "costs") &&
           item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
       </ul>

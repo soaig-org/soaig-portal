@@ -115,7 +115,7 @@ function useCommands(): Command[] {
     { label: t("Infrastructure"), icon: "infrastructure", to: { page: "infrastructure" } },
     { label: t("Clusters"), icon: "clusters", to: { page: "clusters" } },
     { label: t("Security"), icon: "security", to: { page: "security" } },
-    { label: t("Quotas"), icon: "quotas", to: { page: "quotas" } },
+    { label: t("Token budgets"), icon: "quotas", to: { page: "quotas" } },
     { label: t("Costs"), icon: "costs", to: { page: "costs" } },
     ...KINDS.map((kind): Command => {
       const { title, icon } = KIND_DESCRIPTIONS[kind];

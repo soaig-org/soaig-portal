@@ -27,7 +27,7 @@ export function QuotasPage({ workspace }: { workspace?: string }) {
   const isAllowed = useIsAllowed(target, TOKEN_BUDGET);
   return (
     <>
-      <PageHeader title={t("Token quotas")}>
+      <PageHeader title={t("Token budgets")}>
         <WorkspaceFilter
           value={workspace}
           onChange={(name) => navigate({ page: "quotas", workspace: name })}
@@ -37,7 +37,7 @@ export function QuotasPage({ workspace }: { workspace?: string }) {
             to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: TOKEN_BUDGET } }}
             className="button primary"
           >
-            {t("Set a quota")}
+            {t("Set a budget")}
           </Link>
         )}
       </PageHeader>
@@ -81,7 +81,7 @@ function Consumers({ budgets, plugins, everyWorkspace }: ConsumersProps) {
       {countedApart && (
         <p className="hint">
           {t(
-            "Some of these quotas are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.",
+            "Some of these budgets are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.",
           )}
         </p>
       )}
@@ -101,7 +101,7 @@ function Summary({ budgets }: { budgets: TokenBudget[] }) {
     <section className="band lights">
       <dl className="figures">
         <div className="main-figure">
-          <dt>{t("Quotas used up")}</dt>
+          <dt>{t("Budgets used up")}</dt>
           <dd>{count("used-up")}</dd>
         </div>
         <div>
@@ -109,7 +109,7 @@ function Summary({ budgets }: { budgets: TokenBudget[] }) {
           <dd>{count("nearly")}</dd>
         </div>
         <div>
-          <dt>{t("Consumers with a quota in use")}</dt>
+          <dt>{t("Consumers with a budget in use")}</dt>
           <dd>{number(countConsumers(budgets))}</dd>
         </div>
       </dl>
@@ -121,7 +121,7 @@ function Nothing({ isLimited }: { isLimited: boolean }) {
   const { t } = useI18n();
   return (
     <div className="empty">
-      <h2>{isLimited ? t("No token used yet") : t("No quota on the models")}</h2>
+      <h2>{isLimited ? t("No token used yet") : t("No token budget on the models")}</h2>
       <p>
         {isLimited
           ? t(
