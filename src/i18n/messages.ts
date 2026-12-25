@@ -69,6 +69,14 @@ const MESSAGES: [RegExp, string][] = [
     "The workspace {name} may not serve the domain {host}.",
   ],
 
+  // Why a domain has no automatic certificate.
+  [/^The DNS does not know (?<host>\S+)\.$/, "The DNS does not know {host}."],
+  [
+    /^(?<host>\S+) does not lead to a gateway .* It answered (?<status>\d+)\.$/,
+    "{host} does not lead to a gateway that serves this workspace in HTTPS, on the port 80. It answered {status}.",
+  ],
+  [/^The authority refused: (?<reason>[\s\S]+)$/, "The authority refused: {reason}"],
+
   // What soaig-mapper says of a filter of jq, and of the document that it reads.
   [
     /^'[\s\S]*' is not valid jq: line (?<line>\d+), column (?<column>\d+): /,

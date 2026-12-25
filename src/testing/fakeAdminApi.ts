@@ -4,6 +4,7 @@ import {
   type Alerts,
   type AuditEntry,
   type Ban,
+  type Certificates,
   type Change,
   type Cluster,
   type Cost,
@@ -26,7 +27,7 @@ import {
   type ToolProposal,
   type User,
 } from "../api/types";
-import { gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
 export const PASSWORD = "a long password";
@@ -92,6 +93,14 @@ export class FakeAdminApi {
   /** Who receives the problems, by path. */
   alerts: Record<string, Alerts> = {};
   statusPage?: StatusPage;
+  /** Workspaces whose certificates an authority signs. */
+  automatic: Record<string, boolean> = {};
+  certificates: Certificates = {
+    available: true,
+    items: [],
+    authority: "https://acme-v02.api.letsencrypt.org/directory",
+    automatic: [],
+  };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Every request, as "METHOD path". */
@@ -197,7 +206,8 @@ export class FakeAdminApi {
       });
     }
     if (!collection && method === "PUT") {
-      const { hosts, plugins, manager } = JSON.parse(body);
+      const { hosts, plugins, manager, automatic_certificates: automatic } = JSON.parse(body);
+      if (automatic !== undefined) this.automatic[workspace] = automatic;
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
       if (manager !== undefined) this.managers[workspace] = manager;
@@ -212,6 +222,7 @@ export class FakeAdminApi {
       this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
       return new Response(null, { status: 204 });
     }
+    if (collection === "certificates") return this.answerCertificates(method, name);
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
   }
@@ -224,6 +235,7 @@ export class FakeAdminApi {
       hosts: this.hosts[name] ?? null,
       plugins: this.allowedPlugins[name] ?? null,
       manager,
+      automatic_certificates: this.automatic[name] ?? false,
       manager_profile: manager ? { first_name, last_name, email } : undefined,
       created_at: DATE,
     };
@@ -270,6 +282,14 @@ export class FakeAdminApi {
     if (this.statusPage) return Response.json(this.statusPage);
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
+  }
+
+  private answerCertificates(method: string, name?: string): Response {
+    if (method === "GET") return Response.json(this.certificates);
+    const others = this.certificates.items.filter((item) => item.name !== name);
+    const saved = certificate(name ?? "");
+    this.certificates.items = method === "PUT" ? [...others, saved] : others;
+    return method === "PUT" ? Response.json(saved) : new Response(null, { status: 204 });
   }
 
   private answerInstalled(method: string, path: string, body: string): Response {

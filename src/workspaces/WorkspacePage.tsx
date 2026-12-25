@@ -3,6 +3,7 @@ import { useAccount } from "../account/AccountProvider";
 import { AlertsForm } from "../alerts/AlertsForm";
 import { useApi } from "../api/session";
 import { Link, navigate, type Route, type Tab } from "../app/router";
+import { CertificatesTab } from "../certificates/CertificatesTab";
 import { useI18n } from "../i18n";
 import { PluginsTab } from "../plugins/PluginsTab";
 import { StatusPageTab } from "../statusPage/StatusPageTab";
@@ -56,6 +57,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
         tabs={[
           { label: t("Plugins"), to: at(), isCurrent: tab === undefined },
           { label: t("Domains"), to: at("domains"), isCurrent: tab === "domains" },
+          { label: t("Certificates"), to: at("certificates"), isCurrent: tab === "certificates" },
           { label: t("Allowed plugins"), to: at("allowed-plugins"), isCurrent: tab === "allowed-plugins" },
           ...(mayEdit(name)
             ? [{ label: t("Email alerts"), to: at("alerts"), isCurrent: tab === "alerts" }]
@@ -83,6 +85,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           }}
         />
       )}
+      {workspace && tab === "certificates" && <CertificatesTab workspace={workspace} onSaved={reload} />}
       {workspace && tab === "allowed-plugins" && (
         <AllowedPluginsForm
           workspace={workspace}

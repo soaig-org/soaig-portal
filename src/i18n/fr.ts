@@ -937,4 +937,66 @@ export const fr: Record<string, string> = {
   "Serves every workspace": "Sert tous les workspaces",
 
   "Unknown country": "Pays inconnu",
+
+  Certificates: "Certificats",
+  "The gateways serve the domains of this workspace in HTTPS with these certificates. They need SOAIG_HTTPS=on, or a default certificate.":
+    "Les gateways servent les domaines de ce workspace en HTTPS avec ces certificats. Il leur faut SOAIG_HTTPS=on, ou un certificat par défaut.",
+  "The control plane has no key to protect the private ones.":
+    "Le control plane n’a pas de clé pour protéger les clés privées.",
+  "Run soaigctl certs again, with the same options: it creates encryption.key.":
+    "Relancez soaigctl certs avec les mêmes options : il crée encryption.key.",
+  "The control plane has no encryption.key to protect a private key. Run soaigctl certs again, and restart it.":
+    "Le control plane n’a pas de fichier encryption.key pour protéger une clé privée. Relancez soaigctl certs, puis redémarrez-le.",
+  "A private key must not travel in clear. Use HTTPS, or localhost.":
+    "Une clé privée ne doit pas circuler en clair. Utilisez HTTPS, ou localhost.",
+  "A certificate needs a domain.": "Un certificat a besoin d’un domaine.",
+  "Give some to this workspace": "Donnez-en à ce workspace",
+  "Your certificates": "Vos certificats",
+  "Automatic certificates": "Certificats automatiques",
+  "None yet.": "Aucun pour l’instant.",
+  "Add a certificate": "Ajouter un certificat",
+  "The certificate {name} is saved. The gateways use it within 10 seconds.":
+    "Le certificat {name} est enregistré. Les gateways l’utilisent dans les 10 secondes.",
+  "The gateways use another certificate for its domains, or the default one.":
+    "Les gateways utilisent un autre certificat pour ses domaines, ou celui par défaut.",
+  Expired: "Expiré",
+  "Expires soon": "Expire bientôt",
+  "Domains served": "Domaines servis",
+  "Signed by": "Signé par",
+  "Private key lost, replace it": "Clé privée perdue, à remplacer",
+  Replace: "Remplacer",
+  "Replace {name}": "Remplacer {name}",
+  "This page is not in HTTPS.": "Cette page n’est pas en HTTPS.",
+  "The control plane refuses a private key that crosses the network in clear.":
+    "Le control plane refuse une clé privée qui traverse le réseau en clair.",
+  Certificate: "Certificat",
+  "Certificate file": "Fichier du certificat",
+  "In PEM, followed by the ones of its authority.": "En PEM, suivi de ceux de son autorité.",
+  "Private key": "Clé privée",
+  "Private key file": "Fichier de la clé privée",
+  "In PEM, without a password. It is encrypted, and never shown again.":
+    "En PEM, sans mot de passe. Elle est chiffrée, et plus jamais affichée.",
+  "The certificates of {name} are saved.": "Les certificats de {name} sont enregistrés.",
+  "Obtain and renew them automatically": "Les obtenir et les renouveler automatiquement",
+  "For each domain without a certificate above, except those with a wildcard. The port 80 of each one must lead to the gateways. You accept the terms of {authority}, which publishes the names of these domains.":
+    "Pour chaque domaine sans certificat ci-dessus, sauf ceux avec un joker. Le port 80 de chacun doit mener aux gateways. Vous acceptez les conditions de {authority}, qui publie le nom de ces domaines.",
+  Domain: "Domaine",
+  "The first ones come in a minute or two.": "Les premiers arrivent en une minute ou deux.",
+  Refresh: "Actualiser",
+  "Not obtained": "Pas obtenu",
+  "Next attempt: {date}.": "Prochain essai : {date}.",
+  Obtained: "Obtenu",
+  Requested: "Demandé",
+  "The DNS does not know {host}.": "Le DNS ne connaît pas {host}.",
+  "{host} does not lead to a gateway that serves this workspace in HTTPS, on the port 80. It answered {status}.":
+    "{host} ne mène pas à une gateway qui sert ce workspace en HTTPS, sur le port 80. La réponse a été {status}.",
+  "The authority refused: {reason}": "L’autorité a refusé : {reason}",
+  "must be a certificate in PEM, followed by the ones of its authority":
+    "Il faut un certificat en PEM, suivi de ceux de son autorité.",
+  "names no host: an old certificate, or one that is not for a site":
+    "Il ne nomme aucun domaine : c’est un ancien certificat, ou il n’est pas fait pour un site.",
+  "has expired": "Il a expiré.",
+  "must be a private key in PEM, without a password": "Il faut une clé privée en PEM, sans mot de passe.",
+  "is not the one of this certificate": "Ce n’est pas celle de ce certificat.",
+  "names no host of the workspace": "Il ne nomme aucun domaine du workspace.",
 };

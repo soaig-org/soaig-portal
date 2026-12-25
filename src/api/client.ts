@@ -5,6 +5,8 @@ import type {
   AuditFilter,
   AuditPage,
   Ban,
+  CertificateDocument,
+  Certificates,
   Change,
   Cluster,
   ClusterDocument,
@@ -123,6 +125,10 @@ export interface AdminApi {
   /** A page that exists keeps its link. */
   saveStatusPage(workspace: string, document: StatusPageDocument): Promise<StatusPage>;
   deleteStatusPage(workspace: string): Promise<void>;
+  certificates(workspace: string): Promise<Certificates>;
+  /** Adds a certificate, or replaces the one of this name. */
+  saveCertificate(workspace: string, name: string, document: CertificateDocument): Promise<void>;
+  deleteCertificate(workspace: string, name: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
@@ -195,6 +201,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
 
   const alertsOf = (workspace?: string) =>
     workspace ? `${at("workspaces", workspace)}/alerts` : "/v1/alerts";
+  const certificatesOf = (workspace: string, name = "") =>
+    `${at("workspaces", workspace)}/certificates${name && `/${encodeURIComponent(name)}`}`;
   const statusPageOf = (workspace: string) => `${at("workspaces", workspace)}/status-page`;
 
   return {
@@ -251,6 +259,9 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     statusPage: (workspace) => request("GET", statusPageOf(workspace)),
     saveStatusPage: (workspace, document) => send("PUT", statusPageOf(workspace), document),
     deleteStatusPage: (workspace) => request("DELETE", statusPageOf(workspace)),
+    certificates: (workspace) => request("GET", certificatesOf(workspace)),
+    saveCertificate: (workspace, name, document) => send("PUT", certificatesOf(workspace, name), document),
+    deleteCertificate: (workspace, name) => request("DELETE", certificatesOf(workspace, name)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
     updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),
