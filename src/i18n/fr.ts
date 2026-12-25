@@ -34,6 +34,64 @@ export const fr: Record<string, string> = {
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
+
+  // Sign up
+  "Create an account": "Créer un compte",
+  "I already have an account": "J’ai déjà un compte",
+  "Work email": "E-mail professionnel",
+  "In one of these domains: {domains}.": "Dans un de ces domaines : {domains}.",
+  "Receive a link": "Recevoir un lien",
+  "Open the link that you receive": "Ouvrez le lien que vous recevez",
+  "We write to {email}. The link works for an hour.":
+    "Nous écrivons à {email}. Le lien fonctionne pendant une heure.",
+  "Nothing after five minutes? Look at the spam, then ask again.":
+    "Rien après cinq minutes ? Regardez dans les indésirables, puis redemandez un lien.",
+  "Your name, and the one of your workspace": "Votre identifiant, et le nom de votre workspace",
+  "Lowercase letters, digits and hyphens": "Des minuscules, des chiffres et des tirets",
+  "Your APIs will answer on {host}. It never changes.":
+    "Vos API répondront sur {host}. Ce nom ne change jamais.",
+  "Create my account": "Créer mon compte",
+  "Self-service sign-up": "Inscription en self-service",
+  "Let people create their own account.": "Laisser chacun créer son compte.",
+  "People create their own account, and a workspace that they edit. They see no other one.":
+    "Chacun crée son compte, et un workspace qu’il modifie. Il n’en voit aucun autre.",
+  "The sign-up is saved.": "L’inscription est enregistrée.",
+  "Nobody can sign up for now.": "Personne ne peut s’inscrire pour l’instant.",
+  "Set SOAIG_SMTP_SERVER and SOAIG_PUBLIC_URL on the control plane: each person receives a link.":
+    "Réglez SOAIG_SMTP_SERVER et SOAIG_PUBLIC_URL sur le control plane : chaque personne reçoit un lien.",
+  "Who creates the accounts": "Qui crée les comptes",
+  "Administrators only": "Les administrateurs seulement",
+  "The accounts that exist stay.": "Les comptes existants restent.",
+  "Everyone in the domains below": "Toute personne des domaines ci-dessous",
+  "They can make the gateways call any address of your network: only open it to people you trust.":
+    "Ces personnes peuvent faire appeler aux gateways n’importe quelle adresse de votre réseau : ouvrez l’inscription à des personnes de confiance.",
+  "Email domains": "Domaines des e-mails",
+  "One per line, such as example.com. Each person proves that they own their address.":
+    "Un par ligne, par exemple example.com. Chaque personne prouve que l’adresse est la sienne.",
+  "Domain of the workspaces": "Domaine des workspaces",
+  "The workspace shop only serves shop.{domain}. Point *.{domain} to your gateways.":
+    "Le workspace shop ne sert que shop.{domain}. Faites pointer *.{domain} vers vos gateways.",
+  "Cluster that serves them": "Cluster qui les sert",
+  "Only the gateways without cluster": "Seulement les gateways sans cluster",
+  "What the new workspaces may use": "Ce que les nouveaux workspaces peuvent utiliser",
+  "is taken": "est déjà pris",
+  "must have lowercase letters, digits and hyphens only, 63 at most":
+    "Des minuscules, des chiffres et des tirets seulement, 63 au plus.",
+  "The link is wrong, was used, or has expired. Ask for another one.":
+    "Le lien est faux, a déjà servi ou a expiré. Demandez-en un autre.",
+  "This address already has an account. Sign in with it.":
+    "Cette adresse a déjà un compte. Connectez-vous avec elle.",
+  "Nobody may sign up here. Ask an administrator for an account.":
+    "Personne ne peut s’inscrire ici. Demandez un compte à un administrateur.",
+  "Too many people are signing up. Try again in an hour.":
+    "Trop de personnes s’inscrivent. Réessayez dans une heure.",
+  "needs the portal, SOAIG_SMTP_SERVER and SOAIG_PUBLIC_URL on the control plane":
+    "demande le portail, SOAIG_SMTP_SERVER et SOAIG_PUBLIC_URL sur le control plane",
+  "is required to open the sign-up": "est obligatoire pour ouvrir l’inscription",
+  "must be the domain of email addresses, such as example.com":
+    "Il faut le domaine d’adresses e-mail, par exemple example.com.",
+  "must be a domain, such as apis.example.com": "Il faut un domaine, par exemple apis.example.com.",
+  "Choose an address in {domains}.": "Choisissez une adresse dans {domains}.",
   "All your APIs.": "Toutes vos API.",
   "One door.": "Une seule porte.",
   "Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.":

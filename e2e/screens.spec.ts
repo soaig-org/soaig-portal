@@ -60,6 +60,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "workspaces",
       "users",
       "users/+new",
+      "sign-up",
       "groups/+new",
       "clusters",
       "clusters/+new",

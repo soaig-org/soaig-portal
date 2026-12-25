@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import { prepareSignIn, takeAnswer } from "../api/singleSignOn";
+import type { Invitation } from "../api/types";
 import { useResource } from "../api/useResource";
 
 const REFUSED = "The identity provider refused, or did not answer. Try again.";
@@ -17,6 +18,8 @@ const REASONS: Record<string, string> = {
 interface SingleSignOn {
   /** Name of the identity provider, if the control plane has one. */
   provider?: string;
+  /** What to know to create an account, when people may. */
+  invitation?: Invitation;
   error?: Error;
   begin(): Promise<void>;
 }
@@ -45,5 +48,5 @@ export function useSingleSignOn(): SingleSignOn {
   }, []);
 
   const begin = async () => location.assign(await prepareSignIn());
-  return { provider: methods?.oidc?.name, error, begin };
+  return { provider: methods?.oidc?.name, invitation: methods?.sign_up ?? undefined, error, begin };
 }

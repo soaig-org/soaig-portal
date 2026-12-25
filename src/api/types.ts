@@ -55,6 +55,39 @@ export interface Group extends Rights {
 export interface SignInMethods {
   /** The identity provider, if any. */
   oidc: { name: string } | null;
+  /** Null when nobody may create an account. */
+  sign_up: Invitation | null;
+}
+
+/** What a person needs to know to create an account. */
+export interface Invitation {
+  email_domains: string[];
+  /** The workspace `shop` serves `shop.<host_domain>`. */
+  host_domain: string;
+}
+
+export interface NewAccount {
+  /** The one of the link. */
+  code: string;
+  /** Of the user and of their workspace. */
+  name: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+}
+
+export interface SignUpDocument extends Invitation {
+  enabled: boolean;
+  /** The only ones that the new workspaces may use. Null for all of them. */
+  plugins: string[] | null;
+  /** Serves the new workspaces. Null for none. */
+  cluster: string | null;
+}
+
+/** Who may create an account and a workspace. */
+export interface SignUp extends SignUpDocument {
+  /** False when the control plane cannot send the links. */
+  available: boolean;
 }
 
 /** What a cluster of gateways receives. */
@@ -133,6 +166,7 @@ export const AUDITED_KINDS = [
   "status_page",
   "installed_plugin",
   "certificate",
+  "sign_up",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
