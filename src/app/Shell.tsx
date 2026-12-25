@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { KINDS } from "../api/types";
 import { useHasCosts } from "../costs/useCosts";
@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <button type="button" className="palette-button" onClick={() => setPaletteOpen(true)}>
           <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
         </button>
-        <Navigation onNavigate={() => setMenuOpen(false)} />
+        <Navigation open={menuOpen} onNavigate={() => setMenuOpen(false)} />
         <Version />
       </div>
       {/* On a small screen, the menu would hide what gets the focus. */}
@@ -71,12 +71,21 @@ const isMac = () => navigator.userAgent.includes("Mac");
 const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
 const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "group"];
 
-function Navigation({ onNavigate }: { onNavigate(): void }) {
+function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void }) {
   const { t } = useI18n();
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
   const { administrator } = useAccount();
   const hasCosts = useHasCosts();
+  const { gateways } = useFleet();
+  const hasVersion = gateways !== undefined;
+  const menu = useRef<HTMLElement>(null);
+
+  // A low window hides the end of the menu, but never the entry of the current page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each of them moves this entry.
+  useEffect(() => {
+    menu.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [route, open, hasCosts, hasVersion]);
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
@@ -87,7 +96,7 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
   );
 
   return (
-    <nav aria-label={t("Main")}>
+    <nav ref={menu} aria-label={t("Main")}>
       <ul>
         {item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}
         {item(
