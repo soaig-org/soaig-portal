@@ -444,8 +444,17 @@ export const frSchemas: Record<string, string> = {
   "Number of the rule, such as 942100.": "Numéro de la règle, comme 942100.",
   "Ignore the rule only in this field, such as ARGS:comment. A * stands for any text: ARGS:json.items.*.comment.":
     "Ignore la règle seulement dans ce champ, comme ARGS:comment. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
-  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its pattern in a field.":
-    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif dans un champ.",
+  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its `pattern` in its `field`, or when all its `conditions` are true.":
+    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif, `pattern`, dans son champ, `field`, ou quand toutes ses `conditions` sont vraies.",
+  "What the request has to be, in place of `field` and `pattern`. The rule matches when all the conditions are true.":
+    "Ce que la requête doit être, à la place de `field` et `pattern`. La règle correspond quand toutes les conditions sont vraies.",
+  "Where to look: a field such as the ones above, `REQUEST_METHOD`, or `CLIENT_IP` with the operator `in_range`.":
+    "Où regarder : un champ comme ceux ci-dessus, `REQUEST_METHOD`, ou `CLIENT_IP` avec l’opérateur `in_range`.",
+  "How to compare the field with the values. Capital letters count. `matches` takes one regular expression, and `in_range` addresses such as 10.0.0.0/8.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. `matches` prend une seule expression régulière, et `in_range` des adresses comme 10.0.0.0/8.",
+  "What to compare with. One of the values is enough.": "À quoi comparer. Une seule des valeurs suffit.",
+  "The condition is true when none of the values is found, or when the field is absent.":
+    "La condition est vraie quand aucune des valeurs n’est trouvée, ou quand le champ est absent.",
   "Name of the rule in the logs.": "Nom de la règle dans les journaux.",
   "Where to search, such as ARGS for every parameter, REQUEST_HEADERS:user-agent or REQUEST_FILENAME for the path. A * stands for any text: ARGS:json.items.*.comment.":
     "Où chercher, comme ARGS pour tous les paramètres, REQUEST_HEADERS:user-agent ou REQUEST_FILENAME pour le chemin. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
@@ -466,6 +475,10 @@ export const frSchemas: Record<string, string> = {
   Exceptions: "Exceptions",
   Rules: "Règles",
   Pattern: "Motif",
+  Conditions: "Conditions",
+  Operator: "Opérateur",
+  Values: "Valeurs",
+  Not: "Négation",
   Score: "Score",
   Rule: "Règle",
   "On large body": "Corps trop volumineux",
