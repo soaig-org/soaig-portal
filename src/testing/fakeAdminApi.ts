@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { parse } from "yaml";
 import {
   type Activity,
   type Alerts,
@@ -257,8 +258,18 @@ export class FakeAdminApi {
       return new Response(null, { status: 204 });
     }
     if (collection === "certificates") return this.answerCertificates(method, name);
+    if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
+  }
+
+  /** Replaces the kinds that the file holds. */
+  private applyConfig(yaml: string): Response {
+    const file = parse(yaml);
+    for (const kind of KINDS) {
+      if (file[kind]) this.objects[kind] = file[kind].map((o: StoredObject) => stored(o.name, o));
+    }
+    return Response.json({ changes: this.changes });
   }
 
   private describe(name: string) {

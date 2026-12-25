@@ -37,6 +37,7 @@ describe("routes", () => {
     ["/portal/gateways/eu%2F1", { page: "gateway", name: "eu/1" }],
     ["/portal/w/default/+configuration", { page: "configuration", workspace: "default" }],
     ["/portal/w/default/services/orders/+mcp", { page: "mcp", workspace: "default", service: "orders" }],
+    ["/portal/w/default/+publish", { page: "publish", workspace: "default" }],
     ["/portal/w/default/routes", { page: "list", workspace: "default", kind: "routes" }],
     ["/portal/w/default/keys/new", { page: "edit", workspace: "default", kind: "keys", name: "new" }],
     [
