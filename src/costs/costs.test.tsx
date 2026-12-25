@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Cost, CostBudget } from "../api/types";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
-import { groupCosts, monthAfter, paceOf, totalsOf } from "./costs";
+import { groupCosts, groupModels, monthAfter, paceOf, totalsOf } from "./costs";
 
 const cost = (price: number, calls: number, fields: Partial<Cost> = {}): Cost => ({
   workspace: "default",
@@ -16,6 +16,23 @@ const cost = (price: number, calls: number, fields: Partial<Cost> = {}): Cost =>
   cost: price * calls,
   ...fields,
 });
+
+/** What a model consumed, at 2 for a million tokens of any kind. */
+const tokens = (
+  model: string | undefined,
+  counts: Partial<Record<NonNullable<Cost["token_type"]>, number>>,
+  fields: Partial<Cost> = {},
+): Cost[] =>
+  Object.entries(counts).map(([type, count]) =>
+    cost(2, 0, {
+      token_type: type as Cost["token_type"],
+      provider: "openai",
+      model,
+      tokens: count,
+      cost: (2 * count) / 1_000_000,
+      ...fields,
+    }),
+  );
 
 describe("costs", () => {
   it("have one total for each currency", () => {
@@ -45,6 +62,29 @@ describe("costs", () => {
       ["staging", "staging", 2, 0.2],
     ]);
     expect(groupCosts([cost(0, 3)], "route")[0]?.share).toBe(0);
+  });
+
+  it("are added by model, the most expensive first", () => {
+    const costs = [
+      cost(0, 9),
+      ...tokens("small", { input: 1_000_000, cached_input: 500_000, output: 100 }),
+      ...tokens("large", { output: 3_000_000 }),
+      ...tokens("small", { cache_write: 10 }, { consumer: "bob" }),
+      ...tokens(undefined, { input: 4 }, { workspace: "staging" }),
+    ];
+    expect(
+      groupModels(costs).map(({ workspace, model, input, output, cost }) => [
+        workspace,
+        model,
+        input,
+        output,
+        cost,
+      ]),
+    ).toEqual([
+      ["default", "large", 0, 3_000_000, 6],
+      ["default", "small", 1_500_010, 100, 3.00022],
+      ["staging", undefined, 4, 0, 0.000008],
+    ]);
   });
 
   it("are estimated at the pace of the month", () => {
@@ -104,8 +144,8 @@ describe("the page Costs", () => {
     const { user } = openPortal("costs", priced({ "2026-12": december }));
     await user.click(await screen.findByRole("button", { name: "ann" }));
     expect(rowsOf(await table("Detail of ann"))).toEqual([
-      "payments pay €0.01 100 €1.00",
-      "payments pay €0.012 50 €0.60",
+      "payments pay Calls €0.01 100 €1.00",
+      "payments pay Calls €0.012 50 €0.60",
     ]);
     await user.click(screen.getByRole("button", { name: "ann" }));
     expect(screen.queryByRole("table", { name: "Detail of ann" })).toBeNull();
@@ -113,7 +153,28 @@ describe("the page Costs", () => {
     await user.selectOptions(screen.getByLabelText("Group by"), "Workspace");
     await user.click(screen.getByRole("button", { name: "staging" }));
     expect(rowsOf(await table("Detail of staging"))).toEqual([
-      "Without consumer orders orders-read €0.00001 3 €0.00003",
+      "Without consumer orders orders-read Calls €0.00001 3 €0.00003",
+    ]);
+  });
+
+  it("shows what each model consumed, and the price of its tokens", async () => {
+    const costs = [
+      cost(0, 4),
+      ...tokens("large-1", { input: 1_000_000, cached_input: 2_000_000, output: 500_000 }),
+      ...tokens(undefined, { cache_write: 1_000_000 }),
+    ];
+    const { user } = openPortal("costs", priced({ "2026-12": costs }));
+    const models = await table("Models");
+    expect(rowsOf(models)).toEqual(["openai 3,000,000 500,000 €7.00", "openai 1,000,000 0 €2.00"]);
+    expect(within(models).getByRole("rowheader", { name: "Other models" })).toBeTruthy();
+    expect(figure("Calls counted")).toBe("4");
+    await user.click(screen.getByRole("button", { name: "ann" }));
+    expect(rowsOf(await table("Detail of ann"))).toEqual([
+      "orders orders-read Input tokens from the cache, large-1 €2.00 per million 2,000,000 €4.00",
+      "orders orders-read Input tokens, large-1 €2.00 per million 1,000,000 €2.00",
+      "orders orders-read Input tokens written to the cache, Other models €2.00 per million 1,000,000 €2.00",
+      "orders orders-read Output tokens, large-1 €2.00 per million 500,000 €1.00",
+      "orders orders-read Calls €0.00 4 €0.00",
     ]);
   });
 
@@ -200,10 +261,10 @@ describe("the budgets", () => {
     const { user } = openPortal("costs", api);
     const found = await table(budgets);
     expect(rowsOf(found)).toEqual([
-      "default €210.00 of €200.00105% Route sms, Consumer ann The calls are refused",
-      "default €200.00 of €200.00100% Service mail An alert only",
-      "default €199.99 of €200.0099% Service maps The calls are refused",
-      "staging €20.00 of €200.0010% The whole workspace An alert only",
+      "default Route sms, Consumer ann €210.00 of €200.00105% The calls are refused",
+      "default Service mail €200.00 of €200.00100% An alert only",
+      "default Service maps €199.99 of €200.0099% The calls are refused",
+      "staging The whole workspace €20.00 of €200.0010% An alert only",
     ]);
     const names = within(found).getAllByRole("rowheader");
     expect(names.map((name) => name.textContent)).toEqual([
@@ -219,11 +280,29 @@ describe("the budgets", () => {
     await waitFor(() => expect(screen.queryByRole("table", { name: budgets })).toBeNull());
   });
 
+  it("tell what each consumer spent of its own", async () => {
+    const api = priced({ "2026-12": december });
+    const each = { plugin_id: "ai", each_consumer: true, over_budget: "block" } as const;
+    api.costBudgets = [
+      budget("ai", 10),
+      budget("ai", 200, { ...each, consumer: "ann" }),
+      budget("ai", 50, { ...each }),
+      budget("ai", 100, { ...each, consumer: "bob" }),
+    ];
+    openPortal("costs", api);
+    expect(rowsOf(await table(budgets))).toEqual([
+      "Consumer ann €200.00 of €200.00100% The calls are refused",
+      "Consumer bob €100.00 of €200.0050% The calls are refused",
+      "Without consumer €50.00 of €200.0025% The calls are refused",
+      "The whole workspace €10.00 of €200.005% An alert only",
+    ]);
+  });
+
   it("are shown before the first call, in one workspace", async () => {
     const api = priced({});
     api.costBudgets = [budget("all", 0), budget("other", 0, { workspace: "staging" })];
     openPortal("costs?workspace=default", api);
-    expect(rowsOf(await table(budgets))).toEqual(["€0.00 of €200.000% The whole workspace An alert only"]);
+    expect(rowsOf(await table(budgets))).toEqual(["The whole workspace €0.00 of €200.000% An alert only"]);
     expect(
       within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Costs" }),
     ).toBeTruthy();
