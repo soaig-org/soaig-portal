@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PluginManifest } from "../api/types";
 import { useI18n } from "../i18n";
+import { byCategory } from "../plugins/byCategory";
 import { Alternatives } from "../ui/Alternatives";
 import { PluginLogo } from "../ui/PluginLogo";
 
@@ -43,23 +44,28 @@ export function PluginChoice({ legend, manifests, used = new Set(), value, onCha
         ]}
       />
       {value && (
-        <fieldset className="field">
+        <fieldset className="field plugin-choice">
           <legend>{t("Plugins")}</legend>
-          <div className="plugin-choices">
-            {manifests.map(({ name }) => (
-              <label key={name} className="check">
-                <input
-                  type="checkbox"
-                  checked={chosen.has(name)}
-                  disabled={used.has(name)}
-                  onChange={(e) => toggle(name, e.target.checked)}
-                />
-                <PluginLogo plugin={name} />
-                <span>
-                  {name}
-                  {used.has(name) && <small>{t("In use")}</small>}
-                </span>
-              </label>
+          <div className="plugin-categories">
+            {byCategory(manifests).map(([category, plugins]) => (
+              <fieldset key={category}>
+                <legend>{t(category)}</legend>
+                {plugins.map(({ name }) => (
+                  <label key={name} className="check">
+                    <input
+                      type="checkbox"
+                      checked={chosen.has(name)}
+                      disabled={used.has(name)}
+                      onChange={(e) => toggle(name, e.target.checked)}
+                    />
+                    <PluginLogo plugin={name} />
+                    <span>
+                      {name}
+                      {used.has(name) && <small>{t("In use")}</small>}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
             ))}
           </div>
           {used.size > 0 && (

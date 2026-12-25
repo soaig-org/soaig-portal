@@ -6,6 +6,10 @@ test("lets an administrator choose the plugins of a workspace", async ({ page, w
   await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
   await page.getByLabel("Chosen plugins").check();
   await expect(page.getByRole("checkbox", { name: /correlation-id/ })).toBeDisabled();
+  // The categories stand side by side, or the list is too long to read.
+  const authorization = await page.getByRole("group", { name: "authorization" }).boundingBox();
+  const authentication = await page.getByRole("group", { name: "authentication" }).boundingBox();
+  expect(authentication?.x).toBeGreaterThan(authorization?.x ?? Number.POSITIVE_INFINITY);
   await page.getByRole("checkbox", { name: "key-auth" }).check();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(`The plugins of ${workspace} are saved.`)).toBeVisible();

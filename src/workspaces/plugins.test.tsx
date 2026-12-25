@@ -32,6 +32,17 @@ describe("plugins of a workspace", () => {
     await waitFor(() => expect(api.allowedPlugins.staging).toBeNull());
   });
 
+  it("sorts the plugins by category", async () => {
+    const { user } = openPortal("workspaces/staging?tab=allowed-plugins");
+    await user.click(await screen.findByLabelText("Chosen plugins"));
+    const pluginsOf = (category: string) =>
+      within(screen.getByRole("group", { name: category }))
+        .getAllByRole("checkbox")
+        .map((plugin) => plugin.closest("label")?.textContent);
+    expect(pluginsOf("security")).toContain("under-attack");
+    expect(pluginsOf("other")).toContain("waf");
+  });
+
   it("explains a refusal", async () => {
     const { api, user } = openPortal("workspaces/staging?tab=allowed-plugins");
     api.fail("PUT /v1/workspaces/staging", 422, "The configuration is not valid.");
