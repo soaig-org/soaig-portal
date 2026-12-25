@@ -19,6 +19,7 @@ import type {
   GatewayList,
   Group,
   InstalledPlugin,
+  JoinToken,
   JsonSchema,
   Kind,
   Me,
@@ -96,6 +97,14 @@ export interface AdminApi {
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** Its certificate is refused from then on. */
+  removeGateway(name: string): Promise<void>;
+  joinTokens(): Promise<JoinToken[]>;
+  /** Without an end, the control plane chooses a short one. A cluster needs it. */
+  createJoinToken(
+    document: Pick<JoinToken, "name" | "cluster"> & Partial<Pick<JoinToken, "expires_at">>,
+  ): Promise<JoinToken & { token: string }>;
+  deleteJoinToken(name: string): Promise<void>;
   /** Which services answer, and which consumers use them. */
   activity(): Promise<Activity>;
   /** What the gateways found suspicious in the last 24 hours. */
@@ -248,6 +257,10 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    removeGateway: (name) => request("DELETE", at("data-planes", name)),
+    joinTokens: () => items("/v1/join-tokens"),
+    createJoinToken: (document) => send("POST", "/v1/join-tokens", document),
+    deleteJoinToken: (name) => request("DELETE", at("join-tokens", name)),
     activity: () => request("GET", "/v1/activity"),
     findings: () => request("GET", "/v1/findings"),
     bans: () => items("/v1/bans"),

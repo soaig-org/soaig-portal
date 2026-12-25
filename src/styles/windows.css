@@ -99,3 +99,11 @@ dialog .small-form > .actions {
   border-radius: var(--radius);
   box-shadow: 0 0.5rem 2rem rgb(11 13 28 / 35%);
 }
+
+.command {
+  align-items: start;
+}
+
+.command code {
+  white-space: pre-wrap;
+}

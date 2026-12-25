@@ -60,6 +60,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     for (const path of [
       "gateways/gateway-1",
+      "gateways/+new",
       "infrastructure",
       "workspaces",
       "users",
@@ -106,6 +107,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Code" }).click();
     await expect(page.getByRole("dialog", { name: "The same in code" })).toBeVisible();
     await check("code of an object");
+    await page.goto("gateways/+new");
+    await page.getByLabel("Name of the gateway").fill(workspace);
+    await page.getByRole("button", { name: "Create a token" }).click();
+    await expect(page.getByRole("dialog", { name: "Start this gateway" })).toBeVisible();
+    await check("command of a new gateway");
+    await page.goto("gateways/+new");
+    await check("join tokens");
+    await adminApi("DELETE", `/v1/join-tokens/${workspace}`);
     await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");

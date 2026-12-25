@@ -10,6 +10,7 @@ import { CostsPage } from "../costs/CostsPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
+import { NewGatewayPage } from "../fleet/NewGatewayPage";
 import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
 import { InfrastructurePage } from "../infrastructure/InfrastructurePage";
@@ -88,7 +89,9 @@ function keyOf(route: Route): string {
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */
 function needsAdministrator(route: Route): boolean {
   return (
-    ["users", "new-user", "user", "sign-up", "group", "alerts", "marketplace"].includes(route.page) ||
+    ["new-gateway", "users", "new-user", "user", "sign-up", "group", "alerts", "marketplace"].includes(
+      route.page,
+    ) ||
     (route.page === "cluster" && !route.name)
   );
 }
@@ -113,6 +116,8 @@ function Page({ route }: { route: Route }) {
       return <CostsPage workspace={route.workspace} month={route.month} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
+    case "new-gateway":
+      return <NewGatewayPage />;
     case "workspaces":
       return <WorkspacesPage />;
     case "workspace":
