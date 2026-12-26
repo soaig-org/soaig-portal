@@ -692,6 +692,35 @@ export const frSchemas: Record<string, string> = {
   "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
     "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
 
+  // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
+  Events: "Événements",
+  "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
+    "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots.",
+  "Address that receives the entries in POST requests.":
+    "Adresse qui reçoit les entrées dans des requêtes POST.",
+  "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "Name of the file that holds the token of the receiver, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.":
+    "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`.",
+  "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul.",
+  "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.":
+    "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`.",
+  "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.":
+    "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu’un plugin comme waf a trouvé suspect sont toujours envoyés.",
+  "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.":
+    "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF.",
+  "Address that receives the events in POST requests.":
+    "Adresse qui reçoit les événements dans des requêtes POST.",
+  "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.":
+    "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
+  "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
+  "Seconds to wait for more events before sending.": "Secondes d’attente d’autres événements avant l’envoi.",
+
   // Settings of the control plane and of the gateways
   "Address of the control plane.": "Adresse du control plane.",
   "Cluster of this gateway.": "Cluster de cette gateway.",
@@ -780,4 +809,17 @@ export const frSchemas: Record<string, string> = {
     "Adresse où l’Admin API écoute aussi en HTTPS, avec le certificat que les gateways vérifient.",
   "Workspace that each Kubernetes account manages with the Ingress objects of its cluster.":
     "Workspace que chaque compte Kubernetes gère avec les objets Ingress de son cluster.",
+
+  // Settings of the SIEM, from the version after 0.8.0
+  "Looks for problems every 10 seconds. The MCP server, the emails and the SIEM turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP, les emails et le SIEM l’activent.",
+  "Address of the SIEM that receives the sign-ins, the changes and the problems.":
+    "Adresse du SIEM qui reçoit les connexions, les changements et les problèmes.",
+  "How the events are sent to the SIEM: json, splunk or datadog.":
+    "Forme de l’envoi des événements au SIEM : json, splunk ou datadog.",
+  "Token of the SIEM.": "Jeton du SIEM.",
+  "Header that carries the token of the SIEM. Without a value, the one of the format.":
+    "En-tête qui porte le jeton du SIEM. Sans valeur, celui du format.",
+  "Word before the token of the SIEM. Without a value, the one of the format.":
+    "Mot placé avant le jeton du SIEM. Sans valeur, celui du format.",
 };
