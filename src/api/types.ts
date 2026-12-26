@@ -514,6 +514,25 @@ export interface GatewayList {
   newer_release?: Release | null;
 }
 
+/** What a program read from one of its variables. */
+export interface Setting {
+  name: string;
+  /** In English. Absent for a setting that the control plane does not know. */
+  description?: string;
+  /** Absent when there is none, or when it is hidden. */
+  value?: string;
+  default?: string;
+  /** Differs from the default. For a hidden one, it is set. */
+  changed: boolean;
+  hidden: boolean;
+}
+
+export interface Settings {
+  control_plane: Setting[];
+  /** settings is null for an older gateway, which does not tell them. */
+  gateways: { name: string; cluster?: string; settings: Setting[] | null }[];
+}
+
 /** A version of Soaig on GitHub. */
 export interface Release {
   version: string;
