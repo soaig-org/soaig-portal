@@ -50,6 +50,8 @@ export type Route =
   | { page: "cluster"; name?: string }
   | { page: "audit"; filter?: AuditFilter }
   | { page: "configuration"; workspace: string }
+  /** Publishes an API in a few questions. */
+  | { page: "publish"; workspace: string }
   | { page: "list"; workspace: string; kind: Kind }
   /** preset fills in some fields of the new object, such as its service. */
   | { page: "new"; workspace: string; kind: Kind; preset?: Record<string, string> }
@@ -63,6 +65,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const NEW = "+new";
 const CONFIGURATION = "+configuration";
 const MCP = "+mcp";
+const PUBLISH = "+publish";
 
 const PAGES = [
   "workspaces",
@@ -120,6 +123,7 @@ export function parseRoute(url: string): Route {
 
   const workspace = first;
   if (second === CONFIGURATION && !third) return { page: "configuration", workspace };
+  if (second === PUBLISH && !third) return { page: "publish", workspace };
   const kind = KINDS.find((candidate) => candidate === second);
   if (!kind) return notFound;
   if (!third) return { page: "list", workspace, kind };
@@ -178,6 +182,8 @@ export function urlOf(route: Route): string {
       return join("security", route.workspace, route.route);
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
+    case "publish":
+      return `${join("w", route.workspace)}/${PUBLISH}`;
     case "list":
       return join("w", route.workspace, route.kind);
     case "new":

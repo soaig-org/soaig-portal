@@ -20,6 +20,7 @@ import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
 import { UploadedPluginsProvider } from "../plugins/UploadedPlugins";
+import { PublishPage } from "../publish/PublishPage";
 import { QuotasPage } from "../quotas/QuotasPage";
 import { SecondFactorPage } from "../secondFactor/SecondFactorPage";
 import { BansPage } from "../security/BansPage";
@@ -164,6 +165,8 @@ function Page({ route }: { route: Route }) {
       return <AuditPage filter={route.filter} />;
     case "configuration":
       return <ConfigurationPage workspace={route.workspace} />;
+    case "publish":
+      return <PublishPage workspace={route.workspace} />;
     case "list":
       return <ListPage workspace={route.workspace} kind={route.kind} />;
     case "new":

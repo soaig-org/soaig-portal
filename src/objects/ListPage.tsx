@@ -47,6 +47,11 @@ export function ListPage({ workspace, kind }: { workspace: string; kind: Kind })
       {objects?.length === 0 && (
         <div className="empty">
           <h2>{t("Nothing here yet")}</h2>
+          {kind === "services" && mayEdit(workspace) && (
+            <Link to={{ page: "publish", workspace }} className="button primary">
+              {t("Publish an API")}
+            </Link>
+          )}{" "}
           {createLink}
         </div>
       )}

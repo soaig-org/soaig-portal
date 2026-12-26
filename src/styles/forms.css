@@ -503,6 +503,10 @@ main .list-input input {
   margin: 0;
 }
 
+.small-form + .after-form {
+  margin-top: 1.25rem;
+}
+
 .certificates {
   display: grid;
   gap: 1rem;
