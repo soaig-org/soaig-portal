@@ -100,6 +100,17 @@ export interface Cluster extends ClusterDocument {
   data_planes: number;
 }
 
+/** Lets gateways join this control plane. */
+export interface JoinToken {
+  /** The one of the gateway, without cluster. */
+  name: string;
+  /** With a cluster, any number of gateways join it. Without, a single one does. */
+  cluster?: string;
+  created_at: string;
+  expires_at: string;
+  last_used_at?: string;
+}
+
 /** Missing when a token has all the rights of its user. */
 export type TokenScope = "monitoring";
 
@@ -165,6 +176,8 @@ export const AUDITED_KINDS = [
   "installed_plugin",
   "certificate",
   "sign_up",
+  "join_token",
+  "data_plane",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
