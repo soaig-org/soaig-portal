@@ -20,10 +20,12 @@ export function AuthenticatorDialog({ title, onClose }: AuthenticatorDialogProps
   const { t } = useI18n();
   const [challenge, setChallenge] = useState<Challenge>();
   const [codes, setCodes] = useState<string[]>();
+  const step = codes ? "recovery-codes" : (challenge?.challenge ?? "password");
 
   return (
+    // A window for each step: opening it puts the focus inside, where the previous button is gone.
     <Dialog
-      key={codes ? "codes" : "form"}
+      key={step}
       title={codes ? t("Save your recovery codes") : title}
       onClose={onClose}
       closesOutside={false}

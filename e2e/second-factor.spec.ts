@@ -128,6 +128,7 @@ test("a person receives a code by email, then prefers an application", async ({ 
   await page.getByRole("dialog").getByLabel("Current password").fill(person.password);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("img", { name: "QR code" })).toBeVisible();
+  await expect(page.getByRole("dialog").locator(":focus")).toHaveCount(1);
   await checkAccess(page);
   const key = await page.getByRole("dialog").locator(".secret code").textContent();
   await giveCode(page, codeOf((key ?? "").replaceAll(" ", "")));

@@ -50,6 +50,7 @@ describe("the sign in", () => {
     expect(screen.queryByRole("button", { name: "Use a recovery code" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Start again" }));
     expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText("Username or email"));
   });
 
   it("adds the application, and shows the recovery codes before it enters", async () => {

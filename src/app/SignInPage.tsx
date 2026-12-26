@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import type { Challenge, SignInAnswer } from "../api/types";
@@ -38,6 +38,7 @@ function Entrance() {
   const { t } = useI18n();
   const { signIn } = useSession();
   const [challenge, setChallenge] = useState<Challenge>();
+  useFocusOnRestart(challenge);
   const [code, setCode] = useState(() => takeCode("sign-up"));
   const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
   const methods = useSingleSignOn();
@@ -86,6 +87,15 @@ function Entrance() {
       )}
     </>
   );
+}
+
+/** Starting again removes the button that had the focus: the name to type gets it. */
+function useFocusOnRestart(challenge: Challenge | undefined) {
+  const previous = useRef(challenge);
+  useEffect(() => {
+    if (previous.current && !challenge) document.querySelector<HTMLElement>(".door input")?.focus();
+    previous.current = challenge;
+  }, [challenge]);
 }
 
 /** The link may open in a tab that already shows this page: only the fragment changes then. */
