@@ -17,6 +17,10 @@ export const fr: Record<string, string> = {
   "Light theme": "Thème clair",
   "Dark theme": "Thème sombre",
   "Sign out": "Se déconnecter",
+  "Full screen": "Plein écran",
+  "Leave the full screen": "Quitter le plein écran",
+  "Reduce the menu": "Réduire le menu",
+  "Widen the menu": "Agrandir le menu",
   "This page does not exist": "Cette page n’existe pas",
   "Go to the fleet": "Aller à la flotte",
   "Go to…": "Aller à…",
@@ -34,6 +38,71 @@ export const fr: Record<string, string> = {
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
+
+  // Sign up
+  "Create an account": "Créer un compte",
+  "I already have an account": "J’ai déjà un compte",
+  "Work email": "E-mail professionnel",
+  "In one of these domains: {domains}.": "Dans un de ces domaines : {domains}.",
+  "Sign up with {provider}": "S’inscrire avec {provider}",
+  "Receive a link": "Recevoir un lien",
+  "Open the link that you receive": "Ouvrez le lien que vous recevez",
+  "We write to {email}. The link works for an hour.":
+    "Nous écrivons à {email}. Le lien fonctionne pendant une heure.",
+  "Nothing after five minutes? Look at the spam, then ask again.":
+    "Rien après cinq minutes ? Regardez dans les indésirables, puis redemandez un lien.",
+  "Your name, and the one of your workspace": "Votre identifiant, et le nom de votre workspace",
+  "Lowercase letters, digits and hyphens": "Des minuscules, des chiffres et des tirets",
+  "Your APIs will answer on {host}. It never changes.":
+    "Vos API répondront sur {host}. Ce nom ne change jamais.",
+  "The same password again": "Le même mot de passe, encore une fois",
+  "The two passwords are different.": "Les deux mots de passe sont différents.",
+  "Create my account": "Créer mon compte",
+  "Name of your workspace": "Nom de votre workspace",
+  "Create my workspace": "Créer mon workspace",
+  "No email can leave. Sign up with the identity provider.":
+    "Aucun e-mail ne peut partir. Inscrivez-vous avec le fournisseur d’identité.",
+  "Self-service sign-up": "Inscription en self-service",
+  "Let people create their own account.": "Laisser chacun créer son compte.",
+  "People create their own account, and a workspace that they edit. They see no other one.":
+    "Chacun crée son compte, et un workspace qu’il modifie. Il n’en voit aucun autre.",
+  "The sign-up is saved.": "L’inscription est enregistrée.",
+  "Nobody can sign up for now.": "Personne ne peut s’inscrire pour l’instant.",
+  "Set SOAIG_PUBLIC_URL on the control plane, and SOAIG_SMTP_SERVER or an identity provider: each person proves who they are.":
+    "Réglez SOAIG_PUBLIC_URL sur le control plane, et SOAIG_SMTP_SERVER ou un fournisseur d’identité : chaque personne prouve qui elle est.",
+  "Who creates the accounts": "Qui crée les comptes",
+  "Administrators only": "Les administrateurs seulement",
+  "The accounts that exist stay.": "Les comptes existants restent.",
+  "Everyone in the domains below": "Toute personne des domaines ci-dessous",
+  "They can make the gateways call any address of your network: only open it to people you trust.":
+    "Ces personnes peuvent faire appeler aux gateways n’importe quelle adresse de votre réseau : ouvrez l’inscription à des personnes de confiance.",
+  "Email domains": "Domaines des e-mails",
+  "One per line, such as example.com. Each person proves that they own their address.":
+    "Un par ligne, par exemple example.com. Chaque personne prouve que l’adresse est la sienne.",
+  "Domain of the workspaces": "Domaine des workspaces",
+  "The workspace shop only serves shop.{domain}. Point *.{domain} to your gateways.":
+    "Le workspace shop ne sert que shop.{domain}. Faites pointer *.{domain} vers vos gateways.",
+  "Cluster that serves them": "Cluster qui les sert",
+  "Only the gateways without cluster": "Seulement les gateways sans cluster",
+  "What the new workspaces may use": "Ce que les nouveaux workspaces peuvent utiliser",
+  "is taken": "est déjà pris",
+  "must have lowercase letters, digits and hyphens only, 63 at most":
+    "Des minuscules, des chiffres et des tirets seulement, 63 au plus.",
+  "The link is wrong, was used, or has expired. Ask for another one.":
+    "Le lien est faux, a déjà servi ou a expiré. Demandez-en un autre.",
+  "This address already has an account. Sign in with it.":
+    "Cette adresse a déjà un compte. Connectez-vous avec elle.",
+  "Nobody may sign up here. Ask an administrator for an account.":
+    "Personne ne peut s’inscrire ici. Demandez un compte à un administrateur.",
+  "Too many people are signing up. Try again in an hour.":
+    "Trop de personnes s’inscrivent. Réessayez dans une heure.",
+  "needs the portal, SOAIG_PUBLIC_URL, and SOAIG_SMTP_SERVER or SOAIG_OIDC_ISSUER on the control plane":
+    "demande le portail, SOAIG_PUBLIC_URL, et SOAIG_SMTP_SERVER ou SOAIG_OIDC_ISSUER sur le control plane",
+  "is required to open the sign-up": "est obligatoire pour ouvrir l’inscription",
+  "must be the domain of email addresses, such as example.com":
+    "Il faut le domaine d’adresses e-mail, par exemple example.com.",
+  "must be a domain, such as apis.example.com": "Il faut un domaine, par exemple apis.example.com.",
+  "Choose an address in {domains}.": "Choisissez une adresse dans {domains}.",
   "All your APIs.": "Toutes vos API.",
   "One door.": "Une seule porte.",
   "Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.":
@@ -514,7 +583,7 @@ export const fr: Record<string, string> = {
   Profile: "Profil",
   Role: "Rôle",
   "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",
-  "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.":
+  "These rights are those of their groups in the identity provider, read again at each sign in, and the workspace that they created. To change them, change the rights of a group, in the page of the users.":
     "Ces droits sont ceux de ses groupes chez le fournisseur d’identité, relus à chaque connexion. Pour les changer, changez les droits d’un groupe, dans la page des utilisateurs.",
   "This is the only administrator. Choose another one before you remove this right or this account.":
     "C’est le seul administrateur. Choisissez-en un autre avant de retirer ce droit ou ce compte.",
@@ -999,4 +1068,20 @@ export const fr: Record<string, string> = {
   "must be a private key in PEM, without a password": "Il faut une clé privée en PEM, sans mot de passe.",
   "is not the one of this certificate": "Ce n’est pas celle de ce certificat.",
   "names no host of the workspace": "Il ne nomme aucun domaine du workspace.",
+
+  // Settings of the control plane and of the gateways
+  "System settings": "Paramètres",
+  "The active settings of the control plane and of the gateways. They only change where each one is started. The secrets are never shown.":
+    "Les paramètres actifs du control plane et des gateways. Ils ne se changent que là où chacun est démarré. Les secrets ne sont jamais affichés.",
+  "Settings of": "Paramètres de",
+  Setting: "Paramètre",
+  "Active value": "Valeur active",
+  Default: "Par défaut",
+  "Set, hidden": "Défini, masqué",
+  "Not set": "Non défini",
+  "Only what differs from the default values": "Seulement ce qui diffère des valeurs par défaut",
+  "No gateway has the name {name}.": "Aucune gateway ne porte le nom {name}.",
+  "This gateway runs an older version, which does not tell its settings.":
+    "Cette gateway a une version plus ancienne, qui ne donne pas ses paramètres.",
+  "Copy as JSON": "Copier en JSON",
 };

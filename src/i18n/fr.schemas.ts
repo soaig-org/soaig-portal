@@ -682,4 +682,102 @@ export const frSchemas: Record<string, string> = {
     "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
   "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
   "Seconds to wait for more events before sending.": "Secondes d’attente d’autres événements avant l’envoi.",
+
+  // Settings of the control plane and of the gateways
+  "Address of the control plane.": "Adresse du control plane.",
+  "Cluster of this gateway.": "Cluster de cette gateway.",
+  "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
+    "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",
+  "Folder with the certificates of the link between the gateways and the control plane.":
+    "Dossier des certificats de la liaison entre les gateways et le control plane.",
+  "Plugins that may run.": "Plugins qui peuvent s’exécuter.",
+  "Files with the public keys of other marketplaces than the one of Soaig.":
+    "Fichiers des clés publiques des marketplaces autres que celle de Soaig.",
+  "Opens the port for HTTPS. It is on when there is a default certificate.":
+    "Ouvre le port HTTPS. Activé dès qu’il y a un certificat par défaut.",
+  "File of the default public certificate.": "Fichier du certificat public par défaut.",
+  "File of the private key of the default public certificate.":
+    "Fichier de la clé privée du certificat public par défaut.",
+  "Folder with the certificates by host.": "Dossier des certificats par domaine.",
+  "Oldest version of TLS that clients may use.":
+    "Version de TLS la plus ancienne que les clients peuvent utiliser.",
+  "Only ciphers that clients may use. Without a value, those of the “intermediate” configuration.":
+    "Seuls chiffrements que les clients peuvent utiliser. Sans valeur, ceux de la configuration « intermediate ».",
+  "Folder with the keys that plugins present to other services.":
+    "Dossier des clés que les plugins présentent à d’autres services.",
+  "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":
+    "Pays des adresses. Sans valeur, la base du plugin installé, sinon celle de l’image.",
+  "Load balancers in front of the gateway, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Répartiteurs de charge devant la gateway, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Redis or Valkey for shared quotas, bans and answers of models.":
+    "Redis ou Valkey pour partager les quotas, les bannissements et les réponses des modèles.",
+  "Worker processes. With “auto”, one for each CPU.":
+    "Processus de travail. Avec « auto », un par processeur.",
+  "Connections that each worker can hold.": "Connexions que chaque worker peut tenir.",
+  "Idle connections to your APIs that each worker keeps.":
+    "Connexions inactives vers vos API que chaque worker garde.",
+  "Largest request body of a service that does not set its own limit.":
+    "Taille maximale du corps d’une requête, pour un service sans limite propre.",
+  "Largest limit of the request body that a service may set.":
+    "Plus grande limite du corps d’une requête qu’un service peut fixer.",
+  "Memory for the answers that the plugins response-cache and llm-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
+  "Memory for the counters of the quotas and of the limits.":
+    "Mémoire pour les compteurs des quotas et des limites.",
+  "Memory for the metrics.": "Mémoire pour les métriques.",
+  "Access log on the standard output.": "Journal des accès sur la sortie standard.",
+  "Least serious messages that the error log keeps.":
+    "Gravité minimale des messages que garde le journal des erreurs.",
+  "Port for HTTP.": "Port HTTP.",
+  "Port for HTTPS.": "Port HTTPS.",
+  "Private port with the health, the state and the metrics.":
+    "Port privé qui donne la santé, l’état et les métriques.",
+  "Address of PostgreSQL.": "Adresse de PostgreSQL.",
+  "First administrator token.": "Premier jeton d’administrateur.",
+  "Address where the Admin API listens.": "Adresse où l’Admin API écoute.",
+  "Address where the gateways connect.": "Adresse où les gateways se connectent.",
+  "Addresses and ranges that may reach the Admin API and the portal. Without a value, everyone.":
+    "Adresses et plages qui peuvent joindre l’Admin API et le portail. Sans valeur, tout le monde.",
+  "Proxies in front of the Admin API, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Proxys devant l’Admin API, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Admin portal.": "Portail d’administration.",
+  "Address of the control plane in the browsers.": "Adresse du control plane dans les navigateurs.",
+  "Address of the OpenID Connect provider. Without a value, people sign in with a password.":
+    "Adresse du fournisseur OpenID Connect. Sans valeur, on se connecte avec un mot de passe.",
+  "Identifier of Soaig at the OpenID Connect provider.":
+    "Identifiant de Soaig chez le fournisseur OpenID Connect.",
+  "Secret of Soaig at the OpenID Connect provider.": "Secret de Soaig chez le fournisseur OpenID Connect.",
+  "Name of the OpenID Connect provider on the button of the portal.":
+    "Nom du fournisseur OpenID Connect sur le bouton du portail.",
+  "Field of the identity token that lists the groups.": "Champ du jeton d’identité qui liste les groupes.",
+  "Folder with the schemas of your own plugins.": "Dossier des schémas de vos propres plugins.",
+  "Catalog or folder where administrators install plugins from.":
+    "Catalogue ou dossier d’où les administrateurs installent des plugins.",
+  "Authority that signs the automatic certificates of the workspaces.":
+    "Autorité qui signe les certificats automatiques des workspaces.",
+  "Asks GitHub once a day for the last release of Soaig.":
+    "Demande à GitHub, une fois par jour, la dernière version de Soaig.",
+  "Looks for problems every 10 seconds. The MCP server and the emails turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP et les emails l’activent.",
+  "MCP server for the AI agents that watch.": "Serveur MCP pour les agents IA qui surveillent.",
+  "Server that sends the emails.": "Serveur qui envoie les emails.",
+  "Address that sends the emails.": "Adresse qui envoie les emails.",
+  "Account on the server that sends the emails.": "Compte sur le serveur qui envoie les emails.",
+  "Password on the server that sends the emails.": "Mot de passe sur le serveur qui envoie les emails.",
+  "Sends the emails over TLS.": "Envoie les emails par TLS.",
+  "Kubernetes accounts whose pods may connect without a certificate.":
+    "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
+
+  // Settings of the SIEM, from the version after 0.8.0
+  "Looks for problems every 10 seconds. The MCP server, the emails and the SIEM turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP, les emails et le SIEM l’activent.",
+  "Address of the SIEM that receives the sign-ins, the changes and the problems.":
+    "Adresse du SIEM qui reçoit les connexions, les changements et les problèmes.",
+  "How the events are sent to the SIEM: json, splunk or datadog.":
+    "Forme de l’envoi des événements au SIEM : json, splunk ou datadog.",
+  "Token of the SIEM.": "Jeton du SIEM.",
+  "Header that carries the token of the SIEM. Without a value, the one of the format.":
+    "En-tête qui porte le jeton du SIEM. Sans valeur, celui du format.",
+  "Word before the token of the SIEM. Without a value, the one of the format.":
+    "Mot placé avant le jeton du SIEM. Sans valeur, celui du format.",
 };

@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import { Icon } from "./Icon";
 
-export function CopyButton({ text }: { text: string }) {
+interface CopyButtonProps {
+  text: string;
+  /** "Copy" by default. */
+  label?: string;
+  /** For a text that is not in the page: nobody could select it. */
+  onFailure?(): void;
+}
+
+export function CopyButton({ text, label, onFailure }: CopyButtonProps) {
   const { t } = useI18n();
   const [result, setResult] = useState<"copied" | "failed">();
 
@@ -18,14 +26,15 @@ export function CopyButton({ text }: { text: string }) {
       await navigator.clipboard.writeText(text);
       setResult("copied");
     } catch {
-      setResult("failed");
+      if (onFailure) onFailure();
+      else setResult("failed");
     }
   };
 
-  const label = { copied: t("Copied"), failed: t("Select the text to copy it") };
+  const outcomes = { copied: t("Copied"), failed: t("Select the text to copy it") };
   return (
     <button type="button" className="button small" onClick={copy}>
-      <Icon name="copy" /> <span aria-live="polite">{result ? label[result] : t("Copy")}</span>
+      <Icon name="copy" /> <span aria-live="polite">{result ? outcomes[result] : (label ?? t("Copy"))}</span>
     </button>
   );
 }

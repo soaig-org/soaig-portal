@@ -71,6 +71,7 @@ function routeOf({ kind, name, workspace }: AuditEntry): Route | undefined {
     return workspace ? { page: "workspace", workspace, tab: "alerts" } : { page: "alerts" };
   if (kind === "status_page" && workspace) return { page: "workspace", workspace, tab: "status-page" };
   if (kind === "certificate" && workspace) return { page: "workspace", workspace, tab: "certificates" };
+  if (kind === "sign_up") return { page: "sign-up" };
   if (kind === "installed_plugin") return { page: "marketplace" };
   const collection = KINDS.find((candidate) => candidate === `${kind}s`);
   return collection && workspace ? { page: "edit", workspace, kind: collection, name } : undefined;

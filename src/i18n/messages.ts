@@ -38,6 +38,7 @@ const MESSAGES: [RegExp, string][] = [
     /unsupported version of Soaig: it works with (?<range>.+), not (?<version>\S+)$/,
     "This version works with Soaig {range}, and the control plane runs Soaig {version}.",
   ],
+  [/^must be in one of these domains: (?<domains>.+)$/, "Choose an address in {domains}."],
   [/^(?<name>\S+) is already in the list$/, "{name} is there twice."],
   [
     /^must have between (?<least>\d+) and (?<most>\d+) characters$/,
