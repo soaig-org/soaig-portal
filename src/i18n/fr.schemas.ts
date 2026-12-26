@@ -538,6 +538,40 @@ export const frSchemas: Record<string, string> = {
   Price: "Prix",
   Currency: "Devise",
 
+  // oidc
+  "Protects APIs and web applications with an OpenID Connect provider, from its address alone.":
+    "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse.",
+  "Redirect uri": "Adresse de retour",
+  Introspection: "Introspection",
+  "Logout path": "Chemin de déconnexion",
+  "Required claims": "Claims exigés",
+  "Claim headers": "En-têtes des claims",
+  "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.":
+    "Adresse du fournisseur, exactement comme il l’écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres.",
+  "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.":
+    "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l’une de ces valeurs, son claim `aud`.",
+  "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.":
+    "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l’application n’utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur.",
+  "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.":
+    "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`.",
+  "Name of the secret that holds the password of `client_id`, a file in SOAIG_SECRETS_DIR. It also encrypts the sessions: a new password closes them.":
+    "Nom du secret qui contient le mot de passe de `client_id`, un fichier de SOAIG_SECRETS_DIR. Il chiffre aussi les sessions : un nouveau mot de passe les ferme.",
+  "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.":
+    "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute.",
+  "What the gateway asks the provider for when it signs people in, beside `openid`.":
+    "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`.",
+  "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.":
+    "Secondes avant qu’une personne repasse par le fournisseur. Quelqu’un qui quitte l’entreprise garde une session ouverte jusque-là.",
+  "Path that signs people out, such as `/oidc/logout`, under a path of the route.":
+    "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route.",
+  "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.":
+    "N’accepte que les personnes et les applications dont les claims contiennent l’une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`.",
+  "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.":
+    "Claims que le service reçoit, par nom d’en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie.",
+  "Refuse those who match no consumer.": "Refuse ceux qui ne correspondent à aucun consumer.",
+  "Remove the token before calling the upstream. The cookie of a session never goes there.":
+    "Retire le jeton avant d’appeler l’upstream. Le cookie d’une session n’y va jamais.",
+
   // Services of others
   "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
     "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",
@@ -662,39 +696,35 @@ export const frSchemas: Record<string, string> = {
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 
-  // oidc
-  "Protects APIs and web applications with an OpenID Connect provider, from its address alone.":
-    "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse.",
-  "Redirect uri": "Adresse de retour",
-  Introspection: "Introspection",
-  "Logout path": "Chemin de déconnexion",
-  "Required claims": "Claims exigés",
-  "Claim headers": "En-têtes des claims",
-  "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.":
-    "Adresse du fournisseur, exactement comme il l’écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres.",
-  "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.":
-    "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l’une de ces valeurs, son claim `aud`.",
-  "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.":
-    "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l’application n’utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur.",
-  "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.":
-    "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`.",
-  "Name of the secret that holds the password of `client_id`, a file in SOAIG_SECRETS_DIR. It also encrypts the sessions: a new password closes them.":
-    "Nom du secret qui contient le mot de passe de `client_id`, un fichier de SOAIG_SECRETS_DIR. Il chiffre aussi les sessions : un nouveau mot de passe les ferme.",
-  "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.":
-    "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute.",
-  "What the gateway asks the provider for when it signs people in, beside `openid`.":
-    "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`.",
-  "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.":
-    "Secondes avant qu’une personne repasse par le fournisseur. Quelqu’un qui quitte l’entreprise garde une session ouverte jusque-là.",
-  "Path that signs people out, such as `/oidc/logout`, under a path of the route.":
-    "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route.",
-  "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.":
-    "N’accepte que les personnes et les applications dont les claims contiennent l’une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`.",
-  "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.":
-    "Claims que le service reçoit, par nom d’en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie.",
-  "Refuse those who match no consumer.": "Refuse ceux qui ne correspondent à aucun consumer.",
-  "Remove the token before calling the upstream. The cookie of a session never goes there.":
-    "Retire le jeton avant d’appeler l’upstream. Le cookie d’une session n’y va jamais.",
+  // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
+  Embeddings: "Embeddings",
+  Judge: "Juge",
+  "Log questions": "Écrire les questions dans les logs",
+  Model: "Modèle",
+  Similarity: "Ressemblance",
+  "Gives again the final answer of an agent when the same question comes back in other words.":
+    "Redonne la réponse finale d’un agent quand la même question revient avec d’autres mots.",
+  "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.":
+    "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu’il aurait donné. `serve` les donne.",
+  "Model that turns the questions into vectors, to find the close ones.":
+    "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches.",
+  "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.":
+    "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l’appel continue.",
+  "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.":
+    "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l’adresse, ou un service du workspace qui parle le format d’OpenAI.",
+  "Name of the model, as the provider knows it.": "Nom du modèle, tel que le fournisseur le connaît.",
+  "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.":
+    "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d’`embeddings`.",
+  "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.":
+    "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d’un agent qui a appelé un autre outil n’est pas gardée.",
+  "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.":
+    "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous.",
+  "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.":
+    "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l’appel continue sans le cache.",
+  "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
+    "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
 
   // Settings of the control plane and of the gateways
   "Address of the control plane.": "Adresse du control plane.",
