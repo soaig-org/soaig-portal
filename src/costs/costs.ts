@@ -23,6 +23,20 @@ export interface CostGroup extends Total {
   costs: Cost[];
 }
 
+/** What a model consumed over the month, and what it cost. */
+export interface ModelCost {
+  key: string;
+  workspace: string;
+  provider: string;
+  /** Absent for the models that no price names. */
+  model?: string;
+  currency: string;
+  /** Every kind of input, the one read from a cache included. */
+  input: number;
+  output: number;
+  cost: number;
+}
+
 const totalOf = (costs: Cost[]): Total => ({
   calls: costs.reduce((sum, { calls }) => sum + calls, 0),
   cost: costs.reduce((sum, { cost }) => sum + cost, 0),
@@ -52,6 +66,28 @@ export function groupCosts(costs: Cost[], grouping: Grouping): CostGroup[] {
       return [{ key, workspace, name: first[grouping], currency, share, costs: found, ...total }];
     })
     .sort((a, b) => b.cost - a.cost || b.calls - a.calls);
+}
+
+const tokensOf = (costs: Cost[]) => costs.reduce((sum, { tokens = 0 }) => sum + tokens, 0);
+
+/** Adds the tokens by model, the most expensive first. */
+export function groupModels(costs: Cost[]): ModelCost[] {
+  const lines = costs.filter(({ token_type }) => token_type);
+  return [
+    ...Map.groupBy(lines, ({ workspace, provider, model, currency }) =>
+      JSON.stringify([workspace, provider, model, currency]),
+    ),
+  ]
+    .flatMap(([key, found]) => {
+      const [first] = found;
+      if (!first) return [];
+      const { workspace, provider = "", model, currency } = first;
+      const [output, input] = [true, false].map((is) =>
+        tokensOf(found.filter(({ token_type }) => (token_type === "output") === is)),
+      ) as [number, number];
+      return [{ key, workspace, provider, model, currency, input, output, cost: totalOf(found).cost }];
+    })
+    .sort((a, b) => b.cost - a.cost || b.output - a.output);
 }
 
 const startOf = (month: string) => Date.parse(`${month}-01T00:00:00Z`);

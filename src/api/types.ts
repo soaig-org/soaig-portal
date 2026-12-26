@@ -111,6 +111,17 @@ export interface Cluster extends ClusterDocument {
   data_planes: number;
 }
 
+/** Lets gateways join this control plane. */
+export interface JoinToken {
+  /** The one of the gateway, without cluster. */
+  name: string;
+  /** With a cluster, any number of gateways join it. Without, a single one does. */
+  cluster?: string;
+  created_at: string;
+  expires_at: string;
+  last_used_at?: string;
+}
+
 /** Missing when a token has all the rights of its user. */
 export type TokenScope = "monitoring";
 
@@ -176,6 +187,8 @@ export const AUDITED_KINDS = [
   "installed_plugin",
   "certificate",
   "sign_up",
+  "join_token",
+  "data_plane",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -642,12 +655,19 @@ export interface Cost {
   route: string;
   /** Absent for the calls without consumer. */
   consumer?: string;
-  /** Price of one call. */
+  /** Price of one call, or of a million tokens when there is a token_type. */
   price: number;
   /** Such as EUR. */
   currency: string;
   calls: number;
   cost: number;
+  /** The fields below are only there for tokens. Another item counts their calls. */
+  token_type?: "input" | "cached_input" | "cache_write" | "output";
+  /** Service that answered, which is not always the one of the route. */
+  provider?: string;
+  /** Absent for the models that no price names. */
+  model?: string;
+  tokens?: number;
 }
 
 export interface Costs {
@@ -673,6 +693,8 @@ export interface CostBudget {
   /** Part of the budget that gives a first warning, from 0 to 1. */
   alert_at: number;
   over_budget: "alert" | "block";
+  /** True when each consumer has this budget for itself: there is one item for each of them. */
+  each_consumer?: boolean;
 }
 
 export interface CostBudgets {

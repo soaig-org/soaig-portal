@@ -1,9 +1,14 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
+import { useApi } from "../api/session";
 import type { Gateway, GatewayStatus } from "../api/types";
+import { navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { useToast } from "../ui/Toast";
 import { useFleet } from "./FleetProvider";
 import { StateBadge } from "./StateBadge";
 import { isSaturated } from "./saturation";
@@ -21,6 +26,7 @@ const MEMORY_ZONES: Record<string, string> = {
 
 export function GatewayPage({ name }: { name: string }) {
   const { t } = useI18n();
+  const { administrator } = useAccount();
   const { gateways, traffic, error } = useFleet();
   const gateway = gateways?.items.find((candidate) => candidate.name === name);
 
@@ -35,6 +41,7 @@ export function GatewayPage({ name }: { name: string }) {
         title={name}
         parent={{ label: t("Fleet"), to: { page: "fleet", cluster: gateway?.cluster } }}
       >
+        {gateway?.state === "offline" && administrator && <RemoveGateway name={name} />}
         {gateway && (
           <StateBadge
             state={gateway.state}
@@ -78,6 +85,39 @@ export function GatewayPage({ name }: { name: string }) {
             <Plugins versions={gateway.status?.plugins} />
           </div>
         </>
+      )}
+    </>
+  );
+}
+
+function RemoveGateway({ name }: { name: string }) {
+  const { t } = useI18n();
+  const api = useApi();
+  const notify = useToast();
+  const { refresh } = useFleet();
+  const [isAsking, setIsAsking] = useState(false);
+
+  const remove = async () => {
+    await api.removeGateway(name);
+    refresh();
+    notify(t("{name} is removed.", { name }));
+    navigate({ page: "fleet" }, { replace: true });
+  };
+
+  return (
+    <>
+      <button type="button" className="button danger" onClick={() => setIsAsking(true)}>
+        {t("Remove")}
+      </button>
+      {isAsking && (
+        <DeleteDialog
+          name={name}
+          title={t("Remove {name}?", { name })}
+          action={t("Remove")}
+          consequence={t("Its certificate is refused from now on. To bring it back, give it a new token.")}
+          onDelete={remove}
+          onClose={() => setIsAsking(false)}
+        />
       )}
     </>
   );
