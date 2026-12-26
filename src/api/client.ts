@@ -30,6 +30,7 @@ import type {
   Problem,
   Provided,
   Rights,
+  Settings,
   SignInMethods,
   SignUp,
   SignUpDocument,
@@ -99,6 +100,8 @@ export interface AdminApi {
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** The active settings of the control plane and of the gateways, without the secrets. */
+  settings(): Promise<Settings>;
   /** Which services answer, and which consumers use them. */
   activity(): Promise<Activity>;
   /** What the gateways found suspicious in the last 24 hours. */
@@ -252,6 +255,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    settings: () => request("GET", "/v1/settings"),
     activity: () => request("GET", "/v1/activity"),
     findings: () => request("GET", "/v1/findings"),
     bans: () => items("/v1/bans"),

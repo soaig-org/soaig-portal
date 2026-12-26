@@ -26,6 +26,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/certificates/` | Certificates of the domains of a workspace |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
 | `src/marketplace/` | Plugins to install on the gateways, and their versions |
+| `src/settings/` | Active settings of the control plane and of the gateways |
 | `src/mcp/` | Services offered to AI agents, from their OpenAPI document |
 | `src/i18n/` | Translations, `fr.schemas.ts` for the texts of the JSON Schemas |
 | `src/ui/`, `src/styles/` | Shared components, styles. `site.css` holds what comes from soaig.org |

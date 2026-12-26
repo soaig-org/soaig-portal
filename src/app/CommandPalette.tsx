@@ -129,6 +129,7 @@ function useCommands(): Command[] {
           { label: t("Users"), icon: "users", to: { page: "users" } },
           { label: t("Email alerts"), icon: "email", to: { page: "alerts" } },
           { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
+          { label: t("System settings"), icon: "settings", to: { page: "settings" } },
         ] as const)
       : []),
     { label: t("My account"), icon: "consumers", to: { page: "account" } },
