@@ -40,7 +40,8 @@ it("says how to get a link while nobody has an account, then opens it in the sam
   act(() => {
     location.hash = "admin-link=soaig_code";
   });
-  expect(await screen.findByRole("heading", { name: "Choose your name and your password" })).toBeTruthy();
+  const title = await screen.findByRole("heading", { name: "Choose your name and your password" });
+  expect(document.activeElement).toBe(title);
 });
 
 it("keeps the form when the fragment changes to something else", async () => {

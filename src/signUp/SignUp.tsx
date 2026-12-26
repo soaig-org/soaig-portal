@@ -47,7 +47,7 @@ export function SignUp({ code, newcomer, invitation, provider, begin }: SignUpPr
 }
 
 /** For what replaces the form that had the focus. Outside of the component, so that it only runs once. */
-const focus = (element: HTMLElement | null) => element?.focus();
+export const focus = (element: HTMLElement | null) => element?.focus();
 
 interface InvitedProps {
   invitation?: Invitation;
