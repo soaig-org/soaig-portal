@@ -110,16 +110,13 @@ export function OrderTable({ place, rows, manifests, editable, to, reload, onDel
                   )}
                 </td>
                 <td>
-                  {isOwn ? (
-                    <ObjectSwitch
-                      kind="plugins"
-                      object={binding}
-                      isProtection={isProtection(manifests.find((manifest) => manifest.name === plugin))}
-                      onChange={reload}
-                    />
-                  ) : (
-                    t("On")
-                  )}
+                  <ObjectSwitch
+                    kind="plugins"
+                    object={binding}
+                    isProtection={isProtection(manifests.find((manifest) => manifest.name === plugin))}
+                    readOnly={!isOwn}
+                    onChange={reload}
+                  />
                 </td>
                 {editable && (
                   <td className="row-actions">

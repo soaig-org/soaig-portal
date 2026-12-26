@@ -169,12 +169,19 @@ describe("ObjectSwitch", () => {
     expect((await theSwitch()).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("only shows the state to a viewer", async () => {
+  it.each([
+    [true, "On"],
+    [false, "Off"],
+  ])("shows a switch that a viewer cannot use, when enabled is %s", async (enabled, state) => {
     const api = new FakeAdminApi();
+    api.objects.plugins = api.objects.plugins.map((binding) => ({ ...binding, enabled }));
     api.signInAs({ name: "carol", administrator: false, roles: { default: "viewer" } });
-    openPortal("w/default/plugins", api);
-    expect(await screen.findByText("On")).toBeTruthy();
-    expect(screen.queryByRole("switch")).toBeNull();
+    const { user } = openPortal("w/default/plugins", api);
+    expect((await theSwitch()).getAttribute("aria-checked")).toBe(String(enabled));
+    expect(screen.getByText(state)).toBeTruthy();
+    await user.click(await theSwitch());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.objects.plugins).toMatchObject([{ enabled }]);
   });
 });
 

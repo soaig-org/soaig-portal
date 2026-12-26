@@ -105,6 +105,7 @@ describe("PluginsTab", () => {
     const row = within(await screen.findByRole("row", { name: /^everywhere/ }));
     expect(row.getByText("Replaced by of-service")).toBeTruthy();
     expect(row.queryByRole("button")).toBeNull();
+    expect(row.getByRole("switch").matches(":disabled")).toBe(true);
     expect(screen.getByText("Inherited: Service orders")).toBeTruthy();
     expect(screen.getByRole("link", { name: "of-service" }).getAttribute("href")).toBe(
       "/portal/w/default/services/orders?tab=plugins&plugin=of-service",
