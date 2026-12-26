@@ -64,8 +64,8 @@ describe("the page Quotas", () => {
     expect(rows[2]?.textContent).toMatch(/^ann NearlydefaultToday996.6 of 1,00099%/);
     expect(rows[3]?.textContent).toMatch(/^ann defaultThis month10 of 1,0001%990.*–/);
     expect(screen.getByRole("meter", { name: "Consumption of bob, This month" })).toBeTruthy();
-    expect(screen.getByText("Quotas used up").nextElementSibling?.textContent).toBe("1");
-    expect(screen.getByText("Consumers with a quota in use").nextElementSibling?.textContent).toBe("2");
+    expect(screen.getByText("Budgets used up").nextElementSibling?.textContent).toBe("1");
+    expect(screen.getByText("Consumers with a budget in use").nextElementSibling?.textContent).toBe("2");
     expect(screen.queryByLabelText("Search a consumer")).toBeNull();
     const [quota] = screen.getAllByRole("link", { name: "budget" });
     if (quota) await user.click(quota);
@@ -109,7 +109,7 @@ describe("the page Quotas", () => {
     await user.selectOptions(within(screen.getByRole("main")).getByLabelText("Workspace"), "staging");
     expect(location.search).toBe("?workspace=staging");
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByRole("link", { name: "Set a quota" }).getAttribute("href")).toMatch(
+    expect(screen.getByRole("link", { name: "Set a budget" }).getAttribute("href")).toMatch(
       /w\/staging\/plugins\/\+new\?plugin=token-budget$/,
     );
   });
@@ -124,8 +124,8 @@ describe("the page Quotas", () => {
     api.objects.plugins = [];
     api.signInAs({ name: "ada", administrator: false, roles: { default: "viewer" } });
     openPortal("quotas", api);
-    expect(await screen.findByText("No quota on the models")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Set a quota" })).toBeNull();
+    expect(await screen.findByText("No token budget on the models")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Set a budget" })).toBeNull();
   });
 
   it("says what failed", async () => {

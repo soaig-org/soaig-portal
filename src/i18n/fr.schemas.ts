@@ -486,13 +486,16 @@ export const frSchemas: Record<string, string> = {
 
   // Cache of the answers
   Ttl: "Durée de conservation",
+  "Force ttl": "Forcer la durée de conservation",
   "Per client": "Par client",
   "Vary headers": "En-têtes qui changent la réponse",
   Generation: "Génération",
   "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
     "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
-  "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.":
-    "Secondes pendant lesquelles garder une réponse quand le service n’indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont.",
+  "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.":
+    "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d’abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées.",
+  "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.":
+    "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées.",
   "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
     "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
   "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
