@@ -34,6 +34,8 @@ export type Route =
   | { page: "alerts" }
   /** The plugins to install on the gateways. */
   | { page: "marketplace" }
+  /** Those of the control plane, or of this gateway. */
+  | { page: "settings"; gateway?: string }
   | { page: "account" }
   | { page: "users" }
   | { page: "new-user" }
@@ -87,6 +89,8 @@ export function parseRoute(url: string): Route {
       const [workspace, month] = ["workspace", "month"].map((name) => searchParams.get(name) || undefined);
       return { page: "costs", workspace, month };
     }
+    if (section === "settings")
+      return { page: "settings", gateway: searchParams.get("gateway") || undefined };
     if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
   }
   if (section === "users" && first && !second)
@@ -156,6 +160,8 @@ export function urlOf(route: Route): string {
           ...(route.month && { month: route.month }),
         })
       );
+    case "settings":
+      return join("settings") + queryOf(route.gateway ? { gateway: route.gateway } : {});
     case "route-security":
       return join("security", route.workspace, route.route);
     case "configuration":

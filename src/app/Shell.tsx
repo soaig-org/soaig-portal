@@ -172,6 +172,8 @@ function Navigation({ open, narrow, onNavigate }: NavigationProps) {
         {administrator && item({ page: "alerts" }, "email", "Email alerts", route.page === "alerts")}
         {administrator &&
           item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
+        {administrator &&
+          item({ page: "settings" }, "settings", "System settings", route.page === "settings")}
         {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}
       </ul>
     </nav>

@@ -29,6 +29,7 @@ Admin portal of [Soaig](https://soaig.org), the native, minimalist and open sour
 - **Costs**: what the calls of a month cost by consumer, service, route or workspace, with an estimate for the end of the month and an export as CSV. The menu shows it once a call has a price.
 - **Clusters**: the gateways of each project, and the workspaces that they receive.
 - **Marketplace**: install a plugin on every gateway, change its version or remove it, without a restart. A warning tells when it comes from a third party.
+- **System settings**: the active settings of the control plane and of each gateway, what differs from the defaults, and a button that copies them all as JSON. The secrets are never shown. Only for administrators.
 - **Managers**: who to ask about each workspace, with a button that opens an email to them. An administrator chooses them among the users.
 - **Accounts**: users with a role in each workspace, their personal tokens, and the audit log, which shows who changed what, field by field. People can also sign in with an OpenID Connect provider, with the rights of their groups. A viewer sees no button that the control plane would refuse.
 - **For everyone**: English and French, light and dark, keyboard (`Ctrl K` or `⌘K` goes anywhere), phone.

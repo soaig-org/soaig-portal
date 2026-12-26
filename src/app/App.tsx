@@ -23,6 +23,7 @@ import { QuotasPage } from "../quotas/QuotasPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
+import { SettingsPage } from "../settings/SettingsPage";
 import { SignUpPage } from "../signUp/SignUpPage";
 import { PageActionsProvider } from "../ui/PageActions";
 import { PageHeader } from "../ui/PageHeader";
@@ -81,7 +82,7 @@ function CurrentPage({ route }: { route: Route }) {
  * the first tab keeps what is not saved.
  */
 function keyOf(route: Route): string {
-  if (["fleet", "infrastructure", "security", "bans", "quotas", "costs"].includes(route.page))
+  if (["fleet", "infrastructure", "security", "bans", "quotas", "costs", "settings"].includes(route.page))
     return route.page;
   return pageOf(route);
 }
@@ -89,9 +90,17 @@ function keyOf(route: Route): string {
 /** Their menu entries and buttons are hidden from the others, who may still have the address. */
 function needsAdministrator(route: Route): boolean {
   return (
-    ["new-gateway", "users", "new-user", "user", "sign-up", "group", "alerts", "marketplace"].includes(
-      route.page,
-    ) ||
+    [
+      "new-gateway",
+      "users",
+      "new-user",
+      "user",
+      "sign-up",
+      "group",
+      "alerts",
+      "marketplace",
+      "settings",
+    ].includes(route.page) ||
     (route.page === "cluster" && !route.name)
   );
 }
@@ -126,6 +135,8 @@ function Page({ route }: { route: Route }) {
       return <AlertsPage />;
     case "marketplace":
       return <MarketplacePage />;
+    case "settings":
+      return <SettingsPage gateway={route.gateway} />;
     case "account":
       return <AccountPage />;
     case "users":

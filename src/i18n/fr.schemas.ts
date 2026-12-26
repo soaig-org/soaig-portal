@@ -655,4 +655,94 @@ export const frSchemas: Record<string, string> = {
     "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
+
+  // Settings of the control plane and of the gateways
+  "Address of the control plane.": "Adresse du control plane.",
+  "Cluster of this gateway.": "Cluster de cette gateway.",
+  "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
+    "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",
+  "Token with which the gateway obtained its certificate.":
+    "Jeton avec lequel la gateway a obtenu son certificat.",
+  "File with this token, that the control plane writes.": "Fichier de ce jeton, écrit par le control plane.",
+  "File where the control plane writes a token for the gateways of the same machine.":
+    "Fichier où le control plane écrit un jeton pour les gateways de la même machine.",
+  "Folder with the certificates of the link between the gateways and the control plane.":
+    "Dossier des certificats de la liaison entre les gateways et le control plane.",
+  "Plugins that may run.": "Plugins qui peuvent s’exécuter.",
+  "Files with the public keys of other marketplaces than the one of Soaig.":
+    "Fichiers des clés publiques des marketplaces autres que celle de Soaig.",
+  "Opens the port for HTTPS. It is on when there is a default certificate.":
+    "Ouvre le port HTTPS. Activé dès qu’il y a un certificat par défaut.",
+  "File of the default public certificate.": "Fichier du certificat public par défaut.",
+  "File of the private key of the default public certificate.":
+    "Fichier de la clé privée du certificat public par défaut.",
+  "Folder with the certificates by host.": "Dossier des certificats par domaine.",
+  "Oldest version of TLS that clients may use.":
+    "Version de TLS la plus ancienne que les clients peuvent utiliser.",
+  "Only ciphers that clients may use. Without a value, those of the “intermediate” configuration.":
+    "Seuls chiffrements que les clients peuvent utiliser. Sans valeur, ceux de la configuration « intermediate ».",
+  "Folder with the keys that plugins present to other services.":
+    "Dossier des clés que les plugins présentent à d’autres services.",
+  "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":
+    "Pays des adresses. Sans valeur, la base du plugin installé, sinon celle de l’image.",
+  "Load balancers in front of the gateway, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Répartiteurs de charge devant la gateway, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Redis or Valkey for shared quotas, bans and answers of models.":
+    "Redis ou Valkey pour partager les quotas, les bannissements et les réponses des modèles.",
+  "Worker processes. With “auto”, one for each CPU.":
+    "Processus de travail. Avec « auto », un par processeur.",
+  "Connections that each worker can hold.": "Connexions que chaque worker peut tenir.",
+  "Idle connections to your APIs that each worker keeps.":
+    "Connexions inactives vers vos API que chaque worker garde.",
+  "Largest request body of a service that does not set its own limit.":
+    "Taille maximale du corps d’une requête, pour un service sans limite propre.",
+  "Largest limit of the request body that a service may set.":
+    "Plus grande limite du corps d’une requête qu’un service peut fixer.",
+  "Memory for the answers that the plugins response-cache and llm-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
+  "Memory for the counters of the quotas and of the limits.":
+    "Mémoire pour les compteurs des quotas et des limites.",
+  "Memory for the metrics.": "Mémoire pour les métriques.",
+  "Access log on the standard output.": "Journal des accès sur la sortie standard.",
+  "Least serious messages that the error log keeps.":
+    "Gravité minimale des messages que garde le journal des erreurs.",
+  "Port for HTTP.": "Port HTTP.",
+  "Port for HTTPS.": "Port HTTPS.",
+  "Private port with the health, the state and the metrics.":
+    "Port privé qui donne la santé, l’état et les métriques.",
+  "Address of PostgreSQL.": "Adresse de PostgreSQL.",
+  "First administrator token.": "Premier jeton d’administrateur.",
+  "Address where the Admin API listens.": "Adresse où l’Admin API écoute.",
+  "Address where the gateways connect.": "Adresse où les gateways se connectent.",
+  "Addresses and ranges that may reach the Admin API and the portal. Without a value, everyone.":
+    "Adresses et plages qui peuvent joindre l’Admin API et le portail. Sans valeur, tout le monde.",
+  "Proxies in front of the Admin API, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Proxys devant l’Admin API, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Admin portal.": "Portail d’administration.",
+  "Address of the control plane in the browsers.": "Adresse du control plane dans les navigateurs.",
+  "Address of the OpenID Connect provider. Without a value, people sign in with a password.":
+    "Adresse du fournisseur OpenID Connect. Sans valeur, on se connecte avec un mot de passe.",
+  "Identifier of Soaig at the OpenID Connect provider.":
+    "Identifiant de Soaig chez le fournisseur OpenID Connect.",
+  "Secret of Soaig at the OpenID Connect provider.": "Secret de Soaig chez le fournisseur OpenID Connect.",
+  "Name of the OpenID Connect provider on the button of the portal.":
+    "Nom du fournisseur OpenID Connect sur le bouton du portail.",
+  "Field of the identity token that lists the groups.": "Champ du jeton d’identité qui liste les groupes.",
+  "Folder with the schemas of your own plugins.": "Dossier des schémas de vos propres plugins.",
+  "Catalog or folder where administrators install plugins from.":
+    "Catalogue ou dossier d’où les administrateurs installent des plugins.",
+  "Authority that signs the automatic certificates of the workspaces.":
+    "Autorité qui signe les certificats automatiques des workspaces.",
+  "Asks GitHub once a day for the last release of Soaig.":
+    "Demande à GitHub, une fois par jour, la dernière version de Soaig.",
+  "Looks for problems every 10 seconds. The MCP server and the emails turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP et les emails l’activent.",
+  "MCP server for the AI agents that watch.": "Serveur MCP pour les agents IA qui surveillent.",
+  "Server that sends the emails.": "Serveur qui envoie les emails.",
+  "Address that sends the emails.": "Adresse qui envoie les emails.",
+  "Account on the server that sends the emails.": "Compte sur le serveur qui envoie les emails.",
+  "Password on the server that sends the emails.": "Mot de passe sur le serveur qui envoie les emails.",
+  "Sends the emails over TLS.": "Envoie les emails par TLS.",
+  "Kubernetes accounts whose pods may connect without a certificate.":
+    "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
 };
