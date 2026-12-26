@@ -1,4 +1,4 @@
-import { type JsonSchema, KINDS, type PluginManifest } from "../src/api/types";
+import { type JsonSchema, KINDS, type PluginManifest, type Settings } from "../src/api/types";
 import { choiceOf, labelOf } from "../src/forms/schema";
 import { fr } from "../src/i18n/fr";
 import { adminApi, expect, test } from "./fixtures";
@@ -26,7 +26,10 @@ test("the schemas of the control plane are translated", async () => {
     KINDS.map((kind) => adminApi("GET", `/schemas/${kind.slice(0, -1)}.json`)),
   );
   const { items: plugins }: { items: PluginManifest[] } = await adminApi("GET", "/v1/plugins");
+  const { control_plane, gateways }: Settings = await adminApi("GET", "/v1/settings");
+  const settings = [control_plane, ...gateways.map(({ settings }) => settings ?? [])].flat();
   const texts = [
+    ...settings.map(({ name, description = name }) => description),
     ...[...schemas, ...plugins.map(({ schema }) => schema)].flatMap(textsOf),
     ...plugins.flatMap(({ summary = "", category = "" }) => [summary, category]),
   ];
