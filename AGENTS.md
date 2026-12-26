@@ -13,6 +13,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/security/` | Attacks that the plugin `waf` found, the exceptions for the false ones, banned addresses and mode "under attack" |
 | `src/quotas/` | What the consumers used of their tokens, from the plugin `token-budget` |
 | `src/costs/` | What the calls of each month cost, from the plugin `pricing` |
+| `src/publish/` | A first API in a few questions, then its key and its first call |
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
 | `src/plugins/` | Plugins of an object or of a workspace and their order, path of a request through them |
 | `src/forms/` | Form generated from a JSON Schema |

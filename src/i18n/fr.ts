@@ -52,6 +52,43 @@ export const fr: Record<string, string> = {
     "Le lien est faux, a déjà servi ou a expiré. Relancez soaig-control-plane admin-link.",
   Continue: "Continuer",
 
+  // Publish an API
+  "Publish an API": "Publier une API",
+  "Your API is published": "Votre API est publiée",
+  API: "API",
+  "One of mine": "Une des miennes",
+  "The gateways call its address.": "Les gateways appellent son adresse.",
+  "A sample": "Un exemple",
+  "The gateway answers itself with a short text, to try.":
+    "La gateway répond elle-même un court texte, pour essayer.",
+  "Address of the API": "Adresse de l’API",
+  "It starts with http:// or https://": "Elle commence par http:// ou https://",
+  "As the gateways see it. In a container, localhost is the container: write host.docker.internal for a program of the same machine.":
+    "Telle que les gateways la voient. Dans un conteneur, localhost est le conteneur : écrivez host.docker.internal pour un programme de la même machine.",
+  "Public path": "Chemin public",
+  "It starts with / and has no space": "Il commence par / et n’a pas d’espace",
+  "The calls to this path of the gateways go to the API.":
+    "Les appels à ce chemin des gateways vont à l’API.",
+  "Who may call it": "Qui peut l’appeler",
+  "Those who have a key": "Ceux qui ont une clé",
+  "You receive the first key now.": "Vous recevez la première clé tout de suite.",
+  Everyone: "Tout le monde",
+  "Everyone who reaches the gateways.": "Tous ceux qui atteignent les gateways.",
+  "Something already has the name of this path. Choose another one.":
+    "Un objet porte déjà le nom de ce chemin. Choisissez-en un autre.",
+  "Call it": "Appelez-la",
+  "Address of the gateways": "Adresse des gateways",
+  "The answer is:": "La réponse est :",
+  "Waiting for the first call…": "En attente du premier appel…",
+  "The first call arrived.": "Le premier appel est arrivé.",
+  "The first call arrived, but the API does not answer well.":
+    "Le premier appel est arrivé, mais l’API ne répond pas bien.",
+  "Status {status}. Check the address of the API: the gateways must reach it.":
+    "Statut {status}. Vérifiez l’adresse de l’API : les gateways doivent l’atteindre.",
+  "See its settings": "Voir ses réglages",
+  "Your gateways are ready": "Vos gateways sont prêtes",
+  "They have no API to serve yet.": "Elles n’ont pas encore d’API à servir.",
+
   // Sign up
   "Create an account": "Créer un compte",
   "I already have an account": "J’ai déjà un compte",

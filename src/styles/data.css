@@ -325,8 +325,7 @@ td code {
   margin-bottom: 1.5rem;
 }
 
-.overviews > .table-scroll,
-.overviews > .notice {
+.overviews > :is(.table-scroll, .notice, .empty) {
   width: 100%;
 }
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { Link } from "../app/router";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
@@ -6,6 +7,7 @@ import { useInfrastructure } from "../infrastructure/useInfrastructure";
 import { Badge, type Tone } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { overviewOf, type WorkspaceOverview, type WorkspaceState } from "./overview";
+import { useWorkspaces } from "./WorkspacesProvider";
 
 // The gateways, which come next on the page, stay close.
 const SHOWN = 8;
@@ -33,6 +35,7 @@ export function WorkspaceOverviews({ cluster }: { cluster?: string }) {
     <section className="overviews">
       {error && error !== fleetError && <ErrorNotice error={error} />}
       {!overviews && !error && <Loading />}
+      {overviews?.every(({ services }) => services === 0) && <FirstApi />}
       {overviews && <OverviewTable overviews={hidden > 0 ? overviews.slice(0, SHOWN) : overviews} />}
       {hidden > 0 && (
         <button type="button" className="button small" onClick={() => setComplete(true)}>
@@ -40,6 +43,22 @@ export function WorkspaceOverviews({ cluster }: { cluster?: string }) {
         </button>
       )}
     </section>
+  );
+}
+
+/** What to do next, once a gateway runs. */
+function FirstApi() {
+  const { t } = useI18n();
+  const { current: workspace } = useWorkspaces();
+  if (!useAccount().mayEdit(workspace)) return null;
+  return (
+    <div className="empty">
+      <h2>{t("Your gateways are ready")}</h2>
+      <p>{t("They have no API to serve yet.")}</p>
+      <Link to={{ page: "publish", workspace }} className="button primary">
+        {t("Publish an API")}
+      </Link>
+    </div>
   );
 }
 
