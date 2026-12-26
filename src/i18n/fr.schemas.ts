@@ -774,6 +774,8 @@ export const frSchemas: Record<string, string> = {
     "Adresse qui reçoit les événements dans des requêtes POST.",
   "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
     "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "Over limit": "Limite dépassée",
+  "Under attack": "Mode sous attaque",
   "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.":
     "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
   "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
@@ -784,6 +786,11 @@ export const frSchemas: Record<string, string> = {
   "Cluster of this gateway.": "Cluster de cette gateway.",
   "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
     "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",
+  "Token with which the gateway obtained its certificate.":
+    "Jeton avec lequel la gateway a obtenu son certificat.",
+  "File with this token, that the control plane writes.": "Fichier de ce jeton, écrit par le control plane.",
+  "File where the control plane writes a token for the gateways of the same machine.":
+    "Fichier où le control plane écrit un jeton pour les gateways de la même machine.",
   "Folder with the certificates of the link between the gateways and the control plane.":
     "Dossier des certificats de la liaison entre les gateways et le control plane.",
   "Plugins that may run.": "Plugins qui peuvent s’exécuter.",
