@@ -10,6 +10,7 @@ import { CostsPage } from "../costs/CostsPage";
 import { FleetPage } from "../fleet/FleetPage";
 import { FleetProvider } from "../fleet/FleetProvider";
 import { GatewayPage } from "../fleet/GatewayPage";
+import { NewGatewayPage } from "../fleet/NewGatewayPage";
 import { GroupPage } from "../groups/GroupPage";
 import { I18nProvider, useI18n } from "../i18n";
 import { InfrastructurePage } from "../infrastructure/InfrastructurePage";
@@ -91,6 +92,7 @@ function keyOf(route: Route): string {
 function needsAdministrator(route: Route): boolean {
   return (
     [
+      "new-gateway",
       "users",
       "new-user",
       "user",
@@ -125,6 +127,8 @@ function Page({ route }: { route: Route }) {
       return <CostsPage workspace={route.workspace} month={route.month} />;
     case "gateway":
       return <GatewayPage name={route.name} />;
+    case "new-gateway":
+      return <NewGatewayPage />;
     case "workspaces":
       return <WorkspacesPage />;
     case "workspace":

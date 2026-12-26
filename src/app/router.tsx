@@ -27,6 +27,7 @@ export type Route =
   /** The current month by default, in every workspace. */
   | { page: "costs"; workspace?: string; month?: string }
   | { page: "gateway"; name: string }
+  | { page: "new-gateway" }
   | { page: "workspaces" }
   | ({ page: "workspace"; workspace: string } & Tab)
   /** Who receives the problems by email. */
@@ -105,7 +106,8 @@ export function parseRoute(url: string): Route {
   }
   if (section === "users" && first && !second)
     return first === NEW ? { page: "new-user" } : { page: "user", name: first, ...tabOf(searchParams) };
-  if (section === "gateways" && first && !second) return { page: "gateway", name: first };
+  if (section === "gateways" && first && !second)
+    return first === NEW ? { page: "new-gateway" } : { page: "gateway", name: first };
   if (section === "workspaces" && first && !second)
     return { page: "workspace", workspace: first, ...tabOf(searchParams) };
   if ((section === "groups" || section === "clusters") && first && !second) {
@@ -135,6 +137,8 @@ export function urlOf(route: Route): string {
   switch (route.page) {
     case "gateway":
       return join("gateways", route.name);
+    case "new-gateway":
+      return `${join("gateways")}/${NEW}`;
     case "workspaces":
     case "users":
     case "sign-up":

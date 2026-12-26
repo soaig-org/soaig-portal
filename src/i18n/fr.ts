@@ -304,6 +304,12 @@ export const fr: Record<string, string> = {
   "The default workspace cannot be deleted.": "Le workspace default ne peut pas être supprimé.",
   "Gateways of this cluster reported in the last hour. Stop them first.":
     "Des gateways de ce cluster ont donné signe de vie depuis une heure. Arrêtez-les d’abord.",
+  "A gateway with this name is connected. Stop it first.":
+    "Une gateway de ce nom est connectée. Arrêtez-la d’abord.",
+  "Other gateways have the same certificate. Refuse it with soaigctl certs --revoke.":
+    "D’autres gateways ont le même certificat. Refusez-le avec soaigctl certs --revoke.",
+  "This control plane does not hold the key that signs the certificates: use soaigctl certs.":
+    "Ce control plane n’a pas la clé qui signe les certificats : utilisez soaigctl certs.",
   "The identity provider manages this user. Change the rights of their groups.":
     "Le fournisseur d’identité gère cet utilisateur. Changez les droits de ses groupes.",
   "Only an administrator may do this.": "Seul un administrateur peut faire cela.",
@@ -369,7 +375,39 @@ export const fr: Record<string, string> = {
   "No gateway yet": "Aucune gateway pour l’instant",
   "A gateway appears here as soon as it connects to this control plane.":
     "Une gateway apparaît ici dès qu’elle se connecte à ce control plane.",
-  "Connect a gateway": "Connecter une gateway",
+  "Add a gateway": "Ajouter une gateway",
+  "It needs a token, which gives it its certificate. It then renews it alone.":
+    "Elle a besoin d’un jeton, qui lui donne son certificat. Elle le renouvelle ensuite seule.",
+  "What joins with this token": "Ce qui s’inscrit avec ce jeton",
+  "One gateway": "Une gateway",
+  "The token works once, for an hour.": "Le jeton sert une seule fois, pendant une heure.",
+  "The gateways of a cluster": "Les gateways d’un cluster",
+  "The token works for any number of them, until it ends or you revoke it.":
+    "Le jeton sert à autant de gateways que nécessaire, jusqu’à sa fin ou sa révocation.",
+  "To add several gateways with one token, create their cluster first.":
+    "Pour ajouter plusieurs gateways avec un seul jeton, créez d’abord leur cluster.",
+  "Name of the gateway": "Nom de la gateway",
+  "It takes the place of a stopped gateway with the same name.":
+    "Elle prend la place d’une gateway arrêtée qui porte le même nom.",
+  "Start this gateway": "Démarrez cette gateway",
+  "Start the gateways of {cluster}": "Démarrez les gateways de {cluster}",
+  "This command starts a gateway, on a machine that reaches the port 8005 of the control plane. Correct its address if needed.":
+    "Cette commande démarre une gateway, sur une machine qui atteint le port 8005 du control plane. Corrigez son adresse si besoin.",
+  "Waiting for {name}…": "En attente de {name}…",
+  "{name} is connected.": "{name} est connectée.",
+  "Tokens that still work": "Jetons encore valables",
+  "For what": "Pour quoi",
+  "Last use": "Dernière utilisation",
+  "Revoke {name}": "Révoquer {name}",
+  Revoke: "Révoquer",
+  "Revoke {name}?": "Révoquer {name} ?",
+  "No gateway can join with this token any more. Those that joined stay.":
+    "Plus aucune gateway ne pourra s’inscrire avec ce jeton. Celles déjà inscrites restent.",
+  Remove: "Retirer",
+  "Remove {name}?": "Retirer {name} ?",
+  "Its certificate is refused from now on. To bring it back, give it a new token.":
+    "Son certificat est désormais refusé. Pour la faire revenir, donnez-lui un nouveau jeton.",
+  "{name} is removed.": "{name} est retirée.",
   "Requests per second": "Requêtes par seconde",
   "{rate} req/s": "{rate} req/s",
   "{rate} of errors 5xx": "{rate} en erreur 5xx",
