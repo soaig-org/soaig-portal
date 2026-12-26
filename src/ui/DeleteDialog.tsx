@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
+import { focusTitle } from "../app/useArrival";
 import { useI18n } from "../i18n";
 import { Dialog } from "./Dialog";
 import { ErrorNotice, Notice } from "./Feedback";
@@ -21,13 +22,24 @@ export function DeleteDialog({ name, action, title, consequence, onDelete, onClo
   const { t } = useI18n();
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
+  const isConfirmed = useRef(false);
+
+  // The button that opened the dialog often goes away with what it deletes.
+  useEffect(
+    () => () => {
+      if (isConfirmed.current) focusTitle();
+    },
+    [],
+  );
 
   const confirm = async () => {
     if (busy) return;
     setBusy(true);
+    isConfirmed.current = true;
     try {
       await onDelete();
     } catch (failure) {
+      isConfirmed.current = false;
       setError(failure as Error);
       setBusy(false);
     }

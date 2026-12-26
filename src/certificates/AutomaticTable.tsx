@@ -1,6 +1,7 @@
 import type { AutomaticCertificate } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { ScrollTable } from "../ui/ScrollTable";
 import { Expiry } from "./Expiry";
 
 interface AutomaticTableProps {
@@ -14,8 +15,7 @@ export function AutomaticTable({ certificates, onRefresh }: AutomaticTableProps)
   return (
     <>
       {certificates.length > 0 && (
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls it on a small screen
-        <section className="table-scroll" tabIndex={0} aria-label={t("Automatic certificates")}>
+        <ScrollTable label={t("Automatic certificates")}>
           <table>
             <thead>
               <tr>
@@ -42,7 +42,7 @@ export function AutomaticTable({ certificates, onRefresh }: AutomaticTableProps)
               ))}
             </tbody>
           </table>
-        </section>
+        </ScrollTable>
       )}
       {certificates.some(isAwaited) && <p className="hint">{t("The first ones come in a minute or two.")}</p>}
       <button type="button" className="button" onClick={onRefresh}>

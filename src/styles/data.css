@@ -308,7 +308,7 @@ td code {
   white-space: nowrap;
 }
 
-.differences {
+.differences .table-scroll {
   max-height: 55vh;
   margin-top: 0.75rem;
 }

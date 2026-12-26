@@ -3,6 +3,7 @@ import type { FindingName, FindingRequest, FindingRule } from "../api/types";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { ScrollTable } from "../ui/ScrollTable";
 import type { RouteSummary } from "./security";
 
 /** The routes with something suspicious. Each one leads to what was found on it. */
@@ -50,7 +51,7 @@ interface RuleTableProps {
 export function RuleTable({ rules, actionOf }: RuleTableProps) {
   const { t, number } = useI18n();
   return (
-    <div className="table-scroll">
+    <ScrollTable label={t("Rules that match the most")}>
       <table>
         <caption>{t("Rules that match the most")}</caption>
         <thead>
@@ -74,7 +75,7 @@ export function RuleTable({ rules, actionOf }: RuleTableProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
 

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import { useI18n } from "../i18n";
@@ -39,7 +39,6 @@ function Entrance() {
   const methods = useSingleSignOn();
   const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
   const signingUp = asksToSignUp || newcomer !== undefined;
-  useDoorTitle(signingUp ? t("Create an account") : t("Sign in"));
 
   const leaveSignUp = () => {
     setAsksToSignUp(false);
@@ -49,6 +48,7 @@ function Entrance() {
 
   return (
     <>
+      <DoorTitle title={signingUp ? t("Create an account") : t("Sign in")} />
       {error && <ErrorNotice error={error} />}
       {signingUp ? (
         <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
@@ -66,6 +66,23 @@ function Entrance() {
         </button>
       )}
     </>
+  );
+}
+
+/** For screen readers: the buttons already say it to the others. It takes the focus when the form changes. */
+function DoorTitle({ title }: { title: string }) {
+  useDoorTitle(title);
+  const ref = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(title);
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    ref.current?.focus();
+  }, [title]);
+  return (
+    <h2 ref={ref} className="visually-hidden" tabIndex={-1}>
+      {title}
+    </h2>
   );
 }
 
