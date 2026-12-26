@@ -98,6 +98,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
       line: "M9 10.5h.01M15 10.5h.01M9 14.5c2 1.8 4 1.8 6 0",
     },
   ],
+  [
+    "oidc",
+    {
+      tint: "M8 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-3.6 2.7-5.5 6-5.5s5.5 1.9 6 5.5z",
+      line: "M14 4h6v16h-3M12.5 11H17M15 8.5l2.5 2.5-2.5 2.5",
+    },
+  ],
   ["opentelemetry", { tint: "M3 4h11v4H3zM7 10h10v4H7zM12 16h9v4h-9z" }],
   ["pricing", { tint: "M12.5 3H20v7.5L11 20l-8-8z", line: "M16 7h.01M8.5 12l3.5 3.5" }],
   ["prometheus", { tint: "M5 13h3v7H5zM10.5 5h3v15h-3zM16 10h3v10h-3z", line: "M3 20h18" }],
@@ -112,6 +119,20 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
+  [
+    "semantic-cache",
+    {
+      tint: "M3 5h18v11h-8l-4 4v-4H3z",
+      line: "M7.5 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0M7.5 12.7c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0",
+    },
+  ],
+  [
+    "siem",
+    {
+      tint: "M12 3.5a6 6 0 0 0-6 6V13l-2 4h16l-2-4V9.5a6 6 0 0 0-6-6z",
+      line: "M10 20.5h4M12 8v3M12 13.5h.01",
+    },
+  ],
   [
     "token-budget",
     {

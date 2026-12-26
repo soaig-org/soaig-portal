@@ -1,6 +1,6 @@
 # Soaig portal, instructions for coding agents
 
-This repository holds the admin portal of [Soaig](https://github.com/soaig-org/soaig-core), the native, minimalist and open source AI gateway. It is a static application (React, TypeScript, Vite) that the control plane serves under `/portal/`, and a pure client of the Admin API. The contract is `api/openapi.yaml` in soaig-core.
+This repository holds the admin portal of [Soaig](https://github.com/soaig-org/soaig-core), the minimalist and open source API Gateway + APP Gateway + AI Gateway + WAF. It is a static application (React, TypeScript, Vite) that the control plane serves under `/portal/`, and a pure client of the Admin API. The contract is `api/openapi.yaml` in soaig-core.
 
 ## Structure
 
