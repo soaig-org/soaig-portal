@@ -19,11 +19,13 @@ interface Props {
   object: StoredObject;
   /** Whether it protects an API: turning it off is asked first. */
   isProtection?: boolean;
+  /** Whether it can only be changed elsewhere. */
+  readOnly?: boolean;
   onChange(): void;
 }
 
 /** Turns a service, a route or a plugin on or off, and keeps its settings. */
-export function ObjectSwitch({ kind, object, isProtection = false, onChange }: Props) {
+export function ObjectSwitch({ kind, object, isProtection = false, readOnly = false, onChange }: Props) {
   const { t } = useI18n();
   const change = useObjectChange(kind, onChange);
   const { mayEdit } = useAccount();
@@ -34,7 +36,6 @@ export function ObjectSwitch({ kind, object, isProtection = false, onChange }: P
   // Absent from what was saved before this field: it is on.
   const enabled = object.enabled !== false;
   const state = t(enabled ? "On" : "Off");
-  if (!mayEdit(workspace)) return state;
 
   const toggle = async () => {
     if (busy) return;
@@ -58,6 +59,7 @@ export function ObjectSwitch({ kind, object, isProtection = false, onChange }: P
           role="switch"
           aria-checked={enabled}
           aria-busy={busy}
+          disabled={readOnly || !mayEdit(workspace)}
           aria-label={t("Turn on {name}", { name })}
           onClick={isProtection && enabled ? () => setIsAsking(true) : toggle}
         />
