@@ -1,7 +1,9 @@
+import { useAccount } from "../account/AccountProvider";
 import type { Gateway } from "../api/types";
-import { navigate } from "../app/router";
+import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
+import { Icon } from "../ui/Icon";
 import { PageHeader } from "../ui/PageHeader";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
 import { CountryTraffic } from "./CountryTraffic";
@@ -13,6 +15,7 @@ import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
 
 export function FleetPage({ cluster }: { cluster?: string }) {
   const { t } = useI18n();
+  const { administrator } = useAccount();
   const { gateways, traffic, error } = useFleet();
   const points = traffic.points.map((point) => ({ at: point.at, ...rateOf(point, cluster) }));
   const rates = traffic.points.at(-1)?.gateways ?? {};
@@ -23,6 +26,11 @@ export function FleetPage({ cluster }: { cluster?: string }) {
     <>
       <PageHeader title={t("Fleet")}>
         <ClusterSelect gateways={gateways?.items ?? []} cluster={cluster} />
+        {administrator && (
+          <Link to={{ page: "new-gateway" }} className="button primary">
+            <Icon name="plus" /> {t("Add a gateway")}
+          </Link>
+        )}
       </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!gateways && !error && <Loading />}
@@ -73,9 +81,6 @@ function NoGateway() {
     <div className="empty">
       <h2>{t("No gateway yet")}</h2>
       <p>{t("A gateway appears here as soon as it connects to this control plane.")}</p>
-      <a className="button" href="https://soaig.org/getting-started/" target="_blank" rel="noreferrer">
-        {t("Connect a gateway")}
-      </a>
     </div>
   );
 }
