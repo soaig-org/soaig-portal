@@ -132,6 +132,16 @@ export interface AdminApi {
   /** Installs a plugin, or changes its version. */
   installPlugin(name: string, version: string): Promise<InstalledPlugin>;
   uninstallPlugin(name: string): Promise<void>;
+  /**
+   * Sends the archive of a plugin that nobody signed. Without workspaces, one that is there keeps its own.
+   * Null opens it to all of them. A dry run only checks the file.
+   */
+  uploadPlugin(
+    archive: Blob,
+    options: { workspaces?: string[] | null; dryRun?: boolean },
+  ): Promise<InstalledPlugin>;
+  /** Replaces the workspaces that may use an uploaded plugin. Null opens it to all of them. */
+  shareUploadedPlugin(name: string, workspaces: string[] | null): Promise<InstalledPlugin>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
   /** Checks a filter of jq, and runs it on a JSON document when there is one. */
@@ -173,12 +183,20 @@ export function objectPath(workspace: string, kind: Kind, name?: string): string
   return name === undefined ? collection : `${collection}/${encodeURIComponent(name)}`;
 }
 
+const EVERY_WORKSPACE = ["*"];
+
+function uploadPath({ workspaces = [], dryRun }: { workspaces?: string[] | null; dryRun?: boolean }): string {
+  const query = new URLSearchParams((workspaces ?? EVERY_WORKSPACE).map((name) => ["workspace", name]));
+  if (dryRun) query.set("dry_run", "true");
+  return `/v1/installed-plugins?${query}`;
+}
+
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
  * It needs no token to open a session. onUnauthorized is called when the token is refused.
  */
 export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
-  async function call(method: string, path: string, body?: string, contentType = "application/json") {
+  async function call(method: string, path: string, body?: string | Blob, contentType = "application/json") {
     const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
@@ -281,6 +299,11 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     installedPlugins: () => items("/v1/installed-plugins"),
     installPlugin: (name, version) => send("PUT", at("installed-plugins", name), { version }),
     uninstallPlugin: (name) => request("DELETE", at("installed-plugins", name)),
+    uploadPlugin: (archive, options) => request("POST", uploadPath(options), archive, "application/gzip"),
+    shareUploadedPlugin: (name, workspaces) =>
+      send("PUT", `${at("installed-plugins", name)}/workspaces`, {
+        workspaces: workspaces ?? EVERY_WORKSPACE,
+      }),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),

@@ -346,6 +346,10 @@ export interface InstalledPlugin {
   repository: string;
   third_party: boolean;
   installed_at: string;
+  /** Who sent it as a file, which nobody signed. Null when it comes from the marketplace. */
+  uploaded_by: string | null;
+  /** The only ones that may use an uploaded plugin, among those that the user may read. Null for all. */
+  workspaces: string[] | null;
 }
 
 /** What a plugin brings to its workspace. It follows the plugin, and nobody can change it. */

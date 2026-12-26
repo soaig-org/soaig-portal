@@ -19,6 +19,7 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
+import { UploadedPluginsProvider } from "../plugins/UploadedPlugins";
 import { QuotasPage } from "../quotas/QuotasPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
@@ -57,13 +58,15 @@ function Portal() {
     <AccountProvider>
       <WorkspacesProvider>
         <FleetProvider>
-          <ToastProvider>
-            <Shell>
-              <PageActionsProvider>
-                <CurrentPage route={route} />
-              </PageActionsProvider>
-            </Shell>
-          </ToastProvider>
+          <UploadedPluginsProvider>
+            <ToastProvider>
+              <Shell>
+                <PageActionsProvider>
+                  <CurrentPage route={route} />
+                </PageActionsProvider>
+              </Shell>
+            </ToastProvider>
+          </UploadedPluginsProvider>
         </FleetProvider>
       </WorkspacesProvider>
     </AccountProvider>

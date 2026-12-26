@@ -42,6 +42,23 @@ const MESSAGES: [RegExp, string][] = [
     /unsupported version of Soaig: it works with (?<range>.+), not (?<version>\S+)$/,
     "This version works with Soaig {range}, and the control plane runs Soaig {version}.",
   ],
+  [
+    /^the package must hold one folder|^the package has a file out of the folder/,
+    "The archive must hold one folder, with the name of the plugin.",
+  ],
+  [
+    /^the package cannot be read, or is larger than (?<size>\d+ MiB)/,
+    "This file is not a .tar.gz archive, or it is larger than {size}.",
+  ],
+  [/^the package has no (?<file>\S+)$/, "The folder of the plugin has no {file}."],
+  [
+    /^the package holds (?<found>\S+) \S+ instead of (?<folder>\S+)/,
+    "The folder holds {found}, and is named {folder}. Give it the name of the plugin.",
+  ],
+  [
+    /^the versions of Soaig that it supports are not given$/,
+    "The versions of Soaig that it supports are missing: add the field soaig to plugin.yaml.",
+  ],
   [/^must be in one of these domains: (?<domains>.+)$/, "Choose an address in {domains}."],
   [/^(?<name>\S+) is already in the list$/, "{name} is there twice."],
   [
