@@ -63,6 +63,7 @@ export const frSchemas: Record<string, string> = {
   Origins: "Origines",
   Output: "Sortie",
   Path: "Chemin",
+  "Path type": "Type de chemin",
   Paths: "Chemins",
   "Per consumer": "Par consumer",
   "Preserve host": "Conserver l’hôte",
@@ -156,6 +157,8 @@ export const frSchemas: Record<string, string> = {
   "Exact hosts, or *.example.com. Without any, the hosts of the workspace.":
     "Hôtes exacts, ou *.example.com. Sans aucun, ceux du workspace.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
+  "With exact, a request must have one of the paths, and nothing after it.":
+    "Avec exact, une requête doit avoir un des chemins, sans rien après.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
   "Chooses between routes with the same host and path. The highest wins.":
     "Départage les routes de même hôte et de même chemin. La plus haute l’emporte.",
@@ -744,4 +747,8 @@ export const frSchemas: Record<string, string> = {
   "Sends the emails over TLS.": "Envoie les emails par TLS.",
   "Kubernetes accounts whose pods may connect without a certificate.":
     "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
+  "Address where the Admin API also listens in HTTPS, with the certificate that the gateways check.":
+    "Adresse où l’Admin API écoute aussi en HTTPS, avec le certificat que les gateways vérifient.",
+  "Workspace that each Kubernetes account manages with the Ingress objects of its cluster.":
+    "Workspace que chaque compte Kubernetes gère avec les objets Ingress de son cluster.",
 };

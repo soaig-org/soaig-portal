@@ -230,6 +230,11 @@ export const fr: Record<string, string> = {
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
   "Turn on {name}": "Activer {name}",
+  "Turn off {name}?": "Désactiver {name} ?",
+  "Turn off": "Désactiver",
+  "If it protects an API, that API becomes open.": "S’il protège une API, cette API devient ouverte.",
+  Health: "Santé",
+  "required without “{field}”": "obligatoire sans « {field} »",
   "{name} is on. The gateways apply it within seconds.":
     "{name} est activé. Les gateways l’appliquent en quelques secondes.",
   "{name} is off. The requests of its routes get a 503 answer.":
@@ -245,6 +250,10 @@ export const fr: Record<string, string> = {
   "{name} is deleted.": "{name} est supprimé.",
 
   // Errors of the Admin API
+  "The services of this workspace come from the Ingress objects of Kubernetes. Change them there.":
+    "Les services de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
+  "The routes of this workspace come from the Ingress objects of Kubernetes. Change them there.":
+    "Les routes de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
   "The control plane does not answer.": "Le control plane ne répond pas.",
   "A valid administrator token is required.": "Un jeton d’administrateur valide est nécessaire.",
   "The configuration is not valid.": "La configuration n’est pas valide.",

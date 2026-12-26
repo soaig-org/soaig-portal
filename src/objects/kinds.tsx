@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import type { Kind, ObjectDocument, PluginManifest, StoredObject } from "../api/types";
+import type { Kind, ObjectDocument, PluginManifest, ServiceActivity, StoredObject } from "../api/types";
 import type { I18n } from "../i18n";
+import { ServiceBadge } from "../infrastructure/ServiceBadge";
+import { isProtection } from "../plugins/byCategory";
 import { Badge } from "../ui/Badge";
 import type { IconName } from "../ui/Icon";
 import { PluginLogo } from "../ui/PluginLogo";
@@ -11,6 +13,8 @@ interface TableContext {
   reload(): void;
   /** Names of the services that are off, in a list of routes. */
   disabledServices: string[];
+  /** What the gateways say of the services, in a list of services. Absent while it is not known. */
+  activity?: ServiceActivity[];
   /** What the plugins tell about themselves, in a list of plugins. */
   manifests: PluginManifest[];
 }
@@ -51,6 +55,12 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
     summary: "The APIs behind the gateway.",
     deletion: "The gateway forgets this API. A service that a route still uses cannot be deleted.",
     columns: [
+      {
+        title: "Health",
+        cell: ({ name, enabled }, _, { activity }) =>
+          activity &&
+          enabled !== false && <ServiceBadge activity={activity.find((service) => service.name === name)} />,
+      },
       { title: "Address", cell: (service) => <code className="address">{addressOf(service)}</code> },
       { title: "Upstream", cell: ({ upstream }) => upstream as string },
       {
@@ -156,7 +166,14 @@ export const KIND_DESCRIPTIONS: Record<Kind, KindDescription> = {
       },
       {
         title: "State",
-        cell: (plugin, _, { reload }) => <ObjectSwitch kind="plugins" object={plugin} onChange={reload} />,
+        cell: (binding, _, { reload, manifests }) => (
+          <ObjectSwitch
+            kind="plugins"
+            object={binding}
+            isProtection={isProtection(manifestOf(binding, manifests))}
+            onChange={reload}
+          />
+        ),
       },
     ],
   },
