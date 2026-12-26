@@ -7,6 +7,10 @@
   border-radius: 1rem;
 }
 
+.table-scroll + .band {
+  margin-top: 1.5rem;
+}
+
 .figures {
   display: flex;
   flex-wrap: wrap;

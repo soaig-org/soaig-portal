@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { groupByScope } from "../plugins/requestPath";
 import { KIND_DESCRIPTIONS } from "./kinds";
 import { useDisabledServices } from "./useDisabledServices";
+import { useServiceActivity } from "./useServiceActivity";
 
 interface Props {
   workspace: string;
@@ -25,6 +26,7 @@ export function ObjectTable({ workspace, kind, objects, byScope = false, reload 
     kind === "plugins" ? api.pluginManifests() : [],
   );
   const disabledServices = useDisabledServices(workspace, kind);
+  const activity = useServiceActivity(workspace, kind);
   const { columns } = KIND_DESCRIPTIONS[kind];
   const groups = byScope ? groupByScope(objects, manifests) : [{ title: "", objects }];
   return (
@@ -56,7 +58,9 @@ export function ObjectTable({ workspace, kind, objects, byScope = false, reload 
                   </Link>
                 </th>
                 {columns.map(({ title, cell }) => (
-                  <td key={title}>{cell(object, i18n, { reload, disabledServices, manifests }) || "–"}</td>
+                  <td key={title}>
+                    {cell(object, i18n, { reload, disabledServices, activity, manifests }) || "–"}
+                  </td>
                 ))}
                 <td>{ago(object.updated_at)}</td>
               </tr>

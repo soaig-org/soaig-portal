@@ -39,9 +39,9 @@ export function FleetPage({ cluster }: { cluster?: string }) {
             <Figures gateways={items} rate={points.at(-1)} />
             <TrafficChart points={points} />
           </section>
-          <CountryTraffic cluster={cluster} />
           <WorkspaceOverviews cluster={cluster} />
           <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
+          <CountryTraffic cluster={cluster} />
         </>
       )}
     </>
