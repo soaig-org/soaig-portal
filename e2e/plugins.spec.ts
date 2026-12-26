@@ -28,6 +28,14 @@ test("every official plugin has its logo and its form", async ({ page, workspace
   }
 });
 
+test("a large number of tokens fits in its field", async ({ page, workspace }) => {
+  await signIn(page);
+  await page.goto(`w/${workspace}/plugins/+new?plugin=token-budget`);
+  const tokens = page.getByLabel("Tokens", { exact: true });
+  await tokens.fill("1000000000000");
+  expect(await tokens.evaluate((input) => input.scrollWidth - input.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("a filter of jq is tried on an example, then runs in the gateway", async ({ page, workspace }) => {
   const objects = {
     format: "soaig/v1",
