@@ -20,6 +20,7 @@ it("announces a newer release until the person closes it", async () => {
   const notes = screen.getByRole("link", { name: "Read the release notes" });
   expect(notes.getAttribute("href")).toBe("https://github.com/releases/v0.5.0");
   await user.click(screen.getByRole("button", { name: "Close" }));
+  expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   expect(banner()).toBeNull();
 
   openWith("0.5.0");
