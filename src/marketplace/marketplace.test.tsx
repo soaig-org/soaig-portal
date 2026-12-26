@@ -43,7 +43,15 @@ function marketplace(...offers: OfferedPlugin[]) {
 function install(api: FakeAdminApi, name: string, version: string) {
   const { repository = "https://github.com/ada/gone", third_party = true } =
     api.offers.find((plugin) => plugin.name === name) ?? {};
-  api.installed.push({ name, version, repository, third_party, installed_at: "2026-12-21T12:00:00Z" });
+  api.installed.push({
+    name,
+    version,
+    repository,
+    third_party,
+    installed_at: "2026-12-21T12:00:00Z",
+    uploaded_by: null,
+    workspaces: null,
+  });
 }
 
 const row = async (name: string) =>

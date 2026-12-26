@@ -638,6 +638,52 @@ export const fr: Record<string, string> = {
     "Ce qui utilise déjà ce plugin passe à la version choisie en quelques secondes.",
   "{name} {version} is installed. The gateways load it within seconds.":
     "{name} {version} est installé. Les gateways le chargent en quelques secondes.",
+  "Not certified": "Non certifié",
+  "sent by {name}": "envoyé par {name}",
+  "Send a plugin": "Envoyer un plugin",
+  Send: "Envoyer",
+  "Package of the plugin": "Paquet du plugin",
+  "A .tar.gz archive, with one folder that has the name of the plugin.":
+    "Une archive .tar.gz, avec un seul dossier qui porte le nom du plugin.",
+  "This file holds {name} {version}.": "Ce fichier contient {name} {version}.",
+  "It replaces the version {version}.": "Il remplace la version {version}.",
+  "This file holds the plugin {found}, not {name}.": "Ce fichier contient le plugin {found}, pas {name}.",
+  "This plugin is not certified.": "Ce plugin n’est pas certifié.",
+  "Nobody checked nor signed its code, which sees all the traffic of the gateways. Only send code that you have read.":
+    "Personne n’a vérifié ni signé son code, qui voit tout le trafic des gateways. N’envoyez que du code que vous avez relu.",
+  "I have read this code, and I take responsibility for it":
+    "J’ai relu ce code, et j’en prends la responsabilité",
+  "{name} {version} is sent. The gateways that use it load it within seconds.":
+    "{name} {version} est envoyé. Les gateways qui l’utilisent le chargent en quelques secondes.",
+  "Who may use it": "Qui peut l’utiliser",
+  "Some workspaces, to try it": "Des workspaces choisis, pour l’essayer",
+  "The others do not see it.": "Les autres ne le voient pas.",
+  "All the workspaces": "Tous les workspaces",
+  "Their editors see it among their plugins, with the warning.":
+    "Leurs éditeurs le voient parmi leurs plugins, avec l’avertissement.",
+  "Workspaces of {name}": "Workspaces de {name}",
+  "For all the workspaces": "Pour tous les workspaces",
+  "For no workspace yet": "Pour aucun workspace encore",
+  "Only for {names}": "Seulement pour {names}",
+  "These gateways refuse the plugins that nobody certified: {names}":
+    "Ces gateways refusent les plugins non certifiés : {names}",
+  "They would keep their previous configuration as long as a route uses this plugin. To accept it, start them with this setting:":
+    "Elles garderaient leur configuration précédente tant qu’une route utilise ce plugin. Pour l’accepter, démarrez-les avec ce réglage :",
+  "These gateways accept it: {names}": "Ces gateways l’acceptent : {names}",
+  "No gateway serves these workspaces yet.": "Aucune gateway ne sert encore ces workspaces.",
+  "Another plugin already has this name. Give yours another one.":
+    "Un autre plugin porte déjà ce nom. Donnez-en un autre au vôtre.",
+  "a plugin that brings a program cannot be sent as a file":
+    "Un plugin qui apporte un programme ne peut pas être envoyé comme fichier.",
+  "The archive must hold one folder, with the name of the plugin.":
+    "L’archive doit contenir un seul dossier, qui porte le nom du plugin.",
+  "This file is not a .tar.gz archive, or it is larger than {size}.":
+    "Ce fichier n’est pas une archive .tar.gz, ou il dépasse {size}.",
+  "The folder of the plugin has no {file}.": "Le dossier du plugin n’a pas de {file}.",
+  "The folder holds {found}, and is named {folder}. Give it the name of the plugin.":
+    "Le dossier contient {found} et s’appelle {folder}. Donnez-lui le nom du plugin.",
+  "The versions of Soaig that it supports are missing: add the field soaig to plugin.yaml.":
+    "Il manque les versions de Soaig qui conviennent : ajoutez le champ soaig à plugin.yaml.",
   "{name} is uninstalled.": "{name} est désinstallé.",
   "The gateways forget it. If their image holds this plugin, they use that version again.":
     "Les gateways l’oublient. Si leur image contient ce plugin, elles reprennent cette version.",

@@ -8,7 +8,7 @@ services:
     # The portal needs the features of the next version, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#11c12cdf996cb0bfda869664166ae61d99e0b499
+      context: &core https://github.com/soaig-org/soaig-core.git#1b6f756d67e43b6a14c7d8cb964acf93163ca116
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
@@ -85,6 +85,7 @@ services:
       SOAIG_CONTROL_PLANE: control-plane:8005
       SOAIG_TLS_DIR: /tls/gateway-1
       SOAIG_WORKERS: "2"
+      SOAIG_PLUGINS: bundled,installed,uploaded
       SOAIG_MARKETPLACE_KEYS: *key
     volumes: [tls:/tls:ro]
     depends_on:

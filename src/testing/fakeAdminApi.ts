@@ -116,6 +116,8 @@ export class FakeAdminApi {
   };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
+  /** What the control plane reads in the files that it receives. */
+  package = { name: "greeter", version: "0.1.0" };
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -220,7 +222,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
     if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
-    if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, pathname, body);
+    if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, url, body);
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {
       const kind = KINDS.find((candidate) => pathname === `/schemas/${candidate.slice(0, -1)}.json`);
@@ -321,7 +323,14 @@ export class FakeAdminApi {
     return method === "PUT" ? Response.json(saved) : new Response(null, { status: 204 });
   }
 
-  private answerInstalled(method: string, path: string, body: string): Response {
+  private answerInstalled(method: string, { pathname: path, searchParams }: URL, body: string): Response {
+    if (method === "POST") return this.answerUpload(searchParams);
+    if (path.endsWith("/workspaces")) {
+      const plugin = this.installed.find(({ name }) => path.includes(`/${name}/`));
+      return Response.json(
+        plugin && Object.assign(plugin, { workspaces: allowed(JSON.parse(body).workspaces) }),
+      );
+    }
     const offer = this.offers.find(({ name }) => name === nameIn(path));
     const { repository = "", third_party = false } = offer ?? {};
     const document = {
@@ -329,11 +338,30 @@ export class FakeAdminApi {
       repository,
       third_party,
       installed_at: DATE,
+      uploaded_by: null,
+      workspaces: null,
       ...JSON.parse(body || "{}"),
     };
     this.installed = change(this.installed, method, path, JSON.stringify(document));
     if (method === "DELETE") return new Response(null, { status: 204 });
     return answerCollection(this.installed, path);
+  }
+
+  private answerUpload(query: URLSearchParams): Response {
+    const { name, version } = this.package;
+    const previous = this.installed.find((plugin) => plugin.name === name);
+    const plugin: InstalledPlugin = {
+      name,
+      version,
+      repository: "",
+      third_party: true,
+      installed_at: DATE,
+      uploaded_by: "ada",
+      workspaces: query.has("workspace") ? allowed(query.getAll("workspace")) : (previous?.workspaces ?? []),
+    };
+    if (!query.has("dry_run"))
+      this.installed = [...this.installed.filter((plugin) => plugin.name !== name), plugin];
+    return Response.json(plugin);
   }
 
   private answerUsers(method: string, name: string | undefined, body: string): Response {
@@ -387,6 +415,8 @@ function change<T extends { name: string }>(items: T[], method: string, path: st
   if (method === "PUT") return [...others, { data_planes: 0, ...JSON.parse(body), name }];
   return method === "DELETE" ? others : items;
 }
+
+const allowed = (workspaces: string[]) => (workspaces.includes("*") ? null : workspaces);
 
 function answerCollection(items: { name: string }[], path: string): Response {
   const name = nameIn(path);
