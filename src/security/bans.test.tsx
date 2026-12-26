@@ -108,6 +108,7 @@ describe("the page of the banned addresses", () => {
     expect(await screen.findByText(/The ban of 2001:db8:1:2::\/64 is lifted/)).toBeTruthy();
     expect(api.requests).toContain(path);
     await vi.waitFor(() => expect(table.queryByText("2001:db8:1:2::/64")).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 
   it("follows the gateways, for one workspace", async () => {

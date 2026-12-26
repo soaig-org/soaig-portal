@@ -42,6 +42,7 @@ it("shows the active settings of the control plane, without the secrets", async 
   const { user } = openPortal("", withSettings());
   await user.click(await screen.findByRole("link", { name: "System settings" }));
   const token = await row("SOAIG_ADMIN_TOKEN");
+  expect(screen.getByRole("region", { name: "System settings" }).tabIndex).toBe(0);
   expect(token.getByText("Administrator token. Without a value, only users come in.")).toBeTruthy();
   expect(token.getByText("Set, hidden")).toBeTruthy();
   expect((await row("SOAIG_SMTP_PASSWORD")).getByText("Not set")).toBeTruthy();

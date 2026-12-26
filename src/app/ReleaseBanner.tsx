@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
+import { focusTitle } from "./useArrival";
 
 const CLOSED_KEY = "soaig.closed-release";
 
@@ -15,6 +16,7 @@ export function ReleaseBanner() {
   const close = () => {
     localStorage.setItem(CLOSED_KEY, release.version);
     setClosed(release.version);
+    focusTitle();
   };
   return (
     <aside className="release-banner" aria-label={t("New version")}>
