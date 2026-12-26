@@ -662,6 +662,36 @@ export const frSchemas: Record<string, string> = {
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 
+  // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
+  Embeddings: "Embeddings",
+  Judge: "Juge",
+  "Log questions": "Écrire les questions dans les logs",
+  Model: "Modèle",
+  Similarity: "Ressemblance",
+  "Gives again the final answer of an agent when the same question comes back in other words.":
+    "Redonne la réponse finale d’un agent quand la même question revient avec d’autres mots.",
+  "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.":
+    "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu’il aurait donné. `serve` les donne.",
+  "Model that turns the questions into vectors, to find the close ones.":
+    "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches.",
+  "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.":
+    "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l’appel continue.",
+  "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.":
+    "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l’adresse, ou un service du workspace qui parle le format d’OpenAI.",
+  "Name of the model, as the provider knows it.": "Nom du modèle, tel que le fournisseur le connaît.",
+  "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.":
+    "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d’`embeddings`.",
+  "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.":
+    "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d’un agent qui a appelé un autre outil n’est pas gardée.",
+  "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.":
+    "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous.",
+  "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.":
+    "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l’appel continue sans le cache.",
+  "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
+    "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
+
   // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
   Events: "Événements",
   "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
