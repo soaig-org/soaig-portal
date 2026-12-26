@@ -34,7 +34,8 @@ describe("a guided publication", () => {
     expect(screen.queryByLabelText("Address of the API")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Publish" }));
 
-    expect(await screen.findByRole("heading", { name: "Your API is published" })).toBeTruthy();
+    const title = await screen.findByRole("heading", { name: "Your API is published" });
+    expect(document.activeElement).toBe(title);
     const key = "soaig_secret";
     expect(screen.getByText(key)).toBeTruthy();
     expect(screen.getByText(`curl -H 'X-API-Key: ${key}' 'http://localhost:8000/hello'`)).toBeTruthy();

@@ -3,6 +3,7 @@ import { useApi } from "../api/session";
 import type { ServiceActivity } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
+import { focusTitle } from "../app/useArrival";
 import { useI18n } from "../i18n";
 import { CopyButton } from "../ui/CopyButton";
 import { ErrorNotice, Notice } from "../ui/Feedback";
@@ -25,6 +26,8 @@ export function FirstCall({ workspace, published }: FirstCallProps) {
   // The control plane does not know how people reach the gateways: this is the port of the quick start.
   const [gateway, setGateway] = useState(host ? `https://${host}` : `http://${location.hostname}:8000`);
   const call = toCall(gateway, published);
+  // It replaces the form that had the focus, at the same address.
+  useEffect(focusTitle, []);
   return (
     <>
       {key && (
