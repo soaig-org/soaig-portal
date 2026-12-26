@@ -113,6 +113,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ],
   ["response-transformer", { tint: SPARK, line: "M21 18H3M6 15l-3 3 3 3" }],
   [
+    "semantic-cache",
+    {
+      tint: "M3 5h18v11h-8l-4 4v-4H3z",
+      line: "M7.5 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0M7.5 12.7c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0",
+    },
+  ],
+  [
     "token-budget",
     {
       tint: "M4 6.5C4 4.6 7.6 3 12 3s8 1.6 8 3.5S16.4 10 12 10 4 8.4 4 6.5z",
