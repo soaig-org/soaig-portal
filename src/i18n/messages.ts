@@ -38,6 +38,7 @@ const MESSAGES: [RegExp, string][] = [
     /unsupported version of Soaig: it works with (?<range>.+), not (?<version>\S+)$/,
     "This version works with Soaig {range}, and the control plane runs Soaig {version}.",
   ],
+  [/^must be in one of these domains: (?<domains>.+)$/, "Choose an address in {domains}."],
   [/^(?<name>\S+) is already in the list$/, "{name} is there twice."],
   [
     /^must have between (?<least>\d+) and (?<most>\d+) characters$/,
@@ -68,6 +69,14 @@ const MESSAGES: [RegExp, string][] = [
     /^the workspace "(?<name>.*)" may not serve (?<host>\S+)$/,
     "The workspace {name} may not serve the domain {host}.",
   ],
+
+  // Why a domain has no automatic certificate.
+  [/^The DNS does not know (?<host>\S+)\.$/, "The DNS does not know {host}."],
+  [
+    /^(?<host>\S+) does not lead to a gateway .* It answered (?<status>\d+)\.$/,
+    "{host} does not lead to a gateway that serves this workspace in HTTPS, on the port 80. It answered {status}.",
+  ],
+  [/^The authority refused: (?<reason>[\s\S]+)$/, "The authority refused: {reason}"],
 
   // What soaig-mapper says of a filter of jq, and of the document that it reads.
   [

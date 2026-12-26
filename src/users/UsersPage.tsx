@@ -23,7 +23,10 @@ export function UsersPage() {
   return (
     <>
       <PageHeader title={t("Users")}>{users && users.length > 0 && createLink}</PageHeader>
-      <p className="summary">{t("Who signs in, and what they may do in each workspace.")}</p>
+      <p className="summary">
+        {t("Who signs in, and what they may do in each workspace.")}{" "}
+        <Link to={{ page: "sign-up" }}>{t("Let people create their own account.")}</Link>
+      </p>
       {error && <ErrorNotice error={error} />}
       {!users && !error && <Loading />}
       {users?.length === 0 && (

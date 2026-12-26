@@ -53,6 +53,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog")).toBeVisible();
     await check("command palette");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Reduce the menu" }).click();
+    await check("narrow menu");
+    await page.getByRole("button", { name: "Widen the menu" }).click();
 
     for (const path of [
       "gateways/gateway-1",
@@ -60,6 +64,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "workspaces",
       "users",
       "users/+new",
+      "sign-up",
       "groups/+new",
       "clusters",
       "clusters/+new",
@@ -82,6 +87,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       `workspaces/${workspace}?tab=manager`,
       "alerts",
       "marketplace",
+      "settings",
+      "settings?gateway=gateway-1",
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,
@@ -104,6 +111,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto(`workspaces/${workspace}?tab=domains`);
     await page.getByLabel("Specific domains").check();
     await check("domains of a workspace");
+    await adminApi("PUT", `/v1/workspaces/${workspace}`, { hosts: ["screens.example.com"] });
+    await page.goto(`workspaces/${workspace}?tab=certificates`);
+    await check("certificates of a workspace");
+    await page.getByRole("button", { name: "Add a certificate" }).click();
+    await check("new certificate");
     await page.goto(`workspaces/${workspace}?tab=allowed-plugins`);
     await page.getByLabel("Chosen plugins").check();
     await check("plugins of a workspace");

@@ -444,8 +444,17 @@ export const frSchemas: Record<string, string> = {
   "Number of the rule, such as 942100.": "Numéro de la règle, comme 942100.",
   "Ignore the rule only in this field, such as ARGS:comment. A * stands for any text: ARGS:json.items.*.comment.":
     "Ignore la règle seulement dans ce champ, comme ARGS:comment. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
-  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its pattern in a field.":
-    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif dans un champ.",
+  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its `pattern` in its `field`, or when all its `conditions` are true.":
+    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif, `pattern`, dans son champ, `field`, ou quand toutes ses `conditions` sont vraies.",
+  "What the request has to be, in place of `field` and `pattern`. The rule matches when all the conditions are true.":
+    "Ce que la requête doit être, à la place de `field` et `pattern`. La règle correspond quand toutes les conditions sont vraies.",
+  "Where to look: a field such as the ones above, `REQUEST_METHOD`, or `CLIENT_IP` with the operator `in_range`.":
+    "Où regarder : un champ comme ceux ci-dessus, `REQUEST_METHOD`, ou `CLIENT_IP` avec l’opérateur `in_range`.",
+  "How to compare the field with the values. Capital letters count. `matches` takes one regular expression, and `in_range` addresses such as 10.0.0.0/8.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. `matches` prend une seule expression régulière, et `in_range` des adresses comme 10.0.0.0/8.",
+  "What to compare with. One of the values is enough.": "À quoi comparer. Une seule des valeurs suffit.",
+  "The condition is true when none of the values is found, or when the field is absent.":
+    "La condition est vraie quand aucune des valeurs n’est trouvée, ou quand le champ est absent.",
   "Name of the rule in the logs.": "Nom de la règle dans les journaux.",
   "Where to search, such as ARGS for every parameter, REQUEST_HEADERS:user-agent or REQUEST_FILENAME for the path. A * stands for any text: ARGS:json.items.*.comment.":
     "Où chercher, comme ARGS pour tous les paramètres, REQUEST_HEADERS:user-agent ou REQUEST_FILENAME pour le chemin. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
@@ -466,6 +475,10 @@ export const frSchemas: Record<string, string> = {
   Exceptions: "Exceptions",
   Rules: "Règles",
   Pattern: "Motif",
+  Conditions: "Conditions",
+  Operator: "Opérateur",
+  Values: "Valeurs",
+  Not: "Négation",
   Score: "Score",
   Rule: "Règle",
   "On large body": "Corps trop volumineux",
@@ -473,13 +486,16 @@ export const frSchemas: Record<string, string> = {
 
   // Cache of the answers
   Ttl: "Durée de conservation",
+  "Force ttl": "Forcer la durée de conservation",
   "Per client": "Par client",
   "Vary headers": "En-têtes qui changent la réponse",
   Generation: "Génération",
   "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
     "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
-  "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.":
-    "Secondes pendant lesquelles garder une réponse quand le service n’indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont.",
+  "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.":
+    "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d’abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées.",
+  "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.":
+    "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées.",
   "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
     "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
   "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
@@ -526,6 +542,8 @@ export const frSchemas: Record<string, string> = {
     "Seuls les clients de ces pays peuvent passer, comme FR ou BE. XX désigne les adresses sans pays connu, comme les adresses privées.",
   "Clients from these countries are refused, even if they are allowed above.":
     "Les clients de ces pays sont refusés, même s’ils sont autorisés au-dessus.",
+  "Addresses that are never refused, whatever their country, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui ne sont jamais refusées, quel que soit leur pays, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
   "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.":
     "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n’est pas envoyé.",
   "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
@@ -640,4 +658,89 @@ export const frSchemas: Record<string, string> = {
     "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
+
+  // Settings of the control plane and of the gateways
+  "Address of the control plane.": "Adresse du control plane.",
+  "Cluster of this gateway.": "Cluster de cette gateway.",
+  "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
+    "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",
+  "Folder with the certificates of the link between the gateways and the control plane.":
+    "Dossier des certificats de la liaison entre les gateways et le control plane.",
+  "Plugins that may run.": "Plugins qui peuvent s’exécuter.",
+  "Files with the public keys of other marketplaces than the one of Soaig.":
+    "Fichiers des clés publiques des marketplaces autres que celle de Soaig.",
+  "Opens the port for HTTPS. It is on when there is a default certificate.":
+    "Ouvre le port HTTPS. Activé dès qu’il y a un certificat par défaut.",
+  "File of the default public certificate.": "Fichier du certificat public par défaut.",
+  "File of the private key of the default public certificate.":
+    "Fichier de la clé privée du certificat public par défaut.",
+  "Folder with the certificates by host.": "Dossier des certificats par domaine.",
+  "Oldest version of TLS that clients may use.":
+    "Version de TLS la plus ancienne que les clients peuvent utiliser.",
+  "Only ciphers that clients may use. Without a value, those of the “intermediate” configuration.":
+    "Seuls chiffrements que les clients peuvent utiliser. Sans valeur, ceux de la configuration « intermediate ».",
+  "Folder with the keys that plugins present to other services.":
+    "Dossier des clés que les plugins présentent à d’autres services.",
+  "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":
+    "Pays des adresses. Sans valeur, la base du plugin installé, sinon celle de l’image.",
+  "Load balancers in front of the gateway, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Répartiteurs de charge devant la gateway, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Redis or Valkey for shared quotas, bans and answers of models.":
+    "Redis ou Valkey pour partager les quotas, les bannissements et les réponses des modèles.",
+  "Worker processes. With “auto”, one for each CPU.":
+    "Processus de travail. Avec « auto », un par processeur.",
+  "Connections that each worker can hold.": "Connexions que chaque worker peut tenir.",
+  "Idle connections to your APIs that each worker keeps.":
+    "Connexions inactives vers vos API que chaque worker garde.",
+  "Largest request body of a service that does not set its own limit.":
+    "Taille maximale du corps d’une requête, pour un service sans limite propre.",
+  "Largest limit of the request body that a service may set.":
+    "Plus grande limite du corps d’une requête qu’un service peut fixer.",
+  "Memory for the answers that the plugins response-cache and llm-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
+  "Memory for the counters of the quotas and of the limits.":
+    "Mémoire pour les compteurs des quotas et des limites.",
+  "Memory for the metrics.": "Mémoire pour les métriques.",
+  "Access log on the standard output.": "Journal des accès sur la sortie standard.",
+  "Least serious messages that the error log keeps.":
+    "Gravité minimale des messages que garde le journal des erreurs.",
+  "Port for HTTP.": "Port HTTP.",
+  "Port for HTTPS.": "Port HTTPS.",
+  "Private port with the health, the state and the metrics.":
+    "Port privé qui donne la santé, l’état et les métriques.",
+  "Address of PostgreSQL.": "Adresse de PostgreSQL.",
+  "First administrator token.": "Premier jeton d’administrateur.",
+  "Address where the Admin API listens.": "Adresse où l’Admin API écoute.",
+  "Address where the gateways connect.": "Adresse où les gateways se connectent.",
+  "Addresses and ranges that may reach the Admin API and the portal. Without a value, everyone.":
+    "Adresses et plages qui peuvent joindre l’Admin API et le portail. Sans valeur, tout le monde.",
+  "Proxies in front of the Admin API, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Proxys devant l’Admin API, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Admin portal.": "Portail d’administration.",
+  "Address of the control plane in the browsers.": "Adresse du control plane dans les navigateurs.",
+  "Address of the OpenID Connect provider. Without a value, people sign in with a password.":
+    "Adresse du fournisseur OpenID Connect. Sans valeur, on se connecte avec un mot de passe.",
+  "Identifier of Soaig at the OpenID Connect provider.":
+    "Identifiant de Soaig chez le fournisseur OpenID Connect.",
+  "Secret of Soaig at the OpenID Connect provider.": "Secret de Soaig chez le fournisseur OpenID Connect.",
+  "Name of the OpenID Connect provider on the button of the portal.":
+    "Nom du fournisseur OpenID Connect sur le bouton du portail.",
+  "Field of the identity token that lists the groups.": "Champ du jeton d’identité qui liste les groupes.",
+  "Folder with the schemas of your own plugins.": "Dossier des schémas de vos propres plugins.",
+  "Catalog or folder where administrators install plugins from.":
+    "Catalogue ou dossier d’où les administrateurs installent des plugins.",
+  "Authority that signs the automatic certificates of the workspaces.":
+    "Autorité qui signe les certificats automatiques des workspaces.",
+  "Asks GitHub once a day for the last release of Soaig.":
+    "Demande à GitHub, une fois par jour, la dernière version de Soaig.",
+  "Looks for problems every 10 seconds. The MCP server and the emails turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP et les emails l’activent.",
+  "MCP server for the AI agents that watch.": "Serveur MCP pour les agents IA qui surveillent.",
+  "Server that sends the emails.": "Serveur qui envoie les emails.",
+  "Address that sends the emails.": "Adresse qui envoie les emails.",
+  "Account on the server that sends the emails.": "Compte sur le serveur qui envoie les emails.",
+  "Password on the server that sends the emails.": "Mot de passe sur le serveur qui envoie les emails.",
+  "Sends the emails over TLS.": "Envoie les emails par TLS.",
+  "Kubernetes accounts whose pods may connect without a certificate.":
+    "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
 };

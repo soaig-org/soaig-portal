@@ -55,6 +55,36 @@ export interface Group extends Rights {
 export interface SignInMethods {
   /** The identity provider, if any. */
   oidc: { name: string } | null;
+  /** Null when nobody may create an account. */
+  sign_up: Invitation | null;
+}
+
+/** What a person needs to know to create an account. */
+export interface Invitation {
+  email_domains: string[];
+  /** The workspace `shop` serves `shop.<host_domain>`. */
+  host_domain: string;
+  /** False when only the identity provider can tell who owns an address. */
+  emails: boolean;
+}
+
+/** Of someone who opened the link of an email, or who comes back from the identity provider. */
+export type NewAccount =
+  | { code: string; name: string; password: string; first_name: string; last_name: string }
+  | { code: string; verifier: string; name: string };
+
+export interface SignUpDocument extends Omit<Invitation, "emails"> {
+  enabled: boolean;
+  /** The only ones that the new workspaces may use. Null for all of them. */
+  plugins: string[] | null;
+  /** Serves the new workspaces. Null for none. */
+  cluster: string | null;
+}
+
+/** Who may create an account and a workspace. */
+export interface SignUp extends SignUpDocument {
+  /** False when the control plane has no way to know who people are. */
+  available: boolean;
 }
 
 /** What a cluster of gateways receives. */
@@ -127,11 +157,14 @@ export const AUDITED_KINDS = [
   "workspace",
   "cluster",
   "user",
+  "token",
   "group",
   "ban",
   "alerts",
   "status_page",
   "installed_plugin",
+  "certificate",
+  "sign_up",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -185,6 +218,8 @@ export interface WorkspaceSettings {
   plugins: string[] | null;
   /** The user to contact, who gets no right from it. Null when there is none. */
   manager: string | null;
+  /** Whether an authority signs a certificate for each of its domains. */
+  automatic_certificates: boolean;
 }
 
 export interface Workspace extends WorkspaceSettings {
@@ -192,6 +227,52 @@ export interface Workspace extends WorkspaceSettings {
   /** Absent without a manager. */
   manager_profile?: Profile;
   created_at: string;
+}
+
+/** What a certificate says. */
+export interface CertificateDescription {
+  names: string[];
+  /** Who signed it. */
+  issuer: string;
+  fingerprint: string;
+  not_before: string;
+  not_after: string;
+}
+
+/** A certificate that an administrator gave. */
+export interface Certificate extends CertificateDescription {
+  name: string;
+  /** The domains of the workspace that the gateways serve with it. */
+  hosts: string[];
+  /** False when the control plane lost the key that opens its private key. */
+  readable: boolean;
+  updated_at: string;
+}
+
+/** What the control plane obtains for a domain. */
+export interface AutomaticCertificate {
+  host: string;
+  /** Absent before the first one. */
+  certificate?: CertificateDescription;
+  /** Why the last attempt failed. */
+  problem?: string;
+  /** Next attempt, or next look at a certificate that is fine. */
+  next_at: string;
+}
+
+export interface Certificates {
+  /** False when the control plane has no key to encrypt the private ones. */
+  available: boolean;
+  items: Certificate[];
+  /** Address of the authority that signs the automatic ones. */
+  authority: string;
+  automatic: AutomaticCertificate[];
+}
+
+/** Both in PEM. */
+export interface CertificateDocument {
+  certificate: string;
+  private_key: string;
 }
 
 export interface Snapshot {
@@ -371,6 +452,25 @@ export interface GatewayList {
   control_plane_version: string;
   /** Absent in an older control plane, null when it knows none. */
   newer_release?: Release | null;
+}
+
+/** What a program read from one of its variables. */
+export interface Setting {
+  name: string;
+  /** In English. Absent for a setting that the control plane does not know. */
+  description?: string;
+  /** Absent when there is none, or when it is hidden. */
+  value?: string;
+  default?: string;
+  /** Differs from the default. For a hidden one, it is set. */
+  changed: boolean;
+  hidden: boolean;
+}
+
+export interface Settings {
+  control_plane: Setting[];
+  /** settings is null for an older gateway, which does not tell them. */
+  gateways: { name: string; cluster?: string; settings: Setting[] | null }[];
 }
 
 /** A version of Soaig on GitHub. */

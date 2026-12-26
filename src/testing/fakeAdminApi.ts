@@ -4,6 +4,7 @@ import {
   type Alerts,
   type AuditEntry,
   type Ban,
+  type Certificates,
   type Change,
   type Cluster,
   type Cost,
@@ -19,6 +20,8 @@ import {
   type OfferedPlugin,
   type Provided,
   type Release,
+  type Settings,
+  type SignUp,
   type StatusPage,
   type StoredObject,
   type Token,
@@ -26,7 +29,7 @@ import {
   type ToolProposal,
   type User,
 } from "../api/types";
-import { gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
 export const PASSWORD = "a long password";
@@ -45,6 +48,7 @@ interface Failure {
 export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
+  settings: Settings = { control_plane: [], gateways: [] };
   newerRelease: Release | null = null;
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
@@ -73,6 +77,8 @@ export class FakeAdminApi {
   auditLog: AuditEntry[] = [];
   /** Name of the identity provider, if any. */
   provider?: string;
+  /** Whether people receive the link of a sign-up. */
+  sendsEmails = true;
   groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
   clusters: Cluster[] = [
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
@@ -91,7 +97,23 @@ export class FakeAdminApi {
   costBudgets: CostBudget[] = [];
   /** Who receives the problems, by path. */
   alerts: Record<string, Alerts> = {};
+  signUp: SignUp = {
+    available: true,
+    enabled: false,
+    email_domains: [],
+    host_domain: "",
+    plugins: null,
+    cluster: null,
+  };
   statusPage?: StatusPage;
+  /** Workspaces whose certificates an authority signs. */
+  automatic: Record<string, boolean> = {};
+  certificates: Certificates = {
+    available: true,
+    items: [],
+    authority: "https://acme-v02.api.letsencrypt.org/directory",
+    automatic: [],
+  };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Every request, as "METHOD path". */
@@ -119,7 +141,18 @@ export class FakeAdminApi {
       return Response.json(failure.body, { status: failure.status });
     }
     if (request === "GET /v1/session/methods") {
-      return Response.json({ password: true, oidc: this.provider ? { name: this.provider } : null });
+      const { enabled, email_domains, host_domain } = this.signUp;
+      return Response.json({
+        password: true,
+        oidc: this.provider ? { name: this.provider } : null,
+        sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
+      });
+    }
+    if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
+    if (request === "POST /v1/sign-up/accounts") {
+      const { name } = JSON.parse(String(body));
+      this.signInAs({ name, administrator: false, roles: { [name]: "editor" } });
+      return Response.json({ token: TOKEN });
     }
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
@@ -161,6 +194,10 @@ export class FakeAdminApi {
       return answerCollection(this.clusters, pathname);
     }
     if (pathname.endsWith("/alerts")) return this.answerAlerts(method, pathname, body);
+    if (pathname === "/v1/sign-up") {
+      if (method === "PUT") this.signUp = { ...this.signUp, ...JSON.parse(body) };
+      return Response.json(this.signUp);
+    }
     if (pathname.endsWith("/status-page")) return this.answerStatusPage(method, body);
     if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
     if (pathname === "/v1/me") return Response.json(this.me);
@@ -173,6 +210,7 @@ export class FakeAdminApi {
         control_plane_version: "0.4.0",
         newer_release: this.newerRelease,
       });
+    if (pathname === "/v1/settings") return Response.json(this.settings);
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });
@@ -197,7 +235,8 @@ export class FakeAdminApi {
       });
     }
     if (!collection && method === "PUT") {
-      const { hosts, plugins, manager } = JSON.parse(body);
+      const { hosts, plugins, manager, automatic_certificates: automatic } = JSON.parse(body);
+      if (automatic !== undefined) this.automatic[workspace] = automatic;
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
       if (manager !== undefined) this.managers[workspace] = manager;
@@ -212,6 +251,7 @@ export class FakeAdminApi {
       this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
       return new Response(null, { status: 204 });
     }
+    if (collection === "certificates") return this.answerCertificates(method, name);
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
   }
@@ -224,6 +264,7 @@ export class FakeAdminApi {
       hosts: this.hosts[name] ?? null,
       plugins: this.allowedPlugins[name] ?? null,
       manager,
+      automatic_certificates: this.automatic[name] ?? false,
       manager_profile: manager ? { first_name, last_name, email } : undefined,
       created_at: DATE,
     };
@@ -270,6 +311,14 @@ export class FakeAdminApi {
     if (this.statusPage) return Response.json(this.statusPage);
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
+  }
+
+  private answerCertificates(method: string, name?: string): Response {
+    if (method === "GET") return Response.json(this.certificates);
+    const others = this.certificates.items.filter((item) => item.name !== name);
+    const saved = certificate(name ?? "");
+    this.certificates.items = method === "PUT" ? [...others, saved] : others;
+    return method === "PUT" ? Response.json(saved) : new Response(null, { status: 204 });
   }
 
   private answerInstalled(method: string, path: string, body: string): Response {

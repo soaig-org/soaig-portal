@@ -17,6 +17,10 @@ export const fr: Record<string, string> = {
   "Light theme": "Thème clair",
   "Dark theme": "Thème sombre",
   "Sign out": "Se déconnecter",
+  "Full screen": "Plein écran",
+  "Leave the full screen": "Quitter le plein écran",
+  "Reduce the menu": "Réduire le menu",
+  "Widen the menu": "Agrandir le menu",
   "This page does not exist": "Cette page n’existe pas",
   "Go to the fleet": "Aller à la flotte",
   "Go to…": "Aller à…",
@@ -34,6 +38,71 @@ export const fr: Record<string, string> = {
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
+
+  // Sign up
+  "Create an account": "Créer un compte",
+  "I already have an account": "J’ai déjà un compte",
+  "Work email": "E-mail professionnel",
+  "In one of these domains: {domains}.": "Dans un de ces domaines : {domains}.",
+  "Sign up with {provider}": "S’inscrire avec {provider}",
+  "Receive a link": "Recevoir un lien",
+  "Open the link that you receive": "Ouvrez le lien que vous recevez",
+  "We write to {email}. The link works for an hour.":
+    "Nous écrivons à {email}. Le lien fonctionne pendant une heure.",
+  "Nothing after five minutes? Look at the spam, then ask again.":
+    "Rien après cinq minutes ? Regardez dans les indésirables, puis redemandez un lien.",
+  "Your name, and the one of your workspace": "Votre identifiant, et le nom de votre workspace",
+  "Lowercase letters, digits and hyphens": "Des minuscules, des chiffres et des tirets",
+  "Your APIs will answer on {host}. It never changes.":
+    "Vos API répondront sur {host}. Ce nom ne change jamais.",
+  "The same password again": "Le même mot de passe, encore une fois",
+  "The two passwords are different.": "Les deux mots de passe sont différents.",
+  "Create my account": "Créer mon compte",
+  "Name of your workspace": "Nom de votre workspace",
+  "Create my workspace": "Créer mon workspace",
+  "No email can leave. Sign up with the identity provider.":
+    "Aucun e-mail ne peut partir. Inscrivez-vous avec le fournisseur d’identité.",
+  "Self-service sign-up": "Inscription en self-service",
+  "Let people create their own account.": "Laisser chacun créer son compte.",
+  "People create their own account, and a workspace that they edit. They see no other one.":
+    "Chacun crée son compte, et un workspace qu’il modifie. Il n’en voit aucun autre.",
+  "The sign-up is saved.": "L’inscription est enregistrée.",
+  "Nobody can sign up for now.": "Personne ne peut s’inscrire pour l’instant.",
+  "Set SOAIG_PUBLIC_URL on the control plane, and SOAIG_SMTP_SERVER or an identity provider: each person proves who they are.":
+    "Réglez SOAIG_PUBLIC_URL sur le control plane, et SOAIG_SMTP_SERVER ou un fournisseur d’identité : chaque personne prouve qui elle est.",
+  "Who creates the accounts": "Qui crée les comptes",
+  "Administrators only": "Les administrateurs seulement",
+  "The accounts that exist stay.": "Les comptes existants restent.",
+  "Everyone in the domains below": "Toute personne des domaines ci-dessous",
+  "They can make the gateways call any address of your network: only open it to people you trust.":
+    "Ces personnes peuvent faire appeler aux gateways n’importe quelle adresse de votre réseau : ouvrez l’inscription à des personnes de confiance.",
+  "Email domains": "Domaines des e-mails",
+  "One per line, such as example.com. Each person proves that they own their address.":
+    "Un par ligne, par exemple example.com. Chaque personne prouve que l’adresse est la sienne.",
+  "Domain of the workspaces": "Domaine des workspaces",
+  "The workspace shop only serves shop.{domain}. Point *.{domain} to your gateways.":
+    "Le workspace shop ne sert que shop.{domain}. Faites pointer *.{domain} vers vos gateways.",
+  "Cluster that serves them": "Cluster qui les sert",
+  "Only the gateways without cluster": "Seulement les gateways sans cluster",
+  "What the new workspaces may use": "Ce que les nouveaux workspaces peuvent utiliser",
+  "is taken": "est déjà pris",
+  "must have lowercase letters, digits and hyphens only, 63 at most":
+    "Des minuscules, des chiffres et des tirets seulement, 63 au plus.",
+  "The link is wrong, was used, or has expired. Ask for another one.":
+    "Le lien est faux, a déjà servi ou a expiré. Demandez-en un autre.",
+  "This address already has an account. Sign in with it.":
+    "Cette adresse a déjà un compte. Connectez-vous avec elle.",
+  "Nobody may sign up here. Ask an administrator for an account.":
+    "Personne ne peut s’inscrire ici. Demandez un compte à un administrateur.",
+  "Too many people are signing up. Try again in an hour.":
+    "Trop de personnes s’inscrivent. Réessayez dans une heure.",
+  "needs the portal, SOAIG_PUBLIC_URL, and SOAIG_SMTP_SERVER or SOAIG_OIDC_ISSUER on the control plane":
+    "demande le portail, SOAIG_PUBLIC_URL, et SOAIG_SMTP_SERVER ou SOAIG_OIDC_ISSUER sur le control plane",
+  "is required to open the sign-up": "est obligatoire pour ouvrir l’inscription",
+  "must be the domain of email addresses, such as example.com":
+    "Il faut le domaine d’adresses e-mail, par exemple example.com.",
+  "must be a domain, such as apis.example.com": "Il faut un domaine, par exemple apis.example.com.",
+  "Choose an address in {domains}.": "Choisissez une adresse dans {domains}.",
   "All your APIs.": "Toutes vos API.",
   "One door.": "Une seule porte.",
   "Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.":
@@ -514,7 +583,7 @@ export const fr: Record<string, string> = {
   Profile: "Profil",
   Role: "Rôle",
   "The identity provider manages this account.": "Le fournisseur d’identité gère ce compte.",
-  "These rights are those of their groups in the identity provider, read again at each sign in. To change them, change the rights of a group, in the page of the users.":
+  "These rights are those of their groups in the identity provider, read again at each sign in, and the workspace that they created. To change them, change the rights of a group, in the page of the users.":
     "Ces droits sont ceux de ses groupes chez le fournisseur d’identité, relus à chaque connexion. Pour les changer, changez les droits d’un groupe, dans la page des utilisateurs.",
   "This is the only administrator. Choose another one before you remove this right or this account.":
     "C’est le seul administrateur. Choisissez-en un autre avant de retirer ce droit ou ce compte.",
@@ -836,8 +905,8 @@ export const fr: Record<string, string> = {
   "Warnings too": "Les avertissements aussi",
   "An attack, a gateway that stops or saturates, wrong passwords.":
     "Une attaque, une gateway qui s’arrête ou sature, des mots de passe faux.",
-  "A quota nearly used up, a gateway to upgrade, a new administrator.":
-    "Un quota presque épuisé, une gateway à mettre à jour, un nouvel administrateur.",
+  "A token budget nearly used up, a gateway to upgrade, a new administrator.":
+    "Un budget de tokens presque épuisé, une gateway à mettre à jour, un nouvel administrateur.",
   "The alerts are saved.": "Les alertes sont enregistrées.",
 
   // Status page
@@ -865,13 +934,12 @@ export const fr: Record<string, string> = {
     "Donnez à chacun un nom que vos utilisateurs comprennent.",
   "Public name of {name}": "Nom public de {name}",
 
-  // Quotas
-  Quotas: "Quotas",
-  "Token quotas": "Quotas de tokens",
-  "Set a quota": "Définir un quota",
-  "Quotas used up": "Quotas épuisés",
+  // Token budgets
+  "Token budgets": "Budgets de tokens",
+  "Set a budget": "Définir un budget",
+  "Budgets used up": "Budgets épuisés",
   "Nearly used up": "Presque épuisés",
-  "Consumers with a quota in use": "Consumers avec un quota entamé",
+  "Consumers with a budget in use": "Consumers avec un budget entamé",
   "Search a consumer": "Chercher un consumer",
   "Used up": "Épuisé",
   Nearly: "Bientôt épuisé",
@@ -883,14 +951,14 @@ export const fr: Record<string, string> = {
   "Consumption of {name}, {period}": "Consommation de {name}, {period}",
   Remaining: "Restant",
   "Back to zero": "Remise à zéro",
-  Quota: "Quota",
+  Budget: "Budget",
   "No consumer matches this search.": "Aucun consumer ne correspond à cette recherche.",
   "A consumer appears after its first call of the day or of the month. The gateways report every 10 seconds.":
     "Un consumer apparaît après son premier appel du jour ou du mois. Les gateways remontent leurs comptes toutes les 10 secondes.",
-  "Some of these quotas are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.":
-    "Certains de ces quotas sont comptés par chaque gateway de son côté : un consumer peut dépasser sa limite. Activez « shared » dans le plugin pour compter ensemble.",
+  "Some of these budgets are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.":
+    "Certains de ces budgets sont comptés par chaque gateway de son côté : un consumer peut dépasser sa limite. Activez « shared » dans le plugin pour compter ensemble.",
   "No token used yet": "Aucun token consommé pour l’instant",
-  "No quota on the models": "Aucun quota sur les modèles",
+  "No token budget on the models": "Aucun budget de tokens sur les modèles",
   "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.":
     "Le plugin token-budget donne à chaque consumer un montant de tokens par jour ou par mois, et refuse ses appels une fois le montant épuisé.",
 
@@ -937,4 +1005,82 @@ export const fr: Record<string, string> = {
   "Serves every workspace": "Sert tous les workspaces",
 
   "Unknown country": "Pays inconnu",
+
+  Certificates: "Certificats",
+  "The gateways serve the domains of this workspace in HTTPS with these certificates. They need SOAIG_HTTPS=on, or a default certificate.":
+    "Les gateways servent les domaines de ce workspace en HTTPS avec ces certificats. Il leur faut SOAIG_HTTPS=on, ou un certificat par défaut.",
+  "The control plane has no key to protect the private ones.":
+    "Le control plane n’a pas de clé pour protéger les clés privées.",
+  "Run soaigctl certs again, with the same options: it creates encryption.key.":
+    "Relancez soaigctl certs avec les mêmes options : il crée encryption.key.",
+  "The control plane has no encryption.key to protect a private key. Run soaigctl certs again, and restart it.":
+    "Le control plane n’a pas de fichier encryption.key pour protéger une clé privée. Relancez soaigctl certs, puis redémarrez-le.",
+  "A private key must not travel in clear. Use HTTPS, or localhost.":
+    "Une clé privée ne doit pas circuler en clair. Utilisez HTTPS, ou localhost.",
+  "A certificate needs a domain.": "Un certificat a besoin d’un domaine.",
+  "Give some to this workspace": "Donnez-en à ce workspace",
+  "Your certificates": "Vos certificats",
+  "Automatic certificates": "Certificats automatiques",
+  "None yet.": "Aucun pour l’instant.",
+  "Add a certificate": "Ajouter un certificat",
+  "The certificate {name} is saved. The gateways use it within 10 seconds.":
+    "Le certificat {name} est enregistré. Les gateways l’utilisent dans les 10 secondes.",
+  "The gateways use another certificate for its domains, or the default one.":
+    "Les gateways utilisent un autre certificat pour ses domaines, ou celui par défaut.",
+  Expired: "Expiré",
+  "Expires soon": "Expire bientôt",
+  "Domains served": "Domaines servis",
+  "Signed by": "Signé par",
+  "Private key lost, replace it": "Clé privée perdue, à remplacer",
+  Replace: "Remplacer",
+  "Replace {name}": "Remplacer {name}",
+  "This page is not in HTTPS.": "Cette page n’est pas en HTTPS.",
+  "The control plane refuses a private key that crosses the network in clear.":
+    "Le control plane refuse une clé privée qui traverse le réseau en clair.",
+  Certificate: "Certificat",
+  "Certificate file": "Fichier du certificat",
+  "In PEM, followed by the ones of its authority.": "En PEM, suivi de ceux de son autorité.",
+  "Private key": "Clé privée",
+  "Private key file": "Fichier de la clé privée",
+  "In PEM, without a password. It is encrypted, and never shown again.":
+    "En PEM, sans mot de passe. Elle est chiffrée, et plus jamais affichée.",
+  "The certificates of {name} are saved.": "Les certificats de {name} sont enregistrés.",
+  "Obtain and renew them automatically": "Les obtenir et les renouveler automatiquement",
+  "For each domain without a certificate above, except those with a wildcard. The port 80 of each one must lead to the gateways. You accept the terms of {authority}, which publishes the names of these domains.":
+    "Pour chaque domaine sans certificat ci-dessus, sauf ceux avec un joker. Le port 80 de chacun doit mener aux gateways. Vous acceptez les conditions de {authority}, qui publie le nom de ces domaines.",
+  Domain: "Domaine",
+  "The first ones come in a minute or two.": "Les premiers arrivent en une minute ou deux.",
+  Refresh: "Actualiser",
+  "Not obtained": "Pas obtenu",
+  "Next attempt: {date}.": "Prochain essai : {date}.",
+  Obtained: "Obtenu",
+  Requested: "Demandé",
+  "The DNS does not know {host}.": "Le DNS ne connaît pas {host}.",
+  "{host} does not lead to a gateway that serves this workspace in HTTPS, on the port 80. It answered {status}.":
+    "{host} ne mène pas à une gateway qui sert ce workspace en HTTPS, sur le port 80. La réponse a été {status}.",
+  "The authority refused: {reason}": "L’autorité a refusé : {reason}",
+  "must be a certificate in PEM, followed by the ones of its authority":
+    "Il faut un certificat en PEM, suivi de ceux de son autorité.",
+  "names no host: an old certificate, or one that is not for a site":
+    "Il ne nomme aucun domaine : c’est un ancien certificat, ou il n’est pas fait pour un site.",
+  "has expired": "Il a expiré.",
+  "must be a private key in PEM, without a password": "Il faut une clé privée en PEM, sans mot de passe.",
+  "is not the one of this certificate": "Ce n’est pas celle de ce certificat.",
+  "names no host of the workspace": "Il ne nomme aucun domaine du workspace.",
+
+  // Settings of the control plane and of the gateways
+  "System settings": "Paramètres",
+  "The active settings of the control plane and of the gateways. They only change where each one is started. The secrets are never shown.":
+    "Les paramètres actifs du control plane et des gateways. Ils ne se changent que là où chacun est démarré. Les secrets ne sont jamais affichés.",
+  "Settings of": "Paramètres de",
+  Setting: "Paramètre",
+  "Active value": "Valeur active",
+  Default: "Par défaut",
+  "Set, hidden": "Défini, masqué",
+  "Not set": "Non défini",
+  "Only what differs from the default values": "Seulement ce qui diffère des valeurs par défaut",
+  "No gateway has the name {name}.": "Aucune gateway ne porte le nom {name}.",
+  "This gateway runs an older version, which does not tell its settings.":
+    "Cette gateway a une version plus ancienne, qui ne donne pas ses paramètres.",
+  "Copy as JSON": "Copier en JSON",
 };
