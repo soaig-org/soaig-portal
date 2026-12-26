@@ -1,0 +1,37 @@
+/* Second factor: at the sign in, and in the account. */
+
+.authenticator-setup,
+.recovery-codes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.authenticator-setup .secret {
+  margin: 0;
+}
+
+/* Dark on white in both themes, for the cameras. */
+.qr-code {
+  width: 12rem;
+  margin-inline: auto;
+  fill: #000;
+  background: #fff;
+  border-radius: var(--radius);
+}
+
+.recovery-codes ul {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--raised);
+  border-radius: var(--radius);
+  list-style: none;
+}
+
+.recovery-codes li {
+  line-height: 1.8;
+}
+
+.recovery-codes .actions {
+  justify-content: space-between;
+  margin-top: 0;
+}

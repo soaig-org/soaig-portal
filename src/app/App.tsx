@@ -19,8 +19,10 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
+import { UploadedPluginsProvider } from "../plugins/UploadedPlugins";
 import { PublishPage } from "../publish/PublishPage";
 import { QuotasPage } from "../quotas/QuotasPage";
+import { SecondFactorPage } from "../secondFactor/SecondFactorPage";
 import { BansPage } from "../security/BansPage";
 import { RouteSecurityPage } from "../security/RouteSecurityPage";
 import { SecurityPage } from "../security/SecurityPage";
@@ -58,13 +60,15 @@ function Portal() {
     <AccountProvider>
       <WorkspacesProvider>
         <FleetProvider>
-          <ToastProvider>
-            <Shell>
-              <PageActionsProvider>
-                <CurrentPage route={route} />
-              </PageActionsProvider>
-            </Shell>
-          </ToastProvider>
+          <UploadedPluginsProvider>
+            <ToastProvider>
+              <Shell>
+                <PageActionsProvider>
+                  <CurrentPage route={route} />
+                </PageActionsProvider>
+              </Shell>
+            </ToastProvider>
+          </UploadedPluginsProvider>
         </FleetProvider>
       </WorkspacesProvider>
     </AccountProvider>
@@ -97,6 +101,7 @@ function needsAdministrator(route: Route): boolean {
       "new-user",
       "user",
       "sign-up",
+      "second-factor",
       "group",
       "alerts",
       "marketplace",
@@ -146,6 +151,8 @@ function Page({ route }: { route: Route }) {
       return <NewUserPage />;
     case "sign-up":
       return <SignUpPage />;
+    case "second-factor":
+      return <SecondFactorPage />;
     case "user":
       return <UserPage name={route.name} tab={route.tab} />;
     case "group":

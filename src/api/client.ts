@@ -8,6 +8,7 @@ import type {
   Ban,
   CertificateDocument,
   Certificates,
+  Challenge,
   Change,
   Cluster,
   ClusterDocument,
@@ -15,6 +16,7 @@ import type {
   CostFilter,
   Costs,
   CountryTraffic,
+  Factor,
   FilterOutcome,
   Findings,
   GatewayList,
@@ -27,11 +29,14 @@ import type {
   NewAccount,
   ObjectDocument,
   OfferedPlugin,
+  OpenedSession,
   PluginManifest,
   Problem,
   Provided,
   Rights,
+  SecondFactor,
   Settings,
+  SignInAnswer,
   SignInMethods,
   SignUp,
   SignUpDocument,
@@ -65,21 +70,30 @@ export class ApiError extends Error {
 
 export interface AdminApi {
   signInMethods(): Promise<SignInMethods>;
-  /** Exchanges a name and a password for the token of a session. */
-  openSession(name: string, password: string): Promise<{ token: string }>;
+  /** Exchanges a name and a password for the token of a session, or for the second factor to give. */
+  openSession(name: string, password: string): Promise<SignInAnswer>;
+  /** Gives the second factor, or a recovery code. */
+  answerChallenge(challenge: string, code: string): Promise<OpenedSession>;
   /** The same, with what the identity provider gave. */
   redeemCode(code: string, verifier: string): Promise<{ token: string }>;
   /** Creates an administrator, or gives one a new password, and returns the token of a session. */
   useAdminLink(link: AdminLink): Promise<{ token: string }>;
   /** Sends a link to the address. */
   requestSignUp(email: string): Promise<void>;
-  /** Creates an account and its workspace, and returns the token of a session. */
-  createAccount(account: NewAccount): Promise<{ token: string }>;
+  /** Creates an account and its workspace, then answers like openSession. */
+  createAccount(account: NewAccount): Promise<SignInAnswer>;
+  secondFactor(): Promise<SecondFactor>;
+  /** Without any method, a password is enough. */
+  saveSecondFactor(methods: Factor[]): Promise<SecondFactor>;
   signUp(): Promise<SignUp>;
   saveSignUp(document: SignUpDocument): Promise<SignUp>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
+  /** Gives the application to add. It is only used after a first code. */
+  beginAuthenticator(password: string): Promise<Challenge>;
+  /** Returns the recovery codes. */
+  finishAuthenticator(challenge: string, code: string): Promise<string[]>;
   tokens(): Promise<Token[]>;
   /** Only this answer holds the value of the token. */
   createToken(name: string, expiresAt: string, scope?: TokenScope): Promise<Token & { token: string }>;
@@ -90,6 +104,8 @@ export interface AdminApi {
   /** Without a password, the user keeps the current one. */
   updateUser(name: string, document: UserDocument): Promise<User>;
   deleteUser(name: string): Promise<void>;
+  /** Forgets the application that somebody lost, and closes their sessions. */
+  removeAuthenticator(name: string): Promise<void>;
   groups(): Promise<Group[]>;
   saveGroup(name: string, rights: Rights): Promise<Group>;
   deleteGroup(name: string): Promise<void>;
@@ -135,6 +151,16 @@ export interface AdminApi {
   /** Installs a plugin, or changes its version. */
   installPlugin(name: string, version: string): Promise<InstalledPlugin>;
   uninstallPlugin(name: string): Promise<void>;
+  /**
+   * Sends the archive of a plugin that nobody signed. Without workspaces, one that is there keeps its own.
+   * Null opens it to all of them. A dry run only checks the file.
+   */
+  uploadPlugin(
+    archive: Blob,
+    options: { workspaces?: string[] | null; dryRun?: boolean },
+  ): Promise<InstalledPlugin>;
+  /** Replaces the workspaces that may use an uploaded plugin. Null opens it to all of them. */
+  shareUploadedPlugin(name: string, workspaces: string[] | null): Promise<InstalledPlugin>;
   /** The tools that an OpenAPI document describes. Nothing is stored. */
   proposeTools(document: string): Promise<ToolProposal>;
   /** Checks a filter of jq, and runs it on a JSON document when there is one. */
@@ -176,12 +202,20 @@ export function objectPath(workspace: string, kind: Kind, name?: string): string
   return name === undefined ? collection : `${collection}/${encodeURIComponent(name)}`;
 }
 
+const EVERY_WORKSPACE = ["*"];
+
+function uploadPath({ workspaces = [], dryRun }: { workspaces?: string[] | null; dryRun?: boolean }): string {
+  const query = new URLSearchParams((workspaces ?? EVERY_WORKSPACE).map((name) => ["workspace", name]));
+  if (dryRun) query.set("dry_run", "true");
+  return `/v1/installed-plugins?${query}`;
+}
+
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
  * It needs no token to open a session. onUnauthorized is called when the token is refused.
  */
 export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
-  async function call(method: string, path: string, body?: string, contentType = "application/json") {
+  async function call(method: string, path: string, body?: string | Blob, contentType = "application/json") {
     const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
@@ -232,15 +266,23 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
   return {
     signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
+    answerChallenge: (challenge, code) => send("POST", "/v1/session/second-factor", { challenge, code }),
     redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
     useAdminLink: (link) => send("POST", "/v1/session/admin-link", link),
     requestSignUp: (email) => send("POST", "/v1/sign-up/requests", { email }),
     createAccount: (account) => send("POST", "/v1/sign-up/accounts", account),
     signUp: () => request("GET", "/v1/sign-up"),
     saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
+    secondFactor: () => request("GET", "/v1/second-factor"),
+    saveSecondFactor: (methods) => send("PUT", "/v1/second-factor", { methods }),
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
+    beginAuthenticator: (password) => send("POST", "/v1/me/authenticator", { password }),
+    async finishAuthenticator(challenge, code) {
+      const path = "/v1/me/authenticator";
+      return (await send<{ recovery_codes: string[] }>("PUT", path, { challenge, code })).recovery_codes;
+    },
     tokens: () => items("/v1/me/tokens"),
     createToken: (name, expiresAt, scope) =>
       send("POST", "/v1/me/tokens", { name, expires_at: expiresAt, scope }),
@@ -250,6 +292,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     createUser: (name, document) => send("POST", "/v1/users", { name, ...document }),
     updateUser: (name, document) => send("PUT", at("users", name), document),
     deleteUser: (name) => request("DELETE", at("users", name)),
+    removeAuthenticator: (name) => request("DELETE", `${at("users", name)}/authenticator`),
     groups: () => items("/v1/groups"),
     saveGroup: (name, { administrator, roles }) => send("PUT", at("groups", name), { administrator, roles }),
     deleteGroup: (name) => request("DELETE", at("groups", name)),
@@ -285,6 +328,11 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     installedPlugins: () => items("/v1/installed-plugins"),
     installPlugin: (name, version) => send("PUT", at("installed-plugins", name), { version }),
     uninstallPlugin: (name) => request("DELETE", at("installed-plugins", name)),
+    uploadPlugin: (archive, options) => request("POST", uploadPath(options), archive, "application/gzip"),
+    shareUploadedPlugin: (name, workspaces) =>
+      send("PUT", `${at("installed-plugins", name)}/workspaces`, {
+        workspaces: workspaces ?? EVERY_WORKSPACE,
+      }),
     proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
     tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
