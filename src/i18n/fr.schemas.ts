@@ -836,7 +836,8 @@ export const frSchemas: Record<string, string> = {
   "Private port with the health, the state and the metrics.":
     "Port privé qui donne la santé, l’état et les métriques.",
   "Address of PostgreSQL.": "Adresse de PostgreSQL.",
-  "First administrator token.": "Premier jeton d’administrateur.",
+  "Administrator token. Without a value, only users come in.":
+    "Jeton d’administrateur. Sans valeur, seuls les utilisateurs entrent.",
   "Address where the Admin API listens.": "Adresse où l’Admin API écoute.",
   "Address where the gateways connect.": "Adresse où les gateways se connectent.",
   "Addresses and ranges that may reach the Admin API and the portal. Without a value, everyone.":

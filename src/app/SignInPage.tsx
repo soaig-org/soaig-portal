@@ -1,32 +1,22 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
+import type { Challenge, SignInAnswer } from "../api/types";
 import { useI18n } from "../i18n";
+import { SecondFactorStep } from "../secondFactor/SecondFactorStep";
 import { SignUp, takeCode } from "../signUp/SignUp";
 import { ErrorNotice, Notice } from "../ui/Feedback";
 import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
+import { AdministratorForm, FirstAdministratorHint } from "./AdministratorForm";
 import { ProviderButton } from "./ProviderButton";
-import { useSingleSignOn } from "./useSingleSignOn";
+import { useDoorTitle } from "./useDoorTitle";
+import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
 
 export function SignInPage() {
   const { t } = useI18n();
-  const [code, setCode] = useState(takeCode);
-  const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
-  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = useSingleSignOn();
-  const signingUp = asksToSignUp || newcomer !== undefined;
-  const title = signingUp ? t("Create an account") : t("Sign in");
-  useEffect(() => {
-    document.title = `${title} · Soaig`;
-  }, [title]);
-
-  const leaveSignUp = () => {
-    setAsksToSignUp(false);
-    setCode(undefined);
-    forgetNewcomer();
-  };
-
+  const adminCode = useAdminCode();
   return (
     <main className="sign-in lights">
       <div className="welcome">
@@ -38,31 +28,79 @@ export function SignInPage() {
         </h1>
         <p>{t("Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.")}</p>
       </div>
-      <div className="door">
-        <DoorTitle title={title} />
-        {error && <ErrorNotice error={error} />}
-        {signingUp ? (
-          <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
-        ) : (
-          <SignIn provider={provider} begin={begin} />
-        )}
-        {signingUp && (
-          <button type="button" className="link" onClick={leaveSignUp}>
-            {t("I already have an account")}
-          </button>
-        )}
-        {!signingUp && invitation && (
-          <button type="button" className="link" onClick={() => setAsksToSignUp(true)}>
-            {t("Create an account")}
-          </button>
-        )}
-      </div>
+      <div className="door">{adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}</div>
     </main>
   );
 }
 
+/** For those who have an account, or who create theirs. */
+function Entrance() {
+  const { t } = useI18n();
+  const { signIn } = useSession();
+  const [challenge, setChallenge] = useState<Challenge>();
+  useFocusOnRestart(challenge);
+  const [code, setCode] = useState(() => takeCode("sign-up"));
+  const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
+  const methods = useSingleSignOn();
+  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
+  const signingUp = asksToSignUp || newcomer !== undefined;
+
+  const leaveSignUp = () => {
+    setAsksToSignUp(false);
+    setCode(undefined);
+    forgetNewcomer();
+  };
+
+  const enter = (answer: SignInAnswer) => {
+    if ("token" in answer) return signIn(answer.token);
+    // An account that was just created exists: starting again is signing in.
+    leaveSignUp();
+    setChallenge(answer);
+  };
+
+  if (challenge) return <SecondFactorStep challenge={challenge} onRestart={() => setChallenge(undefined)} />;
+  return (
+    <>
+      <DoorTitle title={signingUp ? t("Create an account") : t("Sign in")} />
+      {error && <ErrorNotice error={error} />}
+      {signingUp ? (
+        <SignUp
+          code={code}
+          newcomer={newcomer}
+          invitation={invitation}
+          provider={provider}
+          begin={begin}
+          onAnswer={enter}
+        />
+      ) : (
+        <SignIn {...methods} onAnswer={enter} />
+      )}
+      {signingUp && (
+        <button type="button" className="link" onClick={leaveSignUp}>
+          {t("I already have an account")}
+        </button>
+      )}
+      {!signingUp && invitation && (
+        <button type="button" className="link" onClick={() => setAsksToSignUp(true)}>
+          {t("Create an account")}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Starting again removes the button that had the focus: the name to type gets it. */
+function useFocusOnRestart(challenge: Challenge | undefined) {
+  const previous = useRef(challenge);
+  useEffect(() => {
+    if (previous.current && !challenge) document.querySelector<HTMLElement>(".door input")?.focus();
+    previous.current = challenge;
+  }, [challenge]);
+}
+
 /** For screen readers: the buttons already say it to the others. It takes the focus when the form changes. */
 function DoorTitle({ title }: { title: string }) {
+  useDoorTitle(title);
   const ref = useRef<HTMLHeadingElement>(null);
   const shown = useRef(title);
   useEffect(() => {
@@ -77,15 +115,29 @@ function DoorTitle({ title }: { title: string }) {
   );
 }
 
-interface SignInProps {
-  provider?: string;
-  begin(): void;
+/** The link may open in a tab that already shows this page: only the fragment changes then. */
+function useAdminCode(): string | undefined {
+  const [code, setCode] = useState(() => takeCode("admin-link"));
+  useEffect(() => {
+    const read = () => setCode((previous) => takeCode("admin-link") ?? previous);
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+  return code;
 }
 
-function SignIn({ provider, begin }: SignInProps) {
+type SignInProps = Pick<SingleSignOn, "provider" | "begin" | "hasAdminToken" | "needsAdministrator"> &
+  AnswerProps;
+
+interface AnswerProps {
+  /** Receives the session, or what is still needed to open it. */
+  onAnswer(answer: SignInAnswer): void;
+}
+
+function SignIn({ provider, begin, hasAdminToken, needsAdministrator, onAnswer }: SignInProps) {
   const { t } = useI18n();
   const [withToken, setWithToken] = useState(false);
-  const Form = withToken ? TokenForm : PasswordForm;
+  const withoutToken = needsAdministrator ? <FirstAdministratorHint /> : <PasswordForm onAnswer={onAnswer} />;
   return (
     <>
       {provider && (
@@ -94,21 +146,23 @@ function SignIn({ provider, begin }: SignInProps) {
           <p className="or">{t("or")}</p>
         </>
       )}
-      <Form />
-      <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
-        {withToken ? t("Sign in with a password") : t("Sign in with the administrator token")}
-      </button>
+      {withToken ? <TokenForm onAnswer={onAnswer} /> : withoutToken}
+      {hasAdminToken && (
+        <button type="button" className="link" onClick={() => setWithToken(!withToken)}>
+          {withToken ? t("Sign in without the token") : t("Sign in with the administrator token")}
+        </button>
+      )}
     </>
   );
 }
 
-function PasswordForm() {
+function PasswordForm({ onAnswer }: AnswerProps) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
 
   return (
-    <SignInForm open={async () => (await createAdminApi().openSession(name.trim(), password)).token}>
+    <SignInForm open={() => createAdminApi().openSession(name.trim(), password)} onAnswer={onAnswer}>
       <TextField
         label={t("Username or email")}
         autoComplete="username"
@@ -128,7 +182,7 @@ function PasswordForm() {
   );
 }
 
-function TokenForm() {
+function TokenForm({ onAnswer }: AnswerProps) {
   const { t } = useI18n();
   const [token, setToken] = useState("");
 
@@ -140,11 +194,11 @@ function TokenForm() {
       const refused = failure instanceof ApiError && failure.status === 401;
       throw refused ? new Error("This token is not the one of the control plane.") : failure;
     }
-    return candidate;
+    return { token: candidate };
   };
 
   return (
-    <SignInForm open={check}>
+    <SignInForm open={check} onAnswer={onAnswer}>
       <TextField
         label={t("Administrator token")}
         type="password"
@@ -158,16 +212,15 @@ function TokenForm() {
   );
 }
 
-interface SignInFormProps {
-  /** Returns the token of the session. */
-  open(): Promise<string>;
+interface SignInFormProps extends AnswerProps {
+  open(): Promise<SignInAnswer>;
   children: ReactNode;
 }
 
-function SignInForm({ open, children }: SignInFormProps) {
+function SignInForm({ open, onAnswer, children }: SignInFormProps) {
   const { t } = useI18n();
-  const { signIn, expired } = useSession();
-  const { onSubmit, error, busy } = useSubmit(async () => signIn(await open()));
+  const { expired } = useSession();
+  const { onSubmit, error, busy } = useSubmit(async () => onAnswer(await open()));
   return (
     <form onSubmit={onSubmit}>
       {expired && !error && <Notice tone="warning">{t("The session has ended. Sign in again.")}</Notice>}

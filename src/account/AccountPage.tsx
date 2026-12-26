@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n";
+import { AuthenticatorSection } from "../secondFactor/AuthenticatorSection";
 import { Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { identity } from "../users/profile";
@@ -25,6 +26,7 @@ export function AccountPage() {
             <>
               <Tokens />
               <PasswordForm />
+              {account.authenticator && <AuthenticatorSection {...account.authenticator} />}
             </>
           )}
         </>

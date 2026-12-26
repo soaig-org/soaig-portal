@@ -32,12 +32,102 @@ export const fr: Record<string, string> = {
   "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
     "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
   "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
-  "Sign in with a password": "Se connecter avec un mot de passe",
+  "Sign in without the token": "Se connecter sans le jeton",
   "Username or email": "Identifiant ou e-mail",
   "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
+
+  // Second factor
+  "Confirm that it is you": "Confirmez que c’est vous",
+  "Add an authenticator application": "Ajoutez une application d’authentification",
+  "Scan this code with an authenticator application, such as Google Authenticator or Microsoft Authenticator.":
+    "Scannez ce code avec une application d’authentification, par exemple Google Authenticator ou Microsoft Authenticator.",
+  "QR code": "Code QR",
+  "No camera? Type this key in the application:":
+    "Pas d’appareil photo ? Saisissez cette clé dans l’application :",
+  "Open your authenticator application.": "Ouvrez votre application d’authentification.",
+  "We sent a code to {address}. It works for ten minutes.":
+    "Nous avons envoyé un code à {address}. Il fonctionne pendant dix minutes.",
+  "Six-digit code": "Code à six chiffres",
+  "Six digits": "Six chiffres",
+  "Recovery code": "Code de secours",
+  "Use a recovery code": "Utiliser un code de secours",
+  "Use the application": "Utiliser l’application",
+  "Start again": "Recommencer",
+  "Save your recovery codes": "Gardez vos codes de secours",
+  "Each code replaces your phone once, if you lose it. Keep them in a safe place: nobody will be able to read them again.":
+    "Chaque code remplace votre téléphone une fois, si vous le perdez. Rangez-les en lieu sûr : personne ne pourra les relire.",
+  "I have saved them": "Je les ai gardés",
+  "Authenticator application": "Application d’authentification",
+  "Change the application": "Changer d’application",
+  "Add an application": "Ajouter une application",
+  "It gives the code of each sign in. Recovery codes left: {count}.":
+    "Elle donne le code de chaque connexion. Codes de secours restants : {count}.",
+  "Google Authenticator, Microsoft Authenticator or another one, to sign in without waiting for an email.":
+    "Google Authenticator, Microsoft Authenticator ou une autre, pour se connecter sans attendre un e-mail.",
+  "Two-factor authentication": "Double authentification",
+  "Require a second factor.": "Imposer la double authentification.",
+  "What the sign in asks for after the password. The identity provider checks its own accounts.":
+    "Ce que la connexion demande après le mot de passe. Le fournisseur d’identité vérifie lui-même ses comptes.",
+  "Accepted methods": "Méthodes acceptées",
+  "Google Authenticator, Microsoft Authenticator or another one, even without network.":
+    "Google Authenticator, Microsoft Authenticator ou une autre, même sans réseau.",
+  "Needs the file encryption.key on the control plane.":
+    "Demande le fichier encryption.key sur le control plane.",
+  "Code by email": "Code par e-mail",
+  "Easier, but whoever reads the emails of a person can sign in for them.":
+    "Plus simple, mais qui lit les e-mails d’une personne peut se connecter à sa place.",
+  "Needs SOAIG_SMTP_SERVER on the control plane.": "Demande SOAIG_SMTP_SERVER sur le control plane.",
+  "Without any method, a password is enough.": "Sans aucune méthode, un mot de passe suffit.",
+  "Each person adds the application the next time that they sign in.":
+    "Chaque personne ajoute l’application à sa prochaine connexion.",
+  "Each person receives a code when they sign in.": "Chaque personne reçoit un code quand elle se connecte.",
+  "Each person receives a code by email, unless they add an application on the page of their account.":
+    "Chaque personne reçoit un code par e-mail, sauf si elle ajoute une application sur la page de son compte.",
+  "Users without email address: {count}.": "Utilisateurs sans adresse e-mail : {count}.",
+  "They cannot sign in until you give them one.":
+    "Ils ne pourront pas se connecter tant que vous ne leur en donnez pas une.",
+  "A change closes the sessions of the other users. The personal tokens keep working.":
+    "Un changement ferme les sessions des autres utilisateurs. Les jetons personnels continuent de fonctionner.",
+  "The two-factor authentication is saved.": "La double authentification est enregistrée.",
+  "Remove it if they lost their phone and their recovery codes.":
+    "Retirez-la si la personne a perdu son téléphone et ses codes de secours.",
+  "Remove the application": "Retirer l’application",
+  "Remove the application of {name}?": "Retirer l’application de {name} ?",
+  "Their sessions close. Their password is then enough to add another application: make sure that they are the one who asks.":
+    "Ses sessions se ferment. Son mot de passe suffit ensuite pour ajouter une autre application : vérifiez que la demande vient bien de cette personne.",
+  "The application of {name} is removed.": "L’application de {name} est retirée.",
+  "is wrong, or was already used": "est faux, ou a déjà servi",
+  "Too many wrong codes. Wait before you try again, an hour at most.":
+    "Trop de codes faux. Attendez avant de réessayer, une heure au plus.",
+  "Too many codes were sent. Use the last one, or try again in ten minutes.":
+    "Trop de codes ont été envoyés. Utilisez le dernier, ou réessayez dans dix minutes.",
+  "A second factor is required, and your account has none that works. Ask an administrator.":
+    "La double authentification est obligatoire, et votre compte n’a aucune méthode qui fonctionne. Demandez à un administrateur.",
+  "This sign in has expired. Start again.": "Cette connexion a expiré. Recommencez.",
+  "This code is too late. Start again.": "Ce code arrive trop tard. Recommencez.",
+  "The administrator does not accept the authenticator applications.":
+    "L’administrateur n’accepte pas les applications d’authentification.",
+  "would lock you out: your account has no email address":
+    "vous empêcherait de vous connecter : votre compte n’a pas d’adresse e-mail",
+  "needs the file encryption.key on the control plane: run soaigctl certs again, and restart it":
+    "demande le fichier encryption.key sur le control plane : relancez soaigctl certs, puis redémarrez-le",
+  "needs SOAIG_SMTP_SERVER on the control plane": "demande SOAIG_SMTP_SERVER sur le control plane",
+
+  // First administrator
+  "Choose your name and your password": "Choisissez votre nom et votre mot de passe",
+  "If this account exists, it gets this password and becomes an administrator.":
+    "Si ce compte existe, il reçoit ce mot de passe et devient administrateur.",
+  "Create the first administrator": "Créer le premier administrateur",
+  "Nobody has an account yet. Run this command on the machine of the control plane:":
+    "Personne n’a encore de compte. Lancez cette commande sur la machine du control plane :",
+  "Then open the link that it writes. It works once, for an hour.":
+    "Ouvrez ensuite le lien qu’elle écrit. Il marche une fois, pendant une heure.",
+  "The link is wrong, was used, or has expired. Run soaig-control-plane admin-link again.":
+    "Le lien est faux, a déjà servi ou a expiré. Relancez soaig-control-plane admin-link.",
+  Continue: "Continuer",
 
   // Sign up
   "Create an account": "Créer un compte",

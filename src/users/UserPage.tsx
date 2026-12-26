@@ -5,6 +5,7 @@ import type { Profile, User } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link, navigate, type Tab } from "../app/router";
 import { useI18n } from "../i18n";
+import { LostAuthenticator } from "../secondFactor/LostAuthenticator";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { NewPasswordField } from "../ui/NewPasswordField";
@@ -73,7 +74,10 @@ export function UserPage({ name, tab }: Tab & { name: string }) {
               <p className="hint">{t("The identity provider manages this account.")}</p>
             </>
           ) : (
-            <ProfileForm user={user} onSaved={onSaved} />
+            <>
+              <ProfileForm user={user} onSaved={onSaved} />
+              {user.authenticator && <LostAuthenticator name={name} onRemoved={reload} />}
+            </>
           )}
         </div>
       )}
