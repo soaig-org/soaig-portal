@@ -26,7 +26,7 @@ export function QuotaTable({ budgets, plugins, everyWorkspace }: QuotaTableProps
             <th>{t("Consumption")}</th>
             <th className="numeric">{t("Remaining")}</th>
             <th>{t("Back to zero")}</th>
-            <th>{t("Quota")}</th>
+            <th>{t("Budget")}</th>
           </tr>
         </thead>
         <tbody>

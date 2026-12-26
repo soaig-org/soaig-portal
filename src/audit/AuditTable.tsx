@@ -4,6 +4,7 @@ import { Link, type Route } from "../app/router";
 import { useI18n } from "../i18n";
 import { ActionBadge } from "../ui/ActionBadge";
 import { Dialog } from "../ui/Dialog";
+import { ScrollTable } from "../ui/ScrollTable";
 import { differences } from "./differences";
 
 export function AuditTable({ entries }: { entries: AuditEntry[] }) {
@@ -71,6 +72,7 @@ function routeOf({ kind, name, workspace }: AuditEntry): Route | undefined {
     return workspace ? { page: "workspace", workspace, tab: "alerts" } : { page: "alerts" };
   if (kind === "status_page" && workspace) return { page: "workspace", workspace, tab: "status-page" };
   if (kind === "certificate" && workspace) return { page: "workspace", workspace, tab: "certificates" };
+  if (kind === "sign_up") return { page: "sign-up" };
   if (kind === "installed_plugin") return { page: "marketplace" };
   const collection = KINDS.find((candidate) => candidate === `${kind}s`);
   return collection && workspace ? { page: "edit", workspace, kind: collection, name } : undefined;
@@ -83,27 +85,29 @@ function EntryDialog({ entry, onClose }: { entry: AuditEntry; onClose(): void })
   return (
     <Dialog title={`${kind}/${name}`} onClose={onClose}>
       <p className="hint">{t("{author}, {date}", { author, date: date(at) })}</p>
-      <div className="table-scroll differences">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("Field")}</th>
-              {before && <th>{t("Before")}</th>}
-              {after && <th>{t("After")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {differences(before, after).map((field) => (
-              <tr key={field.path}>
-                <th scope="row">
-                  <code>{field.path}</code>
-                </th>
-                {before && <td>{field.before ?? "–"}</td>}
-                {after && <td>{field.after ?? "–"}</td>}
+      <div className="differences">
+        <ScrollTable label={`${kind}/${name}`}>
+          <table>
+            <thead>
+              <tr>
+                <th>{t("Field")}</th>
+                {before && <th>{t("Before")}</th>}
+                {after && <th>{t("After")}</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {differences(before, after).map((field) => (
+                <tr key={field.path}>
+                  <th scope="row">
+                    <code>{field.path}</code>
+                  </th>
+                  {before && <td>{field.before ?? "–"}</td>}
+                  {after && <td>{field.after ?? "–"}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollTable>
       </div>
       <div className="actions">
         <button type="button" className="button" onClick={onClose}>

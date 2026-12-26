@@ -13,11 +13,13 @@ import { LeaveDialog } from "./LeaveDialog";
 import { ReleaseBanner } from "./ReleaseBanner";
 import { Link, navigate, type Route, useRoute } from "./router";
 import { TopBar } from "./TopBar";
+import { useNarrowMenu } from "./useNarrowMenu";
 
 /** The frame around every page: navigation, workspace, and version of the control plane. */
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [narrow, setNarrow] = useNarrowMenu();
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEscape(menuOpen, () => setMenuOpen(false));
 
   return (
-    <div className="shell">
+    <div className="shell" data-narrow={narrow}>
       <a className="skip-link" href="#content">
         {t("Skip to the content")}
       </a>
@@ -49,10 +51,18 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
       </TopBar>
       <div className="sidebar" data-open={menuOpen}>
-        <button type="button" className="palette-button" onClick={() => setPaletteOpen(true)}>
-          <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
-        </button>
-        <Navigation open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+        <div className="menu-tools">
+          <button
+            type="button"
+            className="palette-button"
+            title={narrow ? t("Go to…") : undefined}
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
+          <MenuSizeButton narrow={narrow} onChange={setNarrow} />
+        </div>
+        <Navigation open={menuOpen} narrow={narrow} onNavigate={() => setMenuOpen(false)} />
         <Version />
       </div>
       {/* On a small screen, the menu would hide what gets the focus. */}
@@ -68,10 +78,33 @@ export function Shell({ children }: { children: ReactNode }) {
 
 const isMac = () => navigator.userAgent.includes("Mac");
 
-const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
-const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "group"];
+function MenuSizeButton({ narrow, onChange }: { narrow: boolean; onChange(narrow: boolean): void }) {
+  const { t } = useI18n();
+  const label = t(narrow ? "Widen the menu" : "Reduce the menu");
+  return (
+    <button
+      type="button"
+      className="menu-size"
+      aria-label={label}
+      title={label}
+      onClick={() => onChange(!narrow)}
+    >
+      <Icon name={narrow ? "widenMenu" : "narrowMenu"} />
+    </button>
+  );
+}
 
-function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void }) {
+const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
+const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "sign-up", "group"];
+
+interface NavigationProps {
+  open: boolean;
+  /** Only the icons show: each one says its name under the pointer. */
+  narrow: boolean;
+  onNavigate(): void;
+}
+
+function Navigation({ open, narrow, onNavigate }: NavigationProps) {
   const { t } = useI18n();
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
@@ -85,11 +118,16 @@ function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void })
   // biome-ignore lint/correctness/useExhaustiveDependencies: each of them moves this entry.
   useEffect(() => {
     menu.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-  }, [route, open, hasCosts, hasVersion]);
+  }, [route, open, narrow, hasCosts, hasVersion]);
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
-      <Link to={to} aria-current={active ? "page" : undefined} onClick={onNavigate}>
+      <Link
+        to={to}
+        aria-current={active ? "page" : undefined}
+        title={narrow ? t(label) : undefined}
+        onClick={onNavigate}
+      >
         <Icon name={icon} /> {t(label)}
       </Link>
     </li>
@@ -112,7 +150,7 @@ function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void })
           route.page === "clusters" || route.page === "cluster",
         )}
         {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
-        {item({ page: "quotas" }, "quotas", "Quotas", route.page === "quotas")}
+        {item({ page: "quotas" }, "quotas", "Token budgets", route.page === "quotas")}
         {(hasCosts || route.page === "costs") &&
           item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
       </ul>
@@ -134,6 +172,8 @@ function Navigation({ open, onNavigate }: { open: boolean; onNavigate(): void })
         {administrator && item({ page: "alerts" }, "email", "Email alerts", route.page === "alerts")}
         {administrator &&
           item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
+        {administrator &&
+          item({ page: "settings" }, "settings", "System settings", route.page === "settings")}
         {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}
       </ul>
     </nav>
@@ -153,7 +193,9 @@ function WorkspaceSelect() {
   };
   return (
     <div className="workspace">
-      <label htmlFor="workspace">{t("Workspace")}</label>
+      <label htmlFor="workspace">
+        <Icon name="workspaces" /> {t("Workspace")}
+      </label>
       <Link
         to={{ page: "workspaces" }}
         title={t("Manage the workspaces")}
@@ -161,7 +203,7 @@ function WorkspaceSelect() {
       >
         <Icon name="settings" />
       </Link>
-      <select id="workspace" value={current} onChange={(e) => change(e.target.value)}>
+      <select id="workspace" title={current} value={current} onChange={(e) => change(e.target.value)}>
         {!names.includes(current) && <option>{current}</option>}
         {names.map((name) => (
           <option key={name}>{name}</option>
@@ -176,8 +218,8 @@ function Version() {
   const { gateways } = useFleet();
   if (!gateways) return null;
   return (
-    <footer className="version">
-      {t("Control plane")} <strong>{gateways.control_plane_version}</strong>
+    <footer className="version" title={gateways.control_plane_version}>
+      <span>{t("Control plane")}</span> <strong>{gateways.control_plane_version}</strong>
     </footer>
   );
 }

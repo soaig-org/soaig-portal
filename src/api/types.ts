@@ -55,6 +55,36 @@ export interface Group extends Rights {
 export interface SignInMethods {
   /** The identity provider, if any. */
   oidc: { name: string } | null;
+  /** Null when nobody may create an account. */
+  sign_up: Invitation | null;
+}
+
+/** What a person needs to know to create an account. */
+export interface Invitation {
+  email_domains: string[];
+  /** The workspace `shop` serves `shop.<host_domain>`. */
+  host_domain: string;
+  /** False when only the identity provider can tell who owns an address. */
+  emails: boolean;
+}
+
+/** Of someone who opened the link of an email, or who comes back from the identity provider. */
+export type NewAccount =
+  | { code: string; name: string; password: string; first_name: string; last_name: string }
+  | { code: string; verifier: string; name: string };
+
+export interface SignUpDocument extends Omit<Invitation, "emails"> {
+  enabled: boolean;
+  /** The only ones that the new workspaces may use. Null for all of them. */
+  plugins: string[] | null;
+  /** Serves the new workspaces. Null for none. */
+  cluster: string | null;
+}
+
+/** Who may create an account and a workspace. */
+export interface SignUp extends SignUpDocument {
+  /** False when the control plane has no way to know who people are. */
+  available: boolean;
 }
 
 /** What a cluster of gateways receives. */
@@ -134,6 +164,7 @@ export const AUDITED_KINDS = [
   "status_page",
   "installed_plugin",
   "certificate",
+  "sign_up",
 ] as const;
 export type AuditedKind = (typeof AUDITED_KINDS)[number];
 
@@ -423,6 +454,25 @@ export interface GatewayList {
   newer_release?: Release | null;
 }
 
+/** What a program read from one of its variables. */
+export interface Setting {
+  name: string;
+  /** In English. Absent for a setting that the control plane does not know. */
+  description?: string;
+  /** Absent when there is none, or when it is hidden. */
+  value?: string;
+  default?: string;
+  /** Differs from the default. For a hidden one, it is set. */
+  changed: boolean;
+  hidden: boolean;
+}
+
+export interface Settings {
+  control_plane: Setting[];
+  /** settings is null for an older gateway, which does not tell them. */
+  gateways: { name: string; cluster?: string; settings: Setting[] | null }[];
+}
+
 /** A version of Soaig on GitHub. */
 export interface Release {
   version: string;
@@ -645,6 +695,9 @@ export interface JsonSchema {
   items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
   required?: string[];
+  /** Several ways to be complete, such as a host or a path. */
+  anyOf?: JsonSchema[];
+  oneOf?: JsonSchema[];
   additionalProperties?: boolean | JsonSchema;
   /** Kind of the object of the workspace that this value names, such as "service". */
   "x-soaig-entity"?: string;

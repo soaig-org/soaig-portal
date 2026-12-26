@@ -37,6 +37,17 @@ describe("requestsByCountry", () => {
 });
 
 describe("CountryTraffic", () => {
+  it("comes after what may need attention: the workspaces and the gateways", async () => {
+    openPortal("", apiWithCountries());
+    const map = await section();
+    const tables = [
+      await screen.findByRole("table", { name: "Workspaces" }),
+      screen.getByRole("table", { name: "Gateways" }),
+    ];
+    for (const table of tables)
+      expect(table.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows the countries of the fleet, then of a cluster", async () => {
     const { user } = openPortal("", apiWithCountries());
     expect(rowsOf(await section())).toEqual(["France 600 60%", "Unknown country 200 20%", "Japan 200 20%"]);

@@ -2,6 +2,7 @@ import { useAccount } from "../account/AccountProvider";
 import type { PluginManifest } from "../api/types";
 import { Link } from "../app/router";
 import { useI18n } from "../i18n";
+import { byCategory } from "../plugins/byCategory";
 import { PluginLogo } from "../ui/PluginLogo";
 
 interface PluginCatalogProps {
@@ -13,8 +14,7 @@ interface PluginCatalogProps {
 export function PluginCatalog({ manifests, onChoose }: PluginCatalogProps) {
   const { t } = useI18n();
   const { administrator } = useAccount();
-  const categories = Map.groupBy(manifests, ({ category }) => category ?? "other");
-  const sections = [...categories].map(([category, plugins]) => (
+  const sections = byCategory(manifests).map(([category, plugins]) => (
     <section key={category} className="catalog">
       <h2>{t(category)}</h2>
       <div className="cards">

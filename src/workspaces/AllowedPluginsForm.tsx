@@ -3,9 +3,8 @@ import { useApi } from "../api/session";
 import type { PluginManifest, Workspace } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
-import { Alternatives } from "../ui/Alternatives";
 import { ErrorNotice, Loading } from "../ui/Feedback";
-import { PluginLogo } from "../ui/PluginLogo";
+import { PluginChoice } from "./PluginChoice";
 import { SettingForm } from "./SettingForm";
 
 interface AllowedPluginsFormProps {
@@ -39,57 +38,22 @@ interface PluginsFormProps extends AllowedPluginsFormProps {
 function PluginsForm({ workspace, manifests, used, onSaved }: PluginsFormProps) {
   const { t } = useI18n();
   const api = useApi();
-  const [scope, setScope] = useState<"all" | "some">(workspace.plugins ? "some" : "all");
-  const [chosen, setChosen] = useState(new Set([...(workspace.plugins ?? []), ...used]));
+  const [plugins, setPlugins] = useState(workspace.plugins);
 
   const save = async () => {
-    const plugins = manifests.map(({ name }) => name).filter((name) => chosen.has(name));
-    await api.updateWorkspace(workspace.name, { plugins: scope === "some" ? plugins : null });
+    await api.updateWorkspace(workspace.name, { plugins });
     onSaved();
   };
-  const toggle = (name: string, isChosen: boolean) =>
-    setChosen(new Set(isChosen ? [...chosen, name] : [...chosen].filter((other) => other !== name)));
 
   return (
     <SettingForm onSave={save}>
-      <Alternatives<"all" | "some">
+      <PluginChoice
         legend={t("What this workspace may use")}
-        value={scope}
-        onChange={setScope}
-        options={[
-          { value: "all", label: t("All the plugins"), help: t("Those of the next versions too.") },
-          {
-            value: "some",
-            label: t("Chosen plugins"),
-            help: t("The editors of the workspace cannot configure the others."),
-          },
-        ]}
+        manifests={manifests}
+        used={used}
+        value={plugins}
+        onChange={setPlugins}
       />
-      {scope === "some" && (
-        <fieldset className="field">
-          <legend>{t("Plugins")}</legend>
-          <div className="plugin-choices">
-            {manifests.map(({ name }) => (
-              <label key={name} className="check">
-                <input
-                  type="checkbox"
-                  checked={chosen.has(name)}
-                  disabled={used.has(name)}
-                  onChange={(e) => toggle(name, e.target.checked)}
-                />
-                <PluginLogo plugin={name} />
-                <span>
-                  {name}
-                  {used.has(name) && <small>{t("In use")}</small>}
-                </span>
-              </label>
-            ))}
-          </div>
-          {used.size > 0 && (
-            <p className="hint">{t("To remove a plugin in use, first delete it from the workspace.")}</p>
-          )}
-        </fieldset>
-      )}
     </SettingForm>
   );
 }

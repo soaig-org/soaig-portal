@@ -119,11 +119,24 @@
 .sidebar .palette-button {
   display: flex;
   align-items: center;
+  flex: 1;
   gap: 0.6rem;
   padding: 0.45rem 0.6rem;
   text-align: left;
   background: var(--panel-raised);
   border-radius: var(--radius);
+}
+
+.menu-tools {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.menu-size {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.325rem;
 }
 
 .palette-button kbd {
@@ -132,6 +145,7 @@
 }
 
 .palette-button:hover,
+.menu-size:hover,
 .sidebar nav ul a:hover,
 .workspace a:hover,
 .preferences > :hover {
@@ -177,6 +191,10 @@
   padding: 1rem 0.6rem 0;
   font-size: 0.8125rem;
   border-top: 1px solid var(--panel-line);
+}
+
+.workspace label .icon {
+  display: none;
 }
 
 .workspace a {

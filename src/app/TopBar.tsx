@@ -3,6 +3,7 @@ import { useAccount } from "../account/AccountProvider";
 import { useSession } from "../api/session";
 import { LANGUAGES, useI18n } from "../i18n";
 import { Icon, type IconName } from "../ui/Icon";
+import { FullScreenButton } from "./FullScreenButton";
 import { Link } from "./router";
 import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
 
@@ -19,6 +20,7 @@ export function TopBar({ children }: { children: ReactNode }) {
       <div className="preferences">
         <LanguageSelect />
         <ThemeSelect />
+        <FullScreenButton />
         <Link to={{ page: "account" }} title={t("My account")} aria-label={t("My account, {name}", { name })}>
           <Icon name="consumers" /> <span>{name}</span>
         </Link>

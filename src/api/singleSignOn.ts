@@ -8,7 +8,14 @@ interface Pending {
   address: string;
 }
 
-type Answer = { code: string; verifier: string } | { error: string };
+/** What the control plane exchanges for a session. */
+export interface Proof {
+  code: string;
+  verifier: string;
+}
+
+/** A newcomer has no right yet: they create their workspace with the proof. */
+type Answer = (Proof & { isNewcomer: boolean }) | { error: string };
 
 /** Prepares a sign in, and returns the address to open. */
 export async function prepareSignIn(): Promise<string> {
@@ -22,7 +29,8 @@ export async function prepareSignIn(): Promise<string> {
 /** Reads the answer of the identity provider in the address, once, and shows the page asked for. */
 export function takeAnswer(): Answer | undefined {
   const answer = new URLSearchParams(location.hash.slice(1));
-  const code = answer.get("code");
+  const newcomer = answer.get("new-workspace");
+  const code = newcomer ?? answer.get("code");
   const error = answer.get("error");
   if (!code && !error) return undefined;
 
@@ -32,7 +40,9 @@ export function takeAnswer(): Answer | undefined {
   history.replaceState(null, "", pending.address ?? location.pathname);
 
   if (error) return { error };
-  return code && pending.verifier ? { code, verifier: pending.verifier } : { error: "expired" };
+  return code && pending.verifier
+    ? { code, verifier: pending.verifier, isNewcomer: newcomer !== null }
+    : { error: "expired" };
 }
 
 const base64Url = (bytes: Uint8Array) =>

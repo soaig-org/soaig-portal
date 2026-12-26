@@ -22,13 +22,17 @@ import type {
   JsonSchema,
   Kind,
   Me,
+  NewAccount,
   ObjectDocument,
   OfferedPlugin,
   PluginManifest,
   Problem,
   Provided,
   Rights,
+  Settings,
   SignInMethods,
+  SignUp,
+  SignUpDocument,
   Snapshot,
   StatusPage,
   StatusPageDocument,
@@ -63,6 +67,12 @@ export interface AdminApi {
   openSession(name: string, password: string): Promise<{ token: string }>;
   /** The same, with what the identity provider gave. */
   redeemCode(code: string, verifier: string): Promise<{ token: string }>;
+  /** Sends a link to the address. */
+  requestSignUp(email: string): Promise<void>;
+  /** Creates an account and its workspace, and returns the token of a session. */
+  createAccount(account: NewAccount): Promise<{ token: string }>;
+  signUp(): Promise<SignUp>;
+  saveSignUp(document: SignUpDocument): Promise<SignUp>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
@@ -87,6 +97,8 @@ export interface AdminApi {
   audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** The active settings of the control plane and of the gateways, without the secrets. */
+  settings(): Promise<Settings>;
   /** Which services answer, and which consumers use them. */
   activity(): Promise<Activity>;
   /** What the gateways found suspicious in the last 24 hours. */
@@ -209,6 +221,10 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
     redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
+    requestSignUp: (email) => send("POST", "/v1/sign-up/requests", { email }),
+    createAccount: (account) => send("POST", "/v1/sign-up/accounts", account),
+    signUp: () => request("GET", "/v1/sign-up"),
+    saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
@@ -235,6 +251,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    settings: () => request("GET", "/v1/settings"),
     activity: () => request("GET", "/v1/activity"),
     findings: () => request("GET", "/v1/findings"),
     bans: () => items("/v1/bans"),

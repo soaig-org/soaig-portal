@@ -20,6 +20,8 @@ import {
   type OfferedPlugin,
   type Provided,
   type Release,
+  type Settings,
+  type SignUp,
   type StatusPage,
   type StoredObject,
   type Token,
@@ -46,6 +48,7 @@ interface Failure {
 export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
+  settings: Settings = { control_plane: [], gateways: [] };
   newerRelease: Release | null = null;
   workspaces = ["default", "staging"];
   /** Hosts of the workspaces that have a limit. */
@@ -74,6 +77,8 @@ export class FakeAdminApi {
   auditLog: AuditEntry[] = [];
   /** Name of the identity provider, if any. */
   provider?: string;
+  /** Whether people receive the link of a sign-up. */
+  sendsEmails = true;
   groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
   clusters: Cluster[] = [
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
@@ -92,6 +97,14 @@ export class FakeAdminApi {
   costBudgets: CostBudget[] = [];
   /** Who receives the problems, by path. */
   alerts: Record<string, Alerts> = {};
+  signUp: SignUp = {
+    available: true,
+    enabled: false,
+    email_domains: [],
+    host_domain: "",
+    plugins: null,
+    cluster: null,
+  };
   statusPage?: StatusPage;
   /** Workspaces whose certificates an authority signs. */
   automatic: Record<string, boolean> = {};
@@ -128,7 +141,18 @@ export class FakeAdminApi {
       return Response.json(failure.body, { status: failure.status });
     }
     if (request === "GET /v1/session/methods") {
-      return Response.json({ password: true, oidc: this.provider ? { name: this.provider } : null });
+      const { enabled, email_domains, host_domain } = this.signUp;
+      return Response.json({
+        password: true,
+        oidc: this.provider ? { name: this.provider } : null,
+        sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
+      });
+    }
+    if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
+    if (request === "POST /v1/sign-up/accounts") {
+      const { name } = JSON.parse(String(body));
+      this.signInAs({ name, administrator: false, roles: { [name]: "editor" } });
+      return Response.json({ token: TOKEN });
     }
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
@@ -170,6 +194,10 @@ export class FakeAdminApi {
       return answerCollection(this.clusters, pathname);
     }
     if (pathname.endsWith("/alerts")) return this.answerAlerts(method, pathname, body);
+    if (pathname === "/v1/sign-up") {
+      if (method === "PUT") this.signUp = { ...this.signUp, ...JSON.parse(body) };
+      return Response.json(this.signUp);
+    }
     if (pathname.endsWith("/status-page")) return this.answerStatusPage(method, body);
     if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
     if (pathname === "/v1/me") return Response.json(this.me);
@@ -182,6 +210,7 @@ export class FakeAdminApi {
         control_plane_version: "0.4.0",
         newer_release: this.newerRelease,
       });
+    if (pathname === "/v1/settings") return Response.json(this.settings);
     if (pathname === "/v1/activity") return Response.json(this.activity);
     if (pathname === "/v1/findings") return Response.json(this.findings);
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });
