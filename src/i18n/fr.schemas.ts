@@ -672,6 +672,8 @@ export const frSchemas: Record<string, string> = {
     "Mot placé avant le token dans l’en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul.",
   "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.":
     "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`.",
+  "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.":
+    "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu’un plugin comme waf a trouvé suspect sont toujours envoyés.",
   "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.":
     "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF.",
   "Address that receives the events in POST requests.":
