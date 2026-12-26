@@ -28,7 +28,7 @@ test("keeps the hosts of a workspace away from the others", async ({ page, works
     await signInAs(page, viewer);
     await page.goto(`w/${other}/routes/+new?service=thief`);
     await page.getByLabel("Name", { exact: true }).fill("thief");
-    await page.getByLabel("Hosts optional").fill(host);
+    await page.getByLabel("Hosts required without “Paths”").fill(host);
     await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Create" }).click();
     await expect(page.getByRole("alert")).toContainText(`The domain ${host} is reserved`);
