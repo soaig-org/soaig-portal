@@ -32,12 +32,25 @@ export const fr: Record<string, string> = {
   "The value of SOAIG_ADMIN_TOKEN on the control plane, to create the first users.":
     "La valeur de SOAIG_ADMIN_TOKEN sur le control plane, pour créer les premiers utilisateurs.",
   "Sign in with the administrator token": "Se connecter avec le jeton d’administrateur",
-  "Sign in with a password": "Se connecter avec un mot de passe",
+  "Sign in without the token": "Se connecter sans le jeton",
   "Username or email": "Identifiant ou e-mail",
   "The name or the password is wrong.": "Le nom ou le mot de passe est faux.",
   "Too many wrong passwords. Try again in a minute.":
     "Trop de mots de passe faux. Réessayez dans une minute.",
   "Sign in": "Se connecter",
+
+  // First administrator
+  "Choose your name and your password": "Choisissez votre nom et votre mot de passe",
+  "If this account exists, it gets this password and becomes an administrator.":
+    "Si ce compte existe, il reçoit ce mot de passe et devient administrateur.",
+  "Create the first administrator": "Créer le premier administrateur",
+  "Nobody has an account yet. Run this command on the machine of the control plane:":
+    "Personne n’a encore de compte. Lancez cette commande sur la machine du control plane :",
+  "Then open the link that it writes. It works once, for an hour.":
+    "Ouvrez ensuite le lien qu’elle écrit. Il marche une fois, pendant une heure.",
+  "The link is wrong, was used, or has expired. Run soaig-control-plane admin-link again.":
+    "Le lien est faux, a déjà servi ou a expiré. Relancez soaig-control-plane admin-link.",
+  Continue: "Continuer",
 
   // Sign up
   "Create an account": "Créer un compte",

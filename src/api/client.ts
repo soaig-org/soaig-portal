@@ -1,5 +1,6 @@
 import type {
   Activity,
+  AdminLink,
   Alerts,
   AlertsDocument,
   AuditFilter,
@@ -67,6 +68,8 @@ export interface AdminApi {
   openSession(name: string, password: string): Promise<{ token: string }>;
   /** The same, with what the identity provider gave. */
   redeemCode(code: string, verifier: string): Promise<{ token: string }>;
+  /** Creates an administrator, or gives one a new password, and returns the token of a session. */
+  useAdminLink(link: AdminLink): Promise<{ token: string }>;
   /** Sends a link to the address. */
   requestSignUp(email: string): Promise<void>;
   /** Creates an account and its workspace, and returns the token of a session. */
@@ -221,6 +224,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     signInMethods: () => request("GET", "/v1/session/methods"),
     openSession: (name, password) => send("POST", "/v1/session", { name, password }),
     redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
+    useAdminLink: (link) => send("POST", "/v1/session/admin-link", link),
     requestSignUp: (email) => send("POST", "/v1/sign-up/requests", { email }),
     createAccount: (account) => send("POST", "/v1/sign-up/accounts", account),
     signUp: () => request("GET", "/v1/sign-up"),
