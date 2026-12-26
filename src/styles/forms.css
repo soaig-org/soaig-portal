@@ -311,13 +311,13 @@ main .list-input input {
 }
 
 .row .field {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
 }
 
-/* Numbers are short: they leave the room to the texts, such as a host. */
-.row .field:has(> input[type="number"]) {
-  flex: 0 1 5.5rem;
+/* Beside a text, such as a host, a number leaves it the room. */
+.row:has(input:not([type="number"])) .field:has(> input[type="number"]) {
+  flex: 0 2 6.5rem;
 }
 
 .row-details {
