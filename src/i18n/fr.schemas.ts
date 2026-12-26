@@ -721,8 +721,8 @@ export const frSchemas: Record<string, string> = {
     "Taille maximale du corps d’une requête, pour un service sans limite propre.",
   "Largest limit of the request body that a service may set.":
     "Plus grande limite du corps d’une requête qu’un service peut fixer.",
-  "Memory for the answers that the plugins response-cache and llm-cache keep.":
-    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
   "Memory for the counters of the quotas and of the limits.":
     "Mémoire pour les compteurs des quotas et des limites.",
   "Memory for the metrics.": "Mémoire pour les métriques.",
