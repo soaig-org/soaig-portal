@@ -62,6 +62,7 @@ describe("endpointsOf", () => {
     [{ plugin: "key-auth" }, { "X-API-Key": "YOUR_KEY" }],
     [{ plugin: "key-auth", route: "public", config: { header_names: ["Key"] } }, { Key: "YOUR_KEY" }],
     [{ plugin: "jwt", service: "orders" }, { Authorization: "Bearer YOUR_TOKEN" }],
+    [{ plugin: "oidc", service: "orders" }, { Authorization: "Bearer YOUR_TOKEN" }],
     [{ plugin: "jwt", config: { resource: "https://api.test/orders/mcp" } }, {}],
     [{ plugin: "key-auth", enabled: false }, undefined],
     [{ plugin: "key-auth", route: "private" }, undefined],

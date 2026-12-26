@@ -10,9 +10,18 @@ import { PageHeader } from "../ui/PageHeader";
 import { useSubmit } from "../ui/useSubmit";
 import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
-import { BudgetTable } from "./BudgetTable";
-import { DetailTable, GROUPING_TITLES, GroupTable } from "./CostTables";
-import { GROUPINGS, type Grouping, groupCosts, monthAfter, PRICING, paceOf, totalsOf } from "./costs";
+import { BudgetTable, sortBudgets } from "./BudgetTable";
+import { DetailTable, GROUPING_TITLES, GroupTable, ModelTable } from "./CostTables";
+import {
+  GROUPINGS,
+  type Grouping,
+  groupCosts,
+  groupModels,
+  monthAfter,
+  PRICING,
+  paceOf,
+  totalsOf,
+} from "./costs";
 import { useCostBudgets, useCosts } from "./useCosts";
 import { useMoney } from "./useMoney";
 
@@ -62,7 +71,9 @@ function Budgets({ month, workspace }: { month: string; workspace?: string }) {
   const workspaces = new Set(budgets.items.map((budget) => budget.workspace));
   return (
     <section className="budgets">
-      <BudgetTable budgets={budgets.items} showsWorkspace={workspaces.size > 1} />
+      <FirstItems items={sortBudgets(budgets.items)} count={SHOWN}>
+        {(shown) => <BudgetTable budgets={shown} showsWorkspace={workspaces.size > 1} />}
+      </FirstItems>
       <p className="hint">
         {t("The budgets start again on {date}. To let the calls pass before, raise the budget.", {
           date: date(budgets.resets_at),
@@ -97,6 +108,7 @@ function Month({ costs, workspace }: { costs: Costs; workspace?: string }) {
   const [grouping, setGrouping] = useState<Grouping>("consumer");
   const [open, setOpen] = useState<string>();
   const groups = groupCosts(costs.items, grouping);
+  const models = groupModels(costs.items);
   const workspaces = new Set(costs.items.map((cost) => cost.workspace));
   const opened = groups.find(({ key }) => key === open);
   return (
@@ -124,6 +136,11 @@ function Month({ costs, workspace }: { costs: Costs; workspace?: string }) {
         )}
       </FirstItems>
       {opened && <DetailTable group={opened} grouping={grouping} />}
+      {models.length > 0 && (
+        <FirstItems items={models} count={SHOWN}>
+          {(shown) => <ModelTable models={shown} showsWorkspace={workspaces.size > 1} />}
+        </FirstItems>
+      )}
       <p className="hint">
         {t(
           "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.",
@@ -188,7 +205,7 @@ function Nothing({ workspace, hasCosts }: { workspace?: string; hasCosts: boolea
       <h2>{hasCosts ? t("No cost this month") : t("No call has a price yet")}</h2>
       <p>
         {t(
-          "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.",
+          "The plugin pricing gives a price to the calls and to the tokens of the models. The costs appear with the first call.",
         )}
       </p>
       {mayEdit(target) && isAllowed && (

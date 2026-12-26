@@ -11,7 +11,7 @@
 [![CI](https://github.com/soaig-org/soaig-portal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/soaig-org/soaig-portal/actions/workflows/ci.yml?query=branch%3Amain)
 [![TypeScript coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsoaig-org%2Fsoaig-portal%2Fbadges%2FTypeScript.json)](https://github.com/soaig-org/soaig-portal/actions/workflows/badges.yml)
 
-Admin portal of [Soaig](https://soaig.org), the native, minimalist and open source 3A gateway: API / AI / APP. It shows the gateways and their traffic as it happens, and it edits their configuration.
+Admin portal of [Soaig](https://soaig.org), the minimalist and open source API Gateway + APP Gateway + AI Gateway + WAF. It shows the gateways and their traffic as it happens, and it edits their configuration.
 
 [Documentation](https://soaig.org/docs/) · [Roadmap](https://soaig.org/roadmap/) · [Discord](https://discord.gg/WNWESv4jex) · [All repositories](https://github.com/soaig-org)
 
