@@ -10,7 +10,12 @@ export function useArrival(page: string) {
     if (previous.current === page) return;
     previous.current = page;
     if (document.activeElement instanceof HTMLSelectElement) return;
-    const title = document.querySelector<HTMLElement>("main h1") ?? document.querySelector("main");
-    title?.focus({ preventScroll: true });
+    focusTitle();
   }, [page]);
+}
+
+/** Moves the focus to the title of the page. Also for what removes the button that has it, such as a deletion. */
+export function focusTitle() {
+  const title = document.querySelector<HTMLElement>("main h1") ?? document.querySelector("main");
+  title?.focus({ preventScroll: true });
 }
