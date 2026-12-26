@@ -71,7 +71,7 @@ function Recipients({ workspace, alerts }: AlertsFormProps & { alerts: Alerts })
           {
             value: "info",
             label: t("Everything"),
-            help: t("A quota nearly used up, a gateway to upgrade, a new administrator."),
+            help: t("A token budget nearly used up, a gateway to upgrade, a new administrator."),
           },
         ]}
       />

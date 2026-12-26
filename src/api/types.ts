@@ -708,6 +708,9 @@ export interface JsonSchema {
   items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
   required?: string[];
+  /** Several ways to be complete, such as a host or a path. */
+  anyOf?: JsonSchema[];
+  oneOf?: JsonSchema[];
   additionalProperties?: boolean | JsonSchema;
   /** Kind of the object of the workspace that this value names, such as "service". */
   "x-soaig-entity"?: string;

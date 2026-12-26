@@ -22,13 +22,17 @@ describe("a person without account", () => {
     const { api, user } = openDoor();
     await user.click(await screen.findByRole("button", { name: "Create an account" }));
     expect(document.title).toBe("Create an account · Soaig");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Create an account" }));
     expect(screen.getByText("In one of these domains: example.com, example.org.")).toBeTruthy();
     await user.type(screen.getByLabelText("Work email"), "ann@example.com");
     await user.click(screen.getByRole("button", { name: "Receive a link" }));
-    expect(await screen.findByText(/We write to ann@example.com/)).toBeTruthy();
+    const answer = await screen.findByText(/We write to ann@example.com/);
+    expect(document.activeElement?.contains(answer)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
     expect(api.bodies).toEqual(['{"email":"ann@example.com"}']);
     await user.click(screen.getByRole("button", { name: "I already have an account" }));
     expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Sign in" }));
   });
 
   it("learns why an address is refused", async () => {
