@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import { useI18n } from "../i18n";
@@ -39,6 +39,7 @@ export function SignInPage() {
         <p>{t("Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.")}</p>
       </div>
       <div className="door">
+        <DoorTitle title={title} />
         {error && <ErrorNotice error={error} />}
         {signingUp ? (
           <SignUp code={code} newcomer={newcomer} invitation={invitation} provider={provider} begin={begin} />
@@ -57,6 +58,22 @@ export function SignInPage() {
         )}
       </div>
     </main>
+  );
+}
+
+/** For screen readers: the buttons already say it to the others. It takes the focus when the form changes. */
+function DoorTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(title);
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    ref.current?.focus();
+  }, [title]);
+  return (
+    <h2 ref={ref} className="visually-hidden" tabIndex={-1}>
+      {title}
+    </h2>
   );
 }
 

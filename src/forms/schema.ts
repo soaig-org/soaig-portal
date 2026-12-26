@@ -76,6 +76,24 @@ export function canBeEmpty({ default: fallback, minItems = 0 }: JsonSchema): boo
   return fallback !== undefined && minItems === 0;
 }
 
+/** The other property that would make this one useless, such as the hosts of a route for its paths. */
+export function alternativeTo(
+  name: string,
+  { anyOf, oneOf, properties = {} }: JsonSchema,
+): string | undefined {
+  const choices = (anyOf ?? oneOf ?? []).map(({ required = [] }) => required);
+  // More choices, or groups of properties, are left to the Admin API.
+  if (choices.length !== 2 || choices.some((choice) => choice.length !== 1)) return undefined;
+  const names = choices.flat();
+  if (!names.includes(name)) return undefined;
+  return names.find((other) => other !== name && other in properties);
+}
+
+/** Corrects what is typed when only capital letters are accepted, such as the methods of a route. */
+export function normalizerOf({ pattern }: JsonSchema = {}): ((text: string) => string) | undefined {
+  return pattern === "^[A-Z]+$" ? (text) => text.toUpperCase() : undefined;
+}
+
 /** The value to start from when a required value is added. */
 export function emptyValue(schema: JsonSchema): unknown {
   if (schema.type !== "object") return undefined;

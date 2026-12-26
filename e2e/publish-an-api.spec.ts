@@ -28,7 +28,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await page.getByRole("link", { name: "New route" }).click();
     await field("Name").fill("health");
     await expect(field("Service")).toHaveValue("health");
-    await field("Paths optional").fill(path);
+    await field("Paths required without “Hosts”").fill(path);
     await button("Create").click();
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(200);
   });
@@ -62,6 +62,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Plugins" }).click();
     const protection = page.getByRole("switch", { name: "Turn on health-key-auth" });
     await protection.click();
+    await page.getByRole("dialog").getByRole("button", { name: "Turn off" }).click();
     await expect(protection).not.toBeChecked();
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(200);
     await protection.click();
