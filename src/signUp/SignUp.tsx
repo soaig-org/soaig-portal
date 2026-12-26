@@ -47,6 +47,9 @@ export function SignUp({ code, newcomer, invitation, provider, begin, onAnswer }
   );
 }
 
+/** For what replaces the form that had the focus. Outside of the component, so that it only runs once. */
+export const focus = (element: HTMLElement | null) => element?.focus();
+
 interface InvitedProps {
   invitation?: Invitation;
 }
@@ -62,7 +65,7 @@ function AddressForm({ invitation }: InvitedProps) {
 
   if (asked)
     return (
-      <div role="status">
+      <div ref={focus} className="answer" tabIndex={-1}>
         <Notice tone="neutral" title={t("Open the link that you receive")}>
           <p>{t("We write to {email}. The link works for an hour.", { email: asked })}</p>
           <p>{t("Nothing after five minutes? Look at the spam, then ask again.")}</p>

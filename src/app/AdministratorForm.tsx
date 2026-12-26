@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import { useI18n } from "../i18n";
+import { focus } from "../signUp/SignUp";
 import { CopyButton } from "../ui/CopyButton";
 import { ErrorNotice } from "../ui/Feedback";
 import { NewPasswordField } from "../ui/NewPasswordField";
@@ -25,7 +26,9 @@ export function AdministratorForm({ code }: { code: string }) {
 
   return (
     <form onSubmit={onSubmit}>
-      <h2>{title}</h2>
+      <h2 ref={focus} className="answer" tabIndex={-1}>
+        {title}
+      </h2>
       {error && <ErrorNotice error={error} />}
       <TextField
         label={t("Name")}

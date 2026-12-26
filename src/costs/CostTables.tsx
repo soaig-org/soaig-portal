@@ -1,5 +1,6 @@
 import type { Cost } from "../api/types";
 import { useI18n } from "../i18n";
+import { ScrollTable } from "../ui/ScrollTable";
 import { type CostGroup, GROUPINGS, type Grouping } from "./costs";
 import { useMoney } from "./useMoney";
 
@@ -68,11 +69,12 @@ export function DetailTable({ group, grouping }: { group: CostGroup; grouping: G
   // A route has one service, and the workspace is the one of the group.
   const columns = GROUPINGS.filter((column) => column !== grouping && column !== "workspace");
   const costs = [...group.costs].sort((a, b) => b.cost - a.cost);
+  const name = group.name ?? t("Without consumer");
   const nameIn = (cost: Cost, column: Grouping) => cost[column] ?? t("Without consumer");
   return (
-    <div className="table-scroll">
+    <ScrollTable label={t("Detail of {name}", { name })}>
       <table>
-        <caption>{t("Detail of {name}", { name: group.name ?? t("Without consumer") })}</caption>
+        <caption>{t("Detail of {name}", { name })}</caption>
         <thead>
           <tr>
             {columns.map((column) => (
@@ -96,6 +98,6 @@ export function DetailTable({ group, grouping }: { group: CostGroup; grouping: G
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }

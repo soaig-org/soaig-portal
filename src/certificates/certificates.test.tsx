@@ -37,6 +37,7 @@ it("adds a certificate from files, replaces it, then deletes it", async () => {
   await user.click(screen.getByRole("button", { name: "Delete main" }));
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
   expect(await screen.findByText("None yet.")).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   expect(api.certificates.items).toEqual([]);
 });
 

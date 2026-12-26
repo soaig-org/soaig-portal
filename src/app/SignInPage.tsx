@@ -44,7 +44,6 @@ function Entrance() {
   const methods = useSingleSignOn();
   const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
   const signingUp = asksToSignUp || newcomer !== undefined;
-  useDoorTitle(signingUp ? t("Create an account") : t("Sign in"));
 
   const leaveSignUp = () => {
     setAsksToSignUp(false);
@@ -62,6 +61,7 @@ function Entrance() {
   if (challenge) return <SecondFactorStep challenge={challenge} onRestart={() => setChallenge(undefined)} />;
   return (
     <>
+      <DoorTitle title={signingUp ? t("Create an account") : t("Sign in")} />
       {error && <ErrorNotice error={error} />}
       {signingUp ? (
         <SignUp
@@ -96,6 +96,23 @@ function useFocusOnRestart(challenge: Challenge | undefined) {
     if (previous.current && !challenge) document.querySelector<HTMLElement>(".door input")?.focus();
     previous.current = challenge;
   }, [challenge]);
+}
+
+/** For screen readers: the buttons already say it to the others. It takes the focus when the form changes. */
+function DoorTitle({ title }: { title: string }) {
+  useDoorTitle(title);
+  const ref = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(title);
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    ref.current?.focus();
+  }, [title]);
+  return (
+    <h2 ref={ref} className="visually-hidden" tabIndex={-1}>
+      {title}
+    </h2>
+  );
 }
 
 /** The link may open in a tab that already shows this page: only the fragment changes then. */

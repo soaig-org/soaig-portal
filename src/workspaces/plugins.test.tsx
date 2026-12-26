@@ -69,7 +69,7 @@ describe("plugins of a workspace", () => {
   });
 
   it.each([
-    ["quotas", "No quota on the models", "Set a quota"],
+    ["quotas", "No token budget on the models", "Set a budget"],
     ["security", "No route looks for attacks", "Turn on the plugin waf"],
     ["w/default/services/orders", "Delete", "Expose as MCP"],
   ])("leads to no plugin that is out of reach, from %s", async (path, loaded, link) => {
