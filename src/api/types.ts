@@ -635,12 +635,19 @@ export interface Cost {
   route: string;
   /** Absent for the calls without consumer. */
   consumer?: string;
-  /** Price of one call. */
+  /** Price of one call, or of a million tokens when there is a token_type. */
   price: number;
   /** Such as EUR. */
   currency: string;
   calls: number;
   cost: number;
+  /** The fields below are only there for tokens. Another item counts their calls. */
+  token_type?: "input" | "cached_input" | "cache_write" | "output";
+  /** Service that answered, which is not always the one of the route. */
+  provider?: string;
+  /** Absent for the models that no price names. */
+  model?: string;
+  tokens?: number;
 }
 
 export interface Costs {
@@ -666,6 +673,8 @@ export interface CostBudget {
   /** Part of the budget that gives a first warning, from 0 to 1. */
   alert_at: number;
   over_budget: "alert" | "block";
+  /** True when each consumer has this budget for itself: there is one item for each of them. */
+  each_consumer?: boolean;
 }
 
 export interface CostBudgets {
@@ -699,6 +708,9 @@ export interface JsonSchema {
   items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
   required?: string[];
+  /** Several ways to be complete, such as a host or a path. */
+  anyOf?: JsonSchema[];
+  oneOf?: JsonSchema[];
   additionalProperties?: boolean | JsonSchema;
   /** Kind of the object of the workspace that this value names, such as "service". */
   "x-soaig-entity"?: string;

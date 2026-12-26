@@ -7,13 +7,16 @@ import { useMoney } from "./useMoney";
 
 const shareOf = ({ spent, budget }: CostBudget) => spent / budget;
 
+/** The closest to their end first. */
+export const sortBudgets = (budgets: CostBudget[]) => budgets.toSorted((a, b) => shareOf(b) - shareOf(a));
+
 interface BudgetTableProps {
   budgets: CostBudget[];
   /** Tells which workspace each budget is in. */
   showsWorkspace: boolean;
 }
 
-/** What is spent of each budget this month, the closest to its end first. */
+/** What is spent of each budget this month. */
 export function BudgetTable({ budgets, showsWorkspace }: BudgetTableProps) {
   const { t } = useI18n();
   return (
@@ -24,34 +27,30 @@ export function BudgetTable({ budgets, showsWorkspace }: BudgetTableProps) {
           <tr>
             <th>{t("Budget")}</th>
             {showsWorkspace && <th>{t("Workspace")}</th>}
-            <th>{t("Spent")}</th>
             <th>{t("Calls covered")}</th>
+            <th>{t("Spent")}</th>
             <th>{t("Once it is spent")}</th>
           </tr>
         </thead>
         <tbody>
-          {[...budgets]
-            .sort((a, b) => shareOf(b) - shareOf(a))
-            .map((budget) => (
-              <tr key={budget.plugin_id}>
-                <th scope="row">
-                  <Link
-                    to={{ page: "edit", workspace: budget.workspace, kind: "plugins", name: budget.name }}
-                  >
-                    {budget.name}
-                  </Link>{" "}
-                  <StateOfBudget budget={budget} />
-                </th>
-                {showsWorkspace && <td>{budget.workspace}</td>}
-                <td>
-                  <Spent budget={budget} />
-                </td>
-                <td>
-                  <Scope budget={budget} />
-                </td>
-                <td>{budget.over_budget === "block" ? t("The calls are refused") : t("An alert only")}</td>
-              </tr>
-            ))}
+          {budgets.map((budget) => (
+            <tr key={`${budget.plugin_id}/${budget.each_consumer ? (budget.consumer ?? "") : "*"}`}>
+              <th scope="row">
+                <Link to={{ page: "edit", workspace: budget.workspace, kind: "plugins", name: budget.name }}>
+                  {budget.name}
+                </Link>{" "}
+                <StateOfBudget budget={budget} />
+              </th>
+              {showsWorkspace && <td>{budget.workspace}</td>}
+              <td>
+                <Scope budget={budget} />
+              </td>
+              <td>
+                <Spent budget={budget} />
+              </td>
+              <td>{budget.over_budget === "block" ? t("The calls are refused") : t("An alert only")}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -68,12 +67,13 @@ function StateOfBudget({ budget }: { budget: CostBudget }) {
   return share >= budget.alert_at && <Badge tone="warning">{t("Nearly spent")}</Badge>;
 }
 
-function Scope({ budget: { service, route, consumer } }: { budget: CostBudget }) {
+function Scope({ budget: { service, route, consumer, each_consumer } }: { budget: CostBudget }) {
   const { t } = useI18n();
   const parts = [
     service && t("Service {name}", { name: service }),
     route && t("Route {name}", { name: route }),
     consumer && t("Consumer {name}", { name: consumer }),
+    each_consumer && !consumer && t("Without consumer"),
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(", ") : t("The whole workspace");
 }

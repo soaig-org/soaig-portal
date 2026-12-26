@@ -112,8 +112,8 @@ kbd {
   font-size: 0.8125rem;
 }
 
-/* The title of a page gets the focus when it opens: it is not a control. */
-h1:focus {
+/* The title of a page and an answer get the focus when they appear: they are not controls. */
+:is(h1, .answer):focus {
   outline: 0;
 }
 

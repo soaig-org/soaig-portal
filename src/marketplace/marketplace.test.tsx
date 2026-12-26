@@ -120,6 +120,7 @@ it("uninstalls a plugin, or shows what uses it", async () => {
   const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Uninstall" });
   await user.click(confirm);
   expect(await screen.findByText("translator is still used by:")).toBeTruthy();
+  expect(document.activeElement).not.toBe(screen.getByRole("heading", { level: 1, hidden: true }));
   expect(screen.getByText("shop/plugin/french")).toBeTruthy();
   await user.click(confirm);
   expect(await screen.findByText("translator is uninstalled.")).toBeTruthy();

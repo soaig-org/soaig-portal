@@ -63,6 +63,7 @@ export const frSchemas: Record<string, string> = {
   Origins: "Origines",
   Output: "Sortie",
   Path: "Chemin",
+  "Path type": "Type de chemin",
   Paths: "Chemins",
   "Per consumer": "Par consumer",
   "Preserve host": "Conserver l’hôte",
@@ -156,6 +157,8 @@ export const frSchemas: Record<string, string> = {
   "Exact hosts, or *.example.com. Without any, the hosts of the workspace.":
     "Hôtes exacts, ou *.example.com. Sans aucun, ceux du workspace.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
+  "With exact, a request must have one of the paths, and nothing after it.":
+    "Avec exact, une requête doit avoir un des chemins, sans rien après.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
   "Chooses between routes with the same host and path. The highest wins.":
     "Départage les routes de même hôte et de même chemin. La plus haute l’emporte.",
@@ -520,6 +523,28 @@ export const frSchemas: Record<string, string> = {
     "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
   "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.":
     "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service.",
+  "Gives a price to the calls and to the tokens of the models, and a budget to each API and consumer.":
+    "Donne un prix aux appels et aux tokens des modèles, et un budget à chaque API et à chaque consumer.",
+  "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and only their tokens cost something.":
+    "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et seuls leurs tokens coûtent quelque chose.",
+  "Prices of the tokens of the models that `llm-proxy` calls, for a million tokens, as the providers publish them. The first one that names the provider and the model applies.":
+    "Prix des tokens des modèles que `llm-proxy` appelle, pour un million de tokens, comme les fournisseurs les publient. Le premier qui désigne le fournisseur et le modèle s’applique.",
+  "Service that answers, such as `openai`, or another one of the workspace. Every provider without it.":
+    "Service qui répond, comme `openai`, ou un autre du workspace. Sans lui, tous les fournisseurs.",
+  "Name of the model, as the provider knows it. Without it, every model that has no price above.":
+    "Nom du modèle, tel que le fournisseur le connaît. Sans lui, tous les modèles sans prix plus haut.",
+  "Price of a million input tokens.": "Prix d’un million de tokens en entrée.",
+  "Price of a million input tokens read from the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée lus dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million input tokens written to the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée écrits dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million output tokens.": "Prix d’un million de tokens en sortie.",
+  "Most that the calls of each consumer may cost in a month, in the same currency. For another amount, give the consumer a `budget` with the same service and route. The calls without consumer share one.":
+    "Coût maximal des appels de chaque consumer sur un mois, dans la même devise. Pour un autre montant, donnez au consumer un `budget` avec le même service et la même route. Les appels sans consumer en partagent un.",
+  "What happens once a budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois un budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of a budget that gives a first warning, such as 0.8.":
+    "Part d’un budget qui déclenche une première alerte, comme 0,8.",
   "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
     "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
   "Code of the currency, such as EUR or USD. Each currency has its own total.":
@@ -531,9 +556,45 @@ export const frSchemas: Record<string, string> = {
   "Part of the budget that gives a first warning, such as 0.8.":
     "Part du budget qui déclenche une première alerte, comme 0,8.",
   Budget: "Budget",
+  "Token prices": "Prix des tokens",
+  "Consumer budget": "Budget par consumer",
   "Over budget": "Budget dépassé",
   Price: "Prix",
   Currency: "Devise",
+
+  // oidc
+  "Protects APIs and web applications with an OpenID Connect provider, from its address alone.":
+    "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse.",
+  "Redirect uri": "Adresse de retour",
+  Introspection: "Introspection",
+  "Logout path": "Chemin de déconnexion",
+  "Required claims": "Claims exigés",
+  "Claim headers": "En-têtes des claims",
+  "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.":
+    "Adresse du fournisseur, exactement comme il l’écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres.",
+  "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.":
+    "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l’une de ces valeurs, son claim `aud`.",
+  "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.":
+    "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l’application n’utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur.",
+  "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.":
+    "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`.",
+  "Name of the secret that holds the password of `client_id`, a file in SOAIG_SECRETS_DIR. It also encrypts the sessions: a new password closes them.":
+    "Nom du secret qui contient le mot de passe de `client_id`, un fichier de SOAIG_SECRETS_DIR. Il chiffre aussi les sessions : un nouveau mot de passe les ferme.",
+  "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.":
+    "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute.",
+  "What the gateway asks the provider for when it signs people in, beside `openid`.":
+    "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`.",
+  "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.":
+    "Secondes avant qu’une personne repasse par le fournisseur. Quelqu’un qui quitte l’entreprise garde une session ouverte jusque-là.",
+  "Path that signs people out, such as `/oidc/logout`, under a path of the route.":
+    "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route.",
+  "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.":
+    "N’accepte que les personnes et les applications dont les claims contiennent l’une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`.",
+  "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.":
+    "Claims que le service reçoit, par nom d’en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie.",
+  "Refuse those who match no consumer.": "Refuse ceux qui ne correspondent à aucun consumer.",
+  "Remove the token before calling the upstream. The cookie of a session never goes there.":
+    "Retire le jeton avant d’appeler l’upstream. Le cookie d’une session n’y va jamais.",
 
   // Services of others
   "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
@@ -659,6 +720,65 @@ export const frSchemas: Record<string, string> = {
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 
+  // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
+  Embeddings: "Embeddings",
+  Judge: "Juge",
+  "Log questions": "Écrire les questions dans les logs",
+  Model: "Modèle",
+  Similarity: "Ressemblance",
+  "Gives again the final answer of an agent when the same question comes back in other words.":
+    "Redonne la réponse finale d’un agent quand la même question revient avec d’autres mots.",
+  "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.":
+    "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu’il aurait donné. `serve` les donne.",
+  "Model that turns the questions into vectors, to find the close ones.":
+    "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches.",
+  "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.":
+    "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l’appel continue.",
+  "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.":
+    "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l’adresse, ou un service du workspace qui parle le format d’OpenAI.",
+  "Name of the model, as the provider knows it.": "Nom du modèle, tel que le fournisseur le connaît.",
+  "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.":
+    "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d’`embeddings`.",
+  "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.":
+    "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d’un agent qui a appelé un autre outil n’est pas gardée.",
+  "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.":
+    "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous.",
+  "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.":
+    "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l’appel continue sans le cache.",
+  "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
+    "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
+
+  // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
+  Events: "Événements",
+  "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
+    "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots.",
+  "Address that receives the entries in POST requests.":
+    "Adresse qui reçoit les entrées dans des requêtes POST.",
+  "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "Name of the file that holds the token of the receiver, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.":
+    "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`.",
+  "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul.",
+  "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.":
+    "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`.",
+  "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.":
+    "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu’un plugin comme waf a trouvé suspect sont toujours envoyés.",
+  "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.":
+    "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF.",
+  "Address that receives the events in POST requests.":
+    "Adresse qui reçoit les événements dans des requêtes POST.",
+  "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.":
+    "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
+  "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
+  "Seconds to wait for more events before sending.": "Secondes d’attente d’autres événements avant l’envoi.",
+
   // Settings of the control plane and of the gateways
   "Address of the control plane.": "Adresse du control plane.",
   "Cluster of this gateway.": "Cluster de cette gateway.",
@@ -743,4 +863,21 @@ export const frSchemas: Record<string, string> = {
   "Sends the emails over TLS.": "Envoie les emails par TLS.",
   "Kubernetes accounts whose pods may connect without a certificate.":
     "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
+  "Address where the Admin API also listens in HTTPS, with the certificate that the gateways check.":
+    "Adresse où l’Admin API écoute aussi en HTTPS, avec le certificat que les gateways vérifient.",
+  "Workspace that each Kubernetes account manages with the Ingress objects of its cluster.":
+    "Workspace que chaque compte Kubernetes gère avec les objets Ingress de son cluster.",
+
+  // Settings of the SIEM, from the version after 0.8.0
+  "Looks for problems every 10 seconds. The MCP server, the emails and the SIEM turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP, les emails et le SIEM l’activent.",
+  "Address of the SIEM that receives the sign-ins, the changes and the problems.":
+    "Adresse du SIEM qui reçoit les connexions, les changements et les problèmes.",
+  "How the events are sent to the SIEM: json, splunk or datadog.":
+    "Forme de l’envoi des événements au SIEM : json, splunk ou datadog.",
+  "Token of the SIEM.": "Jeton du SIEM.",
+  "Header that carries the token of the SIEM. Without a value, the one of the format.":
+    "En-tête qui porte le jeton du SIEM. Sans valeur, celui du format.",
+  "Word before the token of the SIEM. Without a value, the one of the format.":
+    "Mot placé avant le jeton du SIEM. Sans valeur, celui du format.",
 };

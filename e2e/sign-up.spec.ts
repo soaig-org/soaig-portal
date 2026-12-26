@@ -25,6 +25,12 @@ async function checkAccess(page: Page) {
   }
 }
 
+/** The page still reads its workspace: it is left first, or it would report that the workspace is gone. */
+async function removeWorkspace(page: Page, name: string) {
+  await page.goto("about:blank");
+  await adminApi("DELETE", `/v1/workspaces/${name}`);
+}
+
 test.afterEach(() => adminApi("PUT", "/v1/sign-up", CLOSED));
 
 test("a person creates an account and works in their own workspace", async ({ page }) => {
@@ -68,7 +74,7 @@ test("a person creates an account and works in their own workspace", async ({ pa
     manager: name,
   });
 
-  await adminApi("DELETE", `/v1/workspaces/${name}`);
+  await removeWorkspace(page, name);
   await adminApi("DELETE", `/v1/users/${name}`);
 });
 
@@ -103,6 +109,6 @@ test("a person of the identity provider creates their workspace, and finds it ag
   await page.goto(`w/${name}/services`);
   await expect(page.getByRole("link", { name: "New service" }).first()).toBeVisible();
 
-  await adminApi("DELETE", `/v1/workspaces/${name}`);
+  await removeWorkspace(page, name);
   await adminApi("DELETE", `/v1/users/${encodeURIComponent(address)}`);
 });

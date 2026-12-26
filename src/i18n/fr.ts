@@ -180,6 +180,11 @@ export const fr: Record<string, string> = {
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
   "Turn on {name}": "Activer {name}",
+  "Turn off {name}?": "Désactiver {name} ?",
+  "Turn off": "Désactiver",
+  "If it protects an API, that API becomes open.": "S’il protège une API, cette API devient ouverte.",
+  Health: "Santé",
+  "required without “{field}”": "obligatoire sans « {field} »",
   "{name} is on. The gateways apply it within seconds.":
     "{name} est activé. Les gateways l’appliquent en quelques secondes.",
   "{name} is off. The requests of its routes get a 503 answer.":
@@ -195,6 +200,10 @@ export const fr: Record<string, string> = {
   "{name} is deleted.": "{name} est supprimé.",
 
   // Errors of the Admin API
+  "The services of this workspace come from the Ingress objects of Kubernetes. Change them there.":
+    "Les services de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
+  "The routes of this workspace come from the Ingress objects of Kubernetes. Change them there.":
+    "Les routes de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
   "The control plane does not answer.": "Le control plane ne répond pas.",
   "A valid administrator token is required.": "Un jeton d’administrateur valide est nécessaire.",
   "The configuration is not valid.": "La configuration n’est pas valide.",
@@ -1018,7 +1027,6 @@ export const fr: Record<string, string> = {
   "Part of the cost": "Part du coût",
   Cost: "Coût",
   "Detail of {name}": "Détail de {name}",
-  "Price of a call": "Prix par appel",
   "Since the start of the month": "Depuis le début du mois",
   "Whole month": "Mois complet",
   "End of the month, at this pace": "Fin de mois, au même rythme",
@@ -1028,9 +1036,18 @@ export const fr: Record<string, string> = {
     "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Les gateways envoient leurs comptes toutes les 10 secondes.",
   "No cost this month": "Aucun coût ce mois-ci",
   "No call has a price yet": "Aucun appel n’a encore de prix",
-  "The plugin pricing gives a price to each call of a service, a route or a consumer. The costs appear with the first call.":
-    "Le plugin pricing donne un prix à chaque appel d’un service, d’une route ou d’un consumer. Les coûts apparaissent dès le premier appel.",
+  "The plugin pricing gives a price to the calls and to the tokens of the models. The costs appear with the first call.":
+    "Le plugin pricing donne un prix aux appels et aux tokens des modèles. Les coûts apparaissent dès le premier appel.",
   "Set a price": "Définir un prix",
+  Model: "Modèle",
+  "Other models": "Autres modèles",
+  "Input tokens": "Tokens en entrée",
+  "Input tokens from the cache": "Tokens en entrée lus dans le cache",
+  "Input tokens written to the cache": "Tokens en entrée écrits dans le cache",
+  "Output tokens": "Tokens en sortie",
+  Counted: "Compté",
+  Quantity: "Quantité",
+  "{price} per million": "{price} le million",
   "Budgets of the month": "Budgets du mois",
   "Calls covered": "Appels concernés",
   Spent: "Dépensé",

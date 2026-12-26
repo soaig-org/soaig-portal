@@ -1,11 +1,12 @@
 import type { Setting } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { ScrollTable } from "../ui/ScrollTable";
 
 export function SettingsTable({ settings }: { settings: Setting[] }) {
   const { t } = useI18n();
   return (
-    <div className="table-scroll">
+    <ScrollTable label={t("System settings")}>
       <table>
         <thead>
           <tr>
@@ -30,7 +31,7 @@ export function SettingsTable({ settings }: { settings: Setting[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
 
