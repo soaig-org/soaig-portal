@@ -57,6 +57,17 @@ export interface SignInMethods {
   oidc: { name: string } | null;
   /** Null when nobody may create an account. */
   sign_up: Invitation | null;
+  /** Whether the control plane has an administrator token. */
+  admin_token: boolean;
+  /** Whether nobody has an account yet. */
+  first_administrator: boolean;
+}
+
+/** What someone who opened a link of `soaig-control-plane admin-link` chooses. */
+export interface AdminLink {
+  code: string;
+  name: string;
+  password: string;
 }
 
 /** What a person needs to know to create an account. */

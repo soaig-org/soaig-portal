@@ -52,6 +52,10 @@
   border-radius: 1rem;
 }
 
+.door h2 + p {
+  margin-top: 0.5rem;
+}
+
 .sign-in .button {
   margin-top: 0.25rem;
 }
