@@ -148,9 +148,19 @@ describe("NewPage", () => {
     await user.type(screen.getByLabelText("Host"), "!");
     await user.click(screen.getByRole("button", { name: "Create" }));
     expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Create" }));
     expect(screen.getByLabelText("Host").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByLabelText("Host"));
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("a");
+  });
+
+  it("goes to the message when no field is wrong", async () => {
+    const { api, user } = openPortal("w/default/services/+new");
+    api.fail("POST /v1/workspaces/default/services", 503, "The database does not answer.");
+    await user.type(await screen.findByLabelText("Name"), "a");
+    await user.type(screen.getByLabelText("Host"), "a.internal");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    const message = await screen.findByText("The database does not answer.");
+    expect(document.activeElement?.contains(message)).toBe(true);
   });
 
   it("fills in the object that it was opened from", async () => {
