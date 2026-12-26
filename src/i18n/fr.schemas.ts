@@ -523,6 +523,28 @@ export const frSchemas: Record<string, string> = {
     "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
   "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.":
     "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service.",
+  "Gives a price to the calls and to the tokens of the models, and a budget to each API and consumer.":
+    "Donne un prix aux appels et aux tokens des modèles, et un budget à chaque API et à chaque consumer.",
+  "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and only their tokens cost something.":
+    "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et seuls leurs tokens coûtent quelque chose.",
+  "Prices of the tokens of the models that `llm-proxy` calls, for a million tokens, as the providers publish them. The first one that names the provider and the model applies.":
+    "Prix des tokens des modèles que `llm-proxy` appelle, pour un million de tokens, comme les fournisseurs les publient. Le premier qui désigne le fournisseur et le modèle s’applique.",
+  "Service that answers, such as `openai`, or another one of the workspace. Every provider without it.":
+    "Service qui répond, comme `openai`, ou un autre du workspace. Sans lui, tous les fournisseurs.",
+  "Name of the model, as the provider knows it. Without it, every model that has no price above.":
+    "Nom du modèle, tel que le fournisseur le connaît. Sans lui, tous les modèles sans prix plus haut.",
+  "Price of a million input tokens.": "Prix d’un million de tokens en entrée.",
+  "Price of a million input tokens read from the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée lus dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million input tokens written to the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée écrits dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million output tokens.": "Prix d’un million de tokens en sortie.",
+  "Most that the calls of each consumer may cost in a month, in the same currency. For another amount, give the consumer a `budget` with the same service and route. The calls without consumer share one.":
+    "Coût maximal des appels de chaque consumer sur un mois, dans la même devise. Pour un autre montant, donnez au consumer un `budget` avec le même service et la même route. Les appels sans consumer en partagent un.",
+  "What happens once a budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois un budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of a budget that gives a first warning, such as 0.8.":
+    "Part d’un budget qui déclenche une première alerte, comme 0,8.",
   "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
     "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
   "Code of the currency, such as EUR or USD. Each currency has its own total.":
@@ -534,6 +556,8 @@ export const frSchemas: Record<string, string> = {
   "Part of the budget that gives a first warning, such as 0.8.":
     "Part du budget qui déclenche une première alerte, comme 0,8.",
   Budget: "Budget",
+  "Token prices": "Prix des tokens",
+  "Consumer budget": "Budget par consumer",
   "Over budget": "Budget dépassé",
   Price: "Prix",
   Currency: "Devise",
