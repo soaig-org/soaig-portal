@@ -1,0 +1,47 @@
+/* Costs. */
+
+.costs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.budgets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.budgets .usage {
+  min-width: 13rem;
+}
+
+.costs .band {
+  margin-bottom: 0;
+}
+
+.costs .figures {
+  margin-bottom: 0.4rem;
+}
+
+.costs .field {
+  max-width: 20rem;
+}
+
+.costs th .link {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--text-soft);
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.costs th .link:hover {
+  text-decoration-color: currentcolor;
+}

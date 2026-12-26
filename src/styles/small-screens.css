@@ -1,28 +1,55 @@
 /* Small windows. */
 
-@media (max-width: 70rem) {
-  .editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .code-panel {
-    position: static;
-  }
-}
-
 @media (max-width: 52rem) {
   .shell {
     display: block;
   }
 
+  .top-bar {
+    height: var(--top-bar);
+    gap: 0;
+    padding: 0 0.25rem 0 0.75rem;
+  }
+
+  .brand .logo {
+    display: none;
+  }
+
+  .preferences {
+    gap: 0;
+  }
+
+  .preferences > * {
+    justify-content: center;
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  .preferences span {
+    display: none;
+  }
+
+  .preference select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .preference:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+  }
+
   .sidebar {
     z-index: 1;
     height: auto;
-    max-height: 100vh;
-    padding-block: 0.75rem;
+    max-height: calc(100vh - var(--top-bar));
   }
 
-  .sidebar:not([data-open="true"]) > :not(.brand) {
+  .sidebar:not([data-open="true"]) {
+    display: none;
+  }
+
+  .menu-size {
     display: none;
   }
 
@@ -37,6 +64,11 @@
     padding: 1.5rem 1rem 3rem;
   }
 
+  .countries {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+
   .figures {
     gap: 1rem 2rem;
   }
@@ -47,6 +79,13 @@
 
   .brand-name {
     margin-bottom: 1.5rem;
+  }
+}
+
+/* The smallest phones have no room for it. */
+@media (max-width: 22rem) {
+  .full-screen {
+    display: none;
   }
 }
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -12,16 +12,20 @@ interface Options {
   required?: boolean;
   problems?: Problem[];
   references?: Record<string, Reference>;
+  entities?: Record<string, Reference>;
 }
 
 /** Shows a field called "Field" and gives access to its current value. */
-function show(schema: JsonSchema, { value, required, problems = [], references = {} }: Options = {}) {
+function show(
+  schema: JsonSchema,
+  { value, required, problems = [], references = {}, entities }: Options = {},
+) {
   const current = { value };
   const Form = () => {
     const [state, setState] = useState(value);
     current.value = state;
     return (
-      <FormContext value={{ problems, references }}>
+      <FormContext value={{ problems, references, entities }}>
         <SchemaField
           schema={schema}
           value={state}
@@ -57,6 +61,15 @@ describe("text", () => {
     expect(notes?.textContent).toBe("Some help.is wrong");
   });
 
+  it("shows as code what the help writes between backticks", () => {
+    show({ type: "string", description: "`none` for the token alone, `Bearer` by default." });
+    expect([...document.querySelectorAll(".hint code")].map((code) => code.textContent)).toEqual([
+      "none",
+      "Bearer",
+    ]);
+    expect(document.querySelector(".hint")?.textContent).toBe("none for the token alone, Bearer by default.");
+  });
+
   it("accepts several lines for a certificate", async () => {
     const { user, current } = show({ type: "string", pattern: "^-----BEGIN" });
     await user.type(screen.getByLabelText(/Field/), "a{Enter}b");
@@ -72,14 +85,47 @@ it("edits a number", async () => {
   expect(current.value).toBeUndefined();
 });
 
-it("edits a date in the time zone of the browser", () => {
-  const { current } = show({ type: "string", format: "date-time" }, { value: "2027-01-01T00:00:00Z" });
-  const input = screen.getByLabelText(/Field/) as HTMLInputElement;
-  expect(new Date(input.value).toISOString()).toBe("2027-01-01T00:00:00.000Z");
-  fireEvent.change(input, { target: { value: "2027-06-01T10:00" } });
-  expect(current.value).toBe(new Date("2027-06-01T10:00").toISOString());
-  fireEvent.change(input, { target: { value: "" } });
-  expect(current.value).toBeUndefined();
+describe("expiry", () => {
+  const EXPIRY: JsonSchema = { type: "string", format: "date-time" };
+  const choice = (name: string) => screen.getByRole("radio", { name }) as HTMLInputElement;
+
+  it("lasts forever, or a few months", async () => {
+    const { user, current } = show(EXPIRY);
+    expect(choice("Never").checked).toBe(true);
+    await user.click(choice("3 months"));
+    expect(screen.getByText(/^Until /)).toBeTruthy();
+    const days = (Date.parse(current.value as string) - Date.now()) / 86_400_000;
+    expect(Math.round(days)).toBeGreaterThanOrEqual(89);
+    expect(Math.round(days)).toBeLessThanOrEqual(92);
+    await user.click(choice("Never"));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("proposes a date to change", async () => {
+    const { user, current } = show(EXPIRY);
+    expect(screen.queryByLabelText("Expiry date")).toBeNull();
+    await user.click(choice("Custom"));
+    expect(current.value).toBeTruthy();
+    expect(screen.getByLabelText("Expiry date")).toBeTruthy();
+  });
+
+  it("edits a date in the time zone of the browser", () => {
+    const { current } = show(EXPIRY, { value: "2027-01-01T00:00:00Z" });
+    expect(choice("Custom").checked).toBe(true);
+    const input = screen.getByLabelText("Expiry date") as HTMLInputElement;
+    expect(new Date(input.value).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    fireEvent.change(input, { target: { value: "2027-06-01T10:00" } });
+    expect(current.value).toBe(new Date("2027-06-01T10:00").toISOString());
+    // An empty date is an error to correct, not a key that lasts forever.
+    fireEvent.change(input, { target: { value: "" } });
+    expect(choice("Custom").checked).toBe(true);
+    expect(input.validity.valid).toBe(false);
+  });
+
+  it("does not offer to last forever when an end is required", () => {
+    show(EXPIRY, { value: "2027-01-01T00:00:00Z", required: true });
+    expect(screen.queryByRole("radio", { name: "Never" })).toBeNull();
+  });
 });
 
 describe("choice", () => {
@@ -103,6 +149,54 @@ describe("choice", () => {
     ]);
   });
 
+  it("keeps the fields of each row together when rows move or go", async () => {
+    const { user, current } = show(
+      {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            provider: { type: "string" },
+            models: { type: "object", additionalProperties: { type: "string" } },
+          },
+        },
+      },
+      {
+        value: [
+          { provider: "a", models: { fast: "a-1" } },
+          { provider: "b", models: { fast: "b-1" } },
+        ],
+      },
+    );
+    const values = () => screen.getAllByLabelText<HTMLInputElement>("Value").map((input) => input.value);
+    expect(screen.queryByRole("button", { name: "Move row 1 up" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Move row 2 up" }));
+    expect(current.value).toEqual([
+      { provider: "b", models: { fast: "b-1" } },
+      { provider: "a", models: { fast: "a-1" } },
+    ]);
+    expect(values()).toEqual(["b-1", "a-1"]);
+    // The button is gone, not the focus.
+    expect((document.activeElement as HTMLInputElement).tagName).toBe("SUMMARY");
+    // The first button removes the pair, the second one the row.
+    await user.click(screen.getAllByRole("button", { name: "Remove row 1" })[1] as HTMLElement);
+    expect(values()).toEqual(["a-1"]);
+    await user.click(screen.getAllByRole("button", { name: "Add" }).at(-1) as HTMLElement);
+    expect(values()).toEqual(["a-1", ""]);
+  });
+
+  it("proposes the services when a setting of a plugin names one", async () => {
+    const { user, current } = show(
+      {
+        type: "array",
+        items: { type: "object", properties: { service: { type: "string", "x-soaig-entity": "service" } } },
+      },
+      { value: [{}], entities: { service: { options: ["orders"] } } },
+    );
+    await user.selectOptions(screen.getByRole("combobox"), "orders");
+    expect(current.value).toEqual([{ service: "orders" }]);
+  });
+
   it("switches a boolean from its default value", async () => {
     const { user, current } = show({ type: "boolean", default: true });
     await user.click(screen.getByRole("checkbox", { checked: true }));
@@ -110,12 +204,28 @@ describe("choice", () => {
   });
 
   it("checks several values", async () => {
-    const { user, current } = show({ type: "array", items: { enum: ["a", "b"] }, default: ["a"] });
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["a", "b"] },
+      minItems: 1,
+      default: ["a"],
+    });
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toEqual(["a", "b"]);
     await user.click(screen.getByLabelText("a"));
     await user.click(screen.getByLabelText("b"));
     expect(current.value).toBeUndefined();
+  });
+
+  it("keeps an empty choice, which is not the default value", async () => {
+    const { user, current } = show({
+      type: "array",
+      items: { enum: ["request_body"] },
+      default: ["request_body"],
+    });
+    await user.click(screen.getByLabelText("Request body"));
+    expect(current.value).toEqual([]);
+    expect(screen.getByRole("checkbox", { checked: false })).toBeTruthy();
   });
 });
 
@@ -129,12 +239,45 @@ describe("list of texts", () => {
     expect(current.value).toEqual(["a", "b", "c"]);
   });
 
+  it("waits for the release of the mouse to add, so that the button pressed does not move", async () => {
+    const { user, current } = show(schema);
+    await user.type(screen.getByRole("textbox"), "a");
+    await user.pointer({ keys: "[MouseLeft>]", target: document.body });
+    expect(document.activeElement).toBe(document.body);
+    expect(current.value).toBeUndefined();
+    await user.pointer("[/MouseLeft]");
+    expect(current.value).toEqual(["a"]);
+  });
+
   it("removes with the button or Backspace", async () => {
     const { user, current } = show(schema, { value: ["a", "b"] });
     await user.click(screen.getByRole("button", { name: "Remove a" }));
     expect(current.value).toEqual(["b"]);
+    expect(document.activeElement).toBe(screen.getByRole("textbox"));
     await user.type(screen.getByRole("textbox"), "{Backspace}");
     expect(current.value).toBeUndefined();
+  });
+});
+
+describe("list of countries", () => {
+  const schema: JsonSchema = { type: "array", items: { type: "string", format: "country" } };
+
+  it("shows names and keeps codes", async () => {
+    const { user, current } = show(schema, { value: ["BE", "XX", "??"] });
+    await user.type(screen.getByRole("combobox"), "fr{Enter}");
+    expect(current.value).toEqual(["BE", "XX", "??", "FR"]);
+    expect(screen.getByText("Belgium (BE)")).toBeTruthy();
+    expect(screen.getByText("Unknown country (XX)")).toBeTruthy();
+    expect(screen.getByText("??")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Remove France (FR)" }));
+    expect(current.value).toEqual(["BE", "XX", "??"]);
+  });
+
+  it("proposes the countries, without unions nor former codes", () => {
+    show(schema);
+    const options = [...document.querySelectorAll("option")].map(({ value }) => value);
+    expect(options).toEqual(expect.arrayContaining(["FR", "GB", "XK", "XX"]));
+    for (const code of ["EU", "UK", "UN", "ZZ"]) expect(options).not.toContain(code);
   });
 });
 
@@ -150,6 +293,7 @@ describe("rows", () => {
     await user.type(screen.getByLabelText("Host"), "a");
     expect(current.value).toEqual([{ host: "a" }]);
     await user.click(screen.getByRole("button", { name: "Remove row 1" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add" }));
     expect(current.value).toBeUndefined();
   });
 
@@ -171,6 +315,7 @@ describe("pairs", () => {
     await user.type(inputs[3] as HTMLElement, "prod, eu");
     expect(current.value).toEqual({ "X-Team": "a", "X-Env": "prod, eu" });
     await user.click(screen.getByRole("button", { name: "Remove row 2" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("button", { name: "Remove row 1" }));
     expect(current.value).toBeUndefined();
   });
@@ -182,7 +327,7 @@ describe("pairs", () => {
     });
     const [name, values] = screen.getAllByRole("textbox") as [HTMLElement, HTMLElement];
     await user.type(name, "X-Env");
-    await user.type(values, "prod, eu");
+    await user.type(values, "prod, eu, ");
     expect(current.value).toEqual({ "X-Env": ["prod", "eu"] });
   });
 });
@@ -208,4 +353,62 @@ it("edits as JSON what has no control", () => {
   expect(current.value).toEqual({ b: 2 });
   fireEvent.change(input, { target: { value: " " } });
   expect(current.value).toBeUndefined();
+});
+
+describe("rows of many fields", () => {
+  const text: JsonSchema = { type: "string" };
+  const properties = { name: text, path: text, method: text, body: text };
+  const schema: JsonSchema = { type: "array", items: { type: "object", required: ["path"], properties } };
+  const rowOf = (title: string) => screen.getByText(title).closest("details") as HTMLDetailsElement;
+
+  it("folds them under their name", async () => {
+    const { user, current } = show(schema, { value: [{ name: "listOrders", path: "/orders" }] });
+    expect(rowOf("listOrders").open).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(rowOf("Row 2").open).toBe(true);
+    await user.type(within(rowOf("Row 2")).getByLabelText(/Path/), "/");
+    expect(current.value).toEqual([{ name: "listOrders", path: "/orders" }, { path: "/" }]);
+  });
+
+  it("unfolds the one with a missing value", () => {
+    show(schema, { value: [{ name: "listOrders" }] });
+    fireEvent.invalid(within(rowOf("listOrders")).getByLabelText(/Path/));
+    expect(rowOf("listOrders").open).toBe(true);
+  });
+
+  it("stays as the reader left it", () => {
+    show(schema, { value: [{ name: "listOrders" }] });
+    const row = rowOf("listOrders");
+    row.open = true;
+    fireEvent(row, new Event("toggle"));
+    expect(row.open).toBe(true);
+  });
+});
+
+describe("two fields of which one is enough", () => {
+  const list = { type: "array", items: { type: "string" } };
+  const schema: JsonSchema = {
+    type: "object",
+    properties: { hosts: list, paths: list },
+    anyOf: [{ required: ["hosts"] }, { required: ["paths"] }],
+  };
+
+  it("asks for one of them, then for none", async () => {
+    const { user } = show(schema, { value: {}, required: true });
+    const hosts = () => screen.getByLabelText<HTMLInputElement>(/^Hosts/);
+    const paths = () => screen.getByLabelText<HTMLInputElement>(/^Paths/);
+    expect(screen.getByText("required without “Paths”")).toBeTruthy();
+    expect(screen.getByText("required without “Hosts”")).toBeTruthy();
+    expect([hosts().required, paths().required]).toEqual([true, true]);
+
+    await user.type(paths(), "/orders{Enter}");
+    expect(screen.queryByText(/required without/)).toBeNull();
+    expect([hosts().required, paths().required]).toEqual([false, false]);
+  });
+});
+
+it("writes in capital letters what must be", async () => {
+  const { current, user } = show({ type: "array", items: { type: "string", pattern: "^[A-Z]+$" } });
+  await user.type(screen.getByLabelText(/^Field/), "get,");
+  expect(current.value).toEqual(["GET"]);
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JsonSchema } from "../api/types";
 import {
+  alternativeTo,
   emptyValue,
   isSwitchable,
   joinPath,
@@ -19,6 +20,7 @@ describe("widgetOf", () => {
     ["text", { type: "string", pattern: "^/" }],
     ["textarea", { type: "string", contentMediaType: "text/plain" }],
     ["textarea", { type: "string", pattern: "^-----BEGIN PUBLIC KEY-----" }],
+    ["countries", { type: "array", items: { type: "string", format: "country" } }],
     ["date", { type: "string", format: "date-time" }],
     ["checkboxes", { type: "array", items: { enum: ["a"] } }],
     ["list", { type: "array", items: { type: "string" } }],
@@ -72,5 +74,35 @@ describe("withProperty", () => {
 it("finds the problems of a field", () => {
   const path = joinPath("", "limits", 0, "window");
   expect(path).toBe("limits.0.window");
-  expect(problemsAt([{ path, message: "is wrong" }, { message: "other" }], path)).toEqual(["is wrong"]);
+  const problems = [
+    { path, message: "is wrong" },
+    { path: `${path}.0`, message: "item" },
+    { message: "other" },
+  ];
+  expect(problemsAt(problems, path, { type: "array", items: { type: "string" } })).toEqual([
+    "is wrong",
+    "item",
+  ]);
+  // The rows have fields, which show their own problems.
+  expect(problemsAt(problems, path, { type: "array", items: { type: "object" } })).toEqual(["is wrong"]);
+});
+
+describe("alternativeTo", () => {
+  const properties = { a: {}, b: {}, c: {} };
+  const choices = (...groups: string[][]) => groups.map((required) => ({ required }));
+
+  it("finds the other choice", () => {
+    expect(alternativeTo("a", { properties, anyOf: choices(["a"], ["b"]) })).toBe("b");
+    expect(alternativeTo("b", { properties, oneOf: choices(["a"], ["b"]) })).toBe("a");
+  });
+
+  it.each<[string, JsonSchema]>([
+    ["no choice", { properties }],
+    ["a choice between other properties", { properties, anyOf: choices(["b"], ["c"]) }],
+    ["three choices", { properties, anyOf: choices(["a"], ["b"], ["c"]) }],
+    ["groups of properties", { properties, anyOf: choices(["a", "c"], ["b"]) }],
+    ["a choice that the form hides", { properties: { a: {} }, anyOf: choices(["a"], ["b"]) }],
+  ])("finds nothing with %s", (_, schema) => {
+    expect(alternativeTo("a", schema)).toBeUndefined();
+  });
 });

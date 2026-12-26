@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { fr } from "./fr";
+import { explain } from "./messages";
 
 export const LANGUAGES = { en: "English", fr: "Français" } as const;
 export type Language = keyof typeof LANGUAGES;
@@ -15,10 +16,16 @@ export interface I18n {
    * A text without translation, such as the description of a third-party plugin, stays in English.
    */
   t(text: string, params?: Record<string, string | number>): string;
+  /** Translates a message of the Admin API, in words that a person can act on. */
+  explain(message: string): string;
   number(value: number, options?: Intl.NumberFormatOptions): string;
   date(value: string): string;
+  /** Name of a month such as 2026-12. */
+  month(value: string): string;
   /** Time since a date, such as "3 minutes ago". */
   ago(value: string): string;
+  /** The same time as a duration, such as "3 min". */
+  elapsed(value: string): string;
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -28,23 +35,37 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["second", 1],
 ];
 
+/** The time since a date, in the largest unit that fits. */
+function since(value: string): { count: number; unit: Intl.RelativeTimeFormatUnit } {
+  // The clock of the browser may be behind the one of the control plane.
+  const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));
+  const [unit, size] = UNITS.find(([, size]) => seconds >= size) ?? (["second", 1] as const);
+  return { count: Math.floor(seconds / size), unit };
+}
+
 export function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
   const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+  const months = new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" });
+  const t: I18n["t"] = (text, params = {}) =>
+    (dictionaries[language][text] ?? text).replace(/\{(\w+)\}/g, (match, name) =>
+      String(params[name] ?? match),
+    );
   return {
     language,
     setLanguage,
-    t: (text, params = {}) =>
-      (dictionaries[language][text] ?? text).replace(/\{(\w+)\}/g, (match, name) =>
-        String(params[name] ?? match),
-      ),
+    t,
+    explain: (message) => t(...explain(message)),
     number: (value, options) => new Intl.NumberFormat(language, options).format(value),
     date: (value) => dates.format(new Date(value)),
+    month: (value) => months.format(new Date(`${value}-01T00:00:00Z`)),
     ago(value) {
-      // The clock of the browser may be behind the one of the control plane.
-      const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));
-      const [unit, size] = UNITS.find(([, size]) => seconds >= size) ?? (["second", 1] as const);
-      return relative.format(-Math.floor(seconds / size), unit);
+      const { count, unit } = since(value);
+      return relative.format(-count, unit);
+    },
+    elapsed(value) {
+      const { count, unit } = since(value);
+      return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "short" }).format(count);
     },
   };
 }

@@ -1,0 +1,186 @@
+/* Way of a request through the plugins. pathLayout.ts holds the sizes. */
+
+.request-path {
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  color: var(--on-panel);
+  background: var(--panel);
+  border: 1px solid var(--violet-line);
+  border-radius: 1rem;
+}
+
+.request-path > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+.request-path > header h2 {
+  margin-right: auto;
+}
+
+.request-path > header div {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.request-path label {
+  color: var(--on-panel-soft);
+}
+
+.request-path select {
+  width: auto;
+  max-width: 14rem;
+}
+
+.request-path > p {
+  padding: 0 1.25rem 0.75rem;
+  color: var(--warning);
+}
+
+/* The names of the lanes stay in place while the path scrolls. */
+.path-scroll {
+  display: flex;
+  overflow-x: auto;
+}
+
+.path-lanes {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  flex: none;
+  width: 8.5rem;
+  padding: 2.25rem 0 0.5rem;
+  background: var(--panel);
+}
+
+.path-lanes li {
+  display: grid;
+  align-content: start;
+  padding: 0.6rem 0.5rem 0 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.path-lanes li + li {
+  border-top: 1px solid var(--panel-line);
+}
+
+.path-lanes small {
+  overflow: hidden;
+  color: var(--on-panel-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path-map {
+  position: relative;
+  flex: none;
+  margin: 2.25rem 0 0.5rem;
+}
+
+.path-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.path-map > svg path {
+  fill: none;
+  stroke: var(--trace);
+  stroke-width: 2;
+}
+
+.path-map > svg path.border {
+  stroke: var(--panel-line);
+  stroke-width: 1;
+}
+
+/* What the client does not wait for. */
+.path-map > svg path.end {
+  stroke-dasharray: 3 5;
+}
+
+.path-map h3 {
+  position: absolute;
+  top: -1.75rem;
+  margin: 0 0 0 -1.1rem;
+  color: var(--on-panel-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.path-map ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line goes through the middle of the logo. */
+.path-stop {
+  position: absolute;
+  width: 5.25rem;
+  margin: -1.125rem 0 0 -2.625rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.path-stop a,
+.path-end {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  color: var(--on-panel);
+  text-decoration: none;
+}
+
+.path-stop .plugin-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.path-stop a:hover {
+  color: var(--panel-accent);
+}
+
+.path-stop a:hover .plugin-logo {
+  border-color: var(--hover-line);
+}
+
+.path-end {
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+.path-end .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
+  background: var(--panel);
+  border: 2px solid var(--trace);
+  border-radius: 50%;
+}
+
+.path-stop[data-replaced="true"] a:not(:hover) {
+  color: var(--on-panel-soft);
+}
+
+.path-stop[data-replaced="true"] span {
+  text-decoration: line-through;
+}
+
+.path-stop[data-replaced="true"] .plugin-logo {
+  background: none;
+  border: 1px dashed light-dark(#868da1, rgb(156 134 255 / 35%));
+  opacity: 0.6;
+}

@@ -1,8 +1,43 @@
 import { vi } from "vitest";
-import { type Change, type Gateway, KINDS, type Kind, type StoredObject } from "../api/types";
-import { gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import {
+  type Activity,
+  type Alerts,
+  type AuditEntry,
+  type Ban,
+  type Certificates,
+  type Change,
+  type Cluster,
+  type Cost,
+  type CostBudget,
+  type CountryTraffic,
+  type Findings,
+  type Gateway,
+  type Group,
+  type InstalledPlugin,
+  KINDS,
+  type Kind,
+  type Me,
+  type OfferedPlugin,
+  type Provided,
+  type Release,
+  type Settings,
+  type SignUp,
+  type StatusPage,
+  type StoredObject,
+  type Token,
+  type TokenBudget,
+  type ToolProposal,
+  type User,
+} from "../api/types";
+import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
+export const PASSWORD = "a long password";
+
+const DATE = "2026-12-21T12:00:00Z";
+const DATES = { created_at: DATE, updated_at: DATE };
+const ALICE = { first_name: "Alice", last_name: "Martin", email: "alice@example.com" };
+const AUDIT_PAGE = 2;
 
 interface Failure {
   status: number;
@@ -13,7 +48,15 @@ interface Failure {
 export class FakeAdminApi {
   version = 7;
   gateways: Gateway[] = [gateway()];
+  settings: Settings = { control_plane: [], gateways: [] };
+  newerRelease: Release | null = null;
   workspaces = ["default", "staging"];
+  /** Hosts of the workspaces that have a limit. */
+  hosts: Record<string, string[] | null> = {};
+  /** Plugins of the workspaces that have a limit. */
+  allowedPlugins: Record<string, string[] | null> = {};
+  /** Users who manage a workspace. */
+  managers: Record<string, string | null> = {};
   objects: Record<Kind, StoredObject[]> = {
     services: [stored("orders", { protocol: "http", host: "orders.internal", port: 8080, path: "/" })],
     routes: [stored("orders", { service: "orders", paths: ["/orders"], strip_path: true })],
@@ -25,6 +68,54 @@ export class FakeAdminApi {
     ],
   };
   changes: Change[] = [];
+  me: Me = { name: "admin-token", administrator: true, roles: {} };
+  users: User[] = [
+    { name: "alice", administrator: false, roles: { "*": "viewer", staging: "editor" }, ...ALICE, ...DATES },
+    { name: "bob", administrator: true, roles: {}, ...DATES, last_seen_at: DATE },
+  ];
+  tokens: Token[] = [{ name: "ci", created_at: DATE, expires_at: "2027-06-01T00:00:00Z" }];
+  auditLog: AuditEntry[] = [];
+  /** Name of the identity provider, if any. */
+  provider?: string;
+  /** Whether people receive the link of a sign-up. */
+  sendsEmails = true;
+  groups: Group[] = [{ name: "/team/admin", administrator: true, roles: {} }];
+  clusters: Cluster[] = [
+    { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
+    { name: "unknown", workspaces: [], data_planes: 1 },
+  ];
+  /** What an OpenAPI document becomes, whatever its content. */
+  proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
+  activity: Activity = { services: [], consumers: [], missing_secrets: [] };
+  provided: Provided = { services: [], routes: [], plugins: [] };
+  findings: Findings = { since: "2026-12-20T13:00:00Z", counts: [], countries: [], rules: [], requests: [] };
+  bans: Ban[] = [];
+  budgets: TokenBudget[] = [];
+  countries: CountryTraffic[] = [];
+  /** By month, the latest first. */
+  costs: Record<string, Cost[]> = {};
+  costBudgets: CostBudget[] = [];
+  /** Who receives the problems, by path. */
+  alerts: Record<string, Alerts> = {};
+  signUp: SignUp = {
+    available: true,
+    enabled: false,
+    email_domains: [],
+    host_domain: "",
+    plugins: null,
+    cluster: null,
+  };
+  statusPage?: StatusPage;
+  /** Workspaces whose certificates an authority signs. */
+  automatic: Record<string, boolean> = {};
+  certificates: Certificates = {
+    available: true,
+    items: [],
+    authority: "https://acme-v02.api.letsencrypt.org/directory",
+    automatic: [],
+  };
+  offers: OfferedPlugin[] = [];
+  installed: InstalledPlugin[] = [];
   /** Every request, as "METHOD path". */
   requests: string[] = [];
   bodies: string[] = [];
@@ -49,6 +140,21 @@ export class FakeAdminApi {
       this.failures.delete(request);
       return Response.json(failure.body, { status: failure.status });
     }
+    if (request === "GET /v1/session/methods") {
+      const { enabled, email_domains, host_domain } = this.signUp;
+      return Response.json({
+        password: true,
+        oidc: this.provider ? { name: this.provider } : null,
+        sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
+      });
+    }
+    if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
+    if (request === "POST /v1/sign-up/accounts") {
+      const { name } = JSON.parse(String(body));
+      this.signInAs({ name, administrator: false, roles: { [name]: "editor" } });
+      return Response.json({ token: TOKEN });
+    }
+    if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
     if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
       const message = "A valid administrator token is required.";
       return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
@@ -56,12 +162,66 @@ export class FakeAdminApi {
     return this.answer(method, new URL(path, "http://admin"), String(body ?? ""));
   }
 
-  private answer(method: string, { pathname }: URL, body: string): Response {
-    const created = "2026-12-21T12:00:00Z";
-    if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: created });
+  private openSession({ name, password, code }: Record<string, string>): Response {
+    if (code === "good") {
+      this.signInAs({ name: "ada@example.com", administrator: true, roles: {}, external: true });
+      return Response.json({ token: TOKEN });
+    }
+    const user = this.users.find((candidate) => [candidate.name, candidate.email].includes(name));
+    if (user && password === PASSWORD) {
+      this.signInAs(user);
+      return Response.json({ token: TOKEN });
+    }
+    const message = "The name or the password is wrong.";
+    return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
+  }
+
+  /** The token of the tests becomes the one of a user. */
+  signInAs({ external = false, ...person }: Omit<Me, "expires_at">) {
+    this.me = { ...person, external, expires_at: "2026-12-22T00:00:00Z" };
+  }
+
+  private answer(method: string, url: URL, body: string): Response {
+    const { pathname } = url;
+    if (pathname.startsWith("/v1/me/tokens")) return this.answerTokens(method, body);
+    if (pathname.startsWith("/v1/users")) return this.answerUsers(method, pathname.split("/")[3], body);
+    if (pathname.startsWith("/v1/groups")) {
+      this.groups = change(this.groups, method, pathname, body);
+      return answerCollection(this.groups, pathname);
+    }
+    if (pathname.startsWith("/v1/clusters")) {
+      this.clusters = change(this.clusters, method, pathname, body);
+      return answerCollection(this.clusters, pathname);
+    }
+    if (pathname.endsWith("/alerts")) return this.answerAlerts(method, pathname, body);
+    if (pathname === "/v1/sign-up") {
+      if (method === "PUT") this.signUp = { ...this.signUp, ...JSON.parse(body) };
+      return Response.json(this.signUp);
+    }
+    if (pathname.endsWith("/status-page")) return this.answerStatusPage(method, body);
+    if (pathname === "/v1/audit") return this.answerAudit(url.searchParams);
+    if (pathname === "/v1/me") return Response.json(this.me);
+    if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
+    if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
     if (pathname === "/v1/data-planes")
-      return Response.json({ items: this.gateways, snapshot_version: this.version });
+      return Response.json({
+        items: this.gateways,
+        snapshot_version: this.version,
+        control_plane_version: "0.4.0",
+        newer_release: this.newerRelease,
+      });
+    if (pathname === "/v1/settings") return Response.json(this.settings);
+    if (pathname === "/v1/activity") return Response.json(this.activity);
+    if (pathname === "/v1/findings") return Response.json(this.findings);
+    if (pathname === "/v1/bans") return Response.json({ items: this.bans });
+    if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
+    if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
+    if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
+    if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
+    if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
+    if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, pathname, body);
+    if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
     if (pathname.startsWith("/schemas/")) {
       const kind = KINDS.find((candidate) => pathname === `/schemas/${candidate.slice(0, -1)}.json`);
       return Response.json(kind && SCHEMAS[kind]);
@@ -70,14 +230,131 @@ export class FakeAdminApi {
     const [, , , workspace = "", collection, name] = pathname.split("/").map(decodeURIComponent);
     if (!workspace) {
       if (method === "POST") this.workspaces.push(JSON.parse(body).name);
-      return Response.json({ items: this.workspaces.map((name) => ({ name, created_at: created })) });
+      return Response.json({
+        items: this.workspaces.map((name) => this.describe(name)),
+      });
+    }
+    if (!collection && method === "PUT") {
+      const { hosts, plugins, manager, automatic_certificates: automatic } = JSON.parse(body);
+      if (automatic !== undefined) this.automatic[workspace] = automatic;
+      if (hosts !== undefined) this.hosts[workspace] = hosts;
+      if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
+      if (manager !== undefined) this.managers[workspace] = manager;
+      return Response.json(this.describe(workspace));
     }
     if (!collection) {
       this.workspaces = this.workspaces.filter((other) => other !== workspace);
       return new Response(null, { status: 204 });
     }
+    if (collection === "provided") return Response.json(this.provided);
+    if (collection === "bans") {
+      this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
+      return new Response(null, { status: 204 });
+    }
+    if (collection === "certificates") return this.answerCertificates(method, name);
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
+  }
+
+  private describe(name: string) {
+    const manager = this.managers[name] ?? null;
+    const { first_name, last_name, email } = this.users.find((user) => user.name === manager) ?? {};
+    return {
+      name,
+      hosts: this.hosts[name] ?? null,
+      plugins: this.allowedPlugins[name] ?? null,
+      manager,
+      automatic_certificates: this.automatic[name] ?? false,
+      manager_profile: manager ? { first_name, last_name, email } : undefined,
+      created_at: DATE,
+    };
+  }
+
+  private answerCosts(query: URLSearchParams): Response {
+    if (query.get("format") === "csv") return new Response("month,workspace\n");
+    const [month, workspace] = [query.get("month") ?? "2026-12", query.get("workspace")];
+    const items = (this.costs[month] ?? []).filter((cost) => !workspace || cost.workspace === workspace);
+    return Response.json({ month, months: Object.keys(this.costs), items });
+  }
+
+  private answerCostBudgets(workspace: string | null): Response {
+    const items = this.costBudgets.filter((budget) => !workspace || budget.workspace === workspace);
+    return Response.json({ month: "2026-12", resets_at: "2027-01-01T00:00:00Z", items });
+  }
+
+  private answerTokens(method: string, body: string): Response {
+    if (method === "GET") return Response.json({ items: this.tokens });
+    if (method === "DELETE") {
+      this.tokens = [];
+      return new Response(null, { status: 204 });
+    }
+    const token = { created_at: DATE, ...JSON.parse(body) };
+    this.tokens.push(token);
+    return Response.json({ ...token, token: "soaig_token" });
+  }
+
+  private answerAlerts(method: string, path: string, body: string): Response {
+    const current = this.alerts[path] ?? { enabled: true, addresses: [], min_severity: "warning" };
+    this.alerts[path] = method === "PUT" ? { ...current, ...JSON.parse(body) } : current;
+    return Response.json(this.alerts[path]);
+  }
+
+  private answerStatusPage(method: string, body: string): Response {
+    if (method === "PUT") {
+      const { enabled = true, path = "/status/secret" } = this.statusPage ?? {};
+      this.statusPage = { enabled, path, ...JSON.parse(body) };
+    }
+    if (method === "DELETE") {
+      this.statusPage = undefined;
+      return new Response(null, { status: 204 });
+    }
+    if (this.statusPage) return Response.json(this.statusPage);
+    const message = "This object does not exist.";
+    return Response.json({ error: { code: "not_found", message } }, { status: 404 });
+  }
+
+  private answerCertificates(method: string, name?: string): Response {
+    if (method === "GET") return Response.json(this.certificates);
+    const others = this.certificates.items.filter((item) => item.name !== name);
+    const saved = certificate(name ?? "");
+    this.certificates.items = method === "PUT" ? [...others, saved] : others;
+    return method === "PUT" ? Response.json(saved) : new Response(null, { status: 204 });
+  }
+
+  private answerInstalled(method: string, path: string, body: string): Response {
+    const offer = this.offers.find(({ name }) => name === nameIn(path));
+    const { repository = "", third_party = false } = offer ?? {};
+    const document = {
+      version: "",
+      repository,
+      third_party,
+      installed_at: DATE,
+      ...JSON.parse(body || "{}"),
+    };
+    this.installed = change(this.installed, method, path, JSON.stringify(document));
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    return answerCollection(this.installed, path);
+  }
+
+  private answerUsers(method: string, name: string | undefined, body: string): Response {
+    if (method === "GET") {
+      return Response.json(name ? this.users.find((user) => user.name === name) : { items: this.users });
+    }
+    const others = this.users.filter((user) => user.name !== name);
+    if (method === "DELETE") {
+      this.users = others;
+      return new Response(null, { status: 204 });
+    }
+    const user = { name, ...JSON.parse(body), ...DATES };
+    this.users = [...others, user];
+    return Response.json(user);
+  }
+
+  private answerAudit(query: URLSearchParams): Response {
+    const before = Number(query.get("before") ?? Number.POSITIVE_INFINITY);
+    const found = this.auditLog.filter(({ id }) => id < before);
+    const items = found.slice(0, AUDIT_PAGE);
+    return Response.json({ items, next: found.length > AUDIT_PAGE ? items.at(-1)?.id : undefined });
   }
 
   private answerObjects(method: string, kind: Kind, name: string | undefined, body: string): Response {
@@ -99,4 +376,19 @@ export class FakeAdminApi {
     const message = "This object does not exist.";
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
   }
+}
+
+const nameIn = (path: string) => decodeURIComponent(path.split("/")[3] ?? "");
+
+/** What a PUT or a DELETE makes of a collection such as the groups. */
+function change<T extends { name: string }>(items: T[], method: string, path: string, body: string): T[] {
+  const name = nameIn(path);
+  const others = items.filter((item) => item.name !== name);
+  if (method === "PUT") return [...others, { data_planes: 0, ...JSON.parse(body), name }];
+  return method === "DELETE" ? others : items;
+}
+
+function answerCollection(items: { name: string }[], path: string): Response {
+  const name = nameIn(path);
+  return Response.json(name ? (items.find((item) => item.name === name) ?? {}) : { items });
 }

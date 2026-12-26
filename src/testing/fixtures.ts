@@ -1,4 +1,4 @@
-import type { Gateway, JsonSchema, Kind, PluginManifest, StoredObject } from "../api/types";
+import type { Certificate, Gateway, JsonSchema, Kind, PluginManifest, StoredObject } from "../api/types";
 
 /** Short versions of the schemas of soaig-core, with one field of each sort. */
 export const SCHEMAS: Record<Kind, JsonSchema> = {
@@ -8,6 +8,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
     properties: {
       name: { type: "string" },
       protocol: { enum: ["http", "https"], default: "http" },
+      enabled: { type: "boolean", default: true },
       host: {
         type: "string",
         description: "Host name of the API. It is also the Host header and the TLS name.",
@@ -22,6 +23,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
     properties: {
       name: { type: "string" },
       service: { type: "string" },
+      enabled: { type: "boolean", default: true },
       paths: { type: "array", items: { type: "string" } },
       headers: { type: "object", additionalProperties: { type: "array", items: { type: "string" } } },
       strip_path: { type: "boolean", default: true },
@@ -68,9 +70,12 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       name: { type: "string" },
       plugin: { type: "string" },
       enabled: { type: "boolean", default: true },
+      priority: { type: "integer", minimum: 1, maximum: 10000 },
       service: { type: "string" },
       route: { type: "string" },
       consumer: { type: "string" },
+      paths: { type: "array", items: { type: "string" } },
+      hosts: { type: "array", items: { type: "string" } },
       config: { type: "object", default: {} },
     },
   },
@@ -80,8 +85,11 @@ export const MANIFESTS: PluginManifest[] = [
   {
     name: "rate-limiting",
     version: "0.1.0",
+    author: "Soaig",
     summary: "Limits requests per second, minute, hour or day.",
     category: "traffic",
+    priority: 900,
+    phases: ["access", "header_filter"],
     scopes: ["global", "service", "route", "consumer"],
     schema: {
       type: "object",
@@ -99,10 +107,83 @@ export const MANIFESTS: PluginManifest[] = [
     },
   },
   {
+    name: "waf",
+    version: "0.1.0",
+    priority: 870,
+    phases: ["access"],
+    scopes: ["global", "service", "route", "consumer"],
+    schema: {
+      type: "object",
+      properties: {
+        exceptions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              rule: { type: "integer", minimum: 911000, maximum: 948999 },
+              field: { type: "string", pattern: "^(ARGS|REQUEST_HEADERS)(:.+)?$" },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
+    name: "key-auth",
+    version: "0.1.0",
+    category: "authentication",
+    priority: 1000,
+    phases: ["access"],
+    scopes: ["global", "service", "route"],
+    schema: { type: "object", properties: {} },
+  },
+  {
+    name: "under-attack",
+    version: "0.1.0",
+    category: "security",
+    priority: 945,
+    phases: ["access"],
+    scopes: ["global", "service", "route"],
+    schema: {
+      type: "object",
+      properties: {
+        ends_at: { type: "string", format: "date-time" },
+        refuse: { type: "boolean", default: false },
+        requests: { type: "integer", default: 10 },
+        connections: { type: "integer", default: 5 },
+        total: { type: "integer", default: 100 },
+      },
+    },
+  },
+  {
     name: "ping",
     version: "1.0.0",
     scopes: ["global", "route"],
     schema: { type: "object", properties: {} },
+  },
+  {
+    name: "llm",
+    version: "0.2.0",
+    priority: 780,
+    phases: ["access"],
+    scopes: ["paths", "service", "route"],
+    services: { openai: { host: "api.openai.com" }, orders: { host: "known.example.com" } },
+    schema: {
+      type: "object",
+      required: ["providers", "format"],
+      properties: {
+        providers: {
+          "x-soaig-scopes": ["paths"],
+          type: "array",
+          items: {
+            type: "object",
+            required: ["provider"],
+            properties: { provider: { type: "string", "x-soaig-entity": "service" } },
+          },
+        },
+        format: { "x-soaig-scopes": ["service", "route"], enum: ["openai", "anthropic"] },
+      },
+    },
   },
 ];
 
@@ -115,12 +196,13 @@ export function gateway(fields: Partial<Gateway> = {}): Gateway {
   return {
     name: "gateway-1",
     state: "healthy",
-    agent_version: "0.1.0",
+    agent_version: "0.4.0",
+    upgrade_needed: false,
     snapshot_version: 7,
     first_seen_at: "2026-12-21T12:00:00Z",
     last_seen_at: "2026-12-21T12:00:00Z",
     status: {
-      version: "0.1.0",
+      version: "0.4.0",
       started_at: 1797854400,
       workers: 4,
       connections_active: 12,
@@ -133,5 +215,22 @@ export function gateway(fields: Partial<Gateway> = {}): Gateway {
       ],
     },
     ...fields,
+  };
+}
+
+/** A certificate that is good for a year. */
+export function certificate(name: string, change: Partial<Certificate> = {}): Certificate {
+  const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  return {
+    name,
+    names: ["shop.example.com"],
+    hosts: ["shop.example.com"],
+    issuer: "Example CA",
+    fingerprint: "ab".repeat(32),
+    not_before: inDays(-1),
+    not_after: inDays(365),
+    readable: true,
+    updated_at: inDays(-1),
+    ...change,
   };
 }

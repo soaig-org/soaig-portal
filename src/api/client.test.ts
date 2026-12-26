@@ -20,6 +20,12 @@ describe("createAdminApi", () => {
     expect(fetch.mock.calls[0]?.[1].headers).toEqual({ Authorization: "Bearer secret" });
   });
 
+  it("opens a session without a token", async () => {
+    const fetch = answerWith(Response.json({ token: "session" }));
+    expect(await createAdminApi().openSession("alice", "secret")).toEqual({ token: "session" });
+    expect(fetch.mock.calls[0]?.[1].headers).toEqual({ "Content-Type": "application/json" });
+  });
+
   it("follows the pages of a list", async () => {
     const fetch = answerWith(
       Response.json({ items: [{ name: "a" }], next: "a" }),

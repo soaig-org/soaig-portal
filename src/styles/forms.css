@@ -1,10 +1,7 @@
 /* Forms. */
 
 .editor {
-  display: grid;
-  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: start;
+  max-width: 44rem;
 }
 
 .editor form,
@@ -42,18 +39,41 @@ legend {
 
 .optional,
 .hint {
+  overflow-wrap: anywhere;
   color: var(--text-soft);
   font-size: 0.8125rem;
   font-weight: 400;
 }
 
 .problem {
+  overflow-wrap: anywhere;
   color: var(--critical);
   font-size: 0.8125rem;
 }
 
 main .field [aria-invalid] {
   border-color: var(--critical);
+}
+
+/* A filter, and what it does to an example. */
+.filter,
+.filter-trial {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.filter-trial {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+main .filter textarea {
+  font: 0.8125rem / 1.6 var(--mono);
+  font-variant-ligatures: none;
+}
+
+main .filter textarea[readonly] {
+  background: var(--raised);
 }
 
 .check {
@@ -87,11 +107,148 @@ main .field [aria-invalid] {
   font-weight: 400;
 }
 
+/* Choices that each need a sentence. The sentence is aligned with the label. */
+.alternatives {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.alternatives .hint {
+  margin: 0.15rem 0 0 1.6rem;
+}
+
+.placement {
+  max-width: 32rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Wider than the other fields: the categories stand side by side when there is room. */
+.small-form:has(.plugin-choice) {
+  max-width: 60rem;
+}
+
+.small-form:has(.plugin-choice) > .fields {
+  width: 100%;
+}
+
+.small-form:has(.plugin-choice) :is(.field, .alternatives):not(.plugin-choice) {
+  max-width: 28rem;
+}
+
+.plugin-categories {
+  columns: 13.5rem;
+  column-gap: 1.5rem;
+}
+
+.plugin-categories fieldset {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
+}
+
+.plugin-categories legend {
+  margin-bottom: 0.35rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.plugin-categories legend::first-letter {
+  text-transform: uppercase;
+}
+
+.plugin-categories .check {
+  font-weight: 400;
+}
+
+.plugin-categories .plugin-logo {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0.2rem;
+  border-radius: 0.45rem;
+}
+
+.public-services {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.public-services .hint {
+  margin: 0;
+}
+
+.public-services > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.public-services > div > input {
+  width: calc(100% - 1.6rem);
+  margin-left: 1.6rem;
+}
+
+.published-page {
+  max-width: 48rem;
+}
+
+.published-page > .button {
+  margin: 0.75rem 0 1.5rem;
+}
+
+.plugin-categories small {
+  margin-left: 0.5rem;
+  color: var(--text-soft);
+}
+
+/* One click for the usual durations. The buttons stay a radio group for the keyboard. */
+.durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.durations label {
+  position: relative;
+  padding: 0.35rem 0.9rem;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--control-line);
+  border-radius: 2rem;
+}
+
+.durations label:hover {
+  border-color: var(--hover-line);
+}
+
+.durations label:has(:checked) {
+  color: var(--ink);
+  font-weight: 500;
+  background: var(--orange);
+  border-color: var(--trace);
+}
+
+.durations label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.durations input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.durations + input {
+  margin-top: 0.4rem;
+}
+
 .list-input {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.3rem;
+  background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
 }
@@ -155,10 +312,43 @@ main .list-input input {
 
 .row .field {
   flex: 1;
+  min-width: 0;
 }
 
-.row > .icon-button {
+/* Numbers are short: they leave the room to the texts, such as a host. */
+.row .field:has(> input[type="number"]) {
+  flex: 0 1 5.5rem;
+}
+
+.row-details {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.row-details > summary {
+  padding: 0.5rem 0.75rem;
+  font: 500 0.8125rem / 1.5 var(--mono);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.row-details > div {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.row > .row-actions {
+  display: flex;
   margin-top: 1.75rem;
+}
+
+.row.folding > .row-actions {
+  justify-content: end;
+  min-width: 4.5rem;
+  margin-top: 0.15rem;
 }
 
 .form-footer {
@@ -167,21 +357,16 @@ main .list-input input {
   margin-top: 1rem;
 }
 
-.code-panel {
-  position: sticky;
-  top: 2rem;
-}
-
 .code-header {
   display: flex;
   gap: 0.25rem;
   padding: 0.4rem 0.6rem 0.4rem 4.5rem;
-  border-bottom: 1px solid var(--ink-line);
+  border-bottom: 1px solid var(--panel-line);
 }
 
 .code-header .tab {
   padding: 0.2rem 0.7rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font: inherit;
   font-size: 0.8125rem;
   background: transparent;
@@ -191,16 +376,16 @@ main .list-input input {
 }
 
 .code-header .tab[aria-pressed="true"] {
-  color: var(--on-ink);
-  background: var(--ink-raised);
+  color: var(--on-panel);
+  background: var(--panel-raised);
 }
 
 .code-header .button {
   margin-left: auto;
 }
 
-.code-panel pre {
-  max-height: 70vh;
+.code pre {
+  max-height: 60vh;
   padding: 1rem 1.1rem;
   overflow: auto;
   line-height: 1.65;
@@ -208,6 +393,14 @@ main .list-input input {
 
 .related {
   margin-top: 2.75rem;
+}
+
+.related .summary {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.related > .hint {
+  margin-bottom: 0.6rem;
 }
 
 .related header {
@@ -229,26 +422,26 @@ main .list-input input {
   text-transform: uppercase;
 }
 
-/* A plugin is a dark card, as in the path of a request on the site. */
+/* A plugin is a card, on ink in the dark theme, as in the path of a request on the site. */
 .catalog .card {
   display: grid;
   gap: 0.25rem;
-  align-content: start;
-  color: var(--on-ink-soft);
+  grid-template-rows: auto auto 1fr;
+  color: var(--on-panel-soft);
   font: inherit;
   text-align: left;
-  background: var(--ink);
-  border-color: #9c86ff;
-  box-shadow: 0 0.5rem 1.75rem -0.5rem rgb(124 98 255 / 45%);
+  background: var(--panel);
+  border-color: light-dark(#dfe2e9, #9c86ff);
+  box-shadow: 0 0.5rem 1.75rem -0.5rem light-dark(transparent, rgb(124 98 255 / 45%));
   cursor: pointer;
 }
 
 .catalog .card:hover {
-  border-color: var(--orange);
+  border-color: var(--hover-line);
 }
 
 .catalog .card strong {
-  color: #ffc078;
+  color: light-dark(#0b0d1c, #ffc078);
   font: 500 0.875rem / 1.5 var(--mono);
 }
 
@@ -256,19 +449,16 @@ main .list-input input {
   font-size: 0.875rem;
 }
 
+/* On the last line, whatever the length of the summary. */
+.catalog .card small {
+  grid-row: 4;
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+}
+
 .declaration {
   margin-bottom: 0.75rem;
   padding-top: 2.4rem;
-}
-
-main .declaration textarea {
-  display: block;
-  height: 55vh;
-  padding: 0.5rem 1.1rem 1rem;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-radius: 1rem;
 }
 
 .declaration .button {
@@ -296,4 +486,62 @@ main .declaration textarea {
 .inline-form > div:last-child {
   display: flex;
   gap: 0.5rem;
+}
+
+/* Forms that no JSON Schema describes. */
+
+.small-form {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 28rem;
+  margin-top: 1.25rem;
+}
+
+.small-form > :is(.field, .roles, .notice) {
+  width: 100%;
+  margin: 0;
+}
+
+.certificates {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-top: 2rem;
+}
+
+.certificates > :is(.table-scroll, .small-form, .hint, h2) {
+  width: 100%;
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.roles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.roles > legend {
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.roles > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1.25rem;
 }

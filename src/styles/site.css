@@ -1,12 +1,12 @@
 /* What the portal shares with soaig.org: the lights, the gradient and the terminal. */
 
-/* Soft lights that drift over a fine grid of dots, like the home page of the site. */
+/* Soft lights that drift over a fine grid of dots, like the home page of the site. Only in the dark. */
 .lights {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: var(--on-ink);
-  background: var(--ink);
+  color: var(--on-panel);
+  background: var(--panel);
 }
 
 .lights::before,
@@ -18,18 +18,19 @@
   pointer-events: none;
 }
 
-/* Larger than the band, which cuts it: its edges never show while it moves. */
+/* Larger than the band, which cuts it: its edges never show. It stops after 5 seconds, not to distract. */
 .lights::before {
   inset: -4rem;
   background:
-    radial-gradient(42rem 27rem at 74% 42%, rgb(124 98 255 / 42%), transparent 70%),
-    radial-gradient(32rem 21rem at 88% 88%, rgb(255 122 156 / 24%), transparent 70%),
-    radial-gradient(35rem 22rem at 12% 0%, rgb(255 159 69 / 20%), transparent 70%);
-  animation: drift 16s ease-in-out infinite alternate;
+    radial-gradient(42rem 27rem at 74% 42%, light-dark(transparent, rgb(124 98 255 / 42%)), transparent 70%),
+    radial-gradient(32rem 21rem at 88% 88%, light-dark(transparent, rgb(255 122 156 / 24%)), transparent 70%),
+    radial-gradient(35rem 22rem at 12% 0%, light-dark(transparent, rgb(255 159 69 / 20%)), transparent 70%);
+  animation: drift 5s ease-out both;
 }
 
 .lights::after {
-  background: radial-gradient(rgb(255 255 255 / 16%) 1px, transparent 1px) 0 0 / 1.6rem 1.6rem;
+  background:
+    radial-gradient(light-dark(transparent, rgb(255 255 255 / 16%)) 1px, transparent 1px) 0 0 / 1.6rem 1.6rem;
   mask-image: radial-gradient(60% 75% at 60% 45%, #000, transparent);
 }
 
@@ -51,37 +52,84 @@
   background-clip: text;
 }
 
-/* Code in a dark terminal, in both themes. */
+/* Code, in a terminal. */
 .terminal {
-  --accent: var(--orange);
+  --accent: var(--panel-accent);
   position: relative;
-  color: #e3e6f6;
+  color: light-dark(#0b0d1c, #e3e6f6);
   background:
-    radial-gradient(circle, #ff7a9c 0 0.25rem, transparent 0.28rem) 0.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
-    radial-gradient(circle, #ff9f45 0 0.25rem, transparent 0.28rem) 1.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
-    radial-gradient(circle, #9c86ff 0 0.25rem, transparent 0.28rem) 2.9rem 0.85rem / 0.75rem 0.75rem no-repeat,
-    var(--ink);
+    radial-gradient(circle, light-dark(#d5dae4, #ff7a9c) 0 0.25rem, transparent 0.28rem) 0.9rem 0.85rem /
+    0.75rem 0.75rem no-repeat,
+    radial-gradient(circle, light-dark(#d5dae4, #ff9f45) 0 0.25rem, transparent 0.28rem) 1.9rem 0.85rem /
+    0.75rem 0.75rem no-repeat,
+    radial-gradient(circle, light-dark(#d5dae4, #9c86ff) 0 0.25rem, transparent 0.28rem) 2.9rem 0.85rem /
+    0.75rem 0.75rem no-repeat,
+    var(--panel);
   border: 1px solid var(--violet-line);
   border-radius: 1rem;
   box-shadow: var(--violet-glow);
-  color-scheme: dark;
 }
 
 .terminal .string {
-  color: #ffc078;
+  color: light-dark(#8f4300, #ffc078);
 }
 
 .terminal .constant {
-  color: #b7a6ff;
+  color: light-dark(#5a3fc0, #b7a6ff);
 }
 
 .terminal .button {
-  color: var(--on-ink-soft);
-  background: var(--ink);
+  color: var(--on-panel-soft);
+  background: var(--panel);
   border-color: transparent;
 }
 
 .terminal .button:hover {
-  color: var(--on-ink);
-  border-color: var(--orange);
+  color: var(--on-panel);
+  border-color: var(--hover-line);
+}
+
+/* The logo of a plugin: a line of light on ink. */
+.plugin-logo {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.25rem;
+  background: var(--ink-raised);
+  border: 1px solid light-dark(transparent, rgb(156 134 255 / 35%));
+  border-radius: 0.55rem;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.catalog .plugin-logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem;
+  border-radius: 0.75rem;
+}
+
+.page-header h1 {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.page-header .plugin-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.3rem;
+}
+
+.plugin {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* In a small window, the table scrolls rather than cut a name letter by letter. */
+.plugin code {
+  white-space: nowrap;
 }

@@ -1,20 +1,25 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { useSession } from "../api/session";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { KINDS } from "../api/types";
+import { useHasCosts } from "../costs/useCosts";
 import { useFleet } from "../fleet/FleetProvider";
-import { LANGUAGES, type Language, useI18n } from "../i18n";
+import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
-import logo from "../ui/soaig-logo-dark.svg";
+import { useEscape } from "../ui/useEscape";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { CommandPalette } from "./CommandPalette";
+import { LeaveDialog } from "./LeaveDialog";
+import { ReleaseBanner } from "./ReleaseBanner";
 import { Link, navigate, type Route, useRoute } from "./router";
-import { applyTheme, savedTheme, THEMES, type Theme } from "./theme";
+import { TopBar } from "./TopBar";
+import { useNarrowMenu } from "./useNarrowMenu";
 
-/** The frame around every page: navigation, workspace, and state of the fleet. */
+/** The frame around every page: navigation, workspace, and version of the control plane. */
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [narrow, setNarrow] = useNarrowMenu();
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -27,36 +32,45 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", open);
   }, []);
 
+  useEscape(menuOpen, () => setMenuOpen(false));
+
   return (
-    <div className="shell">
+    <div className="shell" data-narrow={narrow}>
       <a className="skip-link" href="#content">
         {t("Skip to the content")}
       </a>
-      <header className="sidebar" data-open={menuOpen}>
-        <div className="brand">
-          <Link to={{ page: "fleet" }}>
-            <img src={logo} alt="" /> Soaig
-          </Link>
+      <TopBar>
+        <button
+          type="button"
+          className="menu-button"
+          aria-label={t("Menu")}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Icon name="menu" />
+        </button>
+      </TopBar>
+      <div className="sidebar" data-open={menuOpen}>
+        <div className="menu-tools">
           <button
             type="button"
-            className="menu-button"
-            aria-label={t("Menu")}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
+            className="palette-button"
+            title={narrow ? t("Go to…") : undefined}
+            onClick={() => setPaletteOpen(true)}
           >
-            <Icon name="menu" />
+            <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
           </button>
+          <MenuSizeButton narrow={narrow} onChange={setNarrow} />
         </div>
-        <button type="button" className="palette-button" onClick={() => setPaletteOpen(true)}>
-          <Icon name="search" /> {t("Go to…")} <kbd>{isMac() ? "⌘K" : "Ctrl K"}</kbd>
-        </button>
-        <Navigation onNavigate={() => setMenuOpen(false)} />
-        <ConfigurationState />
-        <Preferences />
-      </header>
-      <main id="content" tabIndex={-1}>
+        <Navigation open={menuOpen} narrow={narrow} onNavigate={() => setMenuOpen(false)} />
+        <Version />
+      </div>
+      {/* On a small screen, the menu would hide what gets the focus. */}
+      <main id="content" tabIndex={-1} onFocus={() => setMenuOpen(false)}>
+        <ReleaseBanner />
         {children}
       </main>
+      <LeaveDialog />
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   );
@@ -64,22 +78,82 @@ export function Shell({ children }: { children: ReactNode }) {
 
 const isMac = () => navigator.userAgent.includes("Mac");
 
-function Navigation({ onNavigate }: { onNavigate(): void }) {
+function MenuSizeButton({ narrow, onChange }: { narrow: boolean; onChange(narrow: boolean): void }) {
+  const { t } = useI18n();
+  const label = t(narrow ? "Widen the menu" : "Reduce the menu");
+  return (
+    <button
+      type="button"
+      className="menu-size"
+      aria-label={label}
+      title={label}
+      onClick={() => onChange(!narrow)}
+    >
+      <Icon name={narrow ? "widenMenu" : "narrowMenu"} />
+    </button>
+  );
+}
+
+const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
+const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "sign-up", "group"];
+
+interface NavigationProps {
+  open: boolean;
+  /** Only the icons show: each one says its name under the pointer. */
+  narrow: boolean;
+  onNavigate(): void;
+}
+
+function Navigation({ open, narrow, onNavigate }: NavigationProps) {
   const { t } = useI18n();
   const route = useRoute();
   const { current: workspace } = useWorkspaces();
+  const { administrator } = useAccount();
+  const hasCosts = useHasCosts();
+  const { gateways } = useFleet();
+  const hasVersion = gateways !== undefined;
+  const menu = useRef<HTMLElement>(null);
+
+  // A low window hides the end of the menu, but never the entry of the current page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each of them moves this entry.
+  useEffect(() => {
+    menu.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [route, open, narrow, hasCosts, hasVersion]);
 
   const item = (to: Route, icon: IconName, label: string, active: boolean) => (
     <li key={label}>
-      <Link to={to} aria-current={active ? "page" : undefined} onClick={onNavigate}>
+      <Link
+        to={to}
+        aria-current={active ? "page" : undefined}
+        title={narrow ? t(label) : undefined}
+        onClick={onNavigate}
+      >
         <Icon name={icon} /> {t(label)}
       </Link>
     </li>
   );
 
   return (
-    <nav aria-label={t("Main")}>
-      <ul>{item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}</ul>
+    <nav ref={menu} aria-label={t("Main")}>
+      <ul>
+        {item({ page: "fleet" }, "fleet", "Fleet", route.page === "fleet" || route.page === "gateway")}
+        {item(
+          { page: "infrastructure" },
+          "infrastructure",
+          "Infrastructure",
+          route.page === "infrastructure",
+        )}
+        {item(
+          { page: "clusters" },
+          "clusters",
+          "Clusters",
+          route.page === "clusters" || route.page === "cluster",
+        )}
+        {item({ page: "security" }, "security", "Security", SECURITY_PAGES.includes(route.page))}
+        {item({ page: "quotas" }, "quotas", "Token budgets", route.page === "quotas")}
+        {(hasCosts || route.page === "costs") &&
+          item({ page: "costs" }, "costs", "Costs", route.page === "costs")}
+      </ul>
       <WorkspaceSelect />
       <ul>
         {KINDS.map((kind) => {
@@ -93,6 +167,15 @@ function Navigation({ onNavigate }: { onNavigate(): void }) {
           route.page === "configuration",
         )}
       </ul>
+      <ul className="administration">
+        {administrator && item({ page: "users" }, "users", "Users", USER_PAGES.includes(route.page))}
+        {administrator && item({ page: "alerts" }, "email", "Email alerts", route.page === "alerts")}
+        {administrator &&
+          item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
+        {administrator &&
+          item({ page: "settings" }, "settings", "System settings", route.page === "settings")}
+        {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}
+      </ul>
     </nav>
   );
 }
@@ -105,13 +188,22 @@ function WorkspaceSelect() {
 
   const change = (workspace: string) => {
     if (route.page === "configuration") navigate({ page: "configuration", workspace });
+    else if (route.page === "workspace") navigate({ page: "workspace", workspace, tab: route.tab });
     else navigate({ page: "list", workspace, kind: "kind" in route ? route.kind : "services" });
   };
   return (
     <div className="workspace">
-      <label htmlFor="workspace">{t("Workspace")}</label>
-      <Link to={{ page: "workspaces" }}>{t("Manage")}</Link>
-      <select id="workspace" value={current} onChange={(e) => change(e.target.value)}>
+      <label htmlFor="workspace">
+        <Icon name="workspaces" /> {t("Workspace")}
+      </label>
+      <Link
+        to={{ page: "workspaces" }}
+        title={t("Manage the workspaces")}
+        aria-label={t("Manage the workspaces")}
+      >
+        <Icon name="settings" />
+      </Link>
+      <select id="workspace" title={current} value={current} onChange={(e) => change(e.target.value)}>
         {!names.includes(current) && <option>{current}</option>}
         {names.map((name) => (
           <option key={name}>{name}</option>
@@ -121,70 +213,13 @@ function WorkspaceSelect() {
   );
 }
 
-/** Follows a change of configuration until every gateway runs it. */
-function ConfigurationState() {
+function Version() {
   const { t } = useI18n();
-  const { gateways, error } = useFleet();
+  const { gateways } = useFleet();
   if (!gateways) return null;
-  const online = gateways.items.filter(({ state }) => state !== "offline");
-  const updated = online.filter(({ state }) => state === "healthy");
-  const complete = !error && updated.length === online.length;
   return (
-    <div className="configuration-state" data-complete={complete} role="status">
-      <strong>{t("Configuration, version {version}", { version: gateways.snapshot_version })}</strong>
-      <span>
-        {error
-          ? t(error.message)
-          : t("Gateways up to date: {updated}/{online}", {
-              updated: updated.length,
-              online: online.length,
-            })}
-      </span>
-    </div>
-  );
-}
-
-const THEME_LABELS: Record<Theme, string> = {
-  system: "System theme",
-  light: "Light theme",
-  dark: "Dark theme",
-};
-
-function Preferences() {
-  const { t, language, setLanguage } = useI18n();
-  const { signOut } = useSession();
-  const [theme, setTheme] = useState(savedTheme);
-  return (
-    <div className="preferences">
-      <select
-        aria-label={t("Language")}
-        value={language}
-        onChange={(e) => setLanguage(e.target.value as Language)}
-      >
-        {Object.entries(LANGUAGES).map(([code, name]) => (
-          <option key={code} value={code}>
-            {name}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={t("Theme")}
-        value={theme}
-        onChange={(e) => {
-          const next = e.target.value as Theme;
-          applyTheme(next);
-          setTheme(next);
-        }}
-      >
-        {THEMES.map((option) => (
-          <option key={option} value={option}>
-            {t(THEME_LABELS[option])}
-          </option>
-        ))}
-      </select>
-      <button type="button" onClick={signOut}>
-        {t("Sign out")}
-      </button>
-    </div>
+    <footer className="version" title={gateways.control_plane_version}>
+      <span>{t("Control plane")}</span> <strong>{gateways.control_plane_version}</strong>
+    </footer>
   );
 }

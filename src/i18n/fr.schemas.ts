@@ -5,12 +5,17 @@
 export const frSchemas: Record<string, string> = {
   // Fields
   "Accept client id": "Accepter l’identifiant du client",
+  "Alert at": "Seuil d’alerte",
   Algorithms: "Algorithmes",
+  Aliases: "Alias",
   Allow: "Autoriser",
   Audiences: "Audiences",
   "Batch size": "Taille des lots",
   Body: "Corps",
+  Budgets: "Budgets",
   By: "Compter par",
+  "Cache write": "Écriture du cache",
+  "Cached input": "Entrée lue du cache",
   Config: "Réglages",
   "Connect timeout": "Délai de connexion",
   "Consumer claim": "Claim du consumer",
@@ -22,9 +27,12 @@ export const frSchemas: Record<string, string> = {
   Echo: "Renvoyer",
   Enabled: "Activé",
   Endpoint: "Adresse du collecteur",
-  "Expires at": "Expire le",
+  "Expected output": "Sortie prévue",
+  "Expires at": "Expiration",
   "Exposed headers": "En-têtes exposés",
   "Flush interval": "Intervalle d’envoi",
+  Fallbacks: "Fournisseurs de secours",
+  Format: "Format",
   Groups: "Groupes",
   "Header name": "Nom de l’en-tête",
   "Header names": "Noms des en-têtes",
@@ -35,6 +43,7 @@ export const frSchemas: Record<string, string> = {
   "Hide headers": "Masquer les en-têtes",
   Host: "Hôte",
   Hosts: "Hôtes",
+  Input: "Entrée",
   Interval: "Intervalle",
   Issuer: "Émetteur",
   "Jwks uri": "Adresse JWKS",
@@ -42,10 +51,19 @@ export const frSchemas: Record<string, string> = {
   Limit: "Limite",
   Limits: "Limites",
   "Max age": "Durée maximale",
+  "Max body size": "Taille maximale du corps",
+  "Max body bytes": "Taille maximale des corps",
   "Max bytes": "Taille maximale",
+  Hide: "Masquer",
+  "Max calls": "Nombre maximal d’appels",
+  "Max repeats": "Nombre maximal de répétitions",
+  "Max tokens": "Nombre maximal de tokens",
   Methods: "Méthodes",
+  Models: "Modèles",
   Origins: "Origines",
+  Output: "Sortie",
   Path: "Chemin",
+  "Path type": "Type de chemin",
   Paths: "Chemins",
   "Per consumer": "Par consumer",
   "Preserve host": "Conserver l’hôte",
@@ -54,22 +72,31 @@ export const frSchemas: Record<string, string> = {
   Protocol: "Protocole",
   "Public key": "Clé publique",
   Query: "Paramètres d’URL",
+  "Query name": "Nom du paramètre",
   "Query names": "Noms des paramètres",
   "Read timeout": "Délai de lecture",
   Remove: "Retirer",
+  Resource: "Ressource",
   Retries: "Nouvelles tentatives",
   Route: "Route",
   "Sampling ratio": "Part échantillonnée",
+  Scopes: "Scopes",
+  Secret: "Secret",
   "Service name": "Nom du service",
+  "Session header": "En-tête de session",
+  "Session ttl": "Durée d’une session",
   Set: "Définir",
   Shared: "Partagé",
   Status: "Statut",
+  "Stream usage": "Consommation des flux",
   "Strip path": "Retirer le chemin",
   Targets: "Cibles",
   Timeout: "Délai",
+  Tokens: "Tokens",
   "Unhealthy after": "En panne après",
   Url: "Adresse",
   Weight: "Poids",
+  Weights: "Poids",
   Window: "Fenêtre",
   "Write timeout": "Délai d’écriture",
 
@@ -77,16 +104,61 @@ export const frSchemas: Record<string, string> = {
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
     "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",
+  // Since the gRPC services, in the version 0.4.0.
+  "How the gateway calls the API. The ones that end in s use TLS. WebSocket works with http and https.":
+    "Comment la gateway appelle l’API. Ceux qui se terminent par s utilisent TLS. WebSocket fonctionne avec http et https.",
+  "Defaults to 80 for http and grpc, 443 for https and grpcs.":
+    "Par défaut, 80 en http et grpc, 443 en https et grpcs.",
+  "Prefix added to every request path. A gRPC service has none.":
+    "Préfixe ajouté au chemin de chaque requête. Un service gRPC n’en a pas.",
+  "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST, a PATCH or a gRPC call that was already sent is never repeated.":
+    "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST, un PATCH ou un appel gRPC déjà envoyé n’est jamais répété.",
+  "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case. Not for gRPC, whose servers limit the size of the messages.":
+    "Plus grand corps de requête, en octets. Sans lui, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas. Sans objet pour gRPC, dont les serveurs limitent la taille des messages.",
+  "Milliseconds without any byte of the answer, for each attempt. Raise it for the gRPC streams and the WebSocket connections that stay silent.":
+    "Millisecondes sans aucun octet de la réponse, pour chaque tentative. À augmenter pour les flux gRPC et les connexions WebSocket qui restent silencieux.",
+  "Path prefixes, matched on segment boundaries. For gRPC, /package.Service or /package.Service/Method.":
+    "Préfixes de chemin, comparés segment par segment. Pour gRPC, /package.Service ou /package.Service/Methode.",
+  "Remove the matched prefix before calling the service. No effect on gRPC, whose paths name the methods.":
+    "Retirer le préfixe trouvé avant d’appeler le service. Sans effet sur gRPC, dont les chemins nomment les méthodes.",
+  "With grpc and grpcs, the targets must offer the service grpc.health.v1.Health of gRPC.":
+    "Avec grpc et grpcs, les cibles doivent offrir le service grpc.health.v1.Health de gRPC.",
+  "Any status below 400 is a success. Not used for gRPC.":
+    "Tout statut inférieur à 400 est un succès. Pas utilisé pour gRPC.",
   "Defaults to 80 for http and 443 for https.": "Par défaut, 80 en http et 443 en https.",
   "Prefix added to every request path.": "Préfixe ajouté au chemin de chaque requête.",
   "Upstream that provides the addresses. Without it, requests go to host.":
     "Upstream qui fournit les adresses. Sans lui, les requêtes vont vers l’hôte.",
   "Other attempts after a connection failure.": "Autres tentatives après un échec de connexion.",
   "Milliseconds.": "En millisecondes.",
+  "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST or a PATCH that was already sent is never repeated.":
+    "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST ou un PATCH déjà envoyé n’est jamais répété.",
+  "Milliseconds to connect, for each attempt.": "Millisecondes pour se connecter, à chaque tentative.",
+  "Milliseconds between two writes of the request, for each attempt.":
+    "Millisecondes entre deux écritures de la requête, à chaque tentative.",
+  "Milliseconds without any byte of the answer, for each attempt.":
+    "Millisecondes sans aucun octet de la réponse, à chaque tentative.",
+  "Replaces the retries of the service.": "Remplace les tentatives du service.",
+  "Milliseconds. Replaces the connect_timeout of the service.":
+    "En millisecondes. Remplace le connect_timeout du service.",
+  "Milliseconds. Replaces the write_timeout of the service.":
+    "En millisecondes. Remplace le write_timeout du service.",
+  "Milliseconds. Replaces the read_timeout of the service.":
+    "En millisecondes. Remplace le read_timeout du service.",
+  "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case.":
+    "Taille maximale du corps des requêtes, en octets. Sans elle, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas.",
   "Consumer that owns the key.": "Consumer à qui appartient la clé.",
   "Service that receives the requests.": "Service qui reçoit les requêtes.",
+  "When false, the gateways refuse its requests with a 503. The route keeps its place: no other route takes them.":
+    "Si désactivé, les gateways refusent ses requêtes avec un 503. La route garde sa place : aucune autre route ne les prend.",
+  "When false, the gateways refuse the requests of all its routes with a 503.":
+    "Si désactivé, les gateways refusent les requêtes de toutes ses routes avec un 503.",
   "Exact hosts, or *.example.com.": "Hôtes exacts, ou *.example.com.",
+  "Exact hosts, or *.example.com. Without any, the hosts of the workspace.":
+    "Hôtes exacts, ou *.example.com. Sans aucun, ceux du workspace.",
   "Path prefixes, matched on segment boundaries.": "Préfixes de chemin, comparés segment par segment.",
+  "With exact, a request must have one of the paths, and nothing after it.":
+    "Avec exact, une requête doit avoir un des chemins, sans rien après.",
   "Accepted values for each header.": "Valeurs acceptées pour chaque en-tête.",
   "Chooses between routes with the same host and path. The highest wins.":
     "Départage les routes de même hôte et de même chemin. La plus haute l’emporte.",
@@ -108,12 +180,15 @@ export const frSchemas: Record<string, string> = {
     "Échecs de suite avant qu’une cible perde son trafic.",
   "Identifier of the consumer in your own systems, unique in the workspace. The jwt plugin finds consumers by it.":
     "Identifiant du consumer dans vos systèmes, unique dans le workspace. Le plugin jwt s’en sert pour retrouver les consumers.",
+  "Changes when the plugin runs: the highest number is first. Without it, the one of the plugin applies.":
+    "Change le moment où le plugin s’exécute : le plus grand nombre passe en premier. Sans valeur, celui du plugin s’applique.",
   "Limits the plugin to a service.": "Limite le plugin à un service.",
   "Limits the plugin to a route.": "Limite le plugin à une route.",
   "Limits the plugin to a consumer. Can be combined with a service or a route.":
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
 
   // Plugins
+  AI: "IA",
   authentication: "authentification",
   authorization: "autorisation",
   observability: "observabilité",
@@ -143,6 +218,17 @@ export const frSchemas: Record<string, string> = {
   "Changes the headers of responses.": "Modifie les en-têtes des réponses.",
 
   // Settings of the plugins
+  "Header that carries the identifier, in the request and in the response.":
+    "En-tête qui porte l’identifiant, dans la requête et dans la réponse.",
+  "Methods that scripts may use.": "Méthodes que les scripts peuvent utiliser.",
+  "HTTP method of the operation.": "Méthode HTTP de l’opération.",
+  "Status of the response.": "Statut de la réponse.",
+  "Length of the window, which slides.": "Durée de la fenêtre, qui est glissante.",
+  "Requests allowed in the window.": "Requêtes autorisées dans la fenêtre.",
+  "Parameters of the URL.": "Paramètres de l’URL.",
+  "Tokens allowed in the window.": "Tokens autorisés dans la fenêtre.",
+  "Input that no cache holds.": "Entrée absente du cache.",
+  "Output of the model.": "Sortie du modèle.",
   "Address that receives the entries, as a JSON array in a POST request.":
     "Adresse qui reçoit les entrées, en tableau JSON dans une requête POST.",
   "Headers to send, such as Authorization.": "En-têtes à envoyer, comme Authorization.",
@@ -153,8 +239,8 @@ export const frSchemas: Record<string, string> = {
   "Header names ignore case.": "Les noms d’en-tête ignorent la casse.",
   "Headers to remove.": "En-têtes à retirer.",
   "Headers to add or replace.": "En-têtes à ajouter ou à remplacer.",
-  "Largest request body, in bytes. The gateway refuses anything above SOAIG_MAX_BODY_SIZE in any case.":
-    "Taille maximale du corps des requêtes, en octets. La gateway refuse de toute façon ce qui dépasse SOAIG_MAX_BODY_SIZE.",
+  "Largest request body, in bytes. The limit of the service, max_body_size, applies in any case.":
+    "Taille maximale du corps des requêtes, en octets. La limite du service, max_body_size, s’applique de toute façon.",
   "Headers that may carry the key, in order.": "En-têtes qui peuvent porter la clé, dans l’ordre.",
   "Query parameters that may carry the key. Off by default, because URLs end up in logs.":
     "Paramètres d’URL qui peuvent porter la clé. Désactivé par défaut, car les URL finissent dans les journaux.",
@@ -168,6 +254,10 @@ export const frSchemas: Record<string, string> = {
     "Signatures acceptées. Les secrets partagés ne sont pas pris en charge.",
   "The aud claim must hold one of these values. Set it when the issuer serves several APIs.":
     "Le claim aud doit contenir l’une de ces valeurs. À remplir quand l’émetteur sert plusieurs API.",
+  "Public address that people connect to, such as https://mcp.example.com/orders/mcp. The applications that sign people in with OAuth, such as ChatGPT and Claude, then find the issuer by themselves. Without audiences, the aud claim must hold this address.":
+    "Adresse publique à laquelle les personnes se connectent, comme https://mcp.example.com/orders/mcp. Les applications qui connectent les personnes par OAuth, comme ChatGPT et Claude, trouvent alors l’émetteur toutes seules. Sans audiences, le claim aud doit contenir cette adresse.",
+  "Scopes that these applications ask the issuer for. The gateway does not check them.":
+    "Scopes que ces applications demandent à l’émetteur. La gateway ne les vérifie pas.",
   "Claim compared with the custom_id of the consumers.": "Claim comparé au custom_id des consumers.",
   "Refuse valid tokens that match no consumer.":
     "Refuse les jetons valides qui ne correspondent à aucun consumer.",
@@ -190,7 +280,7 @@ export const frSchemas: Record<string, string> = {
   "What is counted. Requests without consumer or without the header are counted per IP address.":
     "Ce qui est compté. Les requêtes sans consumer ou sans l’en-tête sont comptées par adresse IP.",
   "Header to count by, when `by` is `header`.":
-    "En-tête par lequel compter, quand le compte se fait par « header ».",
+    "En-tête par lequel compter, quand le compte se fait par `header`.",
   "Count the requests of all gateways together, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway counts alone. The limit can be passed by the requests of a quarter of a second.":
     "Compte ensemble les requêtes de toutes les gateways, avec le Redis de SOAIG_REDIS_URL. Sans lui, ou quand il est en panne, chaque gateway compte seule. La limite peut être dépassée des requêtes d’un quart de seconde.",
   "Do not send the RateLimit headers.": "N’envoie pas les en-têtes RateLimit.",
@@ -219,4 +309,575 @@ export const frSchemas: Record<string, string> = {
     "Texte de la réponse, envoyé tel quel et terminé par un saut de ligne.",
   "Milliseconds to wait before the answer, to imitate a slow service.":
     "Millisecondes d’attente avant la réponse, pour imiter un service lent.",
+
+  // Fluent Bit
+  "Sends each request and its response, with headers and bodies, to Fluent Bit.":
+    "Envoie chaque requête et sa réponse, avec en-têtes et corps, à Fluent Bit.",
+  "Address of the HTTP input of Fluent Bit, such as http://fluent-bit:9880/soaig. The path becomes the tag.":
+    "Adresse de l’entrée HTTP de Fluent Bit, comme http://fluent-bit:9880/soaig. Le chemin devient le tag.",
+  Include: "Contenu",
+  "What each entry holds, in addition to the summary of the request: its time, address, path, status, duration, route and consumer.":
+    "Ce que contient chaque entrée, en plus du résumé de la requête : date, adresse, chemin, statut, durée, route et consumer.",
+  "Request headers": "En-têtes de la requête",
+  "Query parameters": "Paramètres d’URL",
+  "Request body": "Corps de la requête",
+  "Response headers": "En-têtes de la réponse",
+  "Response body": "Corps de la réponse",
+  "Longest part of each body to send, in bytes. The rest is cut. 0 sends no body.":
+    "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
+  "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
+    "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey et token.",
+
+  // MCP
+  "Base path": "Chemin de base",
+  Instructions: "Instructions",
+  "Allowed origins": "Origines autorisées",
+  "Max response size": "Taille maximale des réponses",
+  Tools: "Outils",
+  Description: "Description",
+  Method: "Méthode",
+  "Input schema": "Schéma des arguments",
+  "Offers the operations of an API as tools for AI agents, over MCP.":
+    "Offre les opérations d’une API comme outils aux agents IA, par MCP.",
+  "Where agents connect, after the path of the route: /orders/mcp for the route /orders.":
+    "Là où les agents se connectent, après le chemin de la route : /orders/mcp pour la route /orders.",
+  "Path of the service that comes before the path of every tool.":
+    "Chemin du service, placé avant le chemin de chaque outil.",
+  "Advice for the agents on how to use the tools.": "Conseils aux agents sur l’usage des outils.",
+  "Websites whose pages may connect, such as https://app.example.com. The others are refused. Agents that do not run in a browser are not concerned.":
+    "Sites web dont les pages peuvent se connecter, comme https://app.example.com. Les autres sont refusés. Les agents qui ne tournent pas dans un navigateur ne sont pas concernés.",
+  "Largest answer of the service that a tool returns, in bytes. The gateway keeps it in memory.":
+    "Plus grande réponse du service qu’un outil renvoie, en octets. La gateway la garde en mémoire.",
+  "Operations of the API that agents may call. `soaigctl tools` and the portal write them from an OpenAPI document.":
+    "Opérations de l’API que les agents peuvent appeler. `soaigctl tools` et le portail les écrivent à partir d’un document OpenAPI.",
+  "Unique name. When two tools share one, the first is used.":
+    "Nom unique. Si deux outils ont le même, le premier est utilisé.",
+  "Agents only see the enabled tools.": "Les agents ne voient que les outils activés.",
+  "What the tool does and when to use it. The model chooses its tools with this text.":
+    "Ce que fait l’outil et quand s’en servir. Le modèle choisit ses outils avec ce texte.",
+  "Path of the operation. An argument goes between braces: /orders/{id}.":
+    "Chemin de l’opération. Un argument se met entre accolades : /orders/{id}.",
+  "Query parameters: the name of the argument, then the one of the parameter.":
+    "Paramètres d’URL : le nom de l’argument, puis celui du paramètre.",
+  "Request headers: the name of the argument, then the one of the header.":
+    "En-têtes de requête : le nom de l’argument, puis celui de l’en-tête.",
+  "Name of the argument that is sent as the JSON body.": "Nom de l’argument envoyé comme corps JSON.",
+  "JSON Schema of the arguments.": "JSON Schema des arguments.",
+  View: "Interface",
+  "Interface that chat applications with MCP Apps open for the answer: `data` shows JSON as a table or as fields. The others show text.":
+    "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : `data` affiche le JSON en tableau ou en fiche. Les autres affichent du texte.",
+
+  // LLM gateway
+  Providers: "Fournisseurs",
+  Provider: "Fournisseur",
+  "Path prefixes where the plugin answers by itself, such as /llm. Soaig then creates the route, with the name of this plugin, and the services.":
+    "Préfixes de chemin où le plugin répond lui-même, comme /llm. Soaig crée alors la route, au nom de ce plugin, et les services.",
+  "Exact hosts, or *.example.com, for these paths.": "Hôtes exacts, ou *.example.com, pour ces chemins.",
+  "Providers to call, in order. While one is down, slow or overloaded, or refuses the key of the gateway, the next one that has the model answers.":
+    "Fournisseurs à appeler, dans l’ordre. Si l’un est en panne, lent ou surchargé, ou refuse la clé de la gateway, le suivant qui a le modèle répond.",
+  "`openai`, `anthropic`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace for a server of your own.":
+    "« openai », « anthropic », « mistral », « gemini » ou « ollama », dont Soaig connaît l’adresse, ou un service du workspace pour votre propre serveur.",
+  "Name of the file that holds the key of the provider, in the folder of the workspace in SOAIG_SECRETS_DIR. Without it, the name of the provider. Ollama and your own services then have no key.":
+    "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR. Par défaut, le nom du fournisseur. Ollama et vos propres services n’ont alors pas de clé.",
+  "Models that clients may ask this provider for: the name that they give, then the one that the provider knows. Every model without it. Required with several providers, to know which one has which model.":
+    "Modèles que les clients peuvent demander à ce fournisseur : le nom qu’ils donnent, puis celui que le fournisseur connaît. Tous les modèles si la liste est vide. Obligatoire avec plusieurs fournisseurs, pour savoir lequel a quel modèle.",
+  "Calls an LLM provider with the key of the gateway and counts the tokens.":
+    "Appelle un fournisseur de LLM avec la clé de la gateway et compte les tokens.",
+  "Format of the provider: `anthropic` for the Messages API, `openai` for OpenAI and every service compatible with it.":
+    "Format du fournisseur : `anthropic` pour l’API Messages, `openai` pour OpenAI et tous les services compatibles.",
+  "Name of the file that holds the key of the provider, in the folder of the workspace in SOAIG_SECRETS_DIR. Leave it out for a service without key.":
+    "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR. À laisser vide pour un service sans clé.",
+  "Names that clients may use in place of the name of a model, such as `fast`.":
+    "Noms que les clients peuvent utiliser à la place du nom d’un modèle, comme `fast`.",
+  "Models that clients may call, by the name that the provider knows. Every model without it.":
+    "Modèles que les clients peuvent appeler, sous le nom que le fournisseur connaît. Tous les modèles si la liste est vide.",
+  "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.":
+    "Demande la consommation des flux Chat Completions avec `stream_options`. À désactiver pour un service qui refuse ce champ.",
+  // The text of version 0.6.0, then the one of the next version.
+  "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
+    "Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
+  "Deprecated: version 1.0 removes this option. Use `providers`, on paths of the plugin, in its place. Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.":
+    "Dépassé : la version 1.0 retire cette option. Utilisez à la place `providers`, sur des chemins propres au plugin. Autres fournisseurs du même format, essayés dans l’ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway.",
+  "Name of the service that calls this provider, in the same workspace. It needs no route.":
+    "Nom du service qui appelle ce fournisseur, dans le même workspace. Il n’a pas besoin de route.",
+  "Name of the file that holds the key of this provider. Leave it out for a service without key.":
+    "Nom du fichier qui contient la clé de ce fournisseur. À laisser vide pour un service sans clé.",
+  "Model to use here in place of each model, by the name that the client gives or that the first provider knows. A model that is not in the list is not tried here. Leave it empty when the names are the same.":
+    "Modèle à utiliser ici à la place de chaque modèle, sous le nom que donne le client ou que connaît le premier fournisseur. Un modèle absent de la liste n’est pas essayé ici. À laisser vide quand les noms sont les mêmes.",
+  "Same as the option of the first provider, for this one.":
+    "Même réglage que pour le premier fournisseur, pour celui-ci.",
+  "Gives each consumer an amount of LLM tokens per day or per month.":
+    "Donne à chaque consumer un montant de tokens de LLM par jour ou par mois.",
+  "Every budget applies to each consumer. Requests without consumer are counted per IP address.":
+    "Chaque budget s’applique à chaque consumer. Les requêtes sans consumer sont comptées par adresse IP.",
+  "Each window starts at midnight, UTC.": "Chaque fenêtre commence à minuit, UTC.",
+  "How much one token of each kind counts, to follow the prices of a model.":
+    "Ce que compte un token de chaque sorte, pour suivre les prix d’un modèle.",
+  "Input read from the cache of the provider.": "Entrée lue dans le cache du fournisseur.",
+  "Input written to the cache of the provider.": "Entrée écrite dans le cache du fournisseur.",
+  "Output tokens held for a call while it runs. The real number replaces them at the end.":
+    "Tokens de sortie réservés pour un appel pendant qu’il s’exécute. Le nombre réel les remplace à la fin.",
+  "Part of a budget that writes a warning in the logs of the gateway when a consumer reaches it, such as 0.8.":
+    "Part d’un budget qui écrit un avertissement dans les journaux de la gateway quand un consumer l’atteint, comme 0.8.",
+  "Count the tokens of all gateways together, through the Redis of SOAIG_REDIS_URL. Without it, each gateway counts alone and forgets everything when it restarts.":
+    "Compte ensemble les tokens de toutes les gateways, avec le Redis de SOAIG_REDIS_URL. Sans lui, chaque gateway compte seule et oublie tout quand elle redémarre.",
+  "Stops an AI agent that loops, or whose session is too long.":
+    "Arrête un agent IA qui tourne en boucle, ou dont la session est trop longue.",
+  "Stop an agent that called the same tool with the same arguments that many times in a row. 0 turns this check off.":
+    "Arrête un agent qui a appelé ce nombre de fois de suite le même outil avec les mêmes arguments. Avec 0, ce contrôle est désactivé.",
+  "Header where the agent gives the identifier of its session. A request without it has no session limit.":
+    "En-tête où l’agent donne l’identifiant de sa session. Une requête sans cet en-tête n’a pas de limite de session.",
+  "Calls to a model that a session may make.": "Appels à un modèle qu’une session peut faire.",
+  "Tokens that a session may consume, input and output together. The call that passes the limit still ends.":
+    "Tokens qu’une session peut consommer, entrée et sortie ensemble. L’appel qui dépasse la limite se termine quand même.",
+  "Seconds after the first call of a session when its limits start again.":
+    "Secondes après le premier appel d’une session au bout desquelles ses limites repartent de zéro.",
+  "Count the sessions of all gateways together, through the Redis of SOAIG_REDIS_URL.":
+    "Compte ensemble les sessions de toutes les gateways, avec le Redis de SOAIG_REDIS_URL.",
+  "Detects and blocks attacks in the requests, with the rules of OWASP.":
+    "Détecte et bloque les attaques dans les requêtes, avec les règles de l’OWASP.",
+  "`detect` writes the attacks in the logs and lets them pass. `block` refuses them. Start with the first, to find the requests that look like attacks and are not.":
+    "`detect` écrit les attaques dans les journaux et les laisse passer. `block` les refuse. Commencez par le premier, pour trouver les requêtes qui ressemblent à des attaques sans en être.",
+  "How suspicious the rules are, from 1 to 4. A higher level finds more attacks, and takes more harmless requests for one.":
+    "Niveau de méfiance des règles, de 1 à 4. Un niveau plus haut trouve plus d’attaques, et se trompe plus souvent sur des requêtes sans danger.",
+  "Score that makes a request an attack. Each rule that matches adds 2 to 5 points, 5 for the most serious ones.":
+    "Score à partir duquel une requête est une attaque. Chaque règle qui correspond ajoute 2 à 5 points, 5 pour les plus graves.",
+  "Rules to ignore, because they match harmless requests. The logs give their numbers and their fields.":
+    "Règles à ignorer, car elles correspondent à des requêtes sans danger. Les journaux donnent leurs numéros et leurs champs.",
+  "Number of the rule, such as 942100.": "Numéro de la règle, comme 942100.",
+  "Ignore the rule only in this field, such as ARGS:comment. A * stands for any text: ARGS:json.items.*.comment.":
+    "Ignore la règle seulement dans ce champ, comme ARGS:comment. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
+  "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its `pattern` in its `field`, or when all its `conditions` are true.":
+    "Vos propres règles, en plus de celles d’OWASP. Une règle ajoute son score quand elle trouve son motif, `pattern`, dans son champ, `field`, ou quand toutes ses `conditions` sont vraies.",
+  "What the request has to be, in place of `field` and `pattern`. The rule matches when all the conditions are true.":
+    "Ce que la requête doit être, à la place de `field` et `pattern`. La règle correspond quand toutes les conditions sont vraies.",
+  "Where to look: a field such as the ones above, `REQUEST_METHOD`, or `CLIENT_IP` with the operator `in_range`.":
+    "Où regarder : un champ comme ceux ci-dessus, `REQUEST_METHOD`, ou `CLIENT_IP` avec l’opérateur `in_range`.",
+  "How to compare the field with the values. Capital letters count. `matches` takes one regular expression, and `in_range` addresses such as 10.0.0.0/8.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. `matches` prend une seule expression régulière, et `in_range` des adresses comme 10.0.0.0/8.",
+  "What to compare with. One of the values is enough.": "À quoi comparer. Une seule des valeurs suffit.",
+  "The condition is true when none of the values is found, or when the field is absent.":
+    "La condition est vraie quand aucune des valeurs n’est trouvée, ou quand le champ est absent.",
+  "Name of the rule in the logs.": "Nom de la règle dans les journaux.",
+  "Where to search, such as ARGS for every parameter, REQUEST_HEADERS:user-agent or REQUEST_FILENAME for the path. A * stands for any text: ARGS:json.items.*.comment.":
+    "Où chercher, comme ARGS pour tous les paramètres, REQUEST_HEADERS:user-agent ou REQUEST_FILENAME pour le chemin. Une * remplace n’importe quel texte : ARGS:json.items.*.comment.",
+  "Regular expression to find, in the syntax of Go. Start with (?i) to ignore the case. Long repetitions such as {0,999} are refused.":
+    "Expression régulière à trouver, dans la syntaxe de Go. Commencez par (?i) pour ignorer la casse. Les longues répétitions comme {0,999} sont refusées.",
+  "Points added to the score of the request. With the default threshold, 5 is enough to make it an attack.":
+    "Points ajoutés au score de la requête. Avec le seuil par défaut, 5 suffisent pour en faire une attaque.",
+  "Largest body to inspect, in bytes. The time of an inspection grows with it.":
+    "Taille maximale du corps à inspecter, en octets. La durée d’une inspection augmente avec elle.",
+  "In the mode `block`, what happens to a body over max_body_size or with more than 1000 values. `pass` only inspects the rest of the request: an attack can hide there.":
+    "En mode `block`, sort d’un corps au-delà de max_body_size ou de plus de 1000 valeurs. `pass` n’inspecte que le reste de la requête : une attaque peut s’y cacher.",
+  "In the mode `block`, what happens to a request when the engine does not answer in time. `pass` lets it reach the service without inspection.":
+    "En mode `block`, sort d’une requête quand le moteur ne répond pas à temps. `pass` la laisse atteindre le service sans inspection.",
+  "Milliseconds to wait for the engine.": "Millisecondes d’attente de la réponse du moteur.",
+  Mode: "Mode",
+  "Paranoia level": "Niveau de méfiance",
+  Threshold: "Seuil",
+  Exceptions: "Exceptions",
+  Rules: "Règles",
+  Pattern: "Motif",
+  Conditions: "Conditions",
+  Operator: "Opérateur",
+  Values: "Valeurs",
+  Not: "Négation",
+  Score: "Score",
+  Rule: "Règle",
+  "On large body": "Corps trop volumineux",
+  "On failure": "En cas de panne du moteur",
+
+  // Cache of the answers
+  Ttl: "Durée de conservation",
+  "Force ttl": "Forcer la durée de conservation",
+  "Per client": "Par client",
+  "Vary headers": "En-têtes qui changent la réponse",
+  Generation: "Génération",
+  "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
+    "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
+  "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.":
+    "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d’abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées.",
+  "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.":
+    "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées.",
+  "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
+    "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
+  "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
+    "Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant`. Ceux que le service cite dans son en-tête Vary comptent déjà.",
+  "Largest answer to keep, in bytes. The memory for all of them is set by SOAIG_CACHE_SIZE.":
+    "Taille maximale d’une réponse à garder, en octets. SOAIG_CACHE_SIZE règle la mémoire pour toutes les réponses.",
+  "Raise this number to forget everything kept until now, on every gateway.":
+    "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu’ici, sur toutes les gateways.",
+
+  // Cache of the answers of models
+  "Gives again the answer of a model to a request that is exactly the same, without paying for it twice.":
+    "Redonne la réponse d’un modèle à une requête exactement identique, sans la payer deux fois.",
+  "Seconds to keep an answer, up to a week.":
+    "Secondes pendant lesquelles garder une réponse, une semaine au plus.",
+  "Keep the answers of each client apart: by consumer, or by IP address without one. Turn it off to share them between everyone who sends the same request.":
+    "Sépare les réponses de chaque client : par consumer, ou par adresse IP sans consumer. À désactiver pour les partager entre tous ceux qui envoient la même requête.",
+  "Share the answers between the gateways, through the Redis of SOAIG_REDIS_URL. Without it, or while it is down, each gateway keeps its own.":
+    "Partage les réponses entre les gateways, par le Redis de SOAIG_REDIS_URL. Sans lui, ou pendant une panne, chaque gateway garde les siennes.",
+
+  // Price of the calls
+  "Gives a price to each call, for a cost by month, consumer and service.":
+    "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service.",
+  "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.":
+    "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service.",
+  "Gives a price to the calls and to the tokens of the models, and a budget to each API and consumer.":
+    "Donne un prix aux appels et aux tokens des modèles, et un budget à chaque API et à chaque consumer.",
+  "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and only their tokens cost something.":
+    "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et seuls leurs tokens coûtent quelque chose.",
+  "Prices of the tokens of the models that `llm-proxy` calls, for a million tokens, as the providers publish them. The first one that names the provider and the model applies.":
+    "Prix des tokens des modèles que `llm-proxy` appelle, pour un million de tokens, comme les fournisseurs les publient. Le premier qui désigne le fournisseur et le modèle s’applique.",
+  "Service that answers, such as `openai`, or another one of the workspace. Every provider without it.":
+    "Service qui répond, comme `openai`, ou un autre du workspace. Sans lui, tous les fournisseurs.",
+  "Name of the model, as the provider knows it. Without it, every model that has no price above.":
+    "Nom du modèle, tel que le fournisseur le connaît. Sans lui, tous les modèles sans prix plus haut.",
+  "Price of a million input tokens.": "Prix d’un million de tokens en entrée.",
+  "Price of a million input tokens read from the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée lus dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million input tokens written to the cache of the provider. The one of `input` without it.":
+    "Prix d’un million de tokens en entrée écrits dans le cache du fournisseur. Sans lui, celui de `input`.",
+  "Price of a million output tokens.": "Prix d’un million de tokens en sortie.",
+  "Most that the calls of each consumer may cost in a month, in the same currency. For another amount, give the consumer a `budget` with the same service and route. The calls without consumer share one.":
+    "Coût maximal des appels de chaque consumer sur un mois, dans la même devise. Pour un autre montant, donnez au consumer un `budget` avec le même service et la même route. Les appels sans consumer en partagent un.",
+  "What happens once a budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois un budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of a budget that gives a first warning, such as 0.8.":
+    "Part d’un budget qui déclenche une première alerte, comme 0,8.",
+  "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.":
+    "Prix d’un appel, comme 0,002. Un changement s’applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien.",
+  "Code of the currency, such as EUR or USD. Each currency has its own total.":
+    "Code de la devise, comme EUR ou USD. Chaque devise a son propre total.",
+  "Most that the calls may cost in a month, in the same currency. Every call to the same service or route counts, even when another setting gives it another price.":
+    "Coût maximal des appels sur un mois, dans la même devise. Chaque appel au même service ou à la même route compte, même quand un autre réglage lui donne un autre prix.",
+  "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.":
+    "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu’à la fin du mois.",
+  "Part of the budget that gives a first warning, such as 0.8.":
+    "Part du budget qui déclenche une première alerte, comme 0,8.",
+  Budget: "Budget",
+  "Token prices": "Prix des tokens",
+  "Consumer budget": "Budget par consumer",
+  "Over budget": "Budget dépassé",
+  Price: "Prix",
+  Currency: "Devise",
+
+  // oidc
+  "Protects APIs and web applications with an OpenID Connect provider, from its address alone.":
+    "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse.",
+  "Redirect uri": "Adresse de retour",
+  Introspection: "Introspection",
+  "Logout path": "Chemin de déconnexion",
+  "Required claims": "Claims exigés",
+  "Claim headers": "En-têtes des claims",
+  "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.":
+    "Adresse du fournisseur, exactement comme il l’écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres.",
+  "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.":
+    "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l’une de ces valeurs, son claim `aud`.",
+  "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.":
+    "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l’application n’utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur.",
+  "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.":
+    "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`.",
+  "Name of the secret that holds the password of `client_id`, a file in SOAIG_SECRETS_DIR. It also encrypts the sessions: a new password closes them.":
+    "Nom du secret qui contient le mot de passe de `client_id`, un fichier de SOAIG_SECRETS_DIR. Il chiffre aussi les sessions : un nouveau mot de passe les ferme.",
+  "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.":
+    "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute.",
+  "What the gateway asks the provider for when it signs people in, beside `openid`.":
+    "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`.",
+  "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.":
+    "Secondes avant qu’une personne repasse par le fournisseur. Quelqu’un qui quitte l’entreprise garde une session ouverte jusque-là.",
+  "Path that signs people out, such as `/oidc/logout`, under a path of the route.":
+    "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route.",
+  "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.":
+    "N’accepte que les personnes et les applications dont les claims contiennent l’une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`.",
+  "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.":
+    "Claims que le service reçoit, par nom d’en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie.",
+  "Refuse those who match no consumer.": "Refuse ceux qui ne correspondent à aucun consumer.",
+  "Remove the token before calling the upstream. The cookie of a session never goes there.":
+    "Retire le jeton avant d’appeler l’upstream. Le cookie d’une session n’y va jamais.",
+
+  // Services of others
+  "Finds the country of the clients, to allow it, deny it, log it or send it to the service.":
+    "Trouve le pays des clients, pour l’autoriser, le refuser, le journaliser ou l’envoyer au service.",
+  "Only clients from these countries may pass, such as FR or BE. XX stands for the addresses without a known country, such as the private ones.":
+    "Seuls les clients de ces pays peuvent passer, comme FR ou BE. XX désigne les adresses sans pays connu, comme les adresses privées.",
+  "Clients from these countries are refused, even if they are allowed above.":
+    "Les clients de ces pays sont refusés, même s’ils sont autorisés au-dessus.",
+  "Addresses that are never refused, whatever their country, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui ne sont jamais refusées, quel que soit leur pays, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.":
+    "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n’est pas envoyé.",
+  "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.":
+    "Appelle un service avec un compte qui reste dans la gateway, par token d’API, mot de passe ou OAuth 2.0.",
+  "Name of the file that holds the API token, the password of `username` or the client secret of `oauth2`, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token d’API, le mot de passe de `username` ou le secret client de `oauth2`, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the credentials.": "En-tête qui porte les identifiants.",
+  "Word before the token in the header, such as `Token`. By default `Bearer` in the header Authorization, and nothing in another one. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête, comme `Token`. Par défaut `Bearer` dans l’en-tête Authorization, et rien dans un autre. `none` pour le token seul.",
+  "Query parameter that carries the token, in place of the header. Prefer the header: addresses end up in logs.":
+    "Paramètre d’URL qui porte le token, à la place de l’en-tête. Préférez l’en-tête : les adresses finissent dans les journaux.",
+  "Name of the account, for a service that asks for a name and a password (HTTP Basic).":
+    "Nom du compte, pour un service qui demande un nom et un mot de passe (HTTP Basic).",
+  "Obtain an access token with the grant `client_credentials`, and renew it before it expires.":
+    "Obtient un jeton d’accès avec le grant `client_credentials`, et le renouvelle avant son expiration.",
+  "Address that gives the tokens.": "Adresse qui délivre les jetons.",
+  "Identifier of the application, given by the service.":
+    "Identifiant de l’application, donné par le service.",
+  "Where the token address expects the identifier and the secret: `header` for HTTP Basic, `body` for the fields of the form.":
+    "Où l’adresse des jetons attend l’identifiant et le secret : `header` pour HTTP Basic, `body` pour les champs du formulaire.",
+  "Rights to ask for.": "Droits à demander.",
+  "Other fields that the token address needs, such as `audience`.":
+    "Autres champs que demande l’adresse des jetons, comme `audience`.",
+  "Do not tell the service the address of the client nor the name of the consumer. Turn it off for a service of your own.":
+    "Ne donne au service ni l’adresse du client ni le nom du consumer. À désactiver pour un service à vous.",
+  Scheme: "Préfixe",
+  Username: "Nom du compte",
+  Oauth2: "OAuth 2.0",
+  "Token url": "Adresse des jetons",
+  "Client id": "Identifiant de l’application",
+  "Client authentication": "Authentification de l’application",
+  Parameters: "Paramètres",
+  "Hide client": "Masquer le client",
+
+  // connection-limiting
+  Connections: "Connexions",
+  "Limits the requests that one address has in progress at the same time.":
+    "Limite les requêtes qu’une même adresse a en cours au même moment.",
+  "Requests that one address may have in progress at the same time, on each gateway. Streams and WebSocket connections count until they end. Many people may share one address, such as those of a company.":
+    "Requêtes qu’une adresse peut avoir en cours au même moment, sur chaque gateway. Les flux et les connexions WebSocket comptent jusqu’à leur fin. Beaucoup de personnes peuvent partager une adresse, comme celles d’une entreprise.",
+  "Addresses without limit, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses sans limite, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also limit private addresses, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set SOAIG_TRUSTED_PROXIES first.":
+    "Limite aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
+
+  // under-attack
+  "Ends at": "Fin",
+  Refuse: "Refuser",
+  Total: "Total",
+  "Slows down or refuses the clients without a key, for the time of an attack.":
+    "Ralentit ou refuse les clients sans clé, le temps d’une attaque.",
+  "When the plugin stops by itself, such as `2030-01-31T18:00:00Z`. The gateways stop at this time even when the control plane is down. Without it, the plugin acts until you turn it off.":
+    "Quand le plugin s’arrête tout seul, comme `2030-01-31T18:00:00Z`. Les gateways s’arrêtent à cette heure même si le control plane est en panne. Sans elle, le plugin agit jusqu’à ce que vous le désactiviez.",
+  "Refuse every request without a key, rather than slow them down. The limits below are then not used.":
+    "Refuse chaque requête sans clé, au lieu de les ralentir. Les limites ci-dessous ne servent alors pas.",
+  "Requests that one address without a key may send in 10 seconds, on each gateway.":
+    "Requêtes qu’une adresse sans clé peut envoyer en 10 secondes, sur chaque gateway.",
+  "Requests that one address without a key may have in progress at the same time, on each gateway.":
+    "Requêtes qu’une adresse sans clé peut avoir en cours au même moment, sur chaque gateway.",
+  "Requests without a key that each gateway lets through in one second, from all the addresses together. It protects your API from an attack that comes from many addresses.":
+    "Requêtes sans clé que chaque gateway laisse passer en une seconde, toutes adresses réunies. Protège votre API d’une attaque qui vient de nombreuses adresses.",
+  "Headers that may carry the key, on the routes that do not ask for one.":
+    "En-têtes qui peuvent porter la clé, sur les routes qui n’en demandent pas.",
+  "Addresses that pass as if they had a key, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui passent comme si elles avaient une clé, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also limit each private address, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set SOAIG_TRUSTED_PROXIES first. Without this option, they only share the `total`.":
+    "Limite aussi chaque adresse privée, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES. Sans cette option, elles partagent seulement le `total`.",
+  // ban
+  Attacks: "Attaques",
+  Period: "Période",
+  Duration: "Durée",
+  "Max duration": "Durée maximale",
+  Never: "Jamais",
+  "Private addresses": "Adresses privées",
+  Abuseipdb: "AbuseIPDB",
+  Report: "Signaler",
+  Filter: "Filtre",
+  "Changes the JSON of the requests and of the answers, with filters in the language of jq.":
+    "Change le JSON des requêtes et des réponses, avec des filtres dans le langage de jq.",
+  "Change of the body that the service receives.": "Changement du corps que reçoit le service.",
+  "Filter of jq that turns the body of the client into the one of the service.":
+    "Filtre jq qui transforme le corps du client en celui du service.",
+  "Change of the body that the client receives, when the service succeeds (2xx). The client then waits for the whole answer: no streams and no WebSocket.":
+    "Changement du corps que reçoit le client, quand le service réussit (2xx). Le client attend alors la réponse entière : ni flux, ni WebSocket.",
+  "Filter of jq that turns the answer of the service into the one of the client.":
+    "Filtre jq qui transforme la réponse du service en celle du client.",
+  "Largest body to change, in bytes. A larger one is refused.":
+    "Corps le plus grand à changer, en octets. Un corps plus grand est refusé.",
+  "Longest time for one filter, in milliseconds.": "Durée maximale d’un filtre, en millisecondes.",
+  Refusals: "Refus",
+  "Refuses for a while the addresses that attack, or pass their limits, again and again.":
+    "Refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois.",
+  "Also ban an address after this number of requests over a limit of the plugins rate-limiting or connection-limiting. Only the limits by address count, not the ones of a consumer, a header or a route. Without a number, nobody is banned for it. Many people may share one address: start high, such as 1000.":
+    "Bannit aussi une adresse après ce nombre de requêtes au-dessus d’une limite des plugins rate-limiting ou connection-limiting. Seules comptent les limites par adresse, pas celles d’un consumer, d’un en-tête ou d’une route. Sans nombre, personne n’est banni pour cela. Beaucoup de personnes peuvent partager une adresse : commencez haut, par exemple à 1000.",
+  "Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode `block`.":
+    "Nombre d’attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode `block`.",
+  "Seconds during which the attacks and the requests over a limit are counted.":
+    "Secondes pendant lesquelles les attaques et les requêtes au-dessus d’une limite sont comptées.",
+  "Seconds of the first ban. The next ones of the same address last twice as long each time.":
+    "Secondes du premier bannissement. Les suivants de la même adresse durent deux fois plus longtemps à chaque fois.",
+  "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration. A value under `duration` has no effect.":
+    "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée. Une valeur inférieure à `duration` n’a pas d’effet.",
+  "Addresses that are never banned, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.":
+    "Adresses qui ne sont jamais bannies, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision.",
+  "Also ban private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set SOAIG_TRUSTED_PROXIES first.":
+    "Bannit aussi les adresses privées, comme 10.0.0.7. L’une d’elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d’abord SOAIG_TRUSTED_PROXIES.",
+  "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The requests are still refused one by one.":
+    "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n’est banni. Les requêtes restent refusées une par une.",
+  "Name of the file with your API key, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient votre clé d’API, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "The ban is confirmed when the score of the address on AbuseIPDB, from 0 to 100, reaches this one. With 0, it needs no confirmation.":
+    "Le bannissement est confirmé quand le score de l’adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n’a pas besoin de confirmation.",
+  "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
+    "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
+
+  // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
+  Embeddings: "Embeddings",
+  Judge: "Juge",
+  "Log questions": "Écrire les questions dans les logs",
+  Model: "Modèle",
+  Similarity: "Ressemblance",
+  "Gives again the final answer of an agent when the same question comes back in other words.":
+    "Redonne la réponse finale d’un agent quand la même question revient avec d’autres mots.",
+  "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.":
+    "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu’il aurait donné. `serve` les donne.",
+  "Model that turns the questions into vectors, to find the close ones.":
+    "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches.",
+  "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.":
+    "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l’appel continue.",
+  "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.":
+    "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l’adresse, ou un service du workspace qui parle le format d’OpenAI.",
+  "Name of the model, as the provider knows it.": "Nom du modèle, tel que le fournisseur le connaît.",
+  "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.":
+    "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d’`embeddings`.",
+  "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.":
+    "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d’un agent qui a appelé un autre outil n’est pas gardée.",
+  "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.":
+    "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous.",
+  "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.":
+    "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l’appel continue sans le cache.",
+  "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
+    "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
+
+  // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
+  Events: "Événements",
+  "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
+    "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots.",
+  "Address that receives the entries in POST requests.":
+    "Adresse qui reçoit les entrées dans des requêtes POST.",
+  "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "Name of the file that holds the token of the receiver, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.":
+    "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`.",
+  "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.":
+    "Mot placé avant le token dans l’en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul.",
+  "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.":
+    "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`.",
+  "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.":
+    "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu’un plugin comme waf a trouvé suspect sont toujours envoyés.",
+  "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.":
+    "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF.",
+  "Address that receives the events in POST requests.":
+    "Adresse qui reçoit les événements dans des requêtes POST.",
+  "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.":
+    "Forme de l’envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l’API de logs de Datadog.",
+  "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.":
+    "Ce qui est envoyé. `attack` est ce qu’un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre.",
+  "Largest number of events sent together.": "Nombre maximal d’événements envoyés ensemble.",
+  "Seconds to wait for more events before sending.": "Secondes d’attente d’autres événements avant l’envoi.",
+
+  // Settings of the control plane and of the gateways
+  "Address of the control plane.": "Adresse du control plane.",
+  "Cluster of this gateway.": "Cluster de cette gateway.",
+  "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
+    "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",
+  "Folder with the certificates of the link between the gateways and the control plane.":
+    "Dossier des certificats de la liaison entre les gateways et le control plane.",
+  "Plugins that may run.": "Plugins qui peuvent s’exécuter.",
+  "Files with the public keys of other marketplaces than the one of Soaig.":
+    "Fichiers des clés publiques des marketplaces autres que celle de Soaig.",
+  "Opens the port for HTTPS. It is on when there is a default certificate.":
+    "Ouvre le port HTTPS. Activé dès qu’il y a un certificat par défaut.",
+  "File of the default public certificate.": "Fichier du certificat public par défaut.",
+  "File of the private key of the default public certificate.":
+    "Fichier de la clé privée du certificat public par défaut.",
+  "Folder with the certificates by host.": "Dossier des certificats par domaine.",
+  "Oldest version of TLS that clients may use.":
+    "Version de TLS la plus ancienne que les clients peuvent utiliser.",
+  "Only ciphers that clients may use. Without a value, those of the “intermediate” configuration.":
+    "Seuls chiffrements que les clients peuvent utiliser. Sans valeur, ceux de la configuration « intermediate ».",
+  "Folder with the keys that plugins present to other services.":
+    "Dossier des clés que les plugins présentent à d’autres services.",
+  "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":
+    "Pays des adresses. Sans valeur, la base du plugin installé, sinon celle de l’image.",
+  "Load balancers in front of the gateway, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Répartiteurs de charge devant la gateway, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Redis or Valkey for shared quotas, bans and answers of models.":
+    "Redis ou Valkey pour partager les quotas, les bannissements et les réponses des modèles.",
+  "Worker processes. With “auto”, one for each CPU.":
+    "Processus de travail. Avec « auto », un par processeur.",
+  "Connections that each worker can hold.": "Connexions que chaque worker peut tenir.",
+  "Idle connections to your APIs that each worker keeps.":
+    "Connexions inactives vers vos API que chaque worker garde.",
+  "Largest request body of a service that does not set its own limit.":
+    "Taille maximale du corps d’une requête, pour un service sans limite propre.",
+  "Largest limit of the request body that a service may set.":
+    "Plus grande limite du corps d’une requête qu’un service peut fixer.",
+  "Memory for the answers that the plugins response-cache and llm-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
+  "Memory for the counters of the quotas and of the limits.":
+    "Mémoire pour les compteurs des quotas et des limites.",
+  "Memory for the metrics.": "Mémoire pour les métriques.",
+  "Access log on the standard output.": "Journal des accès sur la sortie standard.",
+  "Least serious messages that the error log keeps.":
+    "Gravité minimale des messages que garde le journal des erreurs.",
+  "Port for HTTP.": "Port HTTP.",
+  "Port for HTTPS.": "Port HTTPS.",
+  "Private port with the health, the state and the metrics.":
+    "Port privé qui donne la santé, l’état et les métriques.",
+  "Address of PostgreSQL.": "Adresse de PostgreSQL.",
+  "First administrator token.": "Premier jeton d’administrateur.",
+  "Address where the Admin API listens.": "Adresse où l’Admin API écoute.",
+  "Address where the gateways connect.": "Adresse où les gateways se connectent.",
+  "Addresses and ranges that may reach the Admin API and the portal. Without a value, everyone.":
+    "Adresses et plages qui peuvent joindre l’Admin API et le portail. Sans valeur, tout le monde.",
+  "Proxies in front of the Admin API, whose X-Forwarded-For and X-Forwarded-Proto are believed.":
+    "Proxys devant l’Admin API, dont les en-têtes X-Forwarded-For et X-Forwarded-Proto sont crus.",
+  "Admin portal.": "Portail d’administration.",
+  "Address of the control plane in the browsers.": "Adresse du control plane dans les navigateurs.",
+  "Address of the OpenID Connect provider. Without a value, people sign in with a password.":
+    "Adresse du fournisseur OpenID Connect. Sans valeur, on se connecte avec un mot de passe.",
+  "Identifier of Soaig at the OpenID Connect provider.":
+    "Identifiant de Soaig chez le fournisseur OpenID Connect.",
+  "Secret of Soaig at the OpenID Connect provider.": "Secret de Soaig chez le fournisseur OpenID Connect.",
+  "Name of the OpenID Connect provider on the button of the portal.":
+    "Nom du fournisseur OpenID Connect sur le bouton du portail.",
+  "Field of the identity token that lists the groups.": "Champ du jeton d’identité qui liste les groupes.",
+  "Folder with the schemas of your own plugins.": "Dossier des schémas de vos propres plugins.",
+  "Catalog or folder where administrators install plugins from.":
+    "Catalogue ou dossier d’où les administrateurs installent des plugins.",
+  "Authority that signs the automatic certificates of the workspaces.":
+    "Autorité qui signe les certificats automatiques des workspaces.",
+  "Asks GitHub once a day for the last release of Soaig.":
+    "Demande à GitHub, une fois par jour, la dernière version de Soaig.",
+  "Looks for problems every 10 seconds. The MCP server and the emails turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP et les emails l’activent.",
+  "MCP server for the AI agents that watch.": "Serveur MCP pour les agents IA qui surveillent.",
+  "Server that sends the emails.": "Serveur qui envoie les emails.",
+  "Address that sends the emails.": "Adresse qui envoie les emails.",
+  "Account on the server that sends the emails.": "Compte sur le serveur qui envoie les emails.",
+  "Password on the server that sends the emails.": "Mot de passe sur le serveur qui envoie les emails.",
+  "Sends the emails over TLS.": "Envoie les emails par TLS.",
+  "Kubernetes accounts whose pods may connect without a certificate.":
+    "Comptes Kubernetes dont les pods peuvent se connecter sans certificat.",
+  "Address where the Admin API also listens in HTTPS, with the certificate that the gateways check.":
+    "Adresse où l’Admin API écoute aussi en HTTPS, avec le certificat que les gateways vérifient.",
+  "Workspace that each Kubernetes account manages with the Ingress objects of its cluster.":
+    "Workspace que chaque compte Kubernetes gère avec les objets Ingress de son cluster.",
+
+  // Settings of the SIEM, from the version after 0.8.0
+  "Looks for problems every 10 seconds. The MCP server, the emails and the SIEM turn it on.":
+    "Cherche les problèmes toutes les 10 secondes. Le serveur MCP, les emails et le SIEM l’activent.",
+  "Address of the SIEM that receives the sign-ins, the changes and the problems.":
+    "Adresse du SIEM qui reçoit les connexions, les changements et les problèmes.",
+  "How the events are sent to the SIEM: json, splunk or datadog.":
+    "Forme de l’envoi des événements au SIEM : json, splunk ou datadog.",
+  "Token of the SIEM.": "Jeton du SIEM.",
+  "Header that carries the token of the SIEM. Without a value, the one of the format.":
+    "En-tête qui porte le jeton du SIEM. Sans valeur, celui du format.",
+  "Word before the token of the SIEM. Without a value, the one of the format.":
+    "Mot placé avant le jeton du SIEM. Sans valeur, celui du format.",
 };

@@ -2,6 +2,7 @@
 
 .table-scroll {
   overflow-x: auto;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
 }
@@ -29,9 +30,12 @@ tbody > tr > * {
   border-top: 1px solid var(--line);
 }
 
-tbody tr:hover,
-thead tr {
+tbody tr:hover {
   background: var(--raised);
+}
+
+thead tr {
+  background: light-dark(transparent, #171a33);
 }
 
 thead th {
@@ -66,17 +70,51 @@ tbody th .gateway-node {
   text-decoration: none;
   white-space: nowrap;
   background: var(--ink);
-  border: 2px solid var(--orange);
+  border: 2px solid light-dark(#0b0d1c, #ff9f45);
   border-radius: 0.6rem;
-  box-shadow: 0 0 0.9rem rgb(124 98 255 / 40%);
+  box-shadow: 0 0 0.9rem light-dark(transparent, rgb(124 98 255 / 40%));
 }
 
-tr:has(.gateway-node) > * {
+tr:has(.gateway-node, .plugin, .check) > * {
   vertical-align: middle;
 }
 
 tbody th .gateway-node:hover {
   color: var(--orange);
+}
+
+/* A cluster, above its gateways. */
+tbody .cluster > * {
+  padding-top: 1.1rem;
+  color: var(--text-soft);
+  background: var(--background);
+}
+
+.cluster th {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.cluster .icon {
+  margin-right: 0.35rem;
+  vertical-align: -0.2em;
+  color: var(--accent);
+}
+
+/* Title of a group of rows. */
+.group:is(tr, tr:hover) {
+  background: none;
+}
+
+.group th {
+  padding-top: 1.4rem;
+  font-size: 1.0625rem;
+}
+
+.group small {
+  margin-left: 0.35rem;
+  color: var(--text-soft);
+  font-weight: 400;
 }
 
 .gateway-node img {
@@ -86,6 +124,13 @@ tbody th .gateway-node:hover {
 
 td code {
   overflow-wrap: anywhere;
+}
+
+/* Cut anywhere, it would otherwise shrink to a few letters for each line in a small window. */
+.address {
+  display: inline-block;
+  min-width: 13rem;
+  vertical-align: top;
 }
 
 .numeric {
@@ -102,6 +147,10 @@ td code {
   text-align: right;
 }
 
+.row-actions > .button + .button {
+  margin-left: 0.5rem;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -113,6 +162,10 @@ td code {
   white-space: nowrap;
   background: var(--tone-background);
   border-radius: 2rem;
+}
+
+.badge-link:not(:hover) {
+  text-decoration: none;
 }
 
 .good {
@@ -138,8 +191,13 @@ td code {
   border-radius: var(--radius);
 }
 
-.notice strong {
+.notice > strong {
+  display: block;
   font-weight: 600;
+}
+
+.notice a {
+  color: inherit;
 }
 
 .notice ul {
@@ -147,6 +205,10 @@ td code {
   gap: 0.25rem;
   margin-top: 0.35rem;
   color: var(--text);
+}
+
+.notice > .actions {
+  margin-top: 0.75rem;
 }
 
 .notice li code {
@@ -168,8 +230,8 @@ td code {
   padding: 4rem 1rem;
   text-align: center;
   background:
-    linear-gradient(var(--raised), var(--raised)) padding-box,
-    var(--gradient) border-box;
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--edge) border-box;
   border: 1px solid transparent;
   border-radius: 1rem;
   box-shadow: var(--violet-glow);
@@ -193,7 +255,7 @@ td code {
 
 .card {
   padding: 1rem 1.1rem;
-  background: var(--raised);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
@@ -230,5 +292,52 @@ td code {
 
 .usage meter {
   grid-column: 1 / -1;
+  width: 100%;
+}
+
+.usage small {
+  grid-column: 1 / -1;
+}
+
+.neutral {
+  --tone: var(--text);
+  --tone-background: light-dark(#e6e9ef, #171a33);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.differences .table-scroll {
+  max-height: 55vh;
+  margin-top: 0.75rem;
+}
+
+.differences td {
+  overflow-wrap: anywhere;
+}
+
+/* The workspaces of the home page, above its gateways. */
+.overviews {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-bottom: 1.5rem;
+}
+
+.overviews > .table-scroll,
+.overviews > .notice {
+  width: 100%;
+}
+
+/* The start of a long list. */
+.first-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.first-items > .table-scroll {
   width: 100%;
 }

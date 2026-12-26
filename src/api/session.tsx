@@ -33,7 +33,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setToken(newToken);
         setExpired(false);
       },
-      signOut: () => end(false),
+      signOut() {
+        // The tab forgets the token even when the control plane does not answer.
+        if (token)
+          createAdminApi(token)
+            .closeSession()
+            .catch(() => {});
+        end(false);
+      },
     };
   }, [token, expired]);
 

@@ -1,0 +1,158 @@
+/* Map of the infrastructure. layout.ts holds the same heights. */
+
+.map-band {
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--violet-line);
+  border-radius: 1rem;
+}
+
+/* Inside the band, whose lights stay in place and never add to what scrolls. */
+.map-scroll {
+  padding: 1.25rem 1.75rem 1.75rem;
+  overflow-x: auto;
+}
+
+.map,
+.map-titles {
+  position: relative;
+  margin-inline: auto;
+}
+
+.map-titles {
+  height: 2.5rem;
+}
+
+.map-titles h2 {
+  position: absolute;
+  color: var(--on-panel-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map > svg path {
+  fill: none;
+  stroke: light-dark(#98a0b5, rgb(156 134 255 / 70%));
+  stroke-width: 1.5;
+  transition: opacity 0.15s;
+}
+
+.map > svg path.configuration {
+  stroke: var(--trace);
+  stroke-dasharray: 4 5;
+}
+
+.map > svg path.critical {
+  stroke: var(--critical);
+}
+
+.map > svg:where([data-crowded="true"]) path:not(.critical) {
+  opacity: 0.45;
+}
+
+.map > svg path[data-faded="true"] {
+  opacity: 0.2;
+}
+
+.map > svg path[data-strong="true"] {
+  opacity: 1;
+  stroke-width: 3;
+}
+
+.map-group,
+.map-control-plane,
+.map-consumer,
+.map > p {
+  position: absolute;
+}
+
+.map-group,
+.map-control-plane {
+  background: var(--card);
+  border: 1px solid light-dark(#cfd4de, rgb(156 134 255 / 35%));
+  border-radius: 0.75rem;
+}
+
+.map-control-plane {
+  display: grid;
+  gap: 0.25rem;
+  place-content: center;
+  justify-items: center;
+  font-size: 0.8125rem;
+  color: var(--on-ink);
+  background: var(--ink);
+  border: 2px solid light-dark(#0b0d1c, #ff9f45);
+  box-shadow: 0 0 0.9rem light-dark(transparent, rgb(124 98 255 / 40%));
+}
+
+.map-control-plane img {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.map h3 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  height: 2.75rem;
+  margin: 0;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* The names need the room that the counts take. */
+.map-group:not([data-level="details"]) h3 {
+  font-size: 0.8125rem;
+}
+
+.map li,
+.map p,
+.map-consumer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.map p {
+  color: var(--on-panel-soft);
+}
+
+.map h3 > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--on-panel-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.map h3 > .badge,
+.map li > .badge {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+.map a,
+.map h3 > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--on-panel);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map a:hover {
+  color: var(--panel-accent);
+}

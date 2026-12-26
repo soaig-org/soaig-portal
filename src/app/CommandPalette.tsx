@@ -1,4 +1,5 @@
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { KINDS } from "../api/types";
 import { useResource } from "../api/useResource";
@@ -36,6 +37,11 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
     })
     .slice(0, MOST_SHOWN);
 
+  // On a small screen or with a large zoom, the list is taller than the window.
+  useEffect(() => {
+    document.getElementById(`${listId}-${selected}`)?.scrollIntoView({ block: "nearest" });
+  }, [listId, selected]);
+
   const run = ({ to }: Command) => {
     onClose();
     navigate(to);
@@ -59,7 +65,7 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
         role="combobox"
         aria-label={t("Search a page, an object or an action")}
         placeholder={t("Search a page, an object or an action")}
-        aria-expanded="true"
+        aria-expanded={found.length > 0}
         aria-controls={listId}
         aria-activedescendant={found[selected] && `${listId}-${selected}`}
         autoComplete="off"
@@ -87,7 +93,9 @@ export function CommandPalette({ onClose }: { onClose(): void }) {
           </div>
         ))}
       </div>
-      {found.length === 0 && <p className="hint">{t("Nothing matches “{search}”.", { search })}</p>}
+      <p className="hint" role="status">
+        {found.length === 0 && t("Nothing matches “{search}”.", { search })}
+      </p>
     </Dialog>
   );
 }
@@ -96,6 +104,7 @@ function useCommands(): Command[] {
   const { t } = useI18n();
   const api = useApi();
   const { gateways } = useFleet();
+  const { administrator, mayEdit } = useAccount();
   const { workspaces = [], current: workspace } = useWorkspaces();
   const { data: objects = [] } = useResource(workspace, () =>
     Promise.all(KINDS.map(async (kind) => ({ kind, items: await api.list(workspace, kind) }))),
@@ -103,13 +112,28 @@ function useCommands(): Command[] {
 
   return [
     { label: t("Fleet"), icon: "fleet", to: { page: "fleet" } },
+    { label: t("Infrastructure"), icon: "infrastructure", to: { page: "infrastructure" } },
+    { label: t("Clusters"), icon: "clusters", to: { page: "clusters" } },
+    { label: t("Security"), icon: "security", to: { page: "security" } },
+    { label: t("Token budgets"), icon: "quotas", to: { page: "quotas" } },
+    { label: t("Costs"), icon: "costs", to: { page: "costs" } },
     ...KINDS.map((kind): Command => {
       const { title, icon } = KIND_DESCRIPTIONS[kind];
       return { label: t(title), icon, to: { page: "list", workspace, kind } };
     }),
     { label: t("Configuration"), icon: "configuration", to: { page: "configuration", workspace } },
     { label: t("Workspaces"), icon: "workspaces", to: { page: "workspaces" } },
-    ...KINDS.map((kind): Command => {
+    { label: t("Audit log"), icon: "audit", to: { page: "audit" } },
+    ...(administrator
+      ? ([
+          { label: t("Users"), icon: "users", to: { page: "users" } },
+          { label: t("Email alerts"), icon: "email", to: { page: "alerts" } },
+          { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
+          { label: t("System settings"), icon: "settings", to: { page: "settings" } },
+        ] as const)
+      : []),
+    { label: t("My account"), icon: "consumers", to: { page: "account" } },
+    ...(mayEdit(workspace) ? KINDS : []).map((kind): Command => {
       return { label: t(KIND_DESCRIPTIONS[kind].create), icon: "plus", to: { page: "new", workspace, kind } };
     }),
     ...objects.flatMap(({ kind, items }) =>

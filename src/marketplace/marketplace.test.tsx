@@ -1,0 +1,188 @@
+import { screen, within } from "@testing-library/react";
+import { expect, it } from "vitest";
+import type { OfferedPlugin } from "../api/types";
+import { FakeAdminApi } from "../testing/fakeAdminApi";
+import { openPortal } from "../testing/openPortal";
+
+const SOAIG = ">=0.6.0 <1.0.0";
+const WARNING = /This plugin comes from a third party/;
+
+function offer(name: string, fields: Partial<OfferedPlugin> = {}): OfferedPlugin {
+  return {
+    name,
+    summary: `What ${name} does.`,
+    category: "traffic",
+    author: "Soaig",
+    license: "Apache-2.0",
+    repository: "https://github.com/soaig-org/soaig-core",
+    third_party: false,
+    installed: null,
+    versions: [{ version: "1.0.0", soaig: SOAIG }],
+    ...fields,
+  };
+}
+
+const translator = offer("translator", {
+  author: "Ada",
+  repository: "https://github.com/ada/translator",
+  third_party: true,
+  versions: [
+    { version: "2.0.0", soaig: ">=2.0.0", problem: "it works later" },
+    { version: "1.1.0", soaig: SOAIG },
+    { version: "1.0.0", soaig: SOAIG },
+  ],
+});
+
+function marketplace(...offers: OfferedPlugin[]) {
+  const api = new FakeAdminApi();
+  api.offers = offers;
+  return api;
+}
+
+/** Installs a version without the portal. */
+function install(api: FakeAdminApi, name: string, version: string) {
+  const { repository = "https://github.com/ada/gone", third_party = true } =
+    api.offers.find((plugin) => plugin.name === name) ?? {};
+  api.installed.push({ name, version, repository, third_party, installed_at: "2026-12-21T12:00:00Z" });
+}
+
+const row = async (name: string) =>
+  within(
+    (await screen.findByRole("rowheader", { name: new RegExp(`^${name}`) })).closest("tr") as HTMLElement,
+  );
+
+it("installs a plugin of a third party, after a warning", async () => {
+  const { api, user } = openPortal("marketplace", marketplace(translator));
+  expect((await row("translator")).getByText("Third party")).toBeTruthy();
+  expect((await row("translator")).getByRole("link", { name: "Ada" }).getAttribute("href")).toBe(
+    "https://github.com/ada/translator",
+  );
+  await user.click(screen.getByRole("button", { name: "Install translator" }));
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText(WARNING)).toBeTruthy();
+  const version = dialog.getByLabelText("Version") as HTMLSelectElement;
+  expect([...version.options].map(({ text }) => text)).toEqual(["1.1.0", "1.0.0"]);
+  await user.selectOptions(version, "1.0.0");
+  await user.click(dialog.getByRole("button", { name: "Install" }));
+  expect(await screen.findByText(/translator 1\.0\.0 is installed/)).toBeTruthy();
+  expect(api.bodies).toEqual(['{"version":"1.0.0"}']);
+  expect((await row("translator")).getByText("Update available: 1.1.0")).toBeTruthy();
+});
+
+it("tells which version the image already has, and does not warn about an official plugin", async () => {
+  const { user } = openPortal("marketplace", marketplace(offer("waf"), offer("other")));
+  expect(await (await row("waf")).findByText("In the image of the gateways: 0.1.0")).toBeTruthy();
+  expect((await row("other")).queryByText(/In the image/)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Install waf" }));
+  expect(screen.getByRole("dialog", { name: "Install waf" })).toBeTruthy();
+  expect(screen.queryByText(WARNING)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("changes the version, and shows what refuses it", async () => {
+  const api = marketplace(translator);
+  install(api, "translator", "1.0.0");
+  api.fail("PUT /v1/installed-plugins/translator", 422, "The configuration is not valid.", [
+    { entity: "shop/plugin/french", path: "config", message: "missing property 'language'" },
+  ]);
+  const { user } = openPortal("marketplace", api);
+  await user.click(await screen.findByRole("button", { name: "Change the version of translator" }));
+  const dialog = within(screen.getByRole("dialog"));
+  const change = dialog.getByRole("button", { name: "Change version" }) as HTMLButtonElement;
+  await user.click(change);
+  expect(await dialog.findByText("shop/plugin/french")).toBeTruthy();
+  expect(api.installed[0]?.version).toBe("1.0.0");
+  await user.selectOptions(dialog.getByLabelText("Version"), "1.0.0");
+  expect(change.disabled).toBe(true);
+  await user.selectOptions(dialog.getByLabelText("Version"), "1.1.0");
+  await user.click(change);
+  expect(await screen.findByText(/translator 1\.1\.0 is installed/)).toBeTruthy();
+  expect(screen.queryByText(/Update available/)).toBeNull();
+});
+
+it("uninstalls a plugin, or shows what uses it", async () => {
+  const api = marketplace(translator);
+  install(api, "translator", "1.1.0");
+  api.fail("DELETE /v1/installed-plugins/translator", 422, "The configuration is not valid.", [
+    { entity: "shop/plugin/french", path: "plugin", message: 'unknown plugin "translator"' },
+  ]);
+  const { user } = openPortal("marketplace", api);
+  await user.click(await screen.findByRole("button", { name: "Uninstall translator" }));
+  const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Uninstall" });
+  await user.click(confirm);
+  expect(await screen.findByText("translator is still used by:")).toBeTruthy();
+  expect(document.activeElement).not.toBe(screen.getByRole("heading", { level: 1, hidden: true }));
+  expect(screen.getByText("shop/plugin/french")).toBeTruthy();
+  await user.click(confirm);
+  expect(await screen.findByText("translator is uninstalled.")).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Install translator" })).toBeTruthy();
+});
+
+it("says why a version must not be used, installed or not", async () => {
+  const withdrawn = { version: "1.0.0", soaig: SOAIG, problem: "it is withdrawn: it leaks the keys" };
+  const later = {
+    version: "3.0.0",
+    soaig: ">=2.0.0",
+    problem: "unsupported version of Soaig: it works with >=2.0.0, not 0.6.0",
+  };
+  const api = marketplace(
+    offer("leaky", { versions: [{ version: "1.0.1", soaig: SOAIG }, withdrawn] }),
+    offer("later", { versions: [later] }),
+  );
+  install(api, "leaky", "1.0.0");
+  openPortal("marketplace", api);
+  expect((await row("leaky")).getByText("This version is withdrawn: it leaks the keys")).toBeTruthy();
+  expect((await row("leaky")).getByText("Update available: 1.0.1")).toBeTruthy();
+  expect((await row("later")).getByText(/works with Soaig >=2\.0\.0, and the control plane/)).toBeTruthy();
+  expect((await row("later")).queryByRole("button")).toBeNull();
+});
+
+it.each([
+  [409, "SOAIG_MARKETPLACE is off: this control plane installs no plugin."],
+  [502, "The control plane cannot read the marketplace. Its log says why."],
+])("still manages the installed plugins when the marketplace answers %d", async (status, message) => {
+  const api = marketplace();
+  install(api, "gone", "1.0.0");
+  api.fail("GET /v1/marketplace", status, message);
+  openPortal("marketplace", api);
+  expect(await screen.findByText(message)).toBeTruthy();
+  expect((await row("gone")).getByRole("link", { name: "github.com/ada/gone" })).toBeTruthy();
+  expect((await row("gone")).getAllByRole("button")).toHaveLength(1);
+});
+
+it("tells when the marketplace is empty", async () => {
+  openPortal("marketplace", marketplace());
+  expect(await screen.findByText("The marketplace has no plugin yet")).toBeTruthy();
+});
+
+it("shows why the installed plugins cannot be read", async () => {
+  const api = marketplace(translator);
+  api.fail("GET /v1/installed-plugins", 500, "The control plane failed.");
+  openPortal("marketplace", api);
+  expect(await screen.findByText("The control plane failed.")).toBeTruthy();
+  expect(screen.queryByText("Loading…")).toBeNull();
+});
+
+it("is one click away from the choice of a plugin, for an administrator", async () => {
+  const { user } = openPortal("w/default/plugins/+new");
+  await user.click(await screen.findByRole("link", { name: "Find other plugins in the marketplace" }));
+  expect(await screen.findByRole("heading", { name: "Marketplace" })).toBeTruthy();
+});
+
+it("is linked from the audit log", async () => {
+  const api = marketplace();
+  api.auditLog = [
+    {
+      id: 1,
+      at: "2026-12-21T12:00:00Z",
+      author: "bob",
+      action: "create",
+      kind: "installed_plugin",
+      name: "translator",
+    },
+  ];
+  openPortal("audit", api);
+  const link = await screen.findByRole("link", { name: "installed_plugin/translator" });
+  expect(link.getAttribute("href")).toBe("/portal/marketplace");
+});

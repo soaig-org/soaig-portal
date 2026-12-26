@@ -1,0 +1,71 @@
+/* Services offered to AI agents. */
+
+.mcp-connection {
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+}
+
+.mcp-connection > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.mcp-connection .notice {
+  margin: 0;
+}
+
+.mcp-connection .terminal {
+  min-width: 0;
+}
+
+.mcp-connection pre {
+  padding: 1rem 1.1rem;
+  overflow: auto;
+  line-height: 1.65;
+}
+
+.mcp-document {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 52rem;
+}
+
+.mcp-document > :is(.field, .notice) {
+  width: 100%;
+  margin: 0;
+}
+
+.mcp-tools {
+  display: grid;
+  gap: 1rem;
+}
+
+.mcp-tools > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.mcp-tools > .field {
+  max-width: 28rem;
+}
+
+.mcp-tools summary {
+  cursor: pointer;
+}
+
+.tool-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mcp-tools table th .check {
+  font-weight: 600;
+}
+
+.mcp-connection .lines li {
+  align-items: center;
+}

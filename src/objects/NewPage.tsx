@@ -1,18 +1,12 @@
 import { useState } from "react";
-import { useApi } from "../api/session";
-import type { Kind, ObjectDocument, StoredObject } from "../api/types";
+import type { Kind, StoredObject } from "../api/types";
 import { navigate } from "../app/router";
-import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
-import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
-import { useToast } from "../ui/Toast";
-import { formReferences, formSchema, suggestedName } from "./formSchema";
+import { PluginLogo } from "../ui/PluginLogo";
+import { SecretDialog } from "../ui/SecretDialog";
 import { KIND_DESCRIPTIONS } from "./kinds";
-import { ObjectForm } from "./ObjectForm";
-import { PluginCatalog } from "./PluginCatalog";
-import { SecretDialog } from "./SecretDialog";
-import { useFormResources } from "./useFormResources";
+import { NewForm } from "./NewForm";
 
 interface NewPageProps {
   workspace: string;
@@ -20,62 +14,37 @@ interface NewPageProps {
   preset?: Record<string, string>;
 }
 
-export function NewPage({ workspace, kind, preset = {} }: NewPageProps) {
+export function NewPage({ workspace, kind, preset: initial = {} }: NewPageProps) {
   const { t } = useI18n();
-  const api = useApi();
-  const notify = useToast();
-  const { refresh } = useFleet();
-  const { data: resources, error } = useFormResources(workspace, kind);
-  const [plugin, setPlugin] = useState(preset.plugin);
+  const [preset, setPreset] = useState(initial);
   const [created, setCreated] = useState<StoredObject>();
-
   const { title, create } = KIND_DESCRIPTIONS[kind];
-  const manifest = resources?.manifests.find(({ name }) => name === plugin);
-  const mustChoosePlugin = kind === "plugins" && !manifest;
+  const { plugin } = preset;
 
   const open = ({ name }: StoredObject) =>
     navigate({ page: "edit", workspace, kind, name }, { replace: true });
-  const save = async (document: ObjectDocument) => {
-    const object = await api.create(workspace, kind, document);
-    refresh();
-    notify(t("{name} is created. The gateways apply it within seconds.", { name: object.name }));
-    if (object.key) setCreated(object);
-    else open(object);
-  };
-
-  const renderForm = () => {
-    if (!resources) return null;
-    const schema = formSchema(kind, resources.schema, true, manifest);
-    const initial = manifest
-      ? { name: suggestedName(manifest.name, preset), ...preset, plugin: manifest.name }
-      : preset;
-    return (
-      <ObjectForm
-        workspace={workspace}
-        kind={kind}
-        schema={schema}
-        references={formReferences(schema, resources.candidates)}
-        initial={initial}
-        submitLabel="Create"
-        onSave={save}
-      />
-    );
-  };
 
   return (
     <>
       <PageHeader
-        title={manifest ? manifest.name : t(create)}
+        title={plugin ?? t(create)}
         parent={{ label: t(title), to: { page: "list", workspace, kind } }}
+        logo={plugin && <PluginLogo plugin={plugin} />}
       />
-      {error && <ErrorNotice error={error} />}
-      {!resources && !error && <Loading />}
-      {manifest?.summary && <p className="summary">{t(manifest.summary)}</p>}
-      {resources && mustChoosePlugin && (
-        <PluginCatalog manifests={resources.manifests} onChoose={setPlugin} />
+      <NewForm
+        workspace={workspace}
+        kind={kind}
+        preset={preset}
+        onChoosePlugin={(plugin) => setPreset({ ...preset, plugin })}
+        onCreated={(object) => (object.key ? setCreated(object) : open(object))}
+      />
+      {created && (
+        <SecretDialog
+          title={t("Copy this key now")}
+          secret={String(created.key)}
+          onClose={() => open(created)}
+        />
       )}
-      {resources && !mustChoosePlugin && renderForm()}
-      {created && <SecretDialog secret={String(created.key)} onClose={() => open(created)} />}
     </>
   );
 }

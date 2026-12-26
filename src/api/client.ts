@@ -1,14 +1,50 @@
 import type {
+  Activity,
+  Alerts,
+  AlertsDocument,
+  AuditFilter,
+  AuditPage,
+  Ban,
+  CertificateDocument,
+  Certificates,
   Change,
+  Cluster,
+  ClusterDocument,
+  CostBudgets,
+  CostFilter,
+  Costs,
+  CountryTraffic,
+  FilterOutcome,
+  Findings,
   GatewayList,
+  Group,
+  InstalledPlugin,
   JsonSchema,
   Kind,
+  Me,
+  NewAccount,
   ObjectDocument,
+  OfferedPlugin,
   PluginManifest,
   Problem,
+  Provided,
+  Rights,
+  Settings,
+  SignInMethods,
+  SignUp,
+  SignUpDocument,
   Snapshot,
+  StatusPage,
+  StatusPageDocument,
   StoredObject,
+  Token,
+  TokenBudget,
+  TokenScope,
+  ToolProposal,
+  User,
+  UserDocument,
   Workspace,
+  WorkspaceSettings,
 } from "./types";
 
 const PAGE_SIZE = 1000;
@@ -26,17 +62,95 @@ export class ApiError extends Error {
 }
 
 export interface AdminApi {
+  signInMethods(): Promise<SignInMethods>;
+  /** Exchanges a name and a password for the token of a session. */
+  openSession(name: string, password: string): Promise<{ token: string }>;
+  /** The same, with what the identity provider gave. */
+  redeemCode(code: string, verifier: string): Promise<{ token: string }>;
+  /** Sends a link to the address. */
+  requestSignUp(email: string): Promise<void>;
+  /** Creates an account and its workspace, and returns the token of a session. */
+  createAccount(account: NewAccount): Promise<{ token: string }>;
+  signUp(): Promise<SignUp>;
+  saveSignUp(document: SignUpDocument): Promise<SignUp>;
+  closeSession(): Promise<void>;
+  me(): Promise<Me>;
+  changePassword(current: string, next: string): Promise<void>;
+  tokens(): Promise<Token[]>;
+  /** Only this answer holds the value of the token. */
+  createToken(name: string, expiresAt: string, scope?: TokenScope): Promise<Token & { token: string }>;
+  deleteToken(name: string): Promise<void>;
+  users(): Promise<User[]>;
+  user(name: string): Promise<User>;
+  createUser(name: string, document: UserDocument): Promise<User>;
+  /** Without a password, the user keeps the current one. */
+  updateUser(name: string, document: UserDocument): Promise<User>;
+  deleteUser(name: string): Promise<void>;
+  groups(): Promise<Group[]>;
+  saveGroup(name: string, rights: Rights): Promise<Group>;
+  deleteGroup(name: string): Promise<void>;
+  clusters(): Promise<Cluster[]>;
+  cluster(name: string): Promise<Cluster>;
+  saveCluster(name: string, document: ClusterDocument): Promise<Cluster>;
+  deleteCluster(name: string): Promise<void>;
+  /** One page of the audit log, the latest changes first. */
+  audit(filter: AuditFilter, before?: number): Promise<AuditPage>;
   snapshot(): Promise<Snapshot>;
   gateways(): Promise<GatewayList>;
+  /** The active settings of the control plane and of the gateways, without the secrets. */
+  settings(): Promise<Settings>;
+  /** Which services answer, and which consumers use them. */
+  activity(): Promise<Activity>;
+  /** What the gateways found suspicious in the last 24 hours. */
+  findings(): Promise<Findings>;
+  /** The addresses that the gateways refuse for a while. */
+  bans(): Promise<Ban[]>;
+  liftBan(workspace: string, address: string): Promise<void>;
+  /** What the consumers used of their token budgets. */
+  tokenBudgets(): Promise<TokenBudget[]>;
+  /** Where the requests come from, on the routes with the plugin geoip. */
+  countries(): Promise<CountryTraffic[]>;
+  /** What the calls that have a price cost. */
+  costs(filter: CostFilter): Promise<Costs>;
+  /** The same, for a spreadsheet. */
+  costsFile(filter: CostFilter): Promise<Blob>;
+  /** What is spent of the budgets this month. */
+  costBudgets(workspace?: string): Promise<CostBudgets>;
   pluginManifests(): Promise<PluginManifest[]>;
+  /** What can be installed. Fails with status 409 when the control plane has no marketplace. */
+  marketplace(): Promise<OfferedPlugin[]>;
+  installedPlugins(): Promise<InstalledPlugin[]>;
+  /** Installs a plugin, or changes its version. */
+  installPlugin(name: string, version: string): Promise<InstalledPlugin>;
+  uninstallPlugin(name: string): Promise<void>;
+  /** The tools that an OpenAPI document describes. Nothing is stored. */
+  proposeTools(document: string): Promise<ToolProposal>;
+  /** Checks a filter of jq, and runs it on a JSON document when there is one. */
+  tryFilter(filter: string, input?: string): Promise<FilterOutcome>;
   /** JSON Schema of the objects of a kind. */
   schema(kind: Kind): Promise<JsonSchema>;
+  /** Who receives the problems of a workspace. Without it, those of all of them and of the control plane. */
+  alerts(workspace?: string): Promise<Alerts>;
+  saveAlerts(document: AlertsDocument, workspace?: string): Promise<Alerts>;
+  /** Fails with status 404 when none is published. */
+  statusPage(workspace: string): Promise<StatusPage>;
+  /** A page that exists keeps its link. */
+  saveStatusPage(workspace: string, document: StatusPageDocument): Promise<StatusPage>;
+  deleteStatusPage(workspace: string): Promise<void>;
+  certificates(workspace: string): Promise<Certificates>;
+  /** Adds a certificate, or replaces the one of this name. */
+  saveCertificate(workspace: string, name: string, document: CertificateDocument): Promise<void>;
+  deleteCertificate(workspace: string, name: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string): Promise<Workspace>;
+  /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
+  updateWorkspace(name: string, settings: Partial<WorkspaceSettings>): Promise<Workspace>;
   deleteWorkspace(name: string): Promise<void>;
   /** Every object of a kind, by name. */
   list(workspace: string, kind: Kind): Promise<StoredObject[]>;
   get(workspace: string, kind: Kind, name: string): Promise<StoredObject>;
+  /** What the plugins of a workspace bring, which the lists do not hold. */
+  provided(workspace: string): Promise<Provided>;
   create(workspace: string, kind: Kind, document: ObjectDocument): Promise<StoredObject>;
   replace(workspace: string, kind: Kind, name: string, document: ObjectDocument): Promise<StoredObject>;
   delete(workspace: string, kind: Kind, name: string): Promise<void>;
@@ -52,11 +166,11 @@ export function objectPath(workspace: string, kind: Kind, name?: string): string
 
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
- * onUnauthorized is called when the token is refused.
+ * It needs no token to open a session. onUnauthorized is called when the token is refused.
  */
-export function createAdminApi(token: string, onUnauthorized: () => void = () => {}): AdminApi {
-  async function request<T>(method: string, path: string, body?: string, contentType = "application/json") {
-    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
+  async function call(method: string, path: string, body?: string, contentType = "application/json") {
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
     try {
@@ -66,38 +180,114 @@ export function createAdminApi(token: string, onUnauthorized: () => void = () =>
     }
     if (response.status === 401) onUnauthorized();
     if (!response.ok) throw await errorOf(response);
+    return response;
+  }
+
+  async function request<T>(...parameters: Parameters<typeof call>) {
+    const response = await call(...parameters);
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
 
+  const send = <T>(method: string, path: string, document: unknown) =>
+    request<T>(method, path, JSON.stringify(document));
+
   const items = async <T>(path: string) => (await request<{ items: T[] }>("GET", path)).items;
 
+  /** Follows the pages of a collection to the last one. */
+  async function everyItem<T>(path: string): Promise<T[]> {
+    const found: T[] = [];
+    let after: string | undefined;
+    do {
+      const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(after && { after }) });
+      const page = await request<{ items: T[]; next?: string }>("GET", `${path}?${query}`);
+      found.push(...page.items);
+      after = page.next;
+    } while (after);
+    return found;
+  }
+
+  const costsPath = ({ month, workspace }: CostFilter, format = "json") =>
+    `/v1/costs?${new URLSearchParams({ format, ...(month && { month }), ...(workspace && { workspace }) })}`;
+
+  const at = (collection: string, name: string) => `/v1/${collection}/${encodeURIComponent(name)}`;
+
+  const alertsOf = (workspace?: string) =>
+    workspace ? `${at("workspaces", workspace)}/alerts` : "/v1/alerts";
+  const certificatesOf = (workspace: string, name = "") =>
+    `${at("workspaces", workspace)}/certificates${name && `/${encodeURIComponent(name)}`}`;
+  const statusPageOf = (workspace: string) => `${at("workspaces", workspace)}/status-page`;
+
   return {
+    signInMethods: () => request("GET", "/v1/session/methods"),
+    openSession: (name, password) => send("POST", "/v1/session", { name, password }),
+    redeemCode: (code, verifier) => send("POST", "/v1/session", { code, verifier }),
+    requestSignUp: (email) => send("POST", "/v1/sign-up/requests", { email }),
+    createAccount: (account) => send("POST", "/v1/sign-up/accounts", account),
+    signUp: () => request("GET", "/v1/sign-up"),
+    saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
+    closeSession: () => request("DELETE", "/v1/session"),
+    me: () => request("GET", "/v1/me"),
+    changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
+    tokens: () => items("/v1/me/tokens"),
+    createToken: (name, expiresAt, scope) =>
+      send("POST", "/v1/me/tokens", { name, expires_at: expiresAt, scope }),
+    deleteToken: (name) => request("DELETE", at("me/tokens", name)),
+    users: () => everyItem("/v1/users"),
+    user: (name) => request("GET", at("users", name)),
+    createUser: (name, document) => send("POST", "/v1/users", { name, ...document }),
+    updateUser: (name, document) => send("PUT", at("users", name), document),
+    deleteUser: (name) => request("DELETE", at("users", name)),
+    groups: () => items("/v1/groups"),
+    saveGroup: (name, { administrator, roles }) => send("PUT", at("groups", name), { administrator, roles }),
+    deleteGroup: (name) => request("DELETE", at("groups", name)),
+    clusters: () => items("/v1/clusters"),
+    cluster: (name) => request("GET", at("clusters", name)),
+    saveCluster: (name, document) => send("PUT", at("clusters", name), document),
+    deleteCluster: (name) => request("DELETE", at("clusters", name)),
+    audit: (filter, before) =>
+      request(
+        "GET",
+        `/v1/audit?${new URLSearchParams({ ...filter, ...(before && { before: String(before) }) })}`,
+      ),
     snapshot: () => request("GET", "/v1/snapshot"),
     gateways: () => request("GET", "/v1/data-planes"),
+    settings: () => request("GET", "/v1/settings"),
+    activity: () => request("GET", "/v1/activity"),
+    findings: () => request("GET", "/v1/findings"),
+    bans: () => items("/v1/bans"),
+    liftBan: (workspace, address) =>
+      request("DELETE", `${at("workspaces", workspace)}/bans/${encodeURIComponent(address)}`),
+    tokenBudgets: () => items("/v1/token-budgets"),
+    countries: () => items("/v1/traffic/countries"),
+    costs: (filter) => request("GET", costsPath(filter)),
+    costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
+    costBudgets: (workspace) =>
+      request("GET", `/v1/cost-budgets${workspace ? `?${new URLSearchParams({ workspace })}` : ""}`),
     pluginManifests: () => items("/v1/plugins"),
+    marketplace: () => items("/v1/marketplace"),
+    installedPlugins: () => items("/v1/installed-plugins"),
+    installPlugin: (name, version) => send("PUT", at("installed-plugins", name), { version }),
+    uninstallPlugin: (name) => request("DELETE", at("installed-plugins", name)),
+    proposeTools: (document) => request("POST", "/v1/mcp/tools", document, "application/yaml"),
+    tryFilter: (filter, input) => request("POST", "/v1/filters/preview", JSON.stringify({ filter, input })),
     schema: (kind) => request("GET", `/schemas/${kind.slice(0, -1)}.json`),
+    alerts: (workspace) => request("GET", alertsOf(workspace)),
+    saveAlerts: (document, workspace) => send("PUT", alertsOf(workspace), document),
+    statusPage: (workspace) => request("GET", statusPageOf(workspace)),
+    saveStatusPage: (workspace, document) => send("PUT", statusPageOf(workspace), document),
+    deleteStatusPage: (workspace) => request("DELETE", statusPageOf(workspace)),
+    certificates: (workspace) => request("GET", certificatesOf(workspace)),
+    saveCertificate: (workspace, name, document) => send("PUT", certificatesOf(workspace, name), document),
+    deleteCertificate: (workspace, name) => request("DELETE", certificatesOf(workspace, name)),
     workspaces: () => items("/v1/workspaces"),
-    createWorkspace: (name) => request("POST", "/v1/workspaces", JSON.stringify({ name })),
-    deleteWorkspace: (name) => request("DELETE", `/v1/workspaces/${encodeURIComponent(name)}`),
-    async list(workspace, kind) {
-      const objects: StoredObject[] = [];
-      let after: string | undefined;
-      do {
-        const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(after && { after }) });
-        const page = await request<{ items: StoredObject[]; next?: string }>(
-          "GET",
-          `${objectPath(workspace, kind)}?${query}`,
-        );
-        objects.push(...page.items);
-        after = page.next;
-      } while (after);
-      return objects;
-    },
+    createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
+    updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),
+    deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
+    list: (workspace, kind) => everyItem(objectPath(workspace, kind)),
     get: (workspace, kind, name) => request("GET", objectPath(workspace, kind, name)),
-    create: (workspace, kind, document) =>
-      request("POST", objectPath(workspace, kind), JSON.stringify(document)),
-    replace: (workspace, kind, name, document) =>
-      request("PUT", objectPath(workspace, kind, name), JSON.stringify(document)),
+    provided: (workspace) => request("GET", `${at("workspaces", workspace)}/provided`),
+    create: (workspace, kind, document) => send("POST", objectPath(workspace, kind), document),
+    replace: (workspace, kind, name, document) => send("PUT", objectPath(workspace, kind, name), document),
     delete: (workspace, kind, name) => request("DELETE", objectPath(workspace, kind, name)),
     async apply(workspace, yaml, { dryRun }) {
       const path = `/v1/workspaces/${encodeURIComponent(workspace)}/config${dryRun ? "?dry_run=true" : ""}`;

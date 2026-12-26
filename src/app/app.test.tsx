@@ -1,29 +1,69 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
-import { FakeAdminApi, TOKEN } from "../testing/fakeAdminApi";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { App } from "./App";
 
 describe("session", () => {
-  it("opens with the right token and closes on demand", async () => {
-    new FakeAdminApi();
+  function openDoor() {
+    const api = new FakeAdminApi();
     render(<App />);
-    const user = userEvent.setup();
+    return { api, user: userEvent.setup() };
+  }
+
+  it("opens with a name and a password, and closes on demand", async () => {
+    const { api, user } = openDoor();
+    await user.type(screen.getByLabelText("Username or email"), "alice");
+    await user.type(screen.getByLabelText("Password"), "wrong{Enter}");
+    expect(await screen.findByText("The name or the password is wrong.")).toBeTruthy();
+    await user.clear(screen.getByLabelText("Password"));
+    await user.type(screen.getByLabelText("Password"), `${PASSWORD}{Enter}`);
+    expect(await screen.findByRole("link", { name: "My account, alice" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(sessionStorage.length).toBe(0);
+    expect(api.requests).toContain("DELETE /v1/session");
+  });
+
+  it("opens with the administrator token", async () => {
+    const { user } = openDoor();
+    await user.click(screen.getByRole("button", { name: "Sign in with the administrator token" }));
     await user.type(screen.getByLabelText("Administrator token"), "wrong{Enter}");
     expect(await screen.findByText("This token is not the one of the control plane.")).toBeTruthy();
     await user.clear(screen.getByLabelText("Administrator token"));
     await user.type(screen.getByLabelText("Administrator token"), `${TOKEN}{Enter}`);
-    await user.click(await screen.findByRole("button", { name: "Sign out" }));
-    expect(screen.getByLabelText("Administrator token")).toBeTruthy();
-    expect(sessionStorage.length).toBe(0);
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
   });
 
-  it("explains a failure that is not about the token", async () => {
+  it("closes even when the control plane does not answer", async () => {
+    const { api, user } = openPortal();
+    api.fail("DELETE /v1/session", 503, "Not now.");
+    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it.each(["name and password", "administrator token"])("explains a failure with the %s", async (way) => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError()));
     render(<App />);
-    await userEvent.type(screen.getByLabelText("Administrator token"), "a{Enter}");
+    if (way === "administrator token") {
+      await userEvent.click(screen.getByRole("button", { name: /administrator token/ }));
+      await userEvent.type(screen.getByLabelText("Administrator token"), "a{Enter}");
+    } else {
+      await userEvent.type(screen.getByLabelText("Username or email"), "a");
+      await userEvent.type(screen.getByLabelText("Password"), "a{Enter}");
+    }
     expect(await screen.findByText("The control plane does not answer.")).toBeTruthy();
+  });
+
+  it("does not show the portal without the rights of the caller", async () => {
+    const api = new FakeAdminApi();
+    api.fail("GET /v1/me", 500, "Something failed.");
+    const { user } = openPortal("", api);
+    expect(await screen.findByText("Something failed.")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
   });
 
   it("ends when the token is no longer accepted", async () => {
@@ -58,6 +98,31 @@ describe("preferences", () => {
   });
 });
 
+it("shows only the version of the control plane under the menu of every page", async () => {
+  openPortal("workspaces");
+  const footer = await screen.findByRole("contentinfo");
+  expect(footer.textContent).toBe("Control plane 0.4.0");
+  expect(footer.previousElementSibling).toBe(screen.getByRole("navigation", { name: "Main" }));
+  expect(screen.getAllByText("0.4.0")).toHaveLength(1);
+  expect(screen.queryByText(/Gateways synchronized/)).toBeNull();
+});
+
+it("puts the clusters right after the infrastructure in the menu", async () => {
+  openPortal();
+  const menu = within(await screen.findByRole("navigation", { name: "Main" }));
+  const labels = menu.getAllByRole("link").map((link) => link.textContent?.trim());
+  expect(labels.slice(0, 4)).toEqual(["Fleet", "Infrastructure", "Clusters", "Security"]);
+});
+
+it("keeps the entry of the current page in view in the menu", async () => {
+  const show = vi.spyOn(Element.prototype, "scrollIntoView");
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("link", { name: "Audit log" }));
+  await waitFor(() =>
+    expect(show.mock.contexts.at(-1)).toBe(screen.getByRole("link", { name: "Audit log" })),
+  );
+});
+
 it("opens and closes the menu of small windows", async () => {
   const { user } = openPortal();
   const menu = await screen.findByRole("button", { name: "Menu" });
@@ -65,6 +130,51 @@ it("opens and closes the menu of small windows", async () => {
   expect(menu.getAttribute("aria-expanded")).toBe("true");
   await user.click(screen.getByRole("link", { name: "Routes" }));
   expect(menu.getAttribute("aria-expanded")).toBe("false");
+});
+
+it("reduces the menu to its icons, and remembers it", async () => {
+  const { user } = openPortal();
+  await user.click(await screen.findByRole("button", { name: "Reduce the menu" }));
+  expect(screen.getByRole("link", { name: "Routes" }).title).toBe("Routes");
+  cleanup();
+  openPortal();
+  await user.click(await screen.findByRole("button", { name: "Widen the menu" }));
+  expect(screen.getByRole("link", { name: "Routes" }).title).toBe("");
+  expect(screen.getByRole("button", { name: "Reduce the menu" })).toBeTruthy();
+});
+
+describe("full screen", () => {
+  /** jsdom has no full screen. */
+  function allowFullScreen() {
+    const show = (element: Element | null) => async () => {
+      Object.assign(document, { fullscreenElement: element });
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+    Object.assign(document, { fullscreenEnabled: true, exitFullscreen: show(null) });
+    document.documentElement.requestFullscreen = show(document.documentElement);
+  }
+
+  afterEach(() => {
+    for (const name of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"])
+      Reflect.deleteProperty(document, name);
+    Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  });
+
+  it("opens and closes from the header", async () => {
+    allowFullScreen();
+    const { user } = openPortal();
+    await user.click(await screen.findByRole("button", { name: "Full screen" }));
+    expect(document.fullscreenElement).toBe(document.documentElement);
+    await user.click(screen.getByRole("button", { name: "Leave the full screen" }));
+    expect(document.fullscreenElement).toBeNull();
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy();
+  });
+
+  it("is not offered by a browser that cannot", async () => {
+    openPortal();
+    await screen.findByRole("button", { name: "Sign out" });
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
+  });
 });
 
 it("says that a page does not exist", async () => {
@@ -98,9 +208,9 @@ describe("command palette", () => {
   it("moves with the arrows and opens with a click", async () => {
     const { user } = openPortal();
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
-    await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}");
+    await user.keyboard("{ArrowUp}{ArrowDown}{ArrowDown}{ArrowDown}");
     const results = within(screen.getByRole("listbox"));
-    expect(results.getByRole("option", { selected: true }).textContent).toContain("Services");
+    expect(results.getByRole("option", { selected: true }).textContent).toContain("Clusters");
     await user.click(results.getByRole("option", { name: "Routes" }));
     expect(location.pathname).toBe("/portal/w/default/routes");
   });
@@ -109,8 +219,43 @@ describe("command palette", () => {
     const { user } = openPortal();
     await user.click(await screen.findByRole("button", { name: /Go to/ }));
     await user.type(screen.getByRole("combobox", { name: /Search a page/ }), "zzz{Enter}");
-    expect(screen.getByText("Nothing matches “zzz”.")).toBeTruthy();
+    expect(within(screen.getByRole("dialog")).getByRole("status").textContent).toBe("Nothing matches “zzz”.");
     fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("focus", () => {
+  it("goes to the title of the page that a link opens", async () => {
+    const { user } = openPortal();
+    await screen.findByRole("heading", { name: "Fleet" });
+    expect(document.activeElement).toBe(document.body);
+    await user.click(screen.getByRole("link", { name: "Routes" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Routes" }));
+  });
+
+  it("stays on the list that changes the page", async () => {
+    const { user } = openPortal();
+    await screen.findByRole("option", { name: "staging" });
+    const list = screen.getByLabelText("Workspace");
+    await user.selectOptions(list, "staging");
+    await screen.findByRole("heading", { name: "Services" });
+    expect(document.activeElement).toBe(list);
+  });
+});
+
+describe("menu of a small screen", () => {
+  const isOpen = () => screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded");
+
+  it("closes with Escape, or when the focus reaches the page behind it", async () => {
+    const { user } = openPortal();
+    const button = await screen.findByRole("button", { name: "Menu" });
+    await user.click(button);
+    expect(isOpen()).toBe("true");
+    await user.keyboard("{Escape}");
+    expect(isOpen()).toBe("false");
+    await user.click(button);
+    act(() => screen.getByRole("main").focus());
+    expect(isOpen()).toBe("false");
   });
 });

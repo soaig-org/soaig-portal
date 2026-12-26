@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
+import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
 const lastBody = (api: FakeAdminApi) => JSON.parse(api.bodies.at(-1) ?? "null");
 
@@ -16,6 +17,34 @@ describe("ListPage", () => {
   ])("sums up the %s", async (kind, text) => {
     openPortal(`w/default/${kind}`);
     expect(await screen.findByText(text)).toBeTruthy();
+  });
+
+  it("tells the version and the author of each plugin", async () => {
+    openPortal("w/default/plugins");
+    expect(await screen.findByRole("cell", { name: "0.1.0" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "Soaig" })).toBeTruthy();
+  });
+
+  it("tells the health of each service of the workspace", async () => {
+    const api = new FakeAdminApi();
+    const [orders] = api.objects.services;
+    if (!orders) throw new Error("The fake API has no service.");
+    api.objects.services = [
+      orders,
+      { ...orders, id: "quiet", name: "quiet" },
+      { ...orders, id: "off", name: "off", enabled: false },
+    ];
+    const failing = { state: "error", requests: 3, errors: 3, last_error_status: 502 } as const;
+    api.activity.services = [
+      { workspace: "staging", name: "quiet", ...failing },
+      { workspace: "default", name: "orders", ...failing },
+    ];
+    openPortal("w/default/services", api);
+    const row = (name: string) => within(screen.getByRole("row", { name: new RegExp(`^${name} `) }));
+    expect(await screen.findByText("HTTP 502")).toBeTruthy();
+    expect(row("orders").getByText("HTTP 502")).toBeTruthy();
+    expect(row("quiet").getByText("No traffic")).toBeTruthy();
+    expect(row("off").queryByText("No traffic")).toBeNull();
   });
 
   it("searches in every field", async () => {
@@ -42,6 +71,113 @@ describe("ListPage", () => {
   });
 });
 
+describe("ObjectSwitch", () => {
+  it.each([
+    ["services", "The requests of its routes get a 503 answer."],
+    ["routes", "Its requests get a 503 answer."],
+  ] as const)("turns off and on one of the %s that was saved before this field", async (kind, effect) => {
+    const { api, user } = openPortal(`w/default/${kind}`);
+    const [before] = api.objects[kind];
+    const orders = () => screen.findByRole("switch", { name: "Turn on orders" });
+    expect((await orders()).getAttribute("aria-checked")).toBe("true");
+    await user.click(await orders());
+    expect(await screen.findByText(`orders is off. ${effect}`)).toBeTruthy();
+    expect(api.objects[kind]).toMatchObject([{ ...before, enabled: false, updated_at: expect.anything() }]);
+
+    await waitFor(async () => expect((await orders()).getAttribute("aria-checked")).toBe("false"));
+    await user.click(await orders());
+    expect(await screen.findByText(/orders is on/)).toBeTruthy();
+    expect(api.objects[kind]).toMatchObject([{ enabled: true }]);
+  });
+
+  it.each(["w/default/routes", "w/default/services/orders?tab=routes"])(
+    "tells that the service of a route is off, from %s",
+    async (path) => {
+      const api = new FakeAdminApi();
+      openPortal(path, api);
+      await screen.findByRole("switch", { name: "Turn on orders" });
+      expect(screen.queryByText("Service off")).toBeNull();
+      cleanup();
+
+      api.objects.services = api.objects.services.map((service) => ({ ...service, enabled: false }));
+      openPortal(path, api);
+      expect(await screen.findByText("Service off")).toBeTruthy();
+    },
+  );
+
+  const request = "GET /v1/workspaces/default/plugins/orders-quota";
+  const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });
+  /** Until the plugins are known, turning any of them off is asked first. */
+  const theVersion = () => screen.findByRole("cell", { name: "0.1.0" });
+
+  it.each([
+    ["the list of plugins", "w/default/plugins"],
+    ["the route of the plugin", "w/default/routes/orders?tab=plugins"],
+  ])("turns a plugin off and on again, from %s", async (_, path) => {
+    const { api, user } = openPortal(path);
+    const [before] = api.objects.plugins;
+    if (path === "w/default/plugins") await theVersion();
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
+    await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, route: "orders", config: before?.config }]);
+
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is on/)).toBeTruthy();
+    expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
+  });
+
+  it.each([
+    ["the list of plugins", "w/default/plugins"],
+    ["the route of the plugin", "w/default/routes/orders?tab=plugins"],
+  ])("asks before turning off what protects an API, from %s", async (_, path) => {
+    const api = new FakeAdminApi();
+    api.objects.plugins = api.objects.plugins.map((binding) => ({ ...binding, plugin: "key-auth" }));
+    const { user } = openPortal(path, api);
+    await user.click(await theSwitch());
+    const dialog = () => within(screen.getByRole("dialog", { name: "Turn off orders-quota?" }));
+    await user.click(dialog().getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
+
+    await user.click(await theSwitch());
+    await user.click(dialog().getByRole("button", { name: "Turn off" }));
+    expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.objects.plugins).toMatchObject([{ enabled: false }]);
+
+    await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is on/)).toBeTruthy();
+  });
+
+  it("keeps the settings that someone else saved meanwhile", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theVersion();
+    api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, config: { limits: [] } }));
+    await user.click(await theSwitch());
+    await screen.findByText(/orders-quota is off/);
+    expect(api.objects.plugins).toMatchObject([{ enabled: false, config: { limits: [] } }]);
+  });
+
+  it("says why nothing changed", async () => {
+    const { api, user } = openPortal("w/default/plugins");
+    await theVersion();
+    api.fail(request, 404, "This object does not exist.");
+    await user.click(await theSwitch());
+    expect(await screen.findByText("This object does not exist.")).toBeTruthy();
+    expect((await theSwitch()).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("only shows the state to a viewer", async () => {
+    const api = new FakeAdminApi();
+    api.signInAs({ name: "carol", administrator: false, roles: { default: "viewer" } });
+    openPortal("w/default/plugins", api);
+    expect(await screen.findByText("On")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+});
+
 describe("NewPage", () => {
   it("creates an object and opens it", async () => {
     const { api, user } = openPortal("w/default/services/+new");
@@ -62,7 +198,18 @@ describe("NewPage", () => {
     await user.click(screen.getByRole("button", { name: "Create" }));
     expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
     expect(screen.getByLabelText("Host").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByLabelText("Host"));
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("a");
+  });
+
+  it("goes to the message when no field is wrong", async () => {
+    const { api, user } = openPortal("w/default/services/+new");
+    api.fail("POST /v1/workspaces/default/services", 503, "The database does not answer.");
+    await user.type(await screen.findByLabelText("Name"), "a");
+    await user.type(screen.getByLabelText("Host"), "a.internal");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    const message = await screen.findByText("The database does not answer.");
+    expect(document.activeElement?.contains(message)).toBe(true);
   });
 
   it("fills in the object that it was opened from", async () => {
@@ -97,16 +244,67 @@ describe("NewPage", () => {
     });
   });
 
+  it("tells the version of each plugin, and its author when it is known", async () => {
+    openPortal("w/default/plugins/+new");
+    expect(await screen.findByRole("button", { name: /rate-limiting.*0\.1\.0 · Soaig$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /ping.*1\.0\.0$/ })).toBeTruthy();
+  });
+
+  it("gives each plugin a logo, and a plug to those that it does not know", async () => {
+    openPortal("w/default/plugins/+new");
+    const drawing = async (name: RegExp) =>
+      (await screen.findByRole("button", { name })).querySelector("path")?.getAttribute("d");
+    expect(await drawing(/rate-limiting/)).toBe(PLUGIN_DRAWINGS.get("rate-limiting")?.tint);
+    expect(await drawing(/ping/)).toBe(DEFAULT_DRAWING.tint);
+  });
+
   it("only shows the scopes and the settings that a plugin has", async () => {
     const { user } = openPortal("w/default/plugins/+new");
-    await user.click(await screen.findByRole("button", { name: "ping" }));
+    await user.click(await screen.findByRole("button", { name: /^ping/ }));
     expect(screen.getByLabelText(/Route/)).toBeTruthy();
     expect(screen.queryByLabelText(/Consumer/)).toBeNull();
     expect(screen.queryByText("Config")).toBeNull();
   });
+
+  it.each([
+    ["the usual priority of a plugin", /^rate-limiting/, "900"],
+    ["nothing when a plugin tells none", /^ping/, ""],
+  ])("shows %s in the empty field, without saving it", async (_, plugin, placeholder) => {
+    const { user } = openPortal("w/default/plugins/+new");
+    await user.click(await screen.findByRole("button", { name: plugin }));
+    const priority = screen.getByLabelText<HTMLInputElement>(/^Priority/);
+    expect(priority.placeholder).toBe(placeholder);
+    expect(priority.value).toBe("");
+  });
 });
 
 describe("EditPage", () => {
+  it("shows the usual priority of a plugin once its own is emptied", async () => {
+    const api = new FakeAdminApi();
+    const config = { limits: [{ window: "day", limit: 5 }] };
+    api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, priority: 1100, config }));
+    const { user } = openPortal("w/default/plugins/orders-quota", api);
+    const priority = await screen.findByLabelText<HTMLInputElement>(/^Priority/);
+    expect(priority.value).toBe("1100");
+    await user.clear(priority);
+    expect(priority.placeholder).toBe("900");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText(/orders-quota is saved/);
+    expect(lastBody(api)).not.toHaveProperty("priority");
+  });
+
+  it("does not undo what someone else changed meanwhile", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    await screen.findByLabelText("Host");
+    api.objects.services = api.objects.services.map((service) => ({
+      ...service,
+      updated_at: "2026-12-21T12:00:01Z",
+    }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/Someone changed this object/)).toBeTruthy();
+    expect(api.requests).not.toContain("PUT /v1/workspaces/default/services/orders");
+  });
+
   it("replaces the document", async () => {
     const { api, user } = openPortal("w/default/services/orders");
     const host = await screen.findByLabelText("Host");
@@ -115,6 +313,7 @@ describe("EditPage", () => {
     await user.type(host, "new.internal");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/orders is saved/)).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save" })));
     expect(api.requests).toContain("PUT /v1/workspaces/default/services/orders");
     expect(lastBody(api)).toMatchObject({ name: "orders", host: "new.internal" });
     expect(lastBody(api)).not.toHaveProperty("id");
@@ -130,11 +329,30 @@ describe("EditPage", () => {
   });
 
   it("lists the objects that refer to this one", async () => {
-    openPortal("w/default/services/orders");
+    const { user } = openPortal("w/default/services/orders");
+    await user.click(within(await screen.findByRole("navigation", { name: "Tabs" })).getByText("Routes"));
     const routes = (await screen.findByRole("heading", { name: "Routes" })).closest("section") as HTMLElement;
     expect(await within(routes).findByRole("link", { name: "orders" })).toBeTruthy();
     const create = within(routes).getByRole("link", { name: "New route" });
     expect(create.getAttribute("href")).toBe("/portal/w/default/routes/+new?service=orders");
+  });
+
+  it("keeps what is not saved while another tab is open", async () => {
+    const { user } = openPortal("w/default/services/orders");
+    await user.type(await screen.findByLabelText("Host"), "x");
+    const tabs = within(screen.getByRole("navigation", { name: "Tabs" }));
+    await user.click(tabs.getByRole("link", { name: "Plugins" }));
+    expect(await screen.findByRole("link", { name: "Add a plugin" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Host" })).toBeNull();
+    await user.click(tabs.getByRole("link", { name: "Settings" }));
+    expect((screen.getByRole("textbox", { name: "Host" }) as HTMLInputElement).value).toBe(
+      "orders.internalx",
+    );
+  });
+
+  it("says that nothing refers to an object", async () => {
+    openPortal("w/default/upstreams/pool?tab=services");
+    expect(await screen.findByText("Nothing here yet")).toBeTruthy();
   });
 
   it("deletes after a confirmation", async () => {
@@ -162,7 +380,8 @@ describe("EditPage", () => {
     );
     await user.click(await screen.findByRole("button", { name: "Delete" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("route/orders")).toBeTruthy();
+    expect(await screen.findByText("orders is still used by:")).toBeTruthy();
+    expect(screen.getByText("route/orders")).toBeTruthy();
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
@@ -172,22 +391,43 @@ describe("EditPage", () => {
   });
 });
 
-describe("CodePanel", () => {
+describe("CodeButton", () => {
   it("shows the YAML and the call to the API, and copies them", async () => {
     const { user } = openPortal("w/default/consumers/mobile-app");
-    const panel = await screen.findByRole("complementary", { name: "The same in code" });
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    const panel = screen.getByRole("dialog", { name: "The same in code" });
     expect(panel.textContent).toContain("consumers:\n  - name: mobile-app");
     await user.click(within(panel).getByRole("button", { name: "curl" }));
     expect(panel.textContent).toContain("/v1/workspaces/default/consumers/mobile-app");
     await user.click(within(panel).getByRole("button", { name: "Copy" }));
     expect(await within(panel).findByText("Copied")).toBeTruthy();
     expect(await navigator.clipboard.readText()).toContain("curl -X PUT");
+    fireEvent(panel, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows what is typed before it is saved", async () => {
+    const { user } = openPortal("w/default/services/+new");
+    await user.type(await screen.findByLabelText("Host"), "new.internal");
+    await user.click(screen.getByRole("button", { name: "Code" }));
+    expect(screen.getByRole("dialog").textContent).toContain("host: new.internal");
+  });
+
+  it("follows the form of the open tab", async () => {
+    const { user } = openPortal("w/default/routes/orders?tab=plugins");
+    await user.click(await screen.findByRole("link", { name: "orders-quota" }));
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    expect(screen.getByRole("dialog").textContent).toContain("plugins:\n  - name: orders-quota");
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    await user.click(screen.getByRole("link", { name: "All the plugins" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Code" })).toBeNull());
   });
 
   it("proposes to select the text without access to the clipboard", async () => {
     const { user } = openPortal("w/default/consumers/mobile-app");
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
-    await user.click(await screen.findByRole("button", { name: "Copy" }));
+    await user.click(await screen.findByRole("button", { name: "Code" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
     await waitFor(() => expect(screen.getByText("Select the text to copy it")).toBeTruthy());
   });
 });

@@ -30,6 +30,13 @@ export function PairsInput({ schema, value, onChange, ...attributes }: PairsInpu
     return existing.length > 0 ? existing : [newPair()];
   });
 
+  const addButton = useRef<HTMLButtonElement>(null);
+  const remove = (id: number) => {
+    // The button that was pressed goes with its row: the focus must not be lost.
+    addButton.current?.focus();
+    update(pairs.filter((pair) => pair.id !== id));
+  };
+
   const update = (next: Pair[]) => {
     setPairs(next);
     const entries = next
@@ -67,17 +74,27 @@ export function PairsInput({ schema, value, onChange, ...attributes }: PairsInpu
             type="button"
             className="icon-button"
             aria-label={t("Remove row {number}", { number: index + 1 })}
-            onClick={() => update(pairs.filter(({ id }) => id !== pair.id))}
+            onClick={() => remove(pair.id)}
           >
             <Icon name="close" />
           </button>
         </div>
       ))}
-      <button type="button" className="button small" onClick={() => setPairs([...pairs, newPair()])}>
+      <button
+        ref={addButton}
+        type="button"
+        className="button small"
+        onClick={() => setPairs([...pairs, newPair()])}
+      >
         <Icon name="plus" /> {t("Add")}
       </button>
     </div>
   );
 }
 
-const splitValues = (text: string) => text.split(",").map((value) => value.trim());
+/** A comma at the end does not add an empty value, which would match a header without content. */
+const splitValues = (text: string) =>
+  text
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);

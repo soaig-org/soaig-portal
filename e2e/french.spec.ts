@@ -1,5 +1,5 @@
-import { type JsonSchema, KINDS, type PluginManifest } from "../src/api/types";
-import { labelOf } from "../src/forms/schema";
+import { type JsonSchema, KINDS, type PluginManifest, type Settings } from "../src/api/types";
+import { choiceOf, labelOf } from "../src/forms/schema";
 import { fr } from "../src/i18n/fr";
 import { adminApi, expect, test } from "./fixtures";
 
@@ -7,10 +7,17 @@ import { adminApi, expect, test } from "./fixtures";
 const HIDDEN = ["plugin", "sha256"];
 
 function textsOf(schema: JsonSchema): string[] {
+  // Written as JSON, without any field.
+  if (schema.additionalProperties === true) return [];
   return Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
     if (HIDDEN.includes(name)) return [];
     const { description = labelOf(name), items = {} } = property;
-    return [labelOf(name), description, ...textsOf(property), ...textsOf(items)];
+    // The other choices are names, such as "ES256".
+    const choices = (items.enum ?? [])
+      .map(String)
+      .filter((option) => option.includes("_"))
+      .map(choiceOf);
+    return [labelOf(name), description, ...choices, ...textsOf(property), ...textsOf(items)];
   });
 }
 
@@ -19,7 +26,10 @@ test("the schemas of the control plane are translated", async () => {
     KINDS.map((kind) => adminApi("GET", `/schemas/${kind.slice(0, -1)}.json`)),
   );
   const { items: plugins }: { items: PluginManifest[] } = await adminApi("GET", "/v1/plugins");
+  const { control_plane, gateways }: Settings = await adminApi("GET", "/v1/settings");
+  const settings = [control_plane, ...gateways.map(({ settings }) => settings ?? [])].flat();
   const texts = [
+    ...settings.map(({ name, description = name }) => description),
     ...[...schemas, ...plugins.map(({ schema }) => schema)].flatMap(textsOf),
     ...plugins.flatMap(({ summary = "", category = "" }) => [summary, category]),
   ];

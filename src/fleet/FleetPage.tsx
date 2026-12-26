@@ -1,35 +1,69 @@
 import type { Gateway } from "../api/types";
-import { Link } from "../app/router";
+import { navigate } from "../app/router";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
-import logo from "../ui/soaig-logo-dark.svg";
+import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
+import { CountryTraffic } from "./CountryTraffic";
 import { useFleet } from "./FleetProvider";
-import { StateBadge } from "./StateBadge";
+import { GatewayTable } from "./GatewayTable";
 import { TrafficChart } from "./TrafficChart";
-import type { Rate } from "./traffic";
+import { type Rate, rateOf } from "./traffic";
+import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
 
-export function FleetPage() {
+export function FleetPage({ cluster }: { cluster?: string }) {
   const { t } = useI18n();
   const { gateways, traffic, error } = useFleet();
+  const points = traffic.points.map((point) => ({ at: point.at, ...rateOf(point, cluster) }));
   const rates = traffic.points.at(-1)?.gateways ?? {};
+  const items = gateways?.items.filter((gateway) => !cluster || gateway.cluster === cluster);
+  const toUpgrade = countToUpgrade(items ?? []);
 
   return (
     <>
-      <PageHeader title={t("Fleet")} />
+      <PageHeader title={t("Fleet")}>
+        <ClusterSelect gateways={gateways?.items ?? []} cluster={cluster} />
+      </PageHeader>
       {error && <ErrorNotice error={error} />}
       {!gateways && !error && <Loading />}
-      {gateways && gateways.items.length === 0 && <NoGateway />}
-      {gateways && gateways.items.length > 0 && (
+      {items?.length === 0 && <NoGateway />}
+      {gateways && items && items.length > 0 && (
         <>
+          {toUpgrade > 0 && (
+            <UpgradeNotice
+              title={t("Gateways to upgrade: {count}", { count: toUpgrade })}
+              version={gateways.control_plane_version}
+            />
+          )}
           <section className="band lights">
-            <Figures gateways={gateways.items} rate={traffic.points.at(-1)?.fleet} />
-            <TrafficChart points={traffic.points.map(({ at, fleet }) => ({ at, ...fleet }))} />
+            <Figures gateways={items} rate={points.at(-1)} />
+            <TrafficChart points={points} />
           </section>
-          <GatewayTable gateways={gateways.items} rates={rates} version={gateways.snapshot_version} />
+          <WorkspaceOverviews cluster={cluster} />
+          <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
+          <CountryTraffic cluster={cluster} />
         </>
       )}
     </>
+  );
+}
+
+/** Appears with the first cluster: most fleets have none. */
+function ClusterSelect({ gateways, cluster }: { gateways: Gateway[]; cluster?: string }) {
+  const { t } = useI18n();
+  const names = new Set([cluster, ...gateways.map((gateway) => gateway.cluster)].filter(Boolean));
+  if (names.size === 0) return null;
+  return (
+    <select
+      aria-label={t("Cluster")}
+      value={cluster ?? ""}
+      onChange={(e) => navigate({ page: "fleet", cluster: e.target.value })}
+    >
+      <option value="">{t("Every cluster")}</option>
+      {[...names].map((name) => (
+        <option key={name}>{name}</option>
+      ))}
+    </select>
   );
 }
 
@@ -73,57 +107,5 @@ function Figures({ gateways, rate }: { gateways: Gateway[]; rate?: Rate }) {
         </dd>
       </div>
     </dl>
-  );
-}
-
-interface GatewayTableProps {
-  gateways: Gateway[];
-  rates: Record<string, Rate>;
-  /** Version that every gateway should run. */
-  version: number;
-}
-
-function GatewayTable({ gateways, rates, version }: GatewayTableProps) {
-  const { t, number, ago } = useI18n();
-  return (
-    <div className="table-scroll">
-      <table>
-        <caption>{t("Gateways")}</caption>
-        <thead>
-          <tr>
-            <th>{t("Name")}</th>
-            <th>{t("State")}</th>
-            <th className="numeric">{t("Configuration")}</th>
-            <th className="numeric">{t("Requests per second")}</th>
-            <th className="numeric">{t("Connections")}</th>
-            <th>{t("Last report")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {gateways.map((gateway) => {
-            const rate = rates[gateway.name];
-            return (
-              <tr key={gateway.name}>
-                <th scope="row">
-                  <Link to={{ page: "gateway", name: gateway.name }} className="gateway-node">
-                    <img src={logo} alt="" /> {gateway.name}
-                  </Link>
-                </th>
-                <td>
-                  <StateBadge state={gateway.state} refused={Boolean(gateway.last_error)} />
-                </td>
-                <td className="numeric">
-                  {t("version {version}", { version: gateway.snapshot_version })}
-                  {gateway.snapshot_version !== version && ` / ${version}`}
-                </td>
-                <td className="numeric">{rate ? number(rate.total, { maximumFractionDigits: 1 }) : "–"}</td>
-                <td className="numeric">{number(gateway.status?.connections_active ?? 0)}</td>
-                <td>{ago(gateway.last_seen_at)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
   );
 }

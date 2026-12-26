@@ -1,25 +1,23 @@
 import { type FormEvent, useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
-import { Link } from "../app/router";
+import { useResource } from "../api/useResource";
+import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
-import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
-import { useToast } from "../ui/Toast";
-import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
+import { Manager } from "./Manager";
+import { useWorkspaces } from "./WorkspacesProvider";
 
 export function WorkspacesPage() {
   const { t, date } = useI18n();
-  const api = useApi();
-  const notify = useToast();
+  const { administrator } = useAccount();
   const { workspaces, error, reload } = useWorkspaces();
-  const [deleting, setDeleting] = useState<string>();
 
-  const remove = async (name: string) => {
-    await api.deleteWorkspace(name);
-    setDeleting(undefined);
+  /** A new workspace becomes the current one: what comes next is its first service. */
+  const open = (name: string) => {
     reload();
-    notify(t("{name} is deleted.", { name }));
+    navigate({ page: "list", workspace: name, kind: "services" });
   };
 
   return (
@@ -34,49 +32,50 @@ export function WorkspacesPage() {
             <thead>
               <tr>
                 <th>{t("Name")}</th>
+                <th>{t("Manager")}</th>
+                <th className="numeric">{t("Services")}</th>
+                <th>{t("Domains")}</th>
+                <th>{t("Plugins")}</th>
                 <th>{t("Created")}</th>
-                <td />
               </tr>
             </thead>
             <tbody>
-              {workspaces.map(({ name, created_at }) => (
-                <tr key={name}>
-                  <th scope="row">
-                    <Link to={{ page: "list", workspace: name, kind: "services" }}>{name}</Link>
-                  </th>
-                  <td>{date(created_at)}</td>
-                  <td className="row-actions">
-                    {name !== DEFAULT_WORKSPACE && (
-                      <button
-                        type="button"
-                        className="button small"
-                        aria-label={t("Delete {name}", { name })}
-                        onClick={() => setDeleting(name)}
-                      >
-                        {t("Delete")}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {workspaces.map((workspace) => {
+                const { name, hosts, plugins, created_at } = workspace;
+                return (
+                  <tr key={name}>
+                    <th scope="row">
+                      <Link to={{ page: "workspace", workspace: name }}>{name}</Link>
+                    </th>
+                    <td>
+                      <Manager workspace={workspace} />
+                    </td>
+                    <td className="numeric">
+                      <ServiceCount workspace={name} />
+                    </td>
+                    <td>{hosts ? hosts.join(", ") || t("None") : t("All the traffic")}</td>
+                    <td>{plugins ? plugins.length || t("None") : t("All the plugins")}</td>
+                    <td className="nowrap">{date(created_at)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
-      <CreateWorkspace onCreated={reload} />
-      {deleting && (
-        <DeleteDialog
-          name={deleting}
-          consequence={t("Only an empty workspace can be deleted.")}
-          onDelete={() => remove(deleting)}
-          onClose={() => setDeleting(undefined)}
-        />
-      )}
+      {administrator && <CreateWorkspace onCreated={open} />}
     </>
   );
 }
 
-function CreateWorkspace({ onCreated }: { onCreated(): void }) {
+function ServiceCount({ workspace }: { workspace: string }) {
+  const { number } = useI18n();
+  const api = useApi();
+  const { data: services } = useResource(`services of ${workspace}`, () => api.list(workspace, "services"));
+  return services ? number(services.length) : "–";
+}
+
+function CreateWorkspace({ onCreated }: { onCreated(name: string): void }) {
   const { t } = useI18n();
   const api = useApi();
   const [name, setName] = useState("");
@@ -87,8 +86,7 @@ function CreateWorkspace({ onCreated }: { onCreated(): void }) {
     setError(undefined);
     try {
       await api.createWorkspace(name);
-      setName("");
-      onCreated();
+      onCreated(name);
     } catch (failure) {
       setError(failure as Error);
     }

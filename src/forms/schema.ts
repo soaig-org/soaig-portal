@@ -4,7 +4,9 @@ import type { JsonSchema, Problem } from "../api/types";
 export type Widget =
   | "checkbox"
   | "checkboxes"
+  | "countries"
   | "date"
+  | "filter"
   | "group"
   | "json"
   | "list"
@@ -26,12 +28,16 @@ export function widgetOf(schema: JsonSchema): Widget {
       return "number";
     case "string":
       if (schema.format === "date-time") return "date";
+      if (schema.format === "jq") return "filter";
       return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
       if (schema.items?.enum) return "checkboxes";
+      if (schema.items?.format === "country") return "countries";
       if (schema.items?.type === "string") return "list";
       return schema.items?.type === "object" ? "rows" : "json";
     case "object":
+      // It may hold anything beside the properties that it names.
+      if (schema.additionalProperties === true) return "json";
       if (schema.properties) return "group";
       return isPairs(schema.additionalProperties) ? "pairs" : "json";
     default:
@@ -60,6 +66,34 @@ export function labelOf(property: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Turns the choice "request_body" into "Request body". A name without "_", such as "ES256" or "http", stays as it is. */
+export function choiceOf(option: string): string {
+  return option.includes("_") ? labelOf(option) : option;
+}
+
+/** Nothing at all is a choice of its own when the default value holds something, unless the schema asks for one. */
+export function canBeEmpty({ default: fallback, minItems = 0 }: JsonSchema): boolean {
+  return fallback !== undefined && minItems === 0;
+}
+
+/** The other property that would make this one useless, such as the hosts of a route for its paths. */
+export function alternativeTo(
+  name: string,
+  { anyOf, oneOf, properties = {} }: JsonSchema,
+): string | undefined {
+  const choices = (anyOf ?? oneOf ?? []).map(({ required = [] }) => required);
+  // More choices, or groups of properties, are left to the Admin API.
+  if (choices.length !== 2 || choices.some((choice) => choice.length !== 1)) return undefined;
+  const names = choices.flat();
+  if (!names.includes(name)) return undefined;
+  return names.find((other) => other !== name && other in properties);
+}
+
+/** Corrects what is typed when only capital letters are accepted, such as the methods of a route. */
+export function normalizerOf({ pattern }: JsonSchema = {}): ((text: string) => string) | undefined {
+  return pattern === "^[A-Z]+$" ? (text) => text.toUpperCase() : undefined;
+}
+
 /** The value to start from when a required value is added. */
 export function emptyValue(schema: JsonSchema): unknown {
   if (schema.type !== "object") return undefined;
@@ -83,7 +117,10 @@ export function joinPath(...segments: (string | number)[]): string {
   return segments.filter((segment) => segment !== "").join(".");
 }
 
-/** The messages of the Admin API about one field. */
-export function problemsAt(problems: Problem[], path: string): string[] {
-  return problems.filter((problem) => problem.path === path).map((problem) => problem.message);
+/** The messages of the Admin API about one field, and about its items when they have no field of their own. */
+export function problemsAt(problems: Problem[], path: string, schema: JsonSchema): string[] {
+  const hasFields = ["group", "rows"].includes(widgetOf(schema));
+  return problems
+    .filter((problem) => problem.path === path || (!hasFields && problem.path?.startsWith(`${path}.`)))
+    .map(({ message }) => message);
 }

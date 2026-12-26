@@ -1,10 +1,14 @@
-/* Traffic: an ink band in both themes. */
+/* Traffic. */
 
 .band {
   margin-bottom: 2.25rem;
   padding: 1.5rem 1.75rem 1.1rem;
   border: 1px solid var(--violet-line);
   border-radius: 1rem;
+}
+
+.table-scroll + .band {
+  margin-top: 1.5rem;
 }
 
 .figures {
@@ -16,7 +20,7 @@
 }
 
 .figures dt {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.8125rem;
 }
 
@@ -38,7 +42,7 @@
 }
 
 .figures small {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 1rem;
 }
 
@@ -53,7 +57,7 @@
 }
 
 .chart-plot:focus-visible {
-  outline-color: var(--orange);
+  outline-color: var(--panel-accent);
   outline-offset: 6px;
 }
 
@@ -71,17 +75,17 @@
 }
 
 .chart-grid {
-  stroke: var(--ink-line);
+  stroke: var(--panel-line);
 }
 
 .chart-line {
-  stroke: var(--orange);
+  stroke: var(--trace);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
 .chart-area {
-  fill: rgb(255 159 69 / 14%);
+  fill: light-dark(rgb(255 159 69 / 18%), rgb(255 159 69 / 14%));
 }
 
 .chart-scale {
@@ -92,7 +96,7 @@
 
 .chart-scale,
 .chart-times {
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
@@ -108,7 +112,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--on-ink-soft);
+  background: var(--on-panel-soft);
   pointer-events: none;
 }
 
@@ -116,8 +120,8 @@
   position: absolute;
   width: 0.65rem;
   height: 0.65rem;
-  background: var(--orange);
-  border: 2px solid var(--ink);
+  background: var(--trace);
+  border: 2px solid var(--panel);
   border-radius: 50%;
   translate: -50% -50%;
   pointer-events: none;
@@ -128,12 +132,13 @@
   top: 0;
   display: grid;
   padding: 0.5rem 0.75rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
   font-size: 0.8125rem;
   white-space: nowrap;
-  background: var(--ink-raised);
-  border: 1px solid var(--ink-line);
+  background: var(--card);
+  border: 1px solid var(--panel-line);
   border-radius: var(--radius);
+  box-shadow: 0 0.5rem 1.5rem light-dark(rgb(11 13 28 / 14%), transparent);
   translate: 0.75rem 0;
   pointer-events: none;
 }
@@ -143,7 +148,7 @@
 }
 
 .chart-tip strong {
-  color: var(--on-ink);
+  color: var(--on-panel);
   font-size: 0.9375rem;
 }
 
@@ -151,5 +156,5 @@
   display: grid;
   place-items: center;
   min-height: 11rem;
-  color: var(--on-ink-soft);
+  color: var(--on-panel-soft);
 }

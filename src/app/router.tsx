@@ -1,33 +1,108 @@
 import { type AnchorHTMLAttributes, type MouseEvent, useMemo, useSyncExternalStore } from "react";
-import { KINDS, type Kind } from "../api/types";
+import { type AuditFilter, KINDS, type Kind } from "../api/types";
+import { currentUrl, follow, moveTo } from "./leaving";
+
+/** What a page with tabs shows. */
+export interface Tab {
+  /** The first one when it is absent. */
+  tab?: string;
+  /** In the tab of the plugins, the one to change, or NEW. */
+  plugin?: string;
+}
 
 /** Every screen of the portal. */
 export type Route =
-  | { page: "fleet" }
+  /** cluster only shows the gateways of this one. */
+  | { page: "fleet"; cluster?: string }
+  /** workspace only shows this one, and what surrounds it. */
+  | { page: "infrastructure"; workspace?: string }
+  /** workspace only shows the attacks on this one. */
+  | { page: "security"; workspace?: string }
+  /** workspace only shows the addresses that this one refuses. */
+  | { page: "bans"; workspace?: string }
+  /** What was found on one route. */
+  | { page: "route-security"; workspace: string; route: string }
+  /** workspace only shows the consumers of this one. */
+  | { page: "quotas"; workspace?: string }
+  /** The current month by default, in every workspace. */
+  | { page: "costs"; workspace?: string; month?: string }
   | { page: "gateway"; name: string }
   | { page: "workspaces" }
+  | ({ page: "workspace"; workspace: string } & Tab)
+  /** Who receives the problems by email. */
+  | { page: "alerts" }
+  /** The plugins to install on the gateways. */
+  | { page: "marketplace" }
+  /** Those of the control plane, or of this gateway. */
+  | { page: "settings"; gateway?: string }
+  | { page: "account" }
+  | { page: "users" }
+  | { page: "new-user" }
+  /** Who may create their own account. */
+  | { page: "sign-up" }
+  | ({ page: "user"; name: string } & Tab)
+  /** Without a name, a new one. */
+  | { page: "group"; name?: string }
+  | { page: "clusters" }
+  | { page: "cluster"; name?: string }
+  | { page: "audit"; filter?: AuditFilter }
   | { page: "configuration"; workspace: string }
   | { page: "list"; workspace: string; kind: Kind }
   /** preset fills in some fields of the new object, such as its service. */
   | { page: "new"; workspace: string; kind: Kind; preset?: Record<string, string> }
-  | { page: "edit"; workspace: string; kind: Kind; name: string }
+  | ({ page: "edit"; workspace: string; kind: Kind; name: string } & Tab)
+  /** A service offered to AI agents. */
+  | { page: "mcp"; workspace: string; service: string }
   | { page: "not-found" };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-// Names of objects never start with a "+": these segments cannot be mistaken for one.
-const NEW = "+new";
+// Names never start with a "+": these segments cannot be mistaken for one.
+export const NEW = "+new";
 const CONFIGURATION = "+configuration";
+const MCP = "+mcp";
+
+const PAGES = ["workspaces", "users", "sign-up", "clusters", "alerts", "marketplace", "account"] as const;
+/** Those that may only show one workspace. */
+const FILTERED_PAGES = ["infrastructure", "security", "bans", "quotas"] as const;
 
 export function parseRoute(url: string): Route {
   const { pathname, searchParams } = new URL(url, "http://portal");
   const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname;
-  const [section, first, second, third, ...rest] = path.split("/").filter(Boolean).map(decode);
+  const [section, first, second, third, fourth, ...rest] = path.split("/").filter(Boolean).map(decode);
   const notFound: Route = { page: "not-found" };
-  if (rest.length > 0) return notFound;
+  if (section === "w" && first && second === "services" && third && fourth === MCP && rest.length === 0)
+    return { page: "mcp", workspace: first, service: third };
+  if (fourth) return notFound;
 
-  if (section === undefined) return { page: "fleet" };
-  if (section === "workspaces" && !first) return { page: "workspaces" };
+  const cluster = searchParams.get("cluster");
+  if (section === undefined) return cluster ? { page: "fleet", cluster } : { page: "fleet" };
+  if (!first) {
+    const page = PAGES.find((candidate) => candidate === section);
+    if (page) return { page };
+    const filtered = FILTERED_PAGES.find((candidate) => candidate === section);
+    if (filtered) {
+      const workspace = searchParams.get("workspace");
+      return workspace ? { page: filtered, workspace } : { page: filtered };
+    }
+    if (section === "costs") {
+      const [workspace, month] = ["workspace", "month"].map((name) => searchParams.get(name) || undefined);
+      return { page: "costs", workspace, month };
+    }
+    if (section === "settings")
+      return { page: "settings", gateway: searchParams.get("gateway") || undefined };
+    if (section === "audit") return { page: "audit", filter: Object.fromEntries(searchParams) };
+  }
+  if (section === "users" && first && !second)
+    return first === NEW ? { page: "new-user" } : { page: "user", name: first, ...tabOf(searchParams) };
   if (section === "gateways" && first && !second) return { page: "gateway", name: first };
+  if (section === "workspaces" && first && !second)
+    return { page: "workspace", workspace: first, ...tabOf(searchParams) };
+  if ((section === "groups" || section === "clusters") && first && !second) {
+    const page = section === "groups" ? "group" : "cluster";
+    return first === NEW ? { page } : { page, name: first };
+  }
+  if (section === "security" && first && second && !third)
+    return { page: "route-security", workspace: first, route: second };
   if (section !== "w" || !first) return notFound;
 
   const workspace = first;
@@ -36,7 +111,12 @@ export function parseRoute(url: string): Route {
   if (!kind) return notFound;
   if (!third) return { page: "list", workspace, kind };
   if (third === NEW) return { page: "new", workspace, kind, preset: Object.fromEntries(searchParams) };
-  return { page: "edit", workspace, kind, name: third };
+  return { page: "edit", workspace, kind, name: third, ...tabOf(searchParams) };
+}
+
+function tabOf(parameters: URLSearchParams): Tab {
+  const [tab, plugin] = [parameters.get("tab"), parameters.get("plugin")];
+  return { ...(tab && { tab }), ...(plugin && { plugin }) };
 }
 
 export function urlOf(route: Route): string {
@@ -45,20 +125,68 @@ export function urlOf(route: Route): string {
     case "gateway":
       return join("gateways", route.name);
     case "workspaces":
-      return join("workspaces");
+    case "users":
+    case "sign-up":
+    case "clusters":
+    case "alerts":
+    case "marketplace":
+    case "account":
+      return join(route.page);
+    case "workspace":
+      return join("workspaces", route.workspace) + queryOfTab(route);
+    case "new-user":
+      return `${join("users")}/${NEW}`;
+    case "user":
+      return join("users", route.name) + queryOfTab(route);
+    case "group":
+    case "cluster":
+      return route.name ? join(`${route.page}s`, route.name) : `${join(`${route.page}s`)}/${NEW}`;
+    case "audit":
+      return join("audit") + queryOf(route.filter);
+    case "infrastructure":
+    case "security":
+    case "bans":
+    case "quotas":
+      return join(route.page) + queryOf(route.workspace ? { workspace: route.workspace } : {});
+    case "costs":
+      return (
+        join("costs") +
+        queryOf({
+          ...(route.workspace && { workspace: route.workspace }),
+          ...(route.month && { month: route.month }),
+        })
+      );
+    case "settings":
+      return join("settings") + queryOf(route.gateway ? { gateway: route.gateway } : {});
+    case "route-security":
+      return join("security", route.workspace, route.route);
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
     case "list":
       return join("w", route.workspace, route.kind);
-    case "new": {
-      const query = new URLSearchParams(route.preset).toString();
-      return `${join("w", route.workspace, route.kind)}/${NEW}${query && `?${query}`}`;
-    }
+    case "new":
+      return `${join("w", route.workspace, route.kind)}/${NEW}${queryOf(route.preset)}`;
     case "edit":
-      return join("w", route.workspace, route.kind, route.name);
+      return join("w", route.workspace, route.kind, route.name) + queryOfTab(route);
+    case "mcp":
+      return `${join("w", route.workspace, "services", route.service)}/${MCP}`;
+    case "fleet":
+      return `${BASE}/${queryOf(route.cluster ? { cluster: route.cluster } : {})}`;
     default:
       return `${BASE}/`;
   }
+}
+
+/** The same for the addresses of one page: its tabs only change what it shows. */
+export function pageOf(route: Route): string {
+  return urlOf("tab" in route || "plugin" in route ? { ...route, tab: undefined, plugin: undefined } : route);
+}
+
+const queryOfTab = ({ tab, plugin }: Tab) => queryOf({ ...(tab && { tab }), ...(plugin && { plugin }) });
+
+function queryOf(parameters: object = {}): string {
+  const query = new URLSearchParams(Object.entries(parameters)).toString();
+  return query && `?${query}`;
 }
 
 function decode(segment: string): string {
@@ -71,10 +199,16 @@ function decode(segment: string): string {
 
 const NAVIGATION = "soaig:navigation";
 
+/** Asks first when the page has changes that are not saved. With replace, the page is finished: it never asks. */
 export function navigate(route: Route, { replace = false } = {}) {
-  history[replace ? "replaceState" : "pushState"](null, "", urlOf(route));
-  window.dispatchEvent(new Event(NAVIGATION));
-  window.scrollTo(0, 0);
+  const url = urlOf(route);
+  const show = (change: "replaceState" | "pushState") => () => {
+    history[change](null, "", url);
+    window.dispatchEvent(new Event(NAVIGATION));
+    window.scrollTo(0, 0);
+  };
+  if (replace) follow(show("replaceState"));
+  else moveTo(url, show("pushState"));
 }
 
 function subscribe(listener: () => void) {
@@ -87,7 +221,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useRoute(): Route {
-  const url = useSyncExternalStore(subscribe, () => location.pathname + location.search);
+  const url = useSyncExternalStore(subscribe, currentUrl);
   return useMemo(() => parseRoute(url), [url]);
 }
 
