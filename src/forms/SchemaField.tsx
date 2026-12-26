@@ -10,12 +10,14 @@ import { ListInput } from "./ListInput";
 import { PairsInput } from "./PairsInput";
 import { RowsInput } from "./RowsInput";
 import {
+  alternativeTo,
   canBeEmpty,
   choiceOf,
   emptyValue,
   isSwitchable,
   joinPath,
   labelOf,
+  normalizerOf,
   problemsAt,
   widgetOf,
   withProperty,
@@ -30,6 +32,8 @@ export interface FieldProps {
   path: string;
   label: string;
   required?: boolean;
+  /** Label of the field to fill in instead of this one, while both are empty. */
+  alternative?: string;
 }
 
 /** Edits any value described by a JSON Schema. */
@@ -50,17 +54,22 @@ export function SchemaField(props: FieldProps) {
 /** Shows a field for each property of an object. */
 export function PropertyFields({ schema, value, onChange, path }: Omit<FieldProps, "label" | "required">) {
   const object = (value ?? {}) as Record<string, unknown>;
-  return Object.entries(schema.properties ?? {}).map(([name, property]) => (
-    <SchemaField
-      key={name}
-      schema={property}
-      value={object[name]}
-      onChange={(next) => onChange(withProperty(object, name, next))}
-      path={joinPath(path, name)}
-      label={labelOf(name)}
-      required={schema.required?.includes(name)}
-    />
-  ));
+  return Object.entries(schema.properties ?? {}).map(([name, property]) => {
+    const other = alternativeTo(name, schema);
+    const isAlone = other !== undefined && object[other] === undefined;
+    return (
+      <SchemaField
+        key={name}
+        schema={property}
+        value={object[name]}
+        onChange={(next) => onChange(withProperty(object, name, next))}
+        path={joinPath(path, name)}
+        label={labelOf(name)}
+        required={isAlone || schema.required?.includes(name)}
+        alternative={isAlone && object[name] === undefined ? labelOf(other) : undefined}
+      />
+    );
+  });
 }
 
 interface DescribedProps {
@@ -97,22 +106,25 @@ function useField({ path, schema }: Pick<FieldProps, "path" | "schema">) {
   return { id, attributes: { id, "aria-describedby": `${id}-notes`, "aria-invalid": invalid || undefined } };
 }
 
-interface LabelProps extends Pick<FieldProps, "schema" | "required"> {
+interface LabelProps extends Pick<FieldProps, "schema" | "required" | "alternative"> {
   id: string;
   children: ReactNode;
 }
 
-function Label({ schema, required, id, children }: LabelProps) {
+function Label({ schema, required, alternative, id, children }: LabelProps) {
   const { t } = useI18n();
   return (
     <label htmlFor={id}>
       {children}
       {!required && schema.default === undefined && <span className="optional"> {t("optional")}</span>}
+      {alternative && (
+        <span className="optional"> {t("required without “{field}”", { field: t(alternative) })}</span>
+      )}
     </label>
   );
 }
 
-function InputField({ schema, value, onChange, path, label, required }: FieldProps) {
+function InputField({ schema, value, onChange, path, label, required, alternative }: FieldProps) {
   const { t } = useI18n();
   const { id, attributes } = useField({ path, schema });
   const placeholder = schema.default === undefined ? undefined : String(schema.default);
@@ -160,6 +172,7 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
         return (
           <ListInput
             {...attributes}
+            normalize={normalizerOf(schema.items)}
             value={(value ?? schema.default ?? []) as string[]}
             onChange={onChange}
             required={required}
@@ -204,7 +217,7 @@ function InputField({ schema, value, onChange, path, label, required }: FieldPro
 
   return (
     <div className="field">
-      <Label schema={schema} required={required} id={id}>
+      <Label schema={schema} required={required} alternative={alternative} id={id}>
         {t(label)}
       </Label>
       {input()}

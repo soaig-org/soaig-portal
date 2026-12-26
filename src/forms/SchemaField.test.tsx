@@ -384,3 +384,31 @@ describe("rows of many fields", () => {
     expect(row.open).toBe(true);
   });
 });
+
+describe("two fields of which one is enough", () => {
+  const list = { type: "array", items: { type: "string" } };
+  const schema: JsonSchema = {
+    type: "object",
+    properties: { hosts: list, paths: list },
+    anyOf: [{ required: ["hosts"] }, { required: ["paths"] }],
+  };
+
+  it("asks for one of them, then for none", async () => {
+    const { user } = show(schema, { value: {}, required: true });
+    const hosts = () => screen.getByLabelText<HTMLInputElement>(/^Hosts/);
+    const paths = () => screen.getByLabelText<HTMLInputElement>(/^Paths/);
+    expect(screen.getByText("required without “Paths”")).toBeTruthy();
+    expect(screen.getByText("required without “Hosts”")).toBeTruthy();
+    expect([hosts().required, paths().required]).toEqual([true, true]);
+
+    await user.type(paths(), "/orders{Enter}");
+    expect(screen.queryByText(/required without/)).toBeNull();
+    expect([hosts().required, paths().required]).toEqual([false, false]);
+  });
+});
+
+it("writes in capital letters what must be", async () => {
+  const { current, user } = show({ type: "array", items: { type: "string", pattern: "^[A-Z]+$" } });
+  await user.type(screen.getByLabelText(/^Field/), "get,");
+  expect(current.value).toEqual(["GET"]);
+});
