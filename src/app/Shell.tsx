@@ -95,7 +95,7 @@ function MenuSizeButton({ narrow, onChange }: { narrow: boolean; onChange(narrow
 }
 
 const SECURITY_PAGES: Route["page"][] = ["security", "route-security", "bans"];
-const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "sign-up", "group"];
+const USER_PAGES: Route["page"][] = ["users", "user", "new-user", "sign-up", "second-factor", "group"];
 
 interface NavigationProps {
   open: boolean;
