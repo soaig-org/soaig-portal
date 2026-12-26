@@ -25,7 +25,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/secondFactor/` | Second factor: what the sign in asks after the password, the application of an account, the settings of the administrator |
 | `src/certificates/` | Certificates of the domains of a workspace |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
-| `src/marketplace/` | Plugins to install on the gateways, and their versions |
+| `src/marketplace/` | Plugins to install on the gateways, their versions, and those that an administrator sends as files |
 | `src/settings/` | Active settings of the control plane and of the gateways |
 | `src/mcp/` | Services offered to AI agents, from their OpenAPI document |
 | `src/i18n/` | Translations, `fr.schemas.ts` for the texts of the JSON Schemas |

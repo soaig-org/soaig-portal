@@ -4,6 +4,7 @@ import type { Kind, ObjectDocument, StoredObject } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
 import { scopeOf } from "../plugins/requestPath";
+import { useUploadedPlugins } from "../plugins/UploadedPlugins";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
 import { useWorkspacePlugins } from "../workspaces/WorkspacesProvider";
@@ -39,6 +40,7 @@ export function NewForm({ workspace, kind, preset, hidden, onChoosePlugin, onCre
   const { refresh } = useFleet();
   const { data: resources, error } = useFormResources(workspace, kind);
   const allowed = useWorkspacePlugins(workspace);
+  const { uploaded } = useUploadedPlugins();
   const [placement, setPlacement] = useState<Placement>("paths");
 
   const save = async (document: ObjectDocument) => {
@@ -54,7 +56,9 @@ export function NewForm({ workspace, kind, preset, hidden, onChoosePlugin, onCre
   const scope = scopeOf(preset);
   const manifests = resources.manifests.filter(
     ({ name, scopes }) =>
-      (allowed?.includes(name) ?? true) && (scope === "global" || (scopes?.includes(scope) ?? true)),
+      (allowed?.includes(name) ?? true) &&
+      (uploaded.get(name)?.workspaces?.includes(workspace) ?? true) &&
+      (scope === "global" || (scopes?.includes(scope) ?? true)),
   );
   const manifest = manifests.find(({ name }) => name === preset.plugin);
   if (kind === "plugins" && !manifest)

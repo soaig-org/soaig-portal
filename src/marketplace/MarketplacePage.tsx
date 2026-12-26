@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { ApiError } from "../api/client";
 import { useApi } from "../api/session";
+import type { InstalledPlugin } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
+import { useUploadedPlugins } from "../plugins/UploadedPlugins";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { InstallDialog } from "./InstallDialog";
 import { MarketplaceTable } from "./MarketplaceTable";
+import { ShareDialog } from "./ShareDialog";
+import { UploadDialog } from "./UploadDialog";
 import { type Entry, entriesOf } from "./versions";
 
 const NO_MARKETPLACE = 409;
@@ -18,16 +22,24 @@ export function MarketplacePage() {
   const { t, explain } = useI18n();
   const api = useApi();
   const notify = useToast();
+  const { reload: reloadUploaded } = useUploadedPlugins();
   const marketplace = useResource("marketplace", () => api.marketplace());
   const plugins = useResource("installed", () => api.installedPlugins());
-  const { data: manifests = [] } = useResource("manifests", () => api.pluginManifests());
+  const { data: manifests = [], reload: reloadManifests } = useResource("manifests", () =>
+    api.pluginManifests(),
+  );
   const [toInstall, setToInstall] = useState<Entry>();
+  /** The name of the plugin to replace, or nothing for the one of the file. */
+  const [toSend, setToSend] = useState<{ replaced?: string }>();
+  const [toShare, setToShare] = useState<InstalledPlugin>();
   const [toUninstall, setToUninstall] = useState<string>();
 
   const refresh = (text: string) => {
     notify(text);
     marketplace.reload();
     plugins.reload();
+    reloadManifests();
+    reloadUploaded();
   };
   const uninstall = async (name: string) => {
     await api.uninstallPlugin(name);
@@ -41,7 +53,11 @@ export function MarketplacePage() {
 
   return (
     <>
-      <PageHeader title={t("Marketplace")} />
+      <PageHeader title={t("Marketplace")}>
+        <button type="button" className="button" onClick={() => setToSend({})}>
+          {t("Send a plugin")}
+        </button>
+      </PageHeader>
       <p className="summary">
         {t(
           "The control plane checks the signature of a plugin, then gives it to the gateways, which load it without a restart.",
@@ -55,8 +71,10 @@ export function MarketplacePage() {
         <MarketplaceTable
           installed={installed}
           available={available}
-          bundled={new Map(manifests.map(({ name, version }) => [name, version]))}
+          manifests={new Map(manifests.map((manifest) => [manifest.name, manifest]))}
           onInstall={setToInstall}
+          onReplace={(replaced) => setToSend({ replaced })}
+          onShare={setToShare}
           onUninstall={setToUninstall}
         />
       )}
@@ -77,6 +95,32 @@ export function MarketplacePage() {
             );
           }}
           onClose={() => setToInstall(undefined)}
+        />
+      )}
+      {toSend && (
+        <UploadDialog
+          uploaded={installed.flatMap(({ installed }) => (installed?.uploaded_by ? installed : []))}
+          replaced={toSend.replaced}
+          onSent={({ name, version }) => {
+            setToSend(undefined);
+            refresh(
+              t("{name} {version} is sent. The gateways that use it load it within seconds.", {
+                name,
+                version,
+              }),
+            );
+          }}
+          onClose={() => setToSend(undefined)}
+        />
+      )}
+      {toShare && (
+        <ShareDialog
+          plugin={toShare}
+          onShared={() => {
+            setToShare(undefined);
+            refresh(t("{name} is saved.", { name: toShare.name }));
+          }}
+          onClose={() => setToShare(undefined)}
         />
       )}
       {toUninstall && (

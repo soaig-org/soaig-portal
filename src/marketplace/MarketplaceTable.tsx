@@ -1,3 +1,4 @@
+import type { InstalledPlugin, PluginManifest } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
@@ -5,17 +6,19 @@ import { type Entry, problemOf, updateOf, usableVersions } from "./versions";
 
 interface Actions {
   onInstall(entry: Entry): void;
+  onReplace(name: string): void;
+  onShare(plugin: InstalledPlugin): void;
   onUninstall(name: string): void;
 }
 
 interface MarketplaceTableProps extends Actions {
   installed: Entry[];
   available: Entry[];
-  /** The versions that the gateways have, by name. */
-  bundled: Map<string, string>;
+  /** What the gateways have, by name. */
+  manifests: Map<string, PluginManifest>;
 }
 
-export function MarketplaceTable({ installed, available, bundled, ...actions }: MarketplaceTableProps) {
+export function MarketplaceTable({ installed, available, manifests, ...actions }: MarketplaceTableProps) {
   const { t } = useI18n();
   const group = (title: string, entries: Entry[]) =>
     entries.length > 0 && (
@@ -26,7 +29,7 @@ export function MarketplaceTable({ installed, available, bundled, ...actions }: 
           </th>
         </tr>
         {entries.map((entry) => (
-          <PluginRow key={entry.name} entry={entry} bundled={bundled.get(entry.name)} {...actions} />
+          <PluginRow key={entry.name} entry={entry} manifest={manifests.get(entry.name)} {...actions} />
         ))}
       </tbody>
     );
@@ -48,10 +51,11 @@ export function MarketplaceTable({ installed, available, bundled, ...actions }: 
   );
 }
 
-function PluginRow({ entry, bundled, onInstall, onUninstall }: Actions & { entry: Entry; bundled?: string }) {
+function PluginRow({ entry, manifest, ...actions }: Actions & { entry: Entry; manifest?: PluginManifest }) {
   const { t } = useI18n();
   const { name, installed, offer } = entry;
-  const canInstall = usableVersions(offer).length > 0;
+  const isUploaded = Boolean(installed?.uploaded_by);
+  const summary = isUploaded ? manifest?.summary : offer?.summary;
   return (
     <tr>
       <th scope="row">
@@ -59,35 +63,29 @@ function PluginRow({ entry, bundled, onInstall, onUninstall }: Actions & { entry
           <PluginLogo plugin={name} />
           <span>
             {name}
-            {offer?.summary && <small>{t(offer.summary)}</small>}
+            {summary && <small>{t(summary)}</small>}
+            {isUploaded && <Workspaces names={installed?.workspaces ?? null} />}
           </span>
         </span>
       </th>
       <td>
-        <Versions entry={entry} bundled={bundled} />
+        <Versions entry={entry} bundled={manifest?.version} />
       </td>
       <td>
         <Publisher entry={entry} />
       </td>
       <td className="row-actions">
-        {canInstall && (
-          <button
-            type="button"
-            className="button small"
-            aria-label={
-              installed ? t("Change the version of {name}", { name }) : t("Install {name}", { name })
-            }
-            onClick={() => onInstall(entry)}
-          >
-            {installed ? t("Change version") : t("Install")}
-          </button>
+        {isUploaded ? (
+          <UploadedActions entry={entry} {...actions} />
+        ) : (
+          <InstallAction entry={entry} {...actions} />
         )}
         {installed && (
           <button
             type="button"
             className="button small danger"
             aria-label={t("Uninstall {name}", { name })}
-            onClick={() => onUninstall(name)}
+            onClick={() => actions.onUninstall(name)}
           >
             {t("Uninstall")}
           </button>
@@ -95,6 +93,54 @@ function PluginRow({ entry, bundled, onInstall, onUninstall }: Actions & { entry
       </td>
     </tr>
   );
+}
+
+function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
+  const { t } = useI18n();
+  const { name, installed, offer } = entry;
+  if (usableVersions(offer).length === 0) return null;
+  return (
+    <button
+      type="button"
+      className="button small"
+      aria-label={installed ? t("Change the version of {name}", { name }) : t("Install {name}", { name })}
+      onClick={() => onInstall(entry)}
+    >
+      {installed ? t("Change version") : t("Install")}
+    </button>
+  );
+}
+
+function UploadedActions({ entry: { name, installed }, onReplace, onShare }: Actions & { entry: Entry }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <button
+        type="button"
+        className="button small"
+        aria-label={t("Workspaces of {name}", { name })}
+        onClick={() => installed && onShare(installed)}
+      >
+        {t("Workspaces")}
+      </button>
+      <button
+        type="button"
+        className="button small"
+        aria-label={t("Replace {name}", { name })}
+        onClick={() => onReplace(name)}
+      >
+        {t("Replace")}
+      </button>
+    </>
+  );
+}
+
+/** Who may use a plugin sent as a file. */
+function Workspaces({ names }: { names: string[] | null }) {
+  const { t } = useI18n();
+  if (!names) return <small>{t("For all the workspaces")}</small>;
+  if (names.length === 0) return <small>{t("For no workspace yet")}</small>;
+  return <small>{t("Only for {names}", { names: names.join(", ") })}</small>;
 }
 
 function Versions({ entry, bundled }: { entry: Entry; bundled?: string }) {
@@ -118,6 +164,13 @@ function Versions({ entry, bundled }: { entry: Entry; bundled?: string }) {
 
 function Publisher({ entry: { installed, offer } }: { entry: Entry }) {
   const { t } = useI18n();
+  if (installed?.uploaded_by)
+    return (
+      <>
+        <Badge tone="warning">{t("Not certified")}</Badge>
+        <small>{t("sent by {name}", { name: installed.uploaded_by })}</small>
+      </>
+    );
   const { repository = "", third_party } = installed ?? offer ?? {};
   return (
     <>
