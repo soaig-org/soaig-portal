@@ -165,6 +165,8 @@ describe("the page Costs", () => {
     ];
     const { user } = openPortal("costs", priced({ "2026-12": costs }));
     const models = await table("Models");
+    // On a small screen, the keyboard has to reach the table to scroll it.
+    expect(screen.getByRole("region", { name: "Models" }).tabIndex).toBe(0);
     expect(rowsOf(models)).toEqual(["openai 3,000,000 500,000 €7.00", "openai 1,000,000 0 €2.00"]);
     expect(within(models).getByRole("rowheader", { name: "Other models" })).toBeTruthy();
     expect(figure("Calls counted")).toBe("4");

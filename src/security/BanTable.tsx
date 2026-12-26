@@ -3,6 +3,7 @@ import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import type { Ban } from "../api/types";
 import { Link } from "../app/router";
+import { focusTitle } from "../app/useArrival";
 import { useI18n } from "../i18n";
 import { ErrorNotice } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
@@ -102,6 +103,7 @@ function useLift(onLifted: () => void) {
       await api.liftBan(workspace, address);
       notify(t("The ban of {address} is lifted. The gateways apply it within seconds.", { address }));
       onLifted();
+      focusTitle();
     } catch (failure) {
       setError(failure as Error);
     }

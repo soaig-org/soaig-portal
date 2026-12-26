@@ -4,6 +4,7 @@ import { useResource } from "../api/useResource";
 import { Link } from "../app/router";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { ScrollTable } from "../ui/ScrollTable";
 import { addressOf, KIND_DESCRIPTIONS, matchOf } from "./kinds";
 
 interface Props {
@@ -27,13 +28,14 @@ export function ProvidedObjects({ workspace, plugin, kind }: Props) {
       .map((object) => ({ kind: candidate, object })),
   );
   if (rows.length === 0) return null;
+  const title = plugin ? t("Created by this plugin") : t("Created by plugins");
   return (
     <section className="related">
       <header>
-        <h2>{plugin ? t("Created by this plugin") : t("Created by plugins")}</h2>
+        <h2>{title}</h2>
       </header>
       <p className="hint">{t("Soaig keeps these in step with the plugin, and removes them with it.")}</p>
-      <div className="table-scroll">
+      <ScrollTable label={title}>
         <table>
           <thead>
             <tr>
@@ -62,7 +64,7 @@ export function ProvidedObjects({ workspace, plugin, kind }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
     </section>
   );
 }

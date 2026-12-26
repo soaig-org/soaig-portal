@@ -2,6 +2,7 @@ import { useAccount } from "../account/AccountProvider";
 import type { Certificate } from "../api/types";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
+import { ScrollTable } from "../ui/ScrollTable";
 import { Expiry } from "./Expiry";
 
 interface CertificateTableProps {
@@ -14,7 +15,7 @@ export function CertificateTable({ certificates, onReplace, onDelete }: Certific
   const { t } = useI18n();
   const { administrator } = useAccount();
   return (
-    <div className="table-scroll">
+    <ScrollTable label={t("Your certificates")}>
       <table>
         <thead>
           <tr>
@@ -59,6 +60,6 @@ export function CertificateTable({ certificates, onReplace, onDelete }: Certific
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
