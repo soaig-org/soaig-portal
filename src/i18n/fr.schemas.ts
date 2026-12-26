@@ -656,7 +656,9 @@ export const frSchemas: Record<string, string> = {
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 
-  // semantic-cache, from the version after 0.8.0.
+  // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
+  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
   Embeddings: "Embeddings",
   Judge: "Juge",
   "Log questions": "Écrire les questions dans les logs",
@@ -721,8 +723,8 @@ export const frSchemas: Record<string, string> = {
     "Taille maximale du corps d’une requête, pour un service sans limite propre.",
   "Largest limit of the request body that a service may set.":
     "Plus grande limite du corps d’une requête qu’un service peut fixer.",
-  "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
-    "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
+  "Memory for the answers that the plugins response-cache and llm-cache keep.":
+    "Mémoire pour les réponses que gardent les plugins response-cache et llm-cache.",
   "Memory for the counters of the quotas and of the limits.":
     "Mémoire pour les compteurs des quotas et des limites.",
   "Memory for the metrics.": "Mémoire pour les métriques.",
