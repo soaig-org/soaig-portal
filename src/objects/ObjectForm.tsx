@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { ApiError } from "../api/client";
 import type { JsonSchema, Kind, ObjectDocument } from "../api/types";
@@ -46,7 +46,17 @@ export function ObjectForm({
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
 
+  const element = useRef<HTMLFormElement>(null);
+  const notice = useRef<HTMLDivElement>(null);
+
   useUnsaved(document !== saved);
+
+  // The button is at the end of a long form: without this, what refuses it would be out of sight.
+  useEffect(() => {
+    if (!error) return;
+    const toFix = element.current?.querySelector<HTMLElement>("[aria-invalid=true]") ?? notice.current;
+    toFix?.focus();
+  }, [error]);
 
   const form = useMemo(() => {
     return { problems: error instanceof ApiError ? error.problems : [], references, entities };
@@ -68,8 +78,12 @@ export function ObjectForm({
 
   return (
     <div className="editor">
-      <form onSubmit={submit}>
-        {error && <ErrorNotice error={error} />}
+      <form ref={element} onSubmit={submit}>
+        {error && (
+          <div ref={notice} tabIndex={-1}>
+            <ErrorNotice error={error} />
+          </div>
+        )}
         {readOnly && <ReadOnlyNotice />}
         {kind === "routes" && <HostLimit workspace={workspace} />}
         <fieldset className="fields" disabled={readOnly}>
