@@ -87,6 +87,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       `workspaces/${workspace}?tab=manager`,
       "alerts",
       "marketplace",
+      "settings",
+      "settings?gateway=gateway-1",
       `w/${workspace}/upstreams/pool`,
       `w/${workspace}/consumers/app`,
       `w/${workspace}/keys`,
