@@ -15,11 +15,15 @@ const REASONS: Record<string, string> = {
   expired: "The sign in took too long, or began in another tab. Try again.",
 };
 
-interface SingleSignOn {
+export interface SingleSignOn {
   /** Name of the identity provider, if the control plane has one. */
   provider?: string;
   /** What to know to create an account, when people may. */
   invitation?: Invitation;
+  /** False once the control plane says that it has no administrator token. */
+  hasAdminToken: boolean;
+  /** Whether nobody has an account yet. */
+  needsAdministrator: boolean;
   error?: Error;
   begin(): Promise<void>;
   /** Whoever comes back without any right, and may create a workspace. */
@@ -59,6 +63,8 @@ export function useSingleSignOn(): SingleSignOn {
   return {
     provider: methods?.oidc?.name,
     invitation: methods?.sign_up ?? undefined,
+    hasAdminToken: methods?.admin_token ?? true,
+    needsAdministrator: methods?.first_administrator ?? false,
     error,
     begin,
     newcomer,
