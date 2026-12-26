@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JsonSchema } from "../api/types";
 import {
+  alternativeTo,
   emptyValue,
   isSwitchable,
   joinPath,
@@ -84,4 +85,24 @@ it("finds the problems of a field", () => {
   ]);
   // The rows have fields, which show their own problems.
   expect(problemsAt(problems, path, { type: "array", items: { type: "object" } })).toEqual(["is wrong"]);
+});
+
+describe("alternativeTo", () => {
+  const properties = { a: {}, b: {}, c: {} };
+  const choices = (...groups: string[][]) => groups.map((required) => ({ required }));
+
+  it("finds the other choice", () => {
+    expect(alternativeTo("a", { properties, anyOf: choices(["a"], ["b"]) })).toBe("b");
+    expect(alternativeTo("b", { properties, oneOf: choices(["a"], ["b"]) })).toBe("a");
+  });
+
+  it.each<[string, JsonSchema]>([
+    ["no choice", { properties }],
+    ["a choice between other properties", { properties, anyOf: choices(["b"], ["c"]) }],
+    ["three choices", { properties, anyOf: choices(["a"], ["b"], ["c"]) }],
+    ["groups of properties", { properties, anyOf: choices(["a", "c"], ["b"]) }],
+    ["a choice that the form hides", { properties: { a: {} }, anyOf: choices(["a"], ["b"]) }],
+  ])("finds nothing with %s", (_, schema) => {
+    expect(alternativeTo("a", schema)).toBeUndefined();
+  });
 });

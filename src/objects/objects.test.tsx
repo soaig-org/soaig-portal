@@ -25,6 +25,28 @@ describe("ListPage", () => {
     expect(screen.getByRole("cell", { name: "Soaig" })).toBeTruthy();
   });
 
+  it("tells the health of each service of the workspace", async () => {
+    const api = new FakeAdminApi();
+    const [orders] = api.objects.services;
+    if (!orders) throw new Error("The fake API has no service.");
+    api.objects.services = [
+      orders,
+      { ...orders, id: "quiet", name: "quiet" },
+      { ...orders, id: "off", name: "off", enabled: false },
+    ];
+    const failing = { state: "error", requests: 3, errors: 3, last_error_status: 502 } as const;
+    api.activity.services = [
+      { workspace: "staging", name: "quiet", ...failing },
+      { workspace: "default", name: "orders", ...failing },
+    ];
+    openPortal("w/default/services", api);
+    const row = (name: string) => within(screen.getByRole("row", { name: new RegExp(`^${name} `) }));
+    expect(await screen.findByText("HTTP 502")).toBeTruthy();
+    expect(row("orders").getByText("HTTP 502")).toBeTruthy();
+    expect(row("quiet").getByText("No traffic")).toBeTruthy();
+    expect(row("off").queryByText("No traffic")).toBeNull();
+  });
+
   it("searches in every field", async () => {
     const { user } = openPortal("w/default/routes");
     await user.type(await screen.findByRole("searchbox"), "/ord");
@@ -85,6 +107,8 @@ describe("ObjectSwitch", () => {
 
   const request = "GET /v1/workspaces/default/plugins/orders-quota";
   const theSwitch = () => screen.findByRole("switch", { name: "Turn on orders-quota" });
+  /** Until the plugins are known, turning any of them off is asked first. */
+  const theVersion = () => screen.findByRole("cell", { name: "0.1.0" });
 
   it.each([
     ["the list of plugins", "w/default/plugins"],
@@ -92,6 +116,7 @@ describe("ObjectSwitch", () => {
   ])("turns a plugin off and on again, from %s", async (_, path) => {
     const { api, user } = openPortal(path);
     const [before] = api.objects.plugins;
+    if (path === "w/default/plugins") await theVersion();
     await user.click(await theSwitch());
     expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
     await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
@@ -102,9 +127,33 @@ describe("ObjectSwitch", () => {
     expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
   });
 
+  it.each([
+    ["the list of plugins", "w/default/plugins"],
+    ["the route of the plugin", "w/default/routes/orders?tab=plugins"],
+  ])("asks before turning off what protects an API, from %s", async (_, path) => {
+    const api = new FakeAdminApi();
+    api.objects.plugins = api.objects.plugins.map((binding) => ({ ...binding, plugin: "key-auth" }));
+    const { user } = openPortal(path, api);
+    await user.click(await theSwitch());
+    const dialog = () => within(screen.getByRole("dialog", { name: "Turn off orders-quota?" }));
+    await user.click(dialog().getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.objects.plugins).toMatchObject([{ enabled: true }]);
+
+    await user.click(await theSwitch());
+    await user.click(dialog().getByRole("button", { name: "Turn off" }));
+    expect(await screen.findByText(/orders-quota is off/)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.objects.plugins).toMatchObject([{ enabled: false }]);
+
+    await waitFor(async () => expect((await theSwitch()).getAttribute("aria-checked")).toBe("false"));
+    await user.click(await theSwitch());
+    expect(await screen.findByText(/orders-quota is on/)).toBeTruthy();
+  });
+
   it("keeps the settings that someone else saved meanwhile", async () => {
     const { api, user } = openPortal("w/default/plugins");
-    await theSwitch();
+    await theVersion();
     api.objects.plugins = api.objects.plugins.map((plugin) => ({ ...plugin, config: { limits: [] } }));
     await user.click(await theSwitch());
     await screen.findByText(/orders-quota is off/);
@@ -113,7 +162,7 @@ describe("ObjectSwitch", () => {
 
   it("says why nothing changed", async () => {
     const { api, user } = openPortal("w/default/plugins");
-    await theSwitch();
+    await theVersion();
     api.fail(request, 404, "This object does not exist.");
     await user.click(await theSwitch());
     expect(await screen.findByText("This object does not exist.")).toBeTruthy();
@@ -148,9 +197,19 @@ describe("NewPage", () => {
     await user.type(screen.getByLabelText("Host"), "!");
     await user.click(screen.getByRole("button", { name: "Create" }));
     expect(await screen.findByText("The configuration is not valid.")).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Create" }));
     expect(screen.getByLabelText("Host").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByLabelText("Host"));
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("a");
+  });
+
+  it("goes to the message when no field is wrong", async () => {
+    const { api, user } = openPortal("w/default/services/+new");
+    api.fail("POST /v1/workspaces/default/services", 503, "The database does not answer.");
+    await user.type(await screen.findByLabelText("Name"), "a");
+    await user.type(screen.getByLabelText("Host"), "a.internal");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    const message = await screen.findByText("The database does not answer.");
+    expect(document.activeElement?.contains(message)).toBe(true);
   });
 
   it("fills in the object that it was opened from", async () => {
