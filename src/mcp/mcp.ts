@@ -24,7 +24,7 @@ export interface Endpoint {
 /** Shown when nothing names the host: only the reader knows the address of the gateway. */
 export const EXAMPLE_HOST = "gateway.example.com";
 
-const AUTHENTICATION = ["key-auth", "jwt"];
+const AUTHENTICATION = ["key-auth", "jwt", "oidc"];
 
 export function exposureOf(
   service: StoredObject,
@@ -89,6 +89,7 @@ function credentialsFor({ plugin, config }: StoredObject): Record<string, string
     resource?: string;
     header_names?: string[];
   };
+  if (plugin === "oidc") return { Authorization: "Bearer YOUR_TOKEN" };
   if (plugin === "jwt") return resource ? {} : { Authorization: "Bearer YOUR_TOKEN" };
   return { [header]: "YOUR_KEY" };
 }
