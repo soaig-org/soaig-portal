@@ -14,6 +14,7 @@ import {
   type Gateway,
   type Group,
   type InstalledPlugin,
+  type JoinToken,
   KINDS,
   type Kind,
   type Me,
@@ -84,6 +85,7 @@ export class FakeAdminApi {
     { name: "payments", workspaces: ["staging"], service_accounts: ["pay:gateway"], data_planes: 2 },
     { name: "unknown", workspaces: [], data_planes: 1 },
   ];
+  joinTokens: JoinToken[] = [];
   /** What an OpenAPI document becomes, whatever its content. */
   proposal: ToolProposal = { base_path: "/", tools: [], skipped: [] };
   activity: Activity = { services: [], consumers: [], missing_secrets: [] };
@@ -203,6 +205,11 @@ export class FakeAdminApi {
     if (pathname === "/v1/me") return Response.json(this.me);
     if (["/v1/session", "/v1/me/password"].includes(pathname)) return new Response(null, { status: 204 });
     if (pathname === "/v1/snapshot") return Response.json({ version: this.version, created_at: DATE });
+    if (pathname.startsWith("/v1/join-tokens")) return this.answerJoinTokens(method, pathname, body);
+    if (method === "DELETE" && pathname.startsWith("/v1/data-planes/")) {
+      this.gateways = this.gateways.filter(({ name }) => name !== nameIn(pathname));
+      return new Response(null, { status: 204 });
+    }
     if (pathname === "/v1/data-planes")
       return Response.json({
         items: this.gateways,
@@ -291,6 +298,17 @@ export class FakeAdminApi {
     const token = { created_at: DATE, ...JSON.parse(body) };
     this.tokens.push(token);
     return Response.json({ ...token, token: "soaig_token" });
+  }
+
+  private answerJoinTokens(method: string, path: string, body: string): Response {
+    if (method === "DELETE") {
+      this.joinTokens = this.joinTokens.filter(({ name }) => name !== nameIn(path));
+      return new Response(null, { status: 204 });
+    }
+    if (method === "GET") return Response.json({ items: this.joinTokens });
+    const token = { expires_at: DATE, ...JSON.parse(body), created_at: DATE };
+    this.joinTokens.push(token);
+    return Response.json({ ...token, token: "soaig_join_secret" }, { status: 201 });
   }
 
   private answerAlerts(method: string, path: string, body: string): Response {

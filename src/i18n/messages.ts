@@ -7,6 +7,10 @@ const MESSAGES: [RegExp, string][] = [
     /^The control plane answered with status (?<status>\d+)\.$/,
     "The control plane answered with status {status}.",
   ],
+  [
+    /^The control plane cannot sign the certificate of a gateway: /,
+    "This control plane does not hold the key that signs the certificates: use soaigctl certs.",
+  ],
   [/^The workspace "(?<name>.*)" does not exist\.$/, "The workspace {name} does not exist."],
   [/^(?<kind>\w+) "(?<name>.*)" does not exist$/, "The {kind} {name} does not exist."],
   [
