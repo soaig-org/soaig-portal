@@ -6,6 +6,7 @@ import { ObjectSwitch } from "../objects/ObjectSwitch";
 import { useObjectChange } from "../objects/useObjectChange";
 import { Icon } from "../ui/Icon";
 import { PluginLogo } from "../ui/PluginLogo";
+import { isProtection } from "./byCategory";
 import { isMovable, type Move, moveBeyond, moveByOne, type Place, type Row } from "./pluginOrder";
 
 interface OrderTableProps {
@@ -109,7 +110,16 @@ export function OrderTable({ place, rows, manifests, editable, to, reload, onDel
                   )}
                 </td>
                 <td>
-                  {isOwn ? <ObjectSwitch kind="plugins" object={binding} onChange={reload} /> : t("On")}
+                  {isOwn ? (
+                    <ObjectSwitch
+                      kind="plugins"
+                      object={binding}
+                      isProtection={isProtection(manifests.find((manifest) => manifest.name === plugin))}
+                      onChange={reload}
+                    />
+                  ) : (
+                    t("On")
+                  )}
                 </td>
                 {editable && (
                   <td className="row-actions">

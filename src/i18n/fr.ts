@@ -180,6 +180,11 @@ export const fr: Record<string, string> = {
   "{name} is created. The gateways apply it within seconds.":
     "{name} est créé. Les gateways l’appliquent en quelques secondes.",
   "Turn on {name}": "Activer {name}",
+  "Turn off {name}?": "Désactiver {name} ?",
+  "Turn off": "Désactiver",
+  "If it protects an API, that API becomes open.": "S’il protège une API, cette API devient ouverte.",
+  Health: "Santé",
+  "required without “{field}”": "obligatoire sans « {field} »",
   "{name} is on. The gateways apply it within seconds.":
     "{name} est activé. Les gateways l’appliquent en quelques secondes.",
   "{name} is off. The requests of its routes get a 503 answer.":
