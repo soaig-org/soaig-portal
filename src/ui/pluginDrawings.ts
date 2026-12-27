@@ -109,6 +109,7 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["pricing", { tint: "M12.5 3H20v7.5L11 20l-8-8z", line: "M16 7h.01M8.5 12l3.5 3.5" }],
   ["prometheus", { tint: "M5 13h3v7H5zM10.5 5h3v15h-3zM16 10h3v10h-3z", line: "M3 20h18" }],
   ["rate-limiting", { tint: "M4.5 18a9 9 0 1 1 15 0z", line: "M12 14l3.5-4.5" }],
+  ["redirect", { tint: "M3 4h6v6H3z", line: "M9 7h5a4 4 0 0 1 4 4v8M14.5 15.5L18 19l3.5-3.5" }],
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
   ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
   [
