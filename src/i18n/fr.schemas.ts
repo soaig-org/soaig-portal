@@ -100,6 +100,8 @@ export const frSchemas: Record<string, string> = {
   Window: "Fenêtre",
   "Write timeout": "Délai d’écriture",
 
+  Schemes: "Schémas",
+
   // Descriptions of the objects
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
@@ -186,6 +188,9 @@ export const frSchemas: Record<string, string> = {
   "Limits the plugin to a route.": "Limite le plugin à une route.",
   "Limits the plugin to a consumer. Can be combined with a service or a route.":
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
+
+  "How the client must call, for instance `http` for a route that redirects to HTTPS. Without any, both.":
+    "Comment le client doit appeler, par exemple `http` pour une route qui redirige vers HTTPS. Sans aucun, les deux.",
 
   // Plugins
   AI: "IA",
@@ -309,6 +314,20 @@ export const frSchemas: Record<string, string> = {
     "Texte de la réponse, envoyé tel quel et terminé par un saut de ligne.",
   "Milliseconds to wait before the answer, to imitate a slow service.":
     "Millisecondes d’attente avant la réponse, pour imiter un service lent.",
+
+  // redirect
+  "Sends the clients to another scheme, host or port.":
+    "Envoie les clients vers un autre schéma, un autre hôte ou un autre port.",
+  "Scheme of the new address. Without it, the one of the request. A request that is already at the new address goes on to the service.":
+    "Schéma de la nouvelle adresse. Sans lui, celui de la requête. Une requête déjà à la nouvelle adresse continue vers le service.",
+  "Host of the new address. Without it, the one of the request.":
+    "Hôte de la nouvelle adresse. Sans lui, celui de la requête.",
+  "Port of the new address. Without it, the usual one when the scheme changes, otherwise the one of the request.":
+    "Port de la nouvelle adresse. Sans lui, le port habituel quand le schéma change, sinon celui de la requête.",
+  "Status of the answer. Browsers remember `301` and `308` for a long time. With `307` and `308`, the client keeps its method and its body.":
+    "Statut de la réponse. Les navigateurs retiennent longtemps `301` et `308`. Avec `307` et `308`, le client garde sa méthode et son corps.",
+  "Values to add to the ones that the request has, separated by commas. Without any, the header is created.":
+    "Valeurs à ajouter à celles de la requête, séparées par des virgules. Sans valeur dans la requête, l’en-tête est créé.",
 
   // Fluent Bit
   "Sends each request and its response, with headers and bodies, to Fluent Bit.":
@@ -630,7 +649,7 @@ export const frSchemas: Record<string, string> = {
     "Autres champs que demande l’adresse des jetons, comme `audience`.",
   "Do not tell the service the address of the client nor the name of the consumer. Turn it off for a service of your own.":
     "Ne donne au service ni l’adresse du client ni le nom du consumer. À désactiver pour un service à vous.",
-  Scheme: "Préfixe",
+  Scheme: "Schéma",
   Username: "Nom du compte",
   Oauth2: "OAuth 2.0",
   "Token url": "Adresse des jetons",

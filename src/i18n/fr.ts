@@ -327,10 +327,14 @@ export const fr: Record<string, string> = {
   "{name} is deleted.": "{name} est supprimé.",
 
   // Errors of the Admin API
-  "The services of this workspace come from the Ingress objects of Kubernetes. Change them there.":
-    "Les services de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
-  "The routes of this workspace come from the Ingress objects of Kubernetes. Change them there.":
-    "Les routes de ce workspace viennent des objets Ingress de Kubernetes. Changez-les là-bas.",
+  "The upstreams of this workspace come from the objects of Kubernetes. Change them there.":
+    "Les upstreams de ce workspace viennent des objets de Kubernetes. Changez-les là-bas.",
+  "The services of this workspace come from the objects of Kubernetes. Change them there.":
+    "Les services de ce workspace viennent des objets de Kubernetes. Changez-les là-bas.",
+  "The routes of this workspace come from the objects of Kubernetes. Change them there.":
+    "Les routes de ce workspace viennent des objets de Kubernetes. Changez-les là-bas.",
+  'The plugins of this workspace whose name starts with "gateway-api." come from the objects of Kubernetes. Change them there.':
+    "Les plugins de ce workspace dont le nom commence par « gateway-api. » viennent des objets de Kubernetes. Changez-les là-bas.",
   "The control plane does not answer.": "Le control plane ne répond pas.",
   "A valid administrator token is required.": "Un jeton d’administrateur valide est nécessaire.",
   "The configuration is not valid.": "La configuration n’est pas valide.",
