@@ -112,6 +112,7 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
   ["redirect", { tint: "M3 4h6v6H3z", line: "M9 7h5a4 4 0 0 1 4 4v8M14.5 15.5L18 19l3.5-3.5" }],
   ["request-size-limiting", { tint: "M12 3l8 4.5v9L12 21l-8-4.5v-9z", line: "M4 7.5l8 4.5 8-4.5M12 12v9" }],
   ["request-transformer", { tint: SPARK, line: "M3 18h18M18 15l3 3-3 3" }],
+  ["request-validator", { tint: "M5 3h9l5 5v13H5z", line: "M14 3v5h5M8.5 14.5l2.5 2.5 4.5-5" }],
   [
     "response-cache",
     {
