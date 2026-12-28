@@ -784,6 +784,25 @@ export const frSchemas: Record<string, string> = {
   "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
     "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
 
+  // request-validator, from the version after 0.10.0
+  Document: "Document",
+  "On unknown operation": "Opération inconnue",
+  "On unknown query": "Paramètre inconnu",
+  "Refuses the requests that do not respect the OpenAPI document of the API.":
+    "Refuse les requêtes qui ne respectent pas le document OpenAPI de l’API.",
+  "`detect` writes in the logs what does not respect the document, and lets it pass. `block` refuses it. Start with the first, to find what the document forgets.":
+    "`detect` écrit dans les logs ce qui ne respecte pas le document, et le laisse passer. `block` le refuse. Commencez par le premier, pour trouver ce que le document oublie.",
+  "OpenAPI 3 document of the API, in JSON. Its references must stay inside it.":
+    "Document OpenAPI 3 de l’API, en JSON. Ses références doivent rester à l’intérieur.",
+  "What clients write before the paths of the document: `/shop` when they call /shop/orders and the document says /orders. Without it, the path of the first server of the document.":
+    "Ce que les clients écrivent avant les chemins du document : `/shop` quand ils appellent /shop/orders et que le document dit /orders. Sans cette option, le chemin du premier serveur du document.",
+  "In the mode `block`, what happens to a path or a method that the document does not have.":
+    "Dans le mode `block`, ce que devient un chemin ou une méthode que le document n’a pas.",
+  "In the mode `block`, what happens to a query parameter that the document does not have.":
+    "Dans le mode `block`, ce que devient un paramètre de la requête que le document n’a pas.",
+  "Largest JSON body to check, in bytes. The mode `block` refuses a larger one.":
+    "Plus grand corps JSON à vérifier, en octets. Le mode `block` refuse un corps plus grand.",
+
   // secret-mask, from the version after 0.10.0
   Types: "Types",
   "Masks the emails, keys and card numbers of a request before a model receives them.":
