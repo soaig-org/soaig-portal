@@ -769,6 +769,13 @@ export const frSchemas: Record<string, string> = {
   "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.":
     "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles.",
 
+  // secret-mask, from the version after 0.10.0
+  Types: "Types",
+  "Masks the emails, keys and card numbers of a request before a model receives them.":
+    "Masque les emails, les clés et les numéros de carte d’une requête avant qu’un modèle ne les reçoive.",
+  "What to mask: `email` for email addresses, `key` for API keys, tokens, private keys and passwords in URLs, `card` for the numbers of payment cards.":
+    "Ce qu’il faut masquer : `email` pour les adresses email, `key` pour les clés d’API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement.",
+
   // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
   Events: "Événements",
   "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
