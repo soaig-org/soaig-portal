@@ -791,6 +791,16 @@ export const frSchemas: Record<string, string> = {
   "What to mask: `email` for email addresses, `key` for API keys, tokens, private keys and passwords in URLs, `card` for the numbers of payment cards.":
     "Ce qu’il faut masquer : `email` pour les adresses email, `key` pour les clés d’API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement.",
 
+  // webhook-signature, from the version after 0.10.0
+  "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.":
+    "Vérifie qu’un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive.",
+  "Who sends the webhooks: `github`, `stripe` or `slack`.":
+    "Qui envoie les webhooks : `github`, `stripe` ou `slack`.",
+  "Name of the file that holds the signing secret given by the provider, in the folder of the workspace in SOAIG_SECRETS_DIR.":
+    "Nom du fichier qui contient le secret de signature donné par le fournisseur, dans le dossier du workspace sous SOAIG_SECRETS_DIR.",
+  "Seconds during which a signature of `stripe` or `slack` is accepted. After that, nobody can send the same webhook again. `github` does not sign the time.":
+    "Durée en secondes pendant laquelle une signature de `stripe` ou de `slack` est acceptée. Ensuite, personne ne peut renvoyer le même webhook. `github` ne signe pas l’heure.",
+
   // http-log and siem, from the version after 0.8.0. The former texts of http-log stay above.
   Events: "Événements",
   "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.":
