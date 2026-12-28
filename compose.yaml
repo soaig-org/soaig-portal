@@ -61,7 +61,7 @@ services:
   # It shares the network of the control plane, so that both the browser and the
   # control plane reach it at the same address: http://localhost:9000
   identity-provider:
-    image: node:24-alpine
+    image: node:26-alpine
     user: "65532:65532"
     network_mode: service:control-plane
     command: [node, /identity-provider.mjs]
@@ -69,7 +69,7 @@ services:
 
   # Receives the emails, and shows them at http://localhost:9001/<address>
   mailbox:
-    image: node:24-alpine
+    image: node:26-alpine
     user: "65532:65532"
     network_mode: service:control-plane
     command: [node, /mailbox.mjs]
