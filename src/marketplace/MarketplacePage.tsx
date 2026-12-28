@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAccount } from "../account/AccountProvider";
 import { ApiError } from "../api/client";
 import { useApi } from "../api/session";
 import type { InstalledPlugin } from "../api/types";
@@ -17,10 +18,14 @@ import { type Entry, entriesOf } from "./versions";
 
 const NO_MARKETPLACE = 409;
 
-/** The plugins that the control plane gives to the gateways, and those that it can fetch. */
+/**
+ * The plugins that the control plane gives to the gateways, and those that it can fetch. Everyone
+ * may look at them, only an administrator changes something.
+ */
 export function MarketplacePage() {
   const { t, explain } = useI18n();
   const api = useApi();
+  const { administrator } = useAccount();
   const notify = useToast();
   const { reload: reloadUploaded } = useUploadedPlugins();
   const marketplace = useResource("marketplace", () => api.marketplace());
@@ -54,15 +59,18 @@ export function MarketplacePage() {
   return (
     <>
       <PageHeader title={t("Marketplace")}>
-        <button type="button" className="button" onClick={() => setToSend({})}>
-          {t("Send a plugin")}
-        </button>
+        {administrator && (
+          <button type="button" className="button" onClick={() => setToSend({})}>
+            {t("Send a plugin")}
+          </button>
+        )}
       </PageHeader>
       <p className="summary">
         {t(
           "The control plane checks the signature of a plugin, then gives it to the gateways, which load it without a restart.",
         )}
       </p>
+      {!administrator && <Notice tone="neutral">{t("Only an administrator installs plugins.")}</Notice>}
       {plugins.error && <ErrorNotice error={plugins.error} />}
       {marketplace.error && isOff && <Notice tone="neutral">{explain(marketplace.error.message)}</Notice>}
       {marketplace.error && !isOff && <ErrorNotice error={marketplace.error} />}
@@ -72,10 +80,16 @@ export function MarketplacePage() {
           installed={installed}
           available={available}
           manifests={new Map(manifests.map((manifest) => [manifest.name, manifest]))}
-          onInstall={setToInstall}
-          onReplace={(replaced) => setToSend({ replaced })}
-          onShare={setToShare}
-          onUninstall={setToUninstall}
+          actions={
+            administrator
+              ? {
+                  onInstall: setToInstall,
+                  onReplace: (replaced) => setToSend({ replaced }),
+                  onShare: setToShare,
+                  onUninstall: setToUninstall,
+                }
+              : undefined
+          }
         />
       )}
       {marketplace.data?.length === 0 && installed.length === 0 && (

@@ -170,8 +170,7 @@ function Navigation({ open, narrow, onNavigate }: NavigationProps) {
       <ul className="administration">
         {administrator && item({ page: "users" }, "users", "Users", USER_PAGES.includes(route.page))}
         {administrator && item({ page: "alerts" }, "email", "Email alerts", route.page === "alerts")}
-        {administrator &&
-          item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
+        {item({ page: "marketplace" }, "marketplace", "Marketplace", route.page === "marketplace")}
         {administrator &&
           item({ page: "settings" }, "settings", "System settings", route.page === "settings")}
         {item({ page: "audit" }, "audit", "Audit log", route.page === "audit")}

@@ -11,25 +11,27 @@ interface Actions {
   onUninstall(name: string): void;
 }
 
-interface MarketplaceTableProps extends Actions {
+interface MarketplaceTableProps {
   installed: Entry[];
   available: Entry[];
   /** What the gateways have, by name. */
   manifests: Map<string, PluginManifest>;
+  /** Nothing for who may only look. */
+  actions?: Actions;
 }
 
-export function MarketplaceTable({ installed, available, manifests, ...actions }: MarketplaceTableProps) {
+export function MarketplaceTable({ installed, available, manifests, actions }: MarketplaceTableProps) {
   const { t } = useI18n();
   const group = (title: string, entries: Entry[]) =>
     entries.length > 0 && (
       <tbody>
         <tr className="group">
-          <th colSpan={4} scope="rowgroup">
+          <th colSpan={actions ? 4 : 3} scope="rowgroup">
             {title}
           </th>
         </tr>
         {entries.map((entry) => (
-          <PluginRow key={entry.name} entry={entry} manifest={manifests.get(entry.name)} {...actions} />
+          <PluginRow key={entry.name} entry={entry} manifest={manifests.get(entry.name)} actions={actions} />
         ))}
       </tbody>
     );
@@ -41,7 +43,7 @@ export function MarketplaceTable({ installed, available, manifests, ...actions }
             <th>{t("Plugin")}</th>
             <th>{t("Version")}</th>
             <th>{t("Publisher")}</th>
-            <td />
+            {actions && <td />}
           </tr>
         </thead>
         {group(t("Installed"), installed)}
@@ -51,7 +53,13 @@ export function MarketplaceTable({ installed, available, manifests, ...actions }
   );
 }
 
-function PluginRow({ entry, manifest, ...actions }: Actions & { entry: Entry; manifest?: PluginManifest }) {
+interface PluginRowProps {
+  entry: Entry;
+  manifest?: PluginManifest;
+  actions?: Actions;
+}
+
+function PluginRow({ entry, manifest, actions }: PluginRowProps) {
   const { t } = useI18n();
   const { name, installed, offer } = entry;
   const isUploaded = Boolean(installed?.uploaded_by);
@@ -74,23 +82,25 @@ function PluginRow({ entry, manifest, ...actions }: Actions & { entry: Entry; ma
       <td>
         <Publisher entry={entry} />
       </td>
-      <td className="row-actions">
-        {isUploaded ? (
-          <UploadedActions entry={entry} {...actions} />
-        ) : (
-          <InstallAction entry={entry} {...actions} />
-        )}
-        {installed && (
-          <button
-            type="button"
-            className="button small danger"
-            aria-label={t("Uninstall {name}", { name })}
-            onClick={() => actions.onUninstall(name)}
-          >
-            {t("Uninstall")}
-          </button>
-        )}
-      </td>
+      {actions && (
+        <td className="row-actions">
+          {isUploaded ? (
+            <UploadedActions entry={entry} {...actions} />
+          ) : (
+            <InstallAction entry={entry} {...actions} />
+          )}
+          {installed && (
+            <button
+              type="button"
+              className="button small danger"
+              aria-label={t("Uninstall {name}", { name })}
+              onClick={() => actions.onUninstall(name)}
+            >
+              {t("Uninstall")}
+            </button>
+          )}
+        </td>
+      )}
     </tr>
   );
 }

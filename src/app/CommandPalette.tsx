@@ -123,12 +123,12 @@ function useCommands(): Command[] {
     }),
     { label: t("Configuration"), icon: "configuration", to: { page: "configuration", workspace } },
     { label: t("Workspaces"), icon: "workspaces", to: { page: "workspaces" } },
+    { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
     { label: t("Audit log"), icon: "audit", to: { page: "audit" } },
     ...(administrator
       ? ([
           { label: t("Users"), icon: "users", to: { page: "users" } },
           { label: t("Email alerts"), icon: "email", to: { page: "alerts" } },
-          { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
           { label: t("System settings"), icon: "settings", to: { page: "settings" } },
         ] as const)
       : []),
