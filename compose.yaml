@@ -20,7 +20,7 @@ services:
     volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro"]
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: soaig
       POSTGRES_PASSWORD: "${SOAIG_POSTGRES_PASSWORD:?run tools/stack.sh}"
