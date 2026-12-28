@@ -146,6 +146,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
     },
   ],
   [
+    "tool-acl",
+    {
+      tint: "M4 4h16v16H4z",
+      line: "M7 9l1.5 1.5L11 8M14 9.5h3M7.5 13.5l3 3M10.5 13.5l-3 3M14 15h3",
+    },
+  ],
+  [
     "under-attack",
     {
       tint: "M12 3l7.5 3v5.5c0 4.6-3 7.9-7.5 9.5-4.5-1.6-7.5-4.9-7.5-9.5V6z",

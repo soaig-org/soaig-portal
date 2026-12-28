@@ -739,6 +739,21 @@ export const frSchemas: Record<string, string> = {
   "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.":
     "Signale l’adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d’attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n’est jamais signalée. Rien de la requête ni de votre service n’est envoyé.",
 
+  // tool-acl
+  Everyone: "Tout le monde",
+  "Chooses which MCP tools each consumer sees and calls.":
+    "Choisit les outils MCP que chaque consumer voit et appelle.",
+  "Where agents connect, after the path of the route: the same `path` as in the plugin `mcp`. Every other path is refused, because a direct call to the API would go around the rules.":
+    "Là où les agents se connectent, après le chemin de la route : le même `path` que dans le plugin `mcp`. Tout autre chemin est refusé, car un appel direct à l’API contournerait les règles.",
+  "Tools for every client of the route, even without consumer. A `*` at the end stands for the rest of the name: `get_*`.":
+    "Outils de tous les clients de la route, même sans consumer. Un `*` à la fin remplace le reste du nom : `get_*`.",
+  "Tools for some consumers. A consumer has the tools of all its rules, and the ones of `everyone`. The other tools are hidden and refused.":
+    "Outils de certains consumers. Un consumer a les outils de toutes ses règles, et ceux de `everyone`. Les autres outils sont cachés et refusés.",
+  "The consumers in one of these groups.": "Les consumers d’un de ces groupes.",
+  "The consumers with one of these names.": "Les consumers qui portent un de ces noms.",
+  "Names of the tools. `get_*` stands for those that start with `get_`, and `*` for all of them.":
+    "Noms des outils. `get_*` désigne ceux qui commencent par `get_`, et `*` les désigne tous.",
+
   // semantic-cache, from the version after 0.8.0. The former text of SOAIG_CACHE_SIZE stays below.
   "Memory for the answers that the plugins response-cache, llm-cache and semantic-cache keep.":
     "Mémoire pour les réponses que gardent les plugins response-cache, llm-cache et semantic-cache.",
