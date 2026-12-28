@@ -781,6 +781,7 @@ export const fr: Record<string, string> = {
   Marketplace: "Marketplace",
   "The control plane checks the signature of a plugin, then gives it to the gateways, which load it without a restart.":
     "Le control plane vérifie la signature d’un plugin, puis le donne aux gateways, qui le chargent sans redémarrer.",
+  "Only an administrator installs plugins.": "Seul un administrateur installe des plugins.",
   "Find other plugins in the marketplace": "Trouver d’autres plugins dans la marketplace",
   "SOAIG_MARKETPLACE is off: this control plane installs no plugin.":
     "SOAIG_MARKETPLACE vaut « off » : ce control plane n’installe aucun plugin.",

@@ -172,6 +172,18 @@ it("shows why the installed plugins cannot be read", async () => {
   expect(screen.queryByText("Loading…")).toBeNull();
 });
 
+it("shows everything to who is not an administrator, and offers no change", async () => {
+  const api = marketplace(translator, offer("waf"));
+  install(api, "translator", "1.0.0");
+  api.signInAs({ name: "demo", administrator: false, roles: { "*": "viewer" } });
+  const { user } = openPortal("fleet", api);
+  await user.click(await screen.findByRole("link", { name: "Marketplace" }));
+  expect((await row("translator")).getByText("Update available: 1.1.0")).toBeTruthy();
+  expect(await row("waf")).toBeTruthy();
+  expect(screen.getByText("Only an administrator installs plugins.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Install|Uninstall|Change|Send/ })).toBeNull();
+});
+
 it("is one click away from the choice of a plugin, for an administrator", async () => {
   const { user } = openPortal("w/default/plugins/+new");
   await user.click(await screen.findByRole("link", { name: "Find other plugins in the marketplace" }));

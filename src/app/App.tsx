@@ -104,7 +104,6 @@ function needsAdministrator(route: Route): boolean {
       "second-factor",
       "group",
       "alerts",
-      "marketplace",
       "settings",
     ].includes(route.page) ||
     (route.page === "cluster" && !route.name)
