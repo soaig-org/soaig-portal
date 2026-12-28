@@ -173,6 +173,13 @@ export const PLUGIN_DRAWINGS = new Map<string, Drawing>([
       line: "M5.3 9.5h13.4M6 14.5h12M12 4.5v5M9 9.5v5M15 9.5v5M12 14.5v5",
     },
   ],
+  [
+    "webhook-signature",
+    {
+      tint: "M15.5 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z",
+      line: "M13 9l1.8 1.8L18.2 7.4M12.5 13.7L11.5 21l4-2 4 2-1-7.3M2 6h5M2 9h4M2 12h5",
+    },
+  ],
 ]);
 
 /** A plug, for the plugins that the portal does not know. */
