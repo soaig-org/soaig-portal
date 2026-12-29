@@ -293,6 +293,8 @@ export interface WorkspaceSettings {
   manager: string | null;
   /** Whether an authority signs a certificate for each of its domains. */
   automatic_certificates: boolean;
+  /** Who signs the certificates that its clients must show, in PEM. Null when it asks for none. */
+  client_authorities: string | null;
 }
 
 export interface Workspace extends WorkspaceSettings {
@@ -312,9 +314,13 @@ export interface CertificateDescription {
   not_after: string;
 }
 
+/** For the domains of a workspace, or for the services that check their clients. */
+export type CertificatePurpose = "server" | "client";
+
 /** A certificate that an administrator gave. */
 export interface Certificate extends CertificateDescription {
   name: string;
+  purpose: CertificatePurpose;
   /** The domains of the workspace that the gateways serve with it. */
   hosts: string[];
   /** False when the control plane lost the key that opens its private key. */
@@ -342,8 +348,9 @@ export interface Certificates {
   automatic: AutomaticCertificate[];
 }
 
-/** Both in PEM. */
+/** The certificate and its key are in PEM. */
 export interface CertificateDocument {
+  purpose: CertificatePurpose;
   certificate: string;
   private_key: string;
 }

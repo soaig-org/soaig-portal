@@ -24,7 +24,11 @@ it("adds a certificate from files, replaces it, then deletes it", async () => {
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
   expect(await screen.findByText(/^The certificate main is saved/)).toBeTruthy();
   expect(api.requests).toContain("PUT /v1/workspaces/staging/certificates/main");
-  expect(JSON.parse(api.bodies.at(-1) ?? "")).toEqual({ certificate: "the chain", private_key: "the key" });
+  expect(JSON.parse(api.bodies.at(-1) ?? "")).toEqual({
+    purpose: "server",
+    certificate: "the chain",
+    private_key: "the key",
+  });
   expect((await row(/^main/)).getByText("Example CA")).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: "Replace main" }));
@@ -39,6 +43,60 @@ it("adds a certificate from files, replaces it, then deletes it", async () => {
   expect(await screen.findByText("None yet.")).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   expect(api.certificates.items).toEqual([]);
+});
+
+it("keeps a certificate for the services, without any domain", async () => {
+  const { api, user } = openPortal(TAB, new FakeAdminApi());
+  await user.click(await screen.findByRole("button", { name: "Add a certificate" }));
+  expect(screen.queryByRole("radio", { name: "The domains of this workspace" })).toBeNull();
+  await user.type(screen.getByLabelText("Name"), "partner");
+  await user.type(screen.getByLabelText("Certificate"), "a");
+  await user.type(screen.getByLabelText("Private key"), "b");
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+  expect((await row(/^partner/)).getByText("Services")).toBeTruthy();
+  expect(JSON.parse(api.bodies.at(-1) ?? "").purpose).toBe("client");
+
+  await user.click(screen.getByRole("button", { name: "Delete partner" }));
+  expect(screen.getByText(/that a service still names cannot be deleted/)).toBeTruthy();
+});
+
+it("chooses what a new certificate is for, and keeps it when it is replaced", async () => {
+  const { api, user } = openPortal(TAB, withDomains());
+  const send = async () => {
+    await user.type(screen.getByLabelText("Certificate"), "a");
+    await user.type(screen.getByLabelText("Private key"), "b");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await row(/^partner/);
+    return JSON.parse(api.bodies.at(-1) ?? "").purpose;
+  };
+  await user.click(await screen.findByRole("button", { name: "Add a certificate" }));
+  await user.type(screen.getByLabelText("Name"), "partner");
+  await user.click(screen.getByRole("radio", { name: "The services that check their clients" }));
+  expect(await send()).toBe("client");
+  await user.click(screen.getByRole("button", { name: "Replace partner" }));
+  expect(screen.queryByRole("radio", { name: "The domains of this workspace" })).toBeNull();
+  expect(await send()).toBe("client");
+});
+
+it("asks the clients for a certificate, then stops", async () => {
+  const { api, user } = openPortal(TAB, withDomains());
+  await user.click(await screen.findByRole("radio", { name: "Only the clients that have a certificate" }));
+  await user.type(screen.getByLabelText("Authorities of the clients"), "our authority");
+  const save = async () => {
+    const buttons = screen.getAllByRole("button", { name: "Save" });
+    await user.click(buttons[buttons.length - 1] as HTMLElement);
+    await screen.findByText("The certificates of staging are saved.");
+  };
+  await save();
+  expect(api.clientAuthorities).toEqual({ staging: "our authority" });
+  cleanup();
+
+  const again = openPortal(TAB, api);
+  const authorities = await screen.findByLabelText("Authorities of the clients");
+  expect(authorities).toHaveProperty("value", "our authority");
+  await again.user.click(screen.getByRole("radio", { name: "Every client" }));
+  await again.user.click(screen.getAllByRole("button", { name: "Save" }).at(-1) as HTMLElement);
+  await waitFor(() => expect(api.clientAuthorities).toEqual({ staging: null }));
 });
 
 it("explains a refusal, and keeps what was typed", async () => {
@@ -91,7 +149,7 @@ it("turns the automatic certificates on, and tells what happens", async () => {
     { host: "wrong.example.com", problem: "The DNS does not know wrong.example.com.", next_at },
     { host: "late.example.com", certificate: obtained, problem: "The authority refused: later", next_at },
   ];
-  await user.click(screen.getByRole("button", { name: "Save" }));
+  await user.click(screen.getAllByRole("button", { name: "Save" })[0] as HTMLElement);
   expect(await screen.findByText("The certificates of staging are saved.")).toBeTruthy();
   expect(api.automatic).toEqual({ staging: true });
   expect((await row(/^new/)).getByText("Requested")).toBeTruthy();

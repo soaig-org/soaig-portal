@@ -122,6 +122,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("domains of a workspace");
     await adminApi("PUT", `/v1/workspaces/${workspace}`, { hosts: ["screens.example.com"] });
     await page.goto(`workspaces/${workspace}?tab=certificates`);
+    await page.getByLabel("Only the clients that have a certificate").check();
     await check("certificates of a workspace");
     await page.getByRole("button", { name: "Add a certificate" }).click();
     await check("new certificate");
