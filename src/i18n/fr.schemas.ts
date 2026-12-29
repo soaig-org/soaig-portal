@@ -346,6 +346,8 @@ export const frSchemas: Record<string, string> = {
     "Plus longue partie de chaque corps à envoyer, en octets. Le reste est coupé. Avec 0, aucun corps n’est envoyé.",
   "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey and token.":
     "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, access_token, api_key, apikey et token.",
+  "Headers and query parameters whose value is hidden, in addition to the usual ones, such as Authorization, Cookie, X-API-Key or access_token, and to the ones where `key-auth` and `upstream-auth` find or put a secret.":
+    "En-têtes et paramètres d’URL dont la valeur est masquée, en plus des habituels, comme Authorization, Cookie, X-API-Key ou access_token, et de ceux où `key-auth` et `upstream-auth` trouvent ou placent un secret.",
 
   // MCP
   "Base path": "Chemin de base",
