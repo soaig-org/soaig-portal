@@ -121,6 +121,8 @@ export class FakeAdminApi {
   statusPage?: StatusPage;
   /** Workspaces whose certificates an authority signs. */
   automatic: Record<string, boolean> = {};
+  /** Who signs the certificates of the clients of a workspace. */
+  clientAuthorities: Record<string, string | null> = {};
   certificates: Certificates = {
     available: true,
     items: [],
@@ -289,7 +291,10 @@ export class FakeAdminApi {
       });
     }
     if (!collection && method === "PUT") {
-      const { hosts, plugins, manager, automatic_certificates: automatic } = JSON.parse(body);
+      const settings = JSON.parse(body);
+      const { hosts, plugins, manager, automatic_certificates: automatic } = settings;
+      if (settings.client_authorities !== undefined)
+        this.clientAuthorities[workspace] = settings.client_authorities;
       if (automatic !== undefined) this.automatic[workspace] = automatic;
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
@@ -305,7 +310,7 @@ export class FakeAdminApi {
       this.bans = this.bans.filter((ban) => ban.workspace !== workspace || ban.address !== name);
       return new Response(null, { status: 204 });
     }
-    if (collection === "certificates") return this.answerCertificates(method, name);
+    if (collection === "certificates") return this.answerCertificates(method, name, body);
     if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
     return this.answerObjects(method, collection as Kind, name, body);
@@ -329,6 +334,7 @@ export class FakeAdminApi {
       plugins: this.allowedPlugins[name] ?? null,
       manager,
       automatic_certificates: this.automatic[name] ?? false,
+      client_authorities: this.clientAuthorities[name] ?? null,
       manager_profile: manager ? { first_name, last_name, email } : undefined,
       created_at: DATE,
     };
@@ -388,12 +394,15 @@ export class FakeAdminApi {
     return Response.json({ error: { code: "not_found", message } }, { status: 404 });
   }
 
-  private answerCertificates(method: string, name?: string): Response {
+  private answerCertificates(method: string, name = "", body = ""): Response {
     if (method === "GET") return Response.json(this.certificates);
     const others = this.certificates.items.filter((item) => item.name !== name);
-    const saved = certificate(name ?? "");
-    this.certificates.items = method === "PUT" ? [...others, saved] : others;
-    return method === "PUT" ? Response.json(saved) : new Response(null, { status: 204 });
+    this.certificates.items = others;
+    if (method !== "PUT") return new Response(null, { status: 204 });
+    const { purpose } = JSON.parse(body);
+    const saved = certificate(name, { purpose, ...(purpose === "client" && { hosts: [] }) });
+    others.push(saved);
+    return Response.json(saved);
   }
 
   private answerInstalled(method: string, { pathname: path, searchParams }: URL, body: string): Response {

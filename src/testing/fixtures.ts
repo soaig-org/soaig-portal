@@ -15,6 +15,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       },
       port: { type: "integer", minimum: 1, maximum: 65535 },
       upstream: { type: "string" },
+      authorities: { type: "string", contentMediaType: "application/x-pem-file" },
     },
   },
   routes: {
@@ -223,6 +224,7 @@ export function certificate(name: string, change: Partial<Certificate> = {}): Ce
   const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
   return {
     name,
+    purpose: "server",
     names: ["shop.example.com"],
     hosts: ["shop.example.com"],
     issuer: "Example CA",

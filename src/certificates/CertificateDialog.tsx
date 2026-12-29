@@ -1,32 +1,41 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useApi } from "../api/session";
+import type { Certificate, CertificatePurpose } from "../api/types";
 import { useI18n } from "../i18n";
+import { Alternatives } from "../ui/Alternatives";
 import { Dialog } from "../ui/Dialog";
 import { ErrorNotice, Notice } from "../ui/Feedback";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
+import { PemField } from "./PemField";
 
 interface CertificateDialogProps {
   workspace: string;
-  /** The one to replace, or empty for a new one. */
-  name: string;
+  /** The one to replace, if any. */
+  replaced?: Certificate;
+  /** Whether the workspace has domains to serve. */
+  hasDomains: boolean;
   onSaved(name: string): void;
   onClose(): void;
 }
 
 /** Sends a certificate and its private key, which never comes back. */
-export function CertificateDialog({ workspace, name: replaced, onSaved, onClose }: CertificateDialogProps) {
+export function CertificateDialog(props: CertificateDialogProps) {
+  const { workspace, replaced, hasDomains, onSaved, onClose } = props;
   const { t } = useI18n();
   const api = useApi();
-  const [name, setName] = useState(replaced);
+  const [name, setName] = useState(replaced?.name ?? "");
+  const [purpose, setPurpose] = useState<CertificatePurpose>(
+    replaced?.purpose ?? (hasDomains ? "server" : "client"),
+  );
   const [certificate, setCertificate] = useState("");
   const [privateKey, setPrivateKey] = useState("");
   const { onSubmit, error, busy } = useSubmit(async () => {
-    await api.saveCertificate(workspace, name, { certificate, private_key: privateKey });
+    await api.saveCertificate(workspace, name, { purpose, certificate, private_key: privateKey });
     onSaved(name);
   });
 
-  const title = replaced ? t("Replace {name}", { name: replaced }) : t("Add a certificate");
+  const title = replaced ? t("Replace {name}", { name: replaced.name }) : t("Add a certificate");
   return (
     // A click beside it would lose what was pasted.
     <Dialog title={title} onClose={onClose} closesOutside={false}>
@@ -39,6 +48,25 @@ export function CertificateDialog({ workspace, name: replaced, onSaved, onClose 
         )}
         {!replaced && (
           <TextField label={t("Name")} required autoComplete="off" value={name} onChange={setName} />
+        )}
+        {!replaced && hasDomains && (
+          <Alternatives<CertificatePurpose>
+            legend={t("What it is for")}
+            value={purpose}
+            onChange={setPurpose}
+            options={[
+              {
+                value: "server",
+                label: t("The domains of this workspace"),
+                help: t("The gateways show it to the clients that call these domains."),
+              },
+              {
+                value: "client",
+                label: t("The services that check their clients"),
+                help: t("The gateways show it to the services that name it, for mutual TLS."),
+              },
+            ]}
+          />
         )}
         <PemField
           label={t("Certificate")}
@@ -64,42 +92,5 @@ export function CertificateDialog({ workspace, name: replaced, onSaved, onClose 
         </div>
       </form>
     </Dialog>
-  );
-}
-
-interface PemFieldProps {
-  label: string;
-  fileLabel: string;
-  help: string;
-  value: string;
-  onChange(value: string): void;
-}
-
-/** A text to paste, or to read from a file. */
-function PemField({ label, fileLabel, help, value, onChange }: PemFieldProps) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <textarea
-        id={id}
-        aria-describedby={`${id}-help`}
-        required
-        rows={4}
-        spellCheck={false}
-        autoComplete="off"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <input
-        type="file"
-        aria-label={fileLabel}
-        accept=".pem,.crt,.cer,.key"
-        onChange={async (e) => onChange((await e.target.files?.[0]?.text()) ?? "")}
-      />
-      <p id={`${id}-help`} className="hint">
-        {help}
-      </p>
-    </div>
   );
 }

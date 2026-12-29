@@ -12,6 +12,7 @@ import { AutomaticForm } from "./AutomaticForm";
 import { AutomaticTable } from "./AutomaticTable";
 import { CertificateDialog } from "./CertificateDialog";
 import { CertificateTable } from "./CertificateTable";
+import { ClientsForm } from "./ClientsForm";
 
 interface CertificatesTabProps {
   workspace: Workspace;
@@ -19,7 +20,7 @@ interface CertificatesTabProps {
   onSaved(): void;
 }
 
-/** The certificates that the gateways use for the domains of a workspace. */
+/** The certificates of a workspace: for its domains, for its services, and those that its clients must show. */
 export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
   const { t } = useI18n();
   const api = useApi();
@@ -41,7 +42,7 @@ export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
       )}
       {!hosts?.length && (
         <Notice tone="neutral">
-          {t("A certificate needs a domain.")}{" "}
+          {t("HTTPS needs a domain.")}{" "}
           <Link to={{ page: "workspace", workspace: name, tab: "domains" }}>
             {t("Give some to this workspace")}
           </Link>
@@ -52,7 +53,7 @@ export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
           <GivenCertificates
             workspace={workspace}
             certificates={data.items}
-            isReady={data.available && Boolean(hosts?.length)}
+            isReady={data.available}
             onChanged={reload}
           />
           <section className="certificates">
@@ -69,6 +70,10 @@ export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
             {workspace.automatic_certificates && (
               <AutomaticTable certificates={data.automatic} onRefresh={reload} />
             )}
+          </section>
+          <section className="certificates">
+            <h2>{t("Certificates of the clients")}</h2>
+            <ClientsForm workspace={workspace} onSaved={onSaved} />
           </section>
         </>
       )}
@@ -90,9 +95,8 @@ function GivenCertificates({ workspace, certificates, isReady, onChanged }: Give
   const api = useApi();
   const notify = useToast();
   const { administrator } = useAccount();
-  /** Name of the one to replace, or empty for a new one. */
-  const [edited, setEdited] = useState<string>();
-  const [deleted, setDeleted] = useState<string>();
+  const [edited, setEdited] = useState<{ replaced?: Certificate }>();
+  const [deleted, setDeleted] = useState<Certificate>();
 
   const remove = async (name: string) => {
     await api.deleteCertificate(workspace.name, name);
@@ -104,19 +108,24 @@ function GivenCertificates({ workspace, certificates, isReady, onChanged }: Give
     <section className="certificates">
       <h2>{t("Your certificates")}</h2>
       {certificates.length > 0 ? (
-        <CertificateTable certificates={certificates} onReplace={setEdited} onDelete={setDeleted} />
+        <CertificateTable
+          certificates={certificates}
+          onReplace={(replaced) => setEdited({ replaced })}
+          onDelete={setDeleted}
+        />
       ) : (
         <p className="hint">{t("None yet.")}</p>
       )}
       {administrator && isReady && (
-        <button type="button" className="button" onClick={() => setEdited("")}>
+        <button type="button" className="button" onClick={() => setEdited({})}>
           {t("Add a certificate")}
         </button>
       )}
-      {edited !== undefined && (
+      {edited && (
         <CertificateDialog
           workspace={workspace.name}
-          name={edited}
+          replaced={edited.replaced}
+          hasDomains={Boolean(workspace.hosts?.length)}
           onSaved={(name) => {
             setEdited(undefined);
             onChanged();
@@ -125,11 +134,15 @@ function GivenCertificates({ workspace, certificates, isReady, onChanged }: Give
           onClose={() => setEdited(undefined)}
         />
       )}
-      {deleted !== undefined && (
+      {deleted && (
         <DeleteDialog
-          name={deleted}
-          consequence={t("The gateways use another certificate for its domains, or the default one.")}
-          onDelete={() => remove(deleted)}
+          name={deleted.name}
+          consequence={
+            deleted.purpose === "client"
+              ? t("A certificate that a service still names cannot be deleted.")
+              : t("The gateways use another certificate for its domains, or the default one.")
+          }
+          onDelete={() => remove(deleted.name)}
           onClose={() => setDeleted(undefined)}
         />
       )}

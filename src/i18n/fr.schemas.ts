@@ -10,12 +10,14 @@ export const frSchemas: Record<string, string> = {
   Aliases: "Alias",
   Allow: "Autoriser",
   Audiences: "Audiences",
+  Authorities: "Autorités",
   "Batch size": "Taille des lots",
   Body: "Corps",
   Budgets: "Budgets",
   By: "Compter par",
   "Cache write": "Écriture du cache",
   "Cached input": "Entrée lue du cache",
+  "Client certificate": "Certificat client",
   Config: "Réglages",
   "Connect timeout": "Délai de connexion",
   "Consumer claim": "Claim du consumer",
@@ -244,6 +246,10 @@ export const frSchemas: Record<string, string> = {
   "Header names ignore case.": "Les noms d’en-tête ignorent la casse.",
   "Headers to remove.": "En-têtes à retirer.",
   "Headers to add or replace.": "En-têtes à ajouter ou à remplacer.",
+  "Certificate that the gateway shows to the API, for mutual TLS: the name of a client certificate of the workspace, or of a secret of the gateway that holds the certificate and its key in PEM. With https and grpcs.":
+    "Certificat que la gateway présente à l’API, pour le TLS mutuel (mTLS) : le nom d’un certificat du workspace destiné aux services, ou d’un secret de la gateway qui contient le certificat et sa clé en PEM. Avec https et grpcs.",
+  "Who signs the certificate of the API, when it is not a public authority: their certificates in PEM, up to the root. The public authorities are then not accepted. With https.":
+    "Qui signe le certificat de l’API, quand ce n’est pas une autorité publique : leurs certificats en PEM, jusqu’à la racine. Les autorités publiques ne sont alors plus acceptées. Avec https.",
   "Largest request body, in bytes. The limit of the service, max_body_size, applies in any case.":
     "Taille maximale du corps des requêtes, en octets. La limite du service, max_body_size, s’applique de toute façon.",
   "Headers that may carry the key, in order.": "En-têtes qui peuvent porter la clé, dans l’ordre.",

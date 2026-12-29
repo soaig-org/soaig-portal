@@ -1250,7 +1250,7 @@ export const fr: Record<string, string> = {
     "Le control plane n’a pas de fichier encryption.key pour protéger une clé privée. Relancez soaigctl certs, puis redémarrez-le.",
   "A private key must not travel in clear. Use HTTPS, or localhost.":
     "Une clé privée ne doit pas circuler en clair. Utilisez HTTPS, ou localhost.",
-  "A certificate needs a domain.": "Un certificat a besoin d’un domaine.",
+  "HTTPS needs a domain.": "Le HTTPS a besoin d’un domaine.",
   "Give some to this workspace": "Donnez-en à ce workspace",
   "Your certificates": "Vos certificats",
   "Automatic certificates": "Certificats automatiques",
@@ -1262,7 +1262,31 @@ export const fr: Record<string, string> = {
     "Les gateways utilisent un autre certificat pour ses domaines, ou celui par défaut.",
   Expired: "Expiré",
   "Expires soon": "Expire bientôt",
-  "Domains served": "Domaines servis",
+  "Used for": "Utilisé pour",
+  "No domain": "Aucun domaine",
+  "What it is for": "À quoi il sert",
+  "The domains of this workspace": "Les domaines de ce workspace",
+  "The gateways show it to the clients that call these domains.":
+    "Les gateways le présentent aux clients qui appellent ces domaines.",
+  "The services that check their clients": "Les services qui vérifient leurs clients",
+  "The gateways show it to the services that name it, for mutual TLS.":
+    "Les gateways le présentent aux services qui le nomment, pour le TLS mutuel (mTLS).",
+  "A certificate that a service still names cannot be deleted.":
+    "Un certificat qu’un service nomme encore ne peut pas être supprimé.",
+  "A service of the workspace shows this certificate. Change the service first.":
+    "Un service du workspace utilise ce certificat. Modifiez d’abord le service.",
+  "Certificates of the clients": "Certificats des clients",
+  "Who may call the domains": "Qui peut appeler les domaines",
+  "Every client": "Tous les clients",
+  "The plugins still decide, with a key for instance.":
+    "Les plugins décident toujours, avec une clé par exemple.",
+  "Only the clients that have a certificate": "Seulement les clients qui ont un certificat",
+  "Mutual TLS: the gateways refuse the others, and the calls without HTTPS. The clients must reach the gateways directly: a load balancer that ends TLS hides their certificate. Update every gateway to 0.11.0 first.":
+    "TLS mutuel (mTLS) : les gateways refusent les autres, et les appels sans HTTPS. Les clients doivent joindre directement les gateways : un répartiteur qui termine le TLS cache leur certificat. Mettez d’abord toutes les gateways à jour en 0.11.0.",
+  "Authorities of the clients": "Autorités des clients",
+  "Authorities file": "Fichier des autorités",
+  "Who signs their certificates, in PEM, up to the root.":
+    "Qui signe leurs certificats, en PEM, jusqu’à la racine.",
   "Signed by": "Signé par",
   "Private key lost, replace it": "Clé privée perdue, à remplacer",
   Replace: "Remplacer",
@@ -1297,6 +1321,13 @@ export const fr: Record<string, string> = {
   "names no host: an old certificate, or one that is not for a site":
     "Il ne nomme aucun domaine : c’est un ancien certificat, ou il n’est pas fait pour un site.",
   "has expired": "Il a expiré.",
+  "is not for a client: ask its authority for one with the usage clientAuth":
+    "Il n’est pas fait pour un client : demandez-en un à son autorité avec l’usage clientAuth.",
+  "must be the certificates of authorities, in PEM": "Il faut les certificats d’autorités, en PEM.",
+  "must go up to the root: {name} is missing": "Il faut aller jusqu’à la racine : {name} manque.",
+  "needs a workspace with a list of hosts": "Le workspace doit d’abord avoir des domaines.",
+  "needs the protocol https": "Il faut le protocole https.",
+  "needs the protocol https or grpcs": "Il faut le protocole https ou grpcs.",
   "must be a private key in PEM, without a password": "Il faut une clé privée en PEM, sans mot de passe.",
   "is not the one of this certificate": "Ce n’est pas celle de ce certificat.",
   "names no host of the workspace": "Il ne nomme aucun domaine du workspace.",

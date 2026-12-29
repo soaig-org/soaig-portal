@@ -66,6 +66,7 @@ const MESSAGES: [RegExp, string][] = [
     "Between {least} and {most} characters are needed.",
   ],
   [/^must have (?<count>\d+) characters at most/, "Characters allowed, at most: {count}."],
+  [/^must go up to the root: "(?<name>.*)" is missing$/, "must go up to the root: {name} is missing"],
   [/^minProperties: /, "Fill in at least one of these fields."],
   [/^minItems: got \d+, want (?<count>\d+)$/, "Items needed, at least: {count}."],
   [/^maxItems: got \d+, want (?<count>\d+)$/, "Items allowed, at most: {count}."],
