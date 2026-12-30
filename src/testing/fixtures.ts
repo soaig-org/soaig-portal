@@ -19,6 +19,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       retries: { type: "integer", minimum: 0, default: 2 },
       read_timeout: { type: "integer", minimum: 1, default: 60000 },
       authorities: { type: "string", contentMediaType: "application/x-pem-file" },
+      notes: { type: "string", contentMediaType: "text/plain" },
     },
   },
   routes: {

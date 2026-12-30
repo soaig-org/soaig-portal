@@ -368,6 +368,13 @@ describe("EditPage", () => {
     expect(lastBody(api)).not.toHaveProperty("id");
   });
 
+  it("keeps the lines of the notes", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    await user.type(await screen.findByLabelText(/^Notes/), "Ask Ada.{Enter}Then Grace.");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.objects.services[0]?.notes).toBe("Ask Ada.\nThen Grace."));
+  });
+
   it("warns before closing the tab with unsaved changes", async () => {
     const { user } = openPortal("w/default/services/orders");
     const leave = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
