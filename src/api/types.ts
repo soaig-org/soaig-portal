@@ -522,6 +522,8 @@ export interface Gateway {
   /** It runs an older Soaig than the control plane. This says nothing of its configuration. */
   upgrade_needed: boolean;
   snapshot_version: number;
+  /** Seconds between two reports. Absent in an older control plane. */
+  report_period?: number;
   /** Why the last configuration was refused. */
   last_error?: string;
   status: GatewayStatus | null;

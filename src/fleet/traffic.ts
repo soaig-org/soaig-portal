@@ -35,9 +35,14 @@ interface Report {
 export const NO_TRAFFIC: Traffic = { points: [], reports: {} };
 
 const HISTORY = 60 * 60 * 1000;
-// Gateways report every 10 seconds. An acknowledgement comes in between, with the counters of the
-// report before it: using it would show a gap that did not happen.
-const SHORTEST_INTERVAL = 9_000;
+// An acknowledgement comes between two reports, with the counters of the one before it: using it
+// would show a gap that did not happen. A report may come a little early.
+const SHORTEST_INTERVAL = 0.9;
+// The one of an older gateway or control plane, which does not tell it.
+const OLDER_REPORT_PERIOD = 10;
+
+/** Milliseconds between two reports of a gateway. */
+export const reportPeriod = ({ report_period }: Gateway) => (report_period ?? OLDER_REPORT_PERIOD) * 1000;
 
 /** Adds what the Admin API just answered. Counters only grow, so rates come from two reports. */
 export function recordTraffic(traffic: Traffic, { items }: GatewayList, now: number): Traffic {
@@ -57,10 +62,11 @@ export function recordTraffic(traffic: Traffic, { items }: GatewayList, now: num
   return { points: [...traffic.points.filter(({ at }) => at > now - HISTORY), point], reports };
 }
 
-function nextReport(last: Report | undefined, { status, last_seen_at }: Gateway): Report | undefined {
+function nextReport(last: Report | undefined, gateway: Gateway): Report | undefined {
+  const { status, last_seen_at } = gateway;
   if (!status?.requests) return last;
   const seenAt = Date.parse(last_seen_at);
-  if (last && seenAt - last.seenAt < SHORTEST_INTERVAL) return last;
+  if (last && seenAt - last.seenAt < SHORTEST_INTERVAL * reportPeriod(gateway)) return last;
 
   const report: Report = {
     seenAt,

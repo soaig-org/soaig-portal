@@ -1,12 +1,9 @@
-import { useEffect } from "react";
 import { useApi } from "../api/session";
 import type { StoredObject, TokenBudget } from "../api/types";
 import { useResource } from "../api/useResource";
+import { useReports } from "../fleet/useReports";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { TOKEN_BUDGET } from "./quotas";
-
-// The gateways report every 10 seconds.
-const PERIOD = 10_000;
 
 interface Quotas {
   budgets?: TokenBudget[];
@@ -23,10 +20,7 @@ export function useQuotas(): Quotas {
 
   const budgets = useResource("token budgets", () => api.tokenBudgets());
   const { reload } = budgets;
-  useEffect(() => {
-    const timer = setInterval(reload, PERIOD);
-    return () => clearInterval(timer);
-  }, [reload]);
+  useReports(reload);
 
   const plugins = useResource(`plugins of ${names.join()}`, async () => {
     const found = await Promise.all(names.map((name) => api.list(name, "plugins")));

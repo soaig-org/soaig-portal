@@ -55,6 +55,16 @@ describe("recordTraffic", () => {
     expect(traffic.points.map(({ fleet }) => fleet.total)).toEqual([10]);
   });
 
+  it("follows the pace of each gateway", () => {
+    const every = (report_period: number) => ({ report_period });
+    const traffic = record(
+      [report(0, { ok: 0 }, every(2))],
+      [report(1, { ok: 0 }, every(2))],
+      [report(2, { ok: 100 }, every(2))],
+    );
+    expect(traffic.points.map(({ fleet }) => fleet.total)).toEqual([50]);
+  });
+
   it("starts again with a gateway that restarted", () => {
     const { status } = report(10, { ok: 5 });
     const restarted = report(10, { ok: 5 }, { status: { ...status, started_at: 1 } });

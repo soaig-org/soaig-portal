@@ -2,26 +2,16 @@ import { useEffect } from "react";
 import { useApi } from "../api/session";
 import type { CostBudgets, Costs } from "../api/types";
 import { type Resource, useResource } from "../api/useResource";
+import { useReports } from "../fleet/useReports";
 
-// The gateways report every 10 seconds.
-const PERIOD = 10_000;
 /** How long the menu waits before it looks again for a first cost. */
 const FIRST_COST_PERIOD = 60_000;
-
-/** Reads something again and again, until the page closes or isOver. */
-function useRepeated<T>({ reload }: Resource<T>, period: number, isOver = false) {
-  useEffect(() => {
-    if (isOver) return;
-    const timer = setInterval(reload, period);
-    return () => clearInterval(timer);
-  }, [reload, period, isOver]);
-}
 
 /** Follows the costs of a month, the current one by default, while the page is open. */
 export function useCosts(month?: string, workspace?: string): Resource<Costs> {
   const api = useApi();
   const costs = useResource(`costs of ${month} in ${workspace}`, () => api.costs({ month, workspace }));
-  useRepeated(costs, PERIOD);
+  useReports(costs.reload);
   return costs;
 }
 
@@ -29,7 +19,7 @@ export function useCosts(month?: string, workspace?: string): Resource<Costs> {
 export function useCostBudgets(workspace?: string): Resource<CostBudgets> {
   const api = useApi();
   const budgets = useResource(`cost budgets in ${workspace}`, () => api.costBudgets(workspace));
-  useRepeated(budgets, PERIOD);
+  useReports(budgets.reload);
   return budgets;
 }
 
@@ -41,6 +31,11 @@ export function useHasCosts(): boolean {
     return months.length > 0 || (await api.costBudgets()).items.length > 0;
   });
   const hasCosts = first.data ?? false;
-  useRepeated(first, FIRST_COST_PERIOD, hasCosts);
+  const { reload } = first;
+  useEffect(() => {
+    if (hasCosts) return;
+    const timer = setInterval(reload, FIRST_COST_PERIOD);
+    return () => clearInterval(timer);
+  }, [reload, hasCosts]);
   return hasCosts;
 }

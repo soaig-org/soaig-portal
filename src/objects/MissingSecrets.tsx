@@ -1,11 +1,9 @@
-import { useEffect } from "react";
 import { useApi } from "../api/session";
 import type { ObjectDocument } from "../api/types";
 import { useResource } from "../api/useResource";
+import { useReports } from "../fleet/useReports";
 import { useI18n } from "../i18n";
 import { Notice } from "../ui/Feedback";
-
-const PERIOD = 5_000;
 
 interface Props {
   workspace: string;
@@ -18,10 +16,7 @@ export function MissingSecrets({ workspace, config }: Props) {
   const { t } = useI18n();
   const api = useApi();
   const { data, reload } = useResource("missing secrets", () => api.activity());
-  useEffect(() => {
-    const timer = setInterval(reload, PERIOD);
-    return () => clearInterval(timer);
-  }, [reload]);
+  useReports(reload);
 
   const settings = JSON.stringify(config);
   const files = (data?.missing_secrets ?? [])
