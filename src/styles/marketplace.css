@@ -8,6 +8,16 @@
   font-weight: 400;
 }
 
+.marketplace .more-about-plugin {
+  max-width: 28rem;
+  margin: 0.15rem 0 0;
+  font-weight: 400;
+}
+
+.marketplace .more-about-plugin > * {
+  font-size: 0.8125rem;
+}
+
 .marketplace small.problem {
   color: var(--critical);
 }

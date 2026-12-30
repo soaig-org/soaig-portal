@@ -103,6 +103,12 @@
   stroke-linejoin: round;
 }
 
+/* Drawn here for a plugin without a logo. The others are images, with their own colors. */
+.plugin-logo path {
+  fill: none;
+  stroke: var(--orange);
+}
+
 .catalog .plugin-logo {
   width: 2.75rem;
   height: 2.75rem;

@@ -39,10 +39,11 @@ function packGreeter(version: string): Buffer {
   return archive;
 }
 
-// Written by tools/marketplace.sh. A failure must not leave the plugin to the next tests.
+// A failure must not leave the plugins of these tests to the next ones, which need the others.
 test.afterEach(async () => {
   const { items } = await adminApi("GET", "/v1/installed-plugins");
-  for (const { name } of items) await adminApi("DELETE", `/v1/installed-plugins/${name}`);
+  const added = items.filter(({ name }: { name: string }) => ["mock", "greeter"].includes(name));
+  for (const { name } of added) await adminApi("DELETE", `/v1/installed-plugins/${name}`);
 });
 
 test("a plugin is installed on the gateway, then uninstalled", async ({ page }) => {

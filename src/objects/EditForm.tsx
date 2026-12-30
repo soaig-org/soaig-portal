@@ -3,6 +3,7 @@ import { useApi } from "../api/session";
 import type { Kind, ObjectDocument, StoredObject } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
 import { documentOf } from "./document";
@@ -50,20 +51,23 @@ export function EditForm({ kind, object, hidden, isHidden, onSaved }: EditFormPr
   const placement = kind === "plugins" && initial.paths ? "paths" : "objects";
   const schema = formSchema(kind, resources.schema, { isNew: false, manifest, placement, hidden });
   return (
-    <ObjectForm
-      // Starts again from what was saved: the control plane fills in the default values.
-      key={object.updated_at}
-      workspace={workspace}
-      kind={kind}
-      schema={schema}
-      references={formReferences(schema, resources.candidates)}
-      entities={settingsReferences(resources.candidates, manifest)}
-      inheritedBy={resources.inheritedBy}
-      initial={initial}
-      submitLabel="Save"
-      isSaved={object.updated_at !== openedAt}
-      isHidden={isHidden}
-      onSave={save}
-    />
+    <>
+      {manifest && <MoreAboutPlugin plugin={manifest} />}
+      <ObjectForm
+        // Starts again from what was saved: the control plane fills in the default values.
+        key={object.updated_at}
+        workspace={workspace}
+        kind={kind}
+        schema={schema}
+        references={formReferences(schema, resources.candidates)}
+        entities={settingsReferences(resources.candidates, manifest)}
+        inheritedBy={resources.inheritedBy}
+        initial={initial}
+        submitLabel="Save"
+        isSaved={object.updated_at !== openedAt}
+        isHidden={isHidden}
+        onSave={save}
+      />
+    </>
   );
 }

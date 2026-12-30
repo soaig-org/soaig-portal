@@ -42,7 +42,7 @@ You need Node.js 22 or later, and Docker.
 
 ```bash
 npm install       # also installs the Git hooks
-tools/stack.sh    # starts a control plane and a gateway
+tools/stack.sh    # starts a control plane and a gateway with the official plugins
 npm run dev       # http://localhost:8002/portal/
 ```
 

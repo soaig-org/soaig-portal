@@ -1,8 +1,14 @@
+import { frPlugins } from "./fr.plugins";
 import { frSchemas } from "./fr.schemas";
 
 /** French, by English text. A test checks that no text of the interface is missing. */
 export const fr: Record<string, string> = {
   ...frSchemas,
+  ...frPlugins,
+
+  // What a plugin says of itself
+  "More about {name}": "En savoir plus sur {name}",
+  "Report a problem with {name}": "Signaler un problème avec {name}",
 
   // Frame
   "Skip to the content": "Aller au contenu",
@@ -834,7 +840,7 @@ export const fr: Record<string, string> = {
   "Uninstall {name}": "Désinstaller {name}",
   "Uninstall {name}?": "Désinstaller {name} ?",
   "Change version": "Changer de version",
-  "Change the version of {name}": "Changer la version de {name}",
+  "Change version of {name}": "Changer de version pour {name}",
   "This plugin comes from a third party. Soaig is not responsible for its code, which sees all the traffic of the gateway. Install it only if you trust its author.":
     "Ce plugin vient d’un tiers. Soaig n’est pas responsable de son code, qui voit tout le trafic de la gateway. Ne l’installez que si vous faites confiance à son auteur.",
   "Every gateway receives it. It does nothing until a workspace, a service or a route uses it.":
@@ -885,6 +891,11 @@ export const fr: Record<string, string> = {
   "This file is not a .tar.gz archive, or it is larger than {size}.":
     "Ce fichier n’est pas une archive .tar.gz, ou il dépasse {size}.",
   "The folder of the plugin has no {file}.": "Le dossier du plugin n’a pas de {file}.",
+  "In plugin.yaml, issues must be an address that starts with https://.":
+    "Dans plugin.yaml, issues doit être une adresse qui commence par https://.",
+  "The file logo.svg is larger than {size}.": "Le fichier logo.svg dépasse {size}.",
+  "The file logo.svg is not an SVG image, or lacks its xmlns attribute.":
+    "Le fichier logo.svg n’est pas une image SVG, ou il lui manque l’attribut xmlns.",
   "The folder holds {found}, and is named {folder}. Give it the name of the plugin.":
     "Le dossier contient {found} et s’appelle {folder}. Donnez-lui le nom du plugin.",
   "The versions of Soaig that it supports are missing: add the field soaig to plugin.yaml.":
