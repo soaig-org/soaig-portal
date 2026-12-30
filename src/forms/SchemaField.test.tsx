@@ -394,6 +394,11 @@ it("edits as JSON what has no control", () => {
   expect(current.value).toBeUndefined();
 });
 
+it("shows the default JSON in the empty field", () => {
+  show({ type: "object", default: { type: "object" } });
+  expect(screen.getByLabelText<HTMLTextAreaElement>(/Field/).placeholder).toBe('{"type":"object"}');
+});
+
 describe("rows of many fields", () => {
   const text: JsonSchema = { type: "string" };
   const properties = { name: text, path: text, method: text, body: text };
