@@ -833,7 +833,7 @@ export const fr: Record<string, string> = {
   "Third party": "Tiers",
   Update: "Mettre à jour",
   "Update {name}": "Mettre à jour {name}",
-  "Update available: {version}": "Mise à jour disponible : {version}",
+  "{version} available": "{version} disponible",
   "In the image of the gateways: {version}": "Dans l’image des gateways : {version}",
   "installed {time}": "installé {time}",
   Install: "Installer",

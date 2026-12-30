@@ -175,8 +175,7 @@ function Versions({ entry, bundled }: { entry: Entry; bundled?: string }) {
   const shown = installed?.version ?? (usableVersions(offer)[0] ?? offer?.versions[0])?.version;
   return (
     <>
-      {shown}{" "}
-      {update && <Badge tone="warning">{t("Update available: {version}", { version: update })}</Badge>}
+      {shown} {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
       {installed && <small>{t("installed {time}", { time: ago(installed.installed_at) })}</small>}
       {!installed && bundled && (
         <small>{t("In the image of the gateways: {version}", { version: bundled })}</small>
