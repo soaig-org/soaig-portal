@@ -74,7 +74,7 @@ it("installs a plugin of a third party, after a warning", async () => {
   await user.click(dialog.getByRole("button", { name: "Install" }));
   expect(await screen.findByText(/translator 1\.0\.0 is installed/)).toBeTruthy();
   expect(api.bodies).toEqual(['{"version":"1.0.0"}']);
-  expect((await row("translator")).getByText("Update available: 1.1.0")).toBeTruthy();
+  expect((await row("translator")).getByText("1.1.0 available")).toBeTruthy();
 });
 
 it("tells which version the image already has, and does not warn about an official plugin", async () => {
@@ -148,6 +148,18 @@ it("does not follow an address that could run a script", async () => {
   expect((await row("translator")).queryByRole("link", { name: /Report a problem/ })).toBeNull();
 });
 
+it("updates a plugin to the newest version that works here", async () => {
+  const api = marketplace(translator);
+  install(api, "translator", "1.0.0");
+  const { user } = openPortal("marketplace", api);
+  await user.click(await screen.findByRole("button", { name: "Update translator" }));
+  const dialog = within(screen.getByRole("dialog"));
+  expect((dialog.getByLabelText("Version") as HTMLSelectElement).value).toBe("1.1.0");
+  await user.click(dialog.getByRole("button", { name: "Change version" }));
+  expect(await screen.findByRole("button", { name: "Change version of translator" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Update translator" })).toBeNull();
+});
+
 it("changes the version, and shows what refuses it", async () => {
   const api = marketplace(translator);
   install(api, "translator", "1.0.0");
@@ -155,7 +167,7 @@ it("changes the version, and shows what refuses it", async () => {
     { entity: "shop/plugin/french", path: "config", message: "missing property 'language'" },
   ]);
   const { user } = openPortal("marketplace", api);
-  await user.click(await screen.findByRole("button", { name: "Change version of translator" }));
+  await user.click(await screen.findByRole("button", { name: "Update translator" }));
   const dialog = within(screen.getByRole("dialog"));
   const change = dialog.getByRole("button", { name: "Change version" }) as HTMLButtonElement;
   await user.click(change);
@@ -166,7 +178,7 @@ it("changes the version, and shows what refuses it", async () => {
   await user.selectOptions(dialog.getByLabelText("Version"), "1.1.0");
   await user.click(change);
   expect(await screen.findByText(/translator 1\.1\.0 is installed/)).toBeTruthy();
-  expect(screen.queryByText(/Update available/)).toBeNull();
+  expect(screen.queryByText(/^\S+ available$/)).toBeNull();
 });
 
 it("uninstalls a plugin, or shows what uses it", async () => {
@@ -201,7 +213,7 @@ it("says why a version must not be used, installed or not", async () => {
   install(api, "leaky", "1.0.0");
   openPortal("marketplace", api);
   expect((await row("leaky")).getByText("This version is withdrawn: it leaks the keys")).toBeTruthy();
-  expect((await row("leaky")).getByText("Update available: 1.0.1")).toBeTruthy();
+  expect((await row("leaky")).getByText("1.0.1 available")).toBeTruthy();
   expect((await row("later")).getByText(/works with Soaig >=2\.0\.0, and the control plane/)).toBeTruthy();
   expect((await row("later")).queryByRole("button")).toBeNull();
 });
@@ -238,7 +250,7 @@ it("shows everything to who is not an administrator, and offers no change", asyn
   api.signInAs({ name: "demo", administrator: false, roles: { "*": "viewer" } });
   const { user } = openPortal("fleet", api);
   await user.click(await screen.findByRole("link", { name: "Marketplace" }));
-  expect((await row("translator")).getByText("Update available: 1.1.0")).toBeTruthy();
+  expect((await row("translator")).getByText("1.1.0 available")).toBeTruthy();
   expect(await row("waf")).toBeTruthy();
   expect(screen.getByText("Only an administrator installs plugins.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /Install|Uninstall|Change|Send/ })).toBeNull();
