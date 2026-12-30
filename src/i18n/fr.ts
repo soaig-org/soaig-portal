@@ -106,6 +106,7 @@ export const fr: Record<string, string> = {
     "Ses sessions se ferment. Son mot de passe suffit ensuite pour ajouter une autre application : vérifiez que la demande vient bien de cette personne.",
   "The application of {name} is removed.": "L’application de {name} est retirée.",
   "is wrong, or was already used": "est faux, ou a déjà servi",
+  "is too easy to guess": "est trop facile à deviner",
   "Too many wrong codes. Wait before you try again, an hour at most.":
     "Trop de codes faux. Attendez avant de réessayer, une heure au plus.",
   "Too many codes were sent. Use the last one, or try again in ten minutes.":
@@ -738,7 +739,9 @@ export const fr: Record<string, string> = {
   Password: "Mot de passe",
   "Current password": "Mot de passe actuel",
   "New password": "Nouveau mot de passe",
-  "12 characters or more.": "12 caractères ou plus.",
+  "{count} characters or more.": "{count} caractères ou plus.",
+  "This page is not in HTTPS: others on the network can read your password.":
+    "Cette page n’est pas en HTTPS : d’autres personnes du réseau peuvent lire votre mot de passe.",
   "Change my password": "Changer mon mot de passe",
   "Your password is changed. Your other sessions are closed.":
     "Votre mot de passe est changé. Vos autres sessions sont fermées.",

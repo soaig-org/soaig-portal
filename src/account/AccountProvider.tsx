@@ -4,6 +4,7 @@ import { EVERY_WORKSPACE, type Me } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
+import { useIdleEnd } from "./useIdleEnd";
 
 interface Account extends Me {
   /** SOAIG_ADMIN_TOKEN is not a user: it has no password and no tokens. */
@@ -25,6 +26,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const api = useApi();
   const { data: me, error, reload } = useResource("me", () => api.me());
+  useIdleEnd(me?.idle_minutes);
   const account = useMemo(() => me && accountOf(me, reload), [me, reload]);
 
   if (account) return <AccountContext value={account}>{children}</AccountContext>;

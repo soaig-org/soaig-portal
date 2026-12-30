@@ -38,6 +38,8 @@ import {
 import { certificate, clientCertificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
+/** What the tab keeps of the token. The cookie holds the rest. */
+export const KEY = "test-key";
 export const PASSWORD = "a long password";
 /** The code that the application, or the email, gives. */
 export const CODE = "123456";
@@ -188,10 +190,12 @@ export class FakeAdminApi {
     }
     if (request === "POST /v1/session/second-factor") return this.answerChallenge(JSON.parse(String(body)));
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
-    if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
+    const authorization = new Headers(headers).get("Authorization") ?? "";
+    if (![`Bearer ${TOKEN}`, `Session ${KEY}`].includes(authorization)) {
       const message = "A valid administrator token is required.";
       return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
     }
+    if (request === "PUT /v1/session") return Response.json({ key: KEY });
     return this.answer(method, new URL(path, "http://admin"), String(body ?? ""));
   }
 

@@ -31,6 +31,8 @@ export interface Me extends Rights, Profile {
   external?: boolean;
   /** End of the session. Absent for SOAIG_ADMIN_TOKEN, which is not a user. */
   expires_at?: string;
+  /** Minutes without activity after which the session ends. Absent when only its end counts. */
+  idle_minutes?: number;
   /** Absent when no authenticator application can sign this person in. */
   authenticator?: Authenticator;
 }

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Challenge, Factor, Me } from "../api/types";
 import { App } from "../app/App";
-import { CODE, FakeAdminApi, PASSWORD, RECOVERY_CODES, TOKEN } from "../testing/fakeAdminApi";
+import { CODE, FakeAdminApi, KEY, PASSWORD, RECOVERY_CODES } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 
 const SETUP = { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/Soaig:alice?secret=JBSWY3DPEHPK3PXP" };
@@ -27,7 +27,7 @@ describe("the sign in", () => {
     expect(screen.queryByRole("img", { name: "QR code" })).toBeNull();
     await user.type(screen.getByLabelText("Six-digit code"), "000000{Enter}");
     expect(await screen.findByText("is wrong, or was already used")).toBeTruthy();
-    expect(sessionStorage.getItem("soaig.token")).toBeNull();
+    expect(sessionStorage.getItem("soaig.session")).toBeNull();
     await user.clear(screen.getByLabelText("Six-digit code"));
     await user.type(screen.getByLabelText("Six-digit code"), `${CODE}{Enter}`);
     expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
@@ -54,17 +54,20 @@ describe("the sign in", () => {
   });
 
   it("adds the application, and shows the recovery codes before it enters", async () => {
-    const { user } = await givePassword({ method: "app", setup: SETUP });
+    const { api, user } = await givePassword({ method: "app", setup: SETUP });
     expect(await screen.findByRole("img", { name: "QR code" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: /Add an authenticator/ }));
     expect(screen.getByText("JBSW Y3DP EHPK 3PXP")).toBeTruthy();
     await user.type(screen.getByLabelText("Six-digit code"), `${CODE}{Enter}`);
     expect(await screen.findByRole("heading", { name: "Save your recovery codes" })).toBeTruthy();
     for (const code of RECOVERY_CODES) expect(screen.getByText(code)).toBeTruthy();
-    expect(sessionStorage.getItem("soaig.token")).toBeNull();
+    expect(sessionStorage.getItem("soaig.session")).toBeNull();
+    api.fail("PUT /v1/session", 503, "Not now.");
+    await user.click(screen.getByRole("button", { name: "I have saved them" }));
+    expect(await screen.findByText("Not now.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "I have saved them" }));
     expect(await screen.findByRole("heading", { name: "Fleet" })).toBeTruthy();
-    expect(sessionStorage.getItem("soaig.token")).toBe(TOKEN);
+    expect(sessionStorage.getItem("soaig.session")).toBe(KEY);
   });
 
   it("follows the creation of an account", async () => {
