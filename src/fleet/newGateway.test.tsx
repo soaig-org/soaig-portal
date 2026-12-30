@@ -18,7 +18,7 @@ describe("a new gateway", () => {
     const command = dialog.getByText(/^docker run/).textContent;
     expect(command).toContain("SOAIG_CONTROL_PLANE=localhost:8005");
     expect(command).toContain("SOAIG_JOIN_TOKEN=soaig_join_secret");
-    expect(command).toMatch(/ltoinel\/soaig-gateway:0\.4\.0$/);
+    expect(command).toMatch(/ghcr\.io\/soaig-org\/soaig-gateway:0\.4\.0$/);
     expect(dialog.getByText("Waiting for edge…")).toBeTruthy();
     await user.click(dialog.getByRole("button", { name: "I have copied it" }));
     expect(await screen.findByRole("row", { name: /^edge One gateway/ })).toBeTruthy();

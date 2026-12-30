@@ -5,7 +5,7 @@ import { CopyButton } from "../ui/CopyButton";
 import { SecretDialog } from "../ui/SecretDialog";
 import { useFleet } from "./FleetProvider";
 
-const IMAGE = "ltoinel/soaig-gateway";
+const IMAGE = "ghcr.io/soaig-org/soaig-gateway";
 /** Where a control plane listens to its gateways. */
 const PORT = 8005;
 
