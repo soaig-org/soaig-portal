@@ -101,16 +101,16 @@ function Drawing({ layout, names }: DrawingProps) {
     <div className="path-scroll">
       <ul className="path-lanes">
         {lanes.map(({ scope, height, isEmpty }) => (
-          <li key={scope} style={{ height: rem(height) }}>
-            {t(SCOPE_TITLES[scope])}
-            <small>{isEmpty ? t("No plugin") : names[scope]}</small>
+          <li key={scope ?? "called"} style={{ height: rem(height) }}>
+            {scope ? t(SCOPE_TITLES[scope]) : t("Called service")}
+            {scope && <small>{isEmpty ? t("No plugin") : names[scope]}</small>}
           </li>
         ))}
       </ul>
       <div className="path-map" style={{ width: rem(width), height: rem(height) }}>
         <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-          {lanes.slice(1).map(({ scope, y }) => (
-            <path key={scope} className="border" d={`M0 ${y + 0.5}H${width}`} />
+          {lanes.slice(1).map(({ y }) => (
+            <path key={y} className="border" d={`M0 ${y + 0.5}H${width}`} />
           ))}
           <path d={layout.line} />
           <path className="end" d={layout.endLine} />

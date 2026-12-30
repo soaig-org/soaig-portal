@@ -22,7 +22,8 @@ export interface Stop extends Point {
 }
 
 export interface Lane {
-  scope: Scope;
+  /** What its plugins are set on. The last lane has none: it is the service that the gateway calls. */
+  scope?: Scope;
   y: number;
   height: number;
   isEmpty: boolean;
@@ -44,11 +45,11 @@ export interface PathLayout {
   endLine: string;
 }
 
-/** One lane for each scope, one column for each step: the line goes down to where a plugin is set. */
+/** One lane for each scope, one for the service that is called, one column for each step. */
 export function layOut({ request, response, end }: RequestPath): PathLayout {
   const lanes = lanesOf([...request, ...response, ...end]);
   const height = lanes.reduce((sum, lane) => sum + lane.height, 0);
-  const at = (column: number, scope: Scope): Point => ({
+  const at = (column: number, scope?: Scope): Point => ({
     x: (column + 0.5) * COLUMN,
     y: (lanes.find((lane) => lane.scope === scope) as Lane).y + LINE,
   });
@@ -67,7 +68,7 @@ export function layOut({ request, response, end }: RequestPath): PathLayout {
   const stops = {
     start: at(0, "global"),
     request: stopsOf(request, 1),
-    service: at(serviceColumn, "service"),
+    service: at(serviceColumn),
     response: stopsOf(response, serviceColumn + 1),
     finish: at(finishColumn, "global"),
     end: stopsOf(end, finishColumn + 1),
@@ -90,12 +91,12 @@ export function layOut({ request, response, end }: RequestPath): PathLayout {
 }
 
 function lanesOf(steps: Step[]): Lane[] {
-  // The client and the service are on the first two.
-  const used = new Set<Scope>(["global", "service"]);
+  // The client is on the first one, the service that is called on the last one.
+  const used = new Set<Scope | undefined>(["global", undefined]);
   for (const { applied, replaced } of steps)
     for (const plugin of [applied, ...replaced]) used.add(scopeOf(plugin));
   let y = 0;
-  return SCOPES.map((scope) => {
+  return [...SCOPES, undefined].map((scope) => {
     const isEmpty = !used.has(scope);
     const lane = { scope, y, height: isEmpty ? EMPTY_LANE : LANE, isEmpty };
     y += lane.height;
