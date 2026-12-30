@@ -283,8 +283,12 @@ export interface StoredObject extends NamedObject {
   updated_at: string;
 }
 
+export type WorkspaceType = "production" | "non-production";
+
 /** What an administrator decides for a workspace. */
 export interface WorkspaceSettings {
+  /** Whether it serves production. A label, which changes nothing else. Null when nobody said it. */
+  type: WorkspaceType | null;
   /** The only ones that its routes serve. Null when it serves all the traffic. */
   hosts: string[] | null;
   /** The only ones that it may configure. Null when it may use all of them. */

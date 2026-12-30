@@ -650,6 +650,18 @@ export const fr: Record<string, string> = {
   // Workspaces
   "Each one has its own objects, to isolate teams or environments.":
     "Chacun a ses propres objets, pour isoler des équipes ou des environnements.",
+  Type: "Type",
+  Production: "Production",
+  "Non-production": "Hors production",
+  "Without a type": "Sans type",
+  "Choose a type": "Choisir un type",
+  "Type of this workspace": "Type de ce workspace",
+  "Its APIs serve real users and real data.": "Ses API servent de vrais utilisateurs et de vraies données.",
+  "For development and tests.": "Pour le développement et les tests.",
+  "Nobody said it yet.": "Personne ne l’a encore dit.",
+  "It is a label: it changes neither the traffic nor the rights.":
+    "C’est une étiquette : elle ne change ni le trafic ni les droits.",
+  "The type of {name} is saved.": "Le type de {name} est enregistré.",
   "New workspace": "Nouveau workspace",
   "Only an empty workspace can be deleted.": "Seul un workspace vide peut être supprimé.",
   Domains: "Domaines",

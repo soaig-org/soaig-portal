@@ -52,6 +52,7 @@ import type {
   UserDocument,
   Workspace,
   WorkspaceSettings,
+  WorkspaceType,
 } from "./types";
 
 const PAGE_SIZE = 1000;
@@ -180,7 +181,7 @@ export interface AdminApi {
   saveCertificate(workspace: string, name: string, document: CertificateDocument): Promise<void>;
   deleteCertificate(workspace: string, name: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
-  createWorkspace(name: string): Promise<Workspace>;
+  createWorkspace(name: string, type: WorkspaceType): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
   updateWorkspace(name: string, settings: Partial<WorkspaceSettings>): Promise<Workspace>;
   deleteWorkspace(name: string): Promise<void>;
@@ -345,7 +346,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     saveCertificate: (workspace, name, document) => send("PUT", certificatesOf(workspace, name), document),
     deleteCertificate: (workspace, name) => request("DELETE", certificatesOf(workspace, name)),
     workspaces: () => items("/v1/workspaces"),
-    createWorkspace: (name) => send("POST", "/v1/workspaces", { name }),
+    createWorkspace: (name, type) => send("POST", "/v1/workspaces", { name, type }),
     updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),
     deleteWorkspace: (name) => request("DELETE", at("workspaces", name)),
     list: (workspace, kind) => everyItem(objectPath(workspace, kind)),

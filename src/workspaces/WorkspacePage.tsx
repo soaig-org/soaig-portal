@@ -16,7 +16,9 @@ import { AllowedPluginsForm } from "./AllowedPluginsForm";
 import { HostsForm } from "./HostsForm";
 import { Manager } from "./Manager";
 import { ManagerForm } from "./ManagerForm";
+import { TypeForm } from "./TypeForm";
 import { DEFAULT_WORKSPACE, useWorkspaces } from "./WorkspacesProvider";
+import { TypeBadge } from "./WorkspaceType";
 
 /** What applies to a whole workspace: its plugins, and the limits that an administrator sets. */
 export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
@@ -50,7 +52,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
       </PageHeader>
       {workspace && (
         <p className="summary">
-          {t("Manager:")} <Manager workspace={workspace} />
+          <TypeBadge type={workspace.type} /> {t("Manager:")} <Manager workspace={workspace} />
         </p>
       )}
       <Tabs
@@ -65,6 +67,7 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
           ...(administrator
             ? [
                 { label: t("Status page"), to: at("status-page"), isCurrent: tab === "status-page" },
+                { label: t("Type"), to: at("type"), isCurrent: tab === "type" },
                 { label: t("Manager"), to: at("manager"), isCurrent: tab === "manager" },
               ]
             : []),
@@ -104,6 +107,15 @@ export function WorkspacePage({ name, tab, plugin }: Tab & { name: string }) {
         </>
       )}
       {workspace && tab === "status-page" && <StatusPageTab workspace={name} />}
+      {workspace && administrator && tab === "type" && (
+        <TypeForm
+          workspace={workspace}
+          onSaved={() => {
+            reload();
+            notify(t("The type of {name} is saved.", { name }));
+          }}
+        />
+      )}
       {workspace && administrator && tab === "manager" && (
         <ManagerForm
           workspace={workspace}

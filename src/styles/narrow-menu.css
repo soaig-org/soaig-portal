@@ -61,6 +61,19 @@
     opacity: 0;
   }
 
+  /* Only a dot on the icon, whose text stays for screen readers. */
+  [data-narrow="true"] .workspace .badge {
+    grid-area: 1 / 1;
+    place-self: start end;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0.1rem;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    pointer-events: none;
+  }
+
   [data-narrow="true"] .workspace:has(select:hover) label {
     color: var(--on-panel);
   }

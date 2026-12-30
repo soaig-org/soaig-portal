@@ -164,6 +164,10 @@ td code {
   border-radius: 2rem;
 }
 
+.summary > .badge {
+  margin-right: 0.4rem;
+}
+
 .badge-link:not(:hover) {
   text-decoration: none;
 }
@@ -302,6 +306,12 @@ td code {
 .neutral {
   --tone: var(--text);
   --tone-background: light-dark(#e6e9ef, #171a33);
+}
+
+/* Stands out without telling a state, good or bad. */
+.strong {
+  --tone: var(--page);
+  --tone-background: var(--text);
 }
 
 .nowrap {
