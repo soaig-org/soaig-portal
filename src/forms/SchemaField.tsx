@@ -1,6 +1,7 @@
-import { createElement, type ReactNode, useId } from "react";
+import { createElement, type ReactNode, useId, useState } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
+import { ChoiceInput } from "./ChoiceInput";
 import { CountriesInput } from "./CountriesInput";
 import { ExpiryField } from "./ExpiryField";
 import { FilterInput } from "./FilterInput";
@@ -13,6 +14,7 @@ import {
   alternativeTo,
   canBeEmpty,
   choiceOf,
+  choicesOf,
   emptyValue,
   isSwitchable,
   joinPath,
@@ -127,7 +129,9 @@ function Label({ schema, required, alternative, id, children }: LabelProps) {
 function InputField({ schema, value, onChange, path, label, required, alternative }: FieldProps) {
   const { t } = useI18n();
   const { id, attributes } = useField({ path, schema });
-  const placeholder = schema.default === undefined ? undefined : String(schema.default);
+  const { inherited = {} } = useFormContext();
+  const whenEmpty = inherited[path] ?? schema.default;
+  const placeholder = whenEmpty === undefined ? undefined : String(whenEmpty);
   const text = (value ?? "") as string | number;
   const changeText = (next: string) => onChange(next === "" ? undefined : next);
 
@@ -196,8 +200,26 @@ function InputField({ schema, value, onChange, path, label, required, alternativ
             onChange={onChange}
           />
         );
+      case "choices":
+        return (
+          <ChoiceInput
+            {...attributes}
+            schema={schema}
+            value={String(value ?? schema.default ?? "")}
+            onChange={onChange}
+            required={required}
+          />
+        );
       case "json":
-        return <JsonInput {...attributes} value={value} onChange={onChange} required={required} />;
+        return (
+          <JsonInput
+            {...attributes}
+            value={value}
+            onChange={onChange}
+            required={required}
+            placeholder={schema.default === undefined ? undefined : JSON.stringify(schema.default)}
+          />
+        );
       default:
         return (
           <input
@@ -302,8 +324,10 @@ function CheckboxField({ schema, value, onChange, path, label }: FieldProps) {
 function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
   const { t } = useI18n();
   const { id } = useField({ path, schema });
-  const options = (schema.items?.enum ?? []).map(String);
   const selected = (value ?? schema.default ?? []) as string[];
+  // A value that is not offered, such as the method PROPFIND, stays visible even once unchecked.
+  const [initial] = useState(selected);
+  const options = [...new Set([...(choicesOf(schema) ?? []), ...initial])];
   const toggle = (option: string) => {
     const next = options.filter((o) => selected.includes(o) !== (o === option));
     onChange(next.length > 0 || canBeEmpty(schema) ? next : undefined);

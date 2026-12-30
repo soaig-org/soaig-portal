@@ -310,6 +310,17 @@ main .list-input input {
   width: 100%;
 }
 
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choice > * {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
 .row .field {
   flex: 1 1 8rem;
   min-width: 0;

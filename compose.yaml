@@ -8,7 +8,7 @@ services:
     # The portal needs the features of the next version, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#9a52aaa51d6494ded502fc6fb2a6da04d82dce7b
+      context: &core https://github.com/soaig-org/soaig-core.git#45f46bf0b23d81d5be20fad9f27f449c77734055
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
@@ -20,11 +20,11 @@ services:
     volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro"]
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: soaig
       POSTGRES_PASSWORD: "${SOAIG_POSTGRES_PASSWORD:?run tools/stack.sh}"
-    volumes: [postgres:/var/lib/postgresql/data]
+    volumes: [postgres:/var/lib/postgresql]
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U soaig -h 127.0.0.1"]
       interval: 1s
@@ -61,7 +61,7 @@ services:
   # It shares the network of the control plane, so that both the browser and the
   # control plane reach it at the same address: http://localhost:9000
   identity-provider:
-    image: node:24-alpine
+    image: node:26-alpine
     user: "65532:65532"
     network_mode: service:control-plane
     command: [node, /identity-provider.mjs]
@@ -69,7 +69,7 @@ services:
 
   # Receives the emails, and shows them at http://localhost:9001/<address>
   mailbox:
-    image: node:24-alpine
+    image: node:26-alpine
     user: "65532:65532"
     network_mode: service:control-plane
     command: [node, /mailbox.mjs]

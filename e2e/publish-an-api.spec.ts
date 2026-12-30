@@ -29,6 +29,7 @@ test("publishes an API, protects it with a key, and calls it", async ({ page, wo
     await field("Name").fill("health");
     await expect(field("Service")).toHaveValue("health");
     await field("Paths required without “Hosts”").fill(path);
+    await page.getByRole("checkbox", { name: "GET" }).check();
     await button("Create").click();
     await expect.poll(() => status(), { timeout: 15_000 }).toBe(200);
   });

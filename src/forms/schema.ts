@@ -1,9 +1,10 @@
-import type { JsonSchema, Problem } from "../api/types";
+import type { Choice, JsonSchema, Problem } from "../api/types";
 
 /** The controls that a form can show. */
 export type Widget =
   | "checkbox"
   | "checkboxes"
+  | "choices"
   | "countries"
   | "date"
   | "filter"
@@ -19,6 +20,7 @@ export type Widget =
 
 /** Chooses the control of a value. What no control can edit falls back to its JSON. */
 export function widgetOf(schema: JsonSchema): Widget {
+  if (schema["x-soaig-choices"]) return "choices";
   if (schema.enum) return "select";
   switch (schema.type) {
     case "boolean":
@@ -31,7 +33,7 @@ export function widgetOf(schema: JsonSchema): Widget {
       if (schema.format === "jq") return "filter";
       return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
-      if (schema.items?.enum) return "checkboxes";
+      if (choicesOf(schema)) return "checkboxes";
       if (schema.items?.format === "country") return "countries";
       if (schema.items?.type === "string") return "list";
       return schema.items?.type === "object" ? "rows" : "json";
@@ -43,6 +45,14 @@ export function widgetOf(schema: JsonSchema): Widget {
     default:
       return "json";
   }
+}
+
+/** The usual ones, from the most to the least common. */
+const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+/** What a list offers to check. Nothing when its items are free. */
+export function choicesOf({ items }: JsonSchema): string[] | undefined {
+  return items?.format === "http-method" ? HTTP_METHODS : items?.enum?.map(String);
 }
 
 /** A certificate, a key, or a string that the schema describes as a document. */
@@ -71,6 +81,14 @@ export function choiceOf(option: string): string {
   return option.includes("_") ? labelOf(option) : option;
 }
 
+/** Splits "ARGS:page" into the choice "ARGS" and the name "page". The choice is undefined when it is not known. */
+export function readChoice(schema: JsonSchema, value: string): { choice?: Choice; name: string } {
+  const choices = schema["x-soaig-choices"] ?? [];
+  const [start = "", ...rest] = value.split(":");
+  const choice = choices.find((one) => one.value === value || (one.name && one.value === start));
+  return { choice, name: choice ? rest.join(":") : "" };
+}
+
 /** Nothing at all is a choice of its own when the default value holds something, unless the schema asks for one. */
 export function canBeEmpty({ default: fallback, minItems = 0 }: JsonSchema): boolean {
   return fallback !== undefined && minItems === 0;
@@ -89,7 +107,7 @@ export function alternativeTo(
   return names.find((other) => other !== name && other in properties);
 }
 
-/** Corrects what is typed when only capital letters are accepted, such as the methods of a route. */
+/** Corrects what is typed when only capital letters are accepted, such as the methods of the plugin cors. */
 export function normalizerOf({ pattern }: JsonSchema = {}): ((text: string) => string) | undefined {
   return pattern === "^[A-Z]+$" ? (text) => text.toUpperCase() : undefined;
 }

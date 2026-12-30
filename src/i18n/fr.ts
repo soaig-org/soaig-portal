@@ -588,6 +588,7 @@ export const fr: Record<string, string> = {
   "On a route": "Sur une route",
   "For a consumer": "Pour un consumer",
   "Path of a request": "Chemin d’une requête",
+  "Called service": "Service appelé",
   "Any other": "Tous les autres",
   "This route or its service is off: its requests get a 503 answer.":
     "Cette route ou son service est désactivé : ses requêtes reçoivent une réponse 503.",
@@ -1287,6 +1288,10 @@ export const fr: Record<string, string> = {
   "Authorities file": "Fichier des autorités",
   "Who signs their certificates, in PEM, up to the root.":
     "Qui signe leurs certificats, en PEM, jusqu’à la racine.",
+  "Revoked certificates": "Certificats révoqués",
+  "Revocation file": "Fichier de révocation",
+  "Optional: the revocation lists (CRL) of these authorities, in PEM. The gateways refuse these certificates at once. Send the new list each time an authority revokes one. Update every gateway to 0.12.0 first.":
+    "Facultatif : les listes de révocation (CRL) de ces autorités, en PEM. Les gateways refusent aussitôt ces certificats. Envoyez la nouvelle liste chaque fois qu’une autorité en révoque un. Mettez d’abord toutes les gateways à jour en 0.12.0.",
   "Signed by": "Signé par",
   "Private key lost, replace it": "Clé privée perdue, à remplacer",
   Replace: "Remplacer",

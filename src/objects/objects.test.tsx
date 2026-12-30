@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
+import { stored } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
 import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
@@ -283,6 +284,47 @@ describe("NewPage", () => {
     expect(priority.placeholder).toBe(placeholder);
     expect(priority.value).toBe("");
   });
+
+  it("shows what a route takes from its service in the empty fields, without saving it", async () => {
+    const api = new FakeAdminApi();
+    api.objects.services = [stored("orders", { host: "orders.internal", retries: 0, read_timeout: 9000 })];
+    const { user } = openPortal("w/default/routes/+new", api);
+    const retries = await screen.findByLabelText<HTMLInputElement>(/^Retries/);
+    const readTimeout = screen.getByLabelText<HTMLInputElement>(/^Read timeout/);
+    expect([retries.placeholder, readTimeout.placeholder]).toEqual(["2", "60000"]);
+    await user.selectOptions(screen.getByLabelText("Service"), "orders");
+    expect([retries.placeholder, readTimeout.placeholder]).toEqual(["0", "9000"]);
+    await user.type(screen.getByLabelText("Name"), "patient");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await screen.findByRole("heading", { name: "patient" });
+    expect(lastBody(api)).toEqual({ name: "patient", service: "orders" });
+  });
+
+  it("shows the usual port of the protocol of a service", async () => {
+    const { user } = openPortal("w/default/services/+new");
+    const port = await screen.findByLabelText<HTMLInputElement>(/^Port/);
+    expect(port.placeholder).toBe("80");
+    await user.selectOptions(screen.getByLabelText("Protocol"), "https");
+    expect(port.placeholder).toBe("443");
+  });
+
+  it.each([
+    ["the limit of the gateways", ["10m", "10m"], true, "10485760"],
+    ["no limit when the gateways differ", ["10m", "512k"], true, ""],
+    ["no limit when a gateway does not tell it", ["10m", undefined], true, ""],
+    ["no limit to those who may not read it", ["10m"], false, ""],
+  ])("shows %s in the empty size of a body", async (_, limits, administrator, placeholder) => {
+    const api = new FakeAdminApi();
+    api.me = { name: "ada", administrator, roles: { default: "editor" } };
+    api.settings.gateways = limits.map((value, i) => ({
+      name: `gateway-${i}`,
+      settings: value ? [{ name: "SOAIG_MAX_BODY_SIZE", value, changed: false, hidden: false }] : null,
+    }));
+    openPortal("w/default/services/+new", api);
+    const size = await screen.findByLabelText<HTMLInputElement>(/^Max body size/);
+    expect(size.placeholder).toBe(placeholder);
+    expect(api.requests.includes("GET /v1/settings")).toBe(administrator);
+  });
 });
 
 describe("EditPage", () => {
@@ -324,6 +366,13 @@ describe("EditPage", () => {
     expect(api.requests).toContain("PUT /v1/workspaces/default/services/orders");
     expect(lastBody(api)).toMatchObject({ name: "orders", host: "new.internal" });
     expect(lastBody(api)).not.toHaveProperty("id");
+  });
+
+  it("keeps the lines of the notes", async () => {
+    const { api, user } = openPortal("w/default/services/orders");
+    await user.type(await screen.findByLabelText(/^Notes/), "Ask Ada.{Enter}Then Grace.");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.objects.services[0]?.notes).toBe("Ask Ada.\nThen Grace."));
   });
 
   it("warns before closing the tab with unsaved changes", async () => {

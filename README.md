@@ -46,7 +46,7 @@ tools/stack.sh    # starts a control plane and a gateway
 npm run dev       # http://localhost:8002/portal/
 ```
 
-The token to sign in is `SOAIG_ADMIN_TOKEN` in the `.env` file that `tools/stack.sh` creates. `tools/stack.sh down --volumes` removes everything.
+The token to sign in is `SOAIG_ADMIN_TOKEN` in the `.env` file that `tools/stack.sh` creates. `tools/stack.sh down --volumes` removes everything. Do it once if PostgreSQL says that its data comes from an older version: this stack only holds test data.
 
 To use another control plane, run `SOAIG_ADMIN_URL=https://… npm run dev`.
 
