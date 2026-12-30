@@ -24,7 +24,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
 | `src/signUp/` | Accounts that people create themselves: their forms, and who may do it |
 | `src/secondFactor/` | Second factor: what the sign in asks after the password, the application of an account, the settings of the administrator |
-| `src/certificates/` | Certificates of the domains of a workspace |
+| `src/certificates/` | Certificates of a workspace: its domains, its clients, and the servers behind its services |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
 | `src/marketplace/` | Plugins to install on the gateways, those that an update took away, their versions, and those that an administrator sends as files |
 | `src/settings/` | Active settings of the control plane and of the gateways |

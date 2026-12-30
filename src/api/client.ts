@@ -32,6 +32,8 @@ import type {
   Me,
   NewAccount,
   NewClientCertificate,
+  NewServerCertificate,
+  NewServerRenewal,
   ObjectDocument,
   OfferedPlugin,
   OpenedSession,
@@ -40,6 +42,9 @@ import type {
   Provided,
   Rights,
   SecondFactor,
+  ServerAuthority,
+  ServerCertificateDocument,
+  ServerCertificates,
   Settings,
   SignInAnswer,
   SignInMethods,
@@ -195,6 +200,20 @@ export interface AdminApi {
   ): Promise<NewClientCertificate>;
   /** The gateways refuse it from then on. */
   revokeClientCertificate(workspace: string, serial: string): Promise<void>;
+  serverCertificates(workspace: string): Promise<ServerCertificates>;
+  /** With replace, the gateways accept the current authority too, until it is removed. */
+  createServerAuthority(workspace: string, replace: boolean): Promise<ServerAuthority>;
+  deleteServerAuthority(workspace: string): Promise<void>;
+  /** The gateways refuse what the authority before the current one signed. */
+  removeFormerServerAuthority(workspace: string): Promise<void>;
+  createServerCertificate(
+    workspace: string,
+    document: ServerCertificateDocument,
+  ): Promise<NewServerCertificate>;
+  revokeServerCertificate(workspace: string, serial: string): Promise<void>;
+  createServerRenewal(workspace: string, service: string): Promise<NewServerRenewal>;
+  /** The certificates that the server has stay good. */
+  deleteServerRenewal(workspace: string, service: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string, type: WorkspaceType): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
@@ -278,6 +297,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
   const certificatesOf = (workspace: string, name = "") =>
     `${at("workspaces", workspace)}/certificates${name && `/${encodeURIComponent(name)}`}`;
   const clientsOf = (workspace: string, what: string) => `${at("workspaces", workspace)}/client-${what}`;
+  const serversOf = (workspace: string, what: string) => `${at("workspaces", workspace)}/server-${what}`;
   const statusPageOf = (workspace: string) => `${at("workspaces", workspace)}/status-page`;
 
   return {
@@ -369,6 +389,18 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       send("POST", clientsOf(workspace, "certificates"), document),
     revokeClientCertificate: (workspace, serial) =>
       request("DELETE", clientsOf(workspace, `certificates/${encodeURIComponent(serial)}`)),
+    serverCertificates: (workspace) => request("GET", serversOf(workspace, "certificates")),
+    createServerAuthority: (workspace, replace) =>
+      send("POST", serversOf(workspace, "authority"), { replace }),
+    deleteServerAuthority: (workspace) => request("DELETE", serversOf(workspace, "authority")),
+    removeFormerServerAuthority: (workspace) => request("DELETE", serversOf(workspace, "authority/former")),
+    createServerCertificate: (workspace, document) =>
+      send("POST", serversOf(workspace, "certificates"), document),
+    revokeServerCertificate: (workspace, serial) =>
+      request("DELETE", serversOf(workspace, `certificates/${encodeURIComponent(serial)}`)),
+    createServerRenewal: (workspace, service) => send("POST", serversOf(workspace, "renewals"), { service }),
+    deleteServerRenewal: (workspace, service) =>
+      request("DELETE", serversOf(workspace, `renewals/${encodeURIComponent(service)}`)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name, type) => send("POST", "/v1/workspaces", { name, type }),
     updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),

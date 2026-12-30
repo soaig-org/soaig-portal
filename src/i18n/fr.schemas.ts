@@ -124,6 +124,9 @@ export const frSchemas: Record<string, string> = {
     "Préfixe ajouté au chemin de chaque requête. Un service gRPC n’en a pas.",
   "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST, a PATCH or a gRPC call that was already sent is never repeated.":
     "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST, un PATCH ou un appel gRPC déjà envoyé n’est jamais répété.",
+  "Also accepts the certificates that the control plane created for the servers of the workspace. The public authorities are then not accepted. With https.":
+    "Accepte aussi les certificats que le control plane a créés pour les serveurs du workspace. Les autorités publiques ne sont alors plus acceptées. Avec https.",
+  "Workspace authority": "Autorité du workspace",
   "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case. Not for gRPC, whose servers limit the size of the messages.":
     "Plus grand corps de requête, en octets. Sans lui, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas. Sans objet pour gRPC, dont les serveurs limitent la taille des messages.",
   "Milliseconds without any byte of the answer, for each attempt. Raise it for the gRPC streams and the WebSocket connections that stay silent.":
