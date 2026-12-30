@@ -133,7 +133,7 @@ function NewCertificate({ issued, host = "example.com", onClose }: NewCertificat
   const { name, certificate, private_key: key } = issued;
   const file = `${name}.pem`;
   const content = `${certificate}${key ?? ""}`;
-  const command = `curl --cert ${file}${key ? "" : ` --key ${name}.key`} https://${host.replace("*", "www")}/`;
+  const command = `curl --cert ${file}${key ? "" : ` --key ${name}.key`} https://${host.replace(/^\*/, "www")}/`;
   return (
     <>
       <p>
