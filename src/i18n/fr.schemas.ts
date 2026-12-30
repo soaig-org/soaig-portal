@@ -818,6 +818,24 @@ export const frSchemas: Record<string, string> = {
   "What to mask: `email` for email addresses, `key` for API keys, tokens, private keys and passwords in URLs, `card` for the numbers of payment cards.":
     "Ce qu’il faut masquer : `email` pour les adresses email, `key` pour les clés d’API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement.",
 
+  // compression, from the version after 0.11.0
+  Encodings: "Encodages",
+  Level: "Niveau",
+  "Min bytes": "Taille minimale",
+  "With cookies": "Avec des cookies",
+  "Compresses the answers with gzip, Brotli or Zstandard, as each client accepts.":
+    "Compresse les réponses avec gzip, Brotli ou Zstandard, selon ce que chaque client accepte.",
+  "Encodings to use, the preferred one first: `zstd` (Zstandard, the fastest), `br` (Brotli, often the smallest) and `gzip` (the one that every client knows). The client says which ones it accepts. When it prefers one, its choice comes first.":
+    "Encodages à utiliser, le préféré en premier : `zstd` (Zstandard, le plus rapide), `br` (Brotli, souvent le plus compact) et `gzip` (celui que tous les clients connaissent). Le client dit lesquels il accepte. S’il en préfère un, son choix passe d’abord.",
+  "`fast` takes the least time, `small` gives the smallest answers and takes several times more time and memory, and `balanced` is close to the best of both.":
+    "`fast` prend le moins de temps, `small` donne les plus petites réponses et prend plusieurs fois plus de temps et de mémoire, et `balanced` est proche du meilleur des deux.",
+  "Types of content to compress, such as `application/json`. One that starts with `+` stands for all those that end with it: `+json` for `application/problem+json`. Images, videos and archives are already compressed.":
+    "Types de contenu à compresser, comme `application/json`. Un type qui commence par `+` vaut pour tous ceux qui finissent ainsi : `+json` pour `application/problem+json`. Les images, les vidéos et les archives sont déjà compressées.",
+  "Smallest answer to compress, in bytes. A small one gains nothing. An answer that the service sends without its length is always compressed.":
+    "Plus petite réponse à compresser, en octets. Une petite réponse n’y gagne rien. Une réponse que le service envoie sans sa longueur est toujours compressée.",
+  "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).":
+    "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d’une réponse compressée pourrait alors révéler le secret (attaque BREACH).",
+
   // webhook-signature, from the version after 0.10.0
   "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.":
     "Vérifie qu’un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive.",
