@@ -1415,10 +1415,12 @@ export const fr: Record<string, string> = {
   "I have saved it": "Je l’ai gardé",
   "must be a certificate request (CSR) in PEM, signed by its own key":
     "Il faut une demande de certificat (CSR) en PEM, signée par sa propre clé.",
-  "must have an ECDSA or Ed25519 key, or an RSA key of 2048 bits or more":
-    "Il faut une clé ECDSA ou Ed25519, ou une clé RSA d’au moins 2048 bits.",
+  "must have an ECDSA or Ed25519 key, or an RSA key of 2048 to 8192 bits":
+    "Il faut une clé ECDSA ou Ed25519, ou une clé RSA de 2048 à 8192 bits.",
   "holds an authority of Soaig that was replaced or deleted: read the current one again":
     "Il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
+  "In the workspace {workspace}, holds an authority of Soaig that was replaced or deleted: read the current one again":
+    "Dans le workspace {workspace}, il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
   "must be between 1 and 365": "Il faut un nombre entre 1 et 365.",
   "A workspace asks its clients for a certificate of this authority. Remove it from client_authorities first.":
     "Un workspace demande à ses clients un certificat de cette autorité. Retirez-la d’abord de client_authorities.",
@@ -1472,6 +1474,8 @@ export const fr: Record<string, string> = {
   "Secret (EAB)": "Secret (EAB)",
   "Give these to the ACME client of the server. The secret is not shown again.":
     "Donnez ceci au client ACME du serveur. Le secret ne sera plus affiché.",
+  "Write the HTTPS address of the control plane, with its port, in place of CONTROL_PLANE.":
+    "Écrivez l’adresse HTTPS du control plane, avec son port, à la place de CONTROL_PLANE.",
   "The server must reach the control plane in HTTPS, at this address or at another of its names. ca.crt is who signs the certificate of the control plane: leave it out for a public authority.":
     "Le serveur doit joindre le control plane en HTTPS, à cette adresse ou à un autre de ses noms. ca.crt est l’autorité qui signe le certificat du control plane : retirez-le si elle est publique.",
   "A service trusts this authority. Turn its workspace_authority off first.":

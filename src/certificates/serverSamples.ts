@@ -81,7 +81,9 @@ certbot certonly --standalone --non-interactive --agree-tos \\
   ];
 }
 
-/** The clients of ACME only speak HTTPS, even when this page comes from localhost. */
+/** The clients of ACME only speak HTTPS: the address of a page in HTTP is not the one that they need. */
+export const isOnHttps = () => window.location.protocol === "https:";
+
 export function directoryOf({ directory }: NewServerRenewal): string {
-  return `https://${window.location.host}${directory}`;
+  return `https://${isOnHttps() ? window.location.host : "CONTROL_PLANE"}${directory}`;
 }

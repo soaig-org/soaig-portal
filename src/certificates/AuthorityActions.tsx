@@ -43,6 +43,7 @@ export function AuthorityActions({ name, notAfter, actions, onChanged }: Authori
           name={name}
           title={wanted.title}
           action={wanted.confirm}
+          saysWhy
           consequence={wanted.consequence}
           onDelete={async () => {
             await wanted.run();

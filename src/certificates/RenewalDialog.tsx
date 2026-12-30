@@ -9,7 +9,7 @@ import { ErrorNotice } from "../ui/Feedback";
 import { useSubmit } from "../ui/useSubmit";
 import { ClearTextNotice } from "./ClearTextNotice";
 import { ServiceField } from "./ServiceField";
-import { directoryOf, renewalSamples } from "./serverSamples";
+import { directoryOf, isOnHttps, renewalSamples } from "./serverSamples";
 
 interface RenewalDialogProps {
   workspace: string;
@@ -107,6 +107,8 @@ function NewRenewal({ renewal, host, onClose }: NewRenewalProps) {
       </dl>
       <CodeSamples samples={renewalSamples(renewal, host)} />
       <p className="hint">
+        {!isOnHttps() &&
+          `${t("Write the HTTPS address of the control plane, with its port, in place of CONTROL_PLANE.")} `}
         {t(
           "The server must reach the control plane in HTTPS, at this address or at another of its names. ca.crt is who signs the certificate of the control plane: leave it out for a public authority.",
         )}

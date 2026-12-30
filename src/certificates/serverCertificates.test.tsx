@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { serverCertificate } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
+import { directoryOf } from "./serverSamples";
 
 const TAB = "workspaces/staging?tab=certificates";
 const AUTHORITY = { certificate: "Servers\n", not_after: "2036-12-24T00:00:00Z" };
@@ -53,8 +54,8 @@ it("lets a server renew its certificates, then stops it", async () => {
   expect(await screen.findByText("Not now.")).toBeTruthy();
   await user.click(inDialog().getByRole("button", { name: "Create the access" }));
 
-  const directory = `https://${window.location.host}/acme/staging/orders/directory`;
-  expect(await screen.findByText(directory)).toBeTruthy();
+  expect(await screen.findByText("https://CONTROL_PLANE/acme/staging/orders/directory")).toBeTruthy();
+  expect(inDialog().getByText(/^Write the HTTPS address of the control plane/)).toBeTruthy();
   expect(inDialog().getByText("the-secret")).toBeTruthy();
   expect(inDialog().getByText(/external_account_key the-key \/etc\/soaig\/orders\.secret;/)).toBeTruthy();
   await user.click(inDialog().getByRole("button", { name: "Caddy" }));
@@ -71,6 +72,12 @@ it("lets a server renew its certificates, then stops it", async () => {
   await user.click(screen.getByRole("button", { name: "Stop the renewal of orders" }));
   await user.click(inDialog().getByRole("button", { name: "Stop" }));
   await waitFor(() => expect(screen.queryByRole("row", { name: /Never/ })).toBeNull());
+});
+
+it("gives the address of the page to the servers when it is in HTTPS", () => {
+  vi.stubGlobal("location", { protocol: "https:", host: "soaig.test:8443" });
+  const renewal = { ...RENEWAL, secret: "s", directory: "/acme/staging/orders/directory" };
+  expect(directoryOf(renewal)).toBe("https://soaig.test:8443/acme/staging/orders/directory");
 });
 
 it("says which services do not use their certificate yet", async () => {
@@ -114,6 +121,16 @@ it("replaces the authority in two steps, then deletes it", async () => {
   await user.click(screen.getByRole("button", { name: "Replace the authority of the servers" }));
   await user.click(inDialog().getByRole("button", { name: "Replace" }));
   await user.click(await screen.findByRole("button", { name: "Refuse the former authority" }));
+  api.fail("DELETE /v1/workspaces/staging/server-authority/former", 422, "Invalid.", [
+    {
+      entity: "service/lent",
+      path: "authorities",
+      message:
+        'in the workspace "outlet", holds an authority of Soaig that was replaced or deleted: read the current one again',
+    },
+  ]);
+  await user.click(inDialog().getByRole("button", { name: "Refuse" }));
+  expect(await inDialog().findByText(/In the workspace outlet, holds an authority/)).toBeTruthy();
   await user.click(inDialog().getByRole("button", { name: "Refuse" }));
   await screen.findByRole("button", { name: "Replace the authority of the servers" });
   expect(api.requests).toContain("DELETE /v1/workspaces/staging/server-authority/former");
