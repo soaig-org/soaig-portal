@@ -123,6 +123,7 @@ export class FakeAdminApi {
   automatic: Record<string, boolean> = {};
   /** Who signs the certificates of the clients of a workspace. */
   clientAuthorities: Record<string, string | null> = {};
+  clientRevocations: Record<string, string | null> = {};
   certificates: Certificates = {
     available: true,
     items: [],
@@ -295,6 +296,8 @@ export class FakeAdminApi {
       const { hosts, plugins, manager, automatic_certificates: automatic } = settings;
       if (settings.client_authorities !== undefined)
         this.clientAuthorities[workspace] = settings.client_authorities;
+      if (settings.client_revocations !== undefined)
+        this.clientRevocations[workspace] = settings.client_revocations;
       if (automatic !== undefined) this.automatic[workspace] = automatic;
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
@@ -335,6 +338,7 @@ export class FakeAdminApi {
       manager,
       automatic_certificates: this.automatic[name] ?? false,
       client_authorities: this.clientAuthorities[name] ?? null,
+      client_revocations: this.clientRevocations[name] ?? null,
       manager_profile: manager ? { first_name, last_name, email } : undefined,
       created_at: DATE,
     };

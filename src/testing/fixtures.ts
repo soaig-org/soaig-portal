@@ -15,7 +15,11 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       },
       port: { type: "integer", minimum: 1, maximum: 65535 },
       upstream: { type: "string" },
+      max_body_size: { type: "integer", minimum: 1 },
+      retries: { type: "integer", minimum: 0, default: 2 },
+      read_timeout: { type: "integer", minimum: 1, default: 60000 },
       authorities: { type: "string", contentMediaType: "application/x-pem-file" },
+      notes: { type: "string", contentMediaType: "text/plain" },
     },
   },
   routes: {
@@ -28,6 +32,8 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       paths: { type: "array", items: { type: "string" } },
       headers: { type: "object", additionalProperties: { type: "array", items: { type: "string" } } },
       strip_path: { type: "boolean", default: true },
+      retries: { type: "integer", minimum: 0 },
+      read_timeout: { type: "integer", minimum: 1 },
     },
   },
   upstreams: {

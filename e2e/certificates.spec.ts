@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { adminApi, expect, signIn, test } from "./fixtures";
 
 /** A certificate that signs itself, and its private key. */
@@ -17,6 +20,31 @@ function selfSigned(host: string) {
   const pem = execFileSync("openssl", ["req", ...options, ...key], { encoding: "utf8", stdio: "pipe" });
   const start = pem.indexOf("-----BEGIN CERTIFICATE");
   return { privateKey: pem.slice(0, start), certificate: pem.slice(start) };
+}
+
+/** The revocation list of an authority that revoked nothing yet. */
+function revocations(certificate: string, privateKey: string) {
+  const folder = mkdtempSync(join(tmpdir(), "soaig-"));
+  const settings =
+    "[ca]\ndefault_ca=a\n[a]\ndatabase=index\ncrlnumber=number\ndefault_md=sha256\ndefault_crl_days=1\n";
+  try {
+    for (const [name, content] of Object.entries({
+      settings,
+      index: "",
+      number: "01\n",
+      certificate,
+      privateKey,
+    }))
+      writeFileSync(join(folder, name), content);
+    const files = ["-config", "settings", "-cert", "certificate", "-keyfile", "privateKey"];
+    return execFileSync("openssl", ["ca", "-gencrl", ...files], {
+      cwd: folder,
+      encoding: "utf8",
+      stdio: "pipe",
+    });
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 }
 
 test("gives a certificate to a workspace", async ({ page, workspace }) => {
@@ -82,9 +110,14 @@ test("asks for a certificate on both sides of the gateways", async ({ page, work
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   await page.getByLabel("Only the clients that have a certificate").check();
   await page.getByRole("textbox", { name: "Authorities of the clients" }).fill(certificate);
+  const list = revocations(certificate, privateKey);
+  await page.getByRole("textbox", { name: "Revoked certificates" }).fill(list);
   await page.getByRole("button", { name: "Save" }).last().click();
   await expect(page.getByText(`The certificates of ${workspace} are saved.`)).toBeVisible();
   const saved = await adminApi("GET", "/v1/workspaces");
-  const { client_authorities } = saved.items.find(({ name }: { name: string }) => name === workspace);
+  const { client_authorities, client_revocations } = saved.items.find(
+    ({ name }: { name: string }) => name === workspace,
+  );
   expect(client_authorities).toBe(certificate);
+  expect(client_revocations).toBe(list);
 });

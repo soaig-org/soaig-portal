@@ -61,6 +61,7 @@ export const frSchemas: Record<string, string> = {
   "Max repeats": "Nombre maximal de répétitions",
   "Max tokens": "Nombre maximal de tokens",
   Methods: "Méthodes",
+  Notes: "Notes",
   Models: "Modèles",
   Origins: "Origines",
   Output: "Sortie",
@@ -105,6 +106,12 @@ export const frSchemas: Record<string, string> = {
   Schemes: "Schémas",
 
   // Descriptions of the objects
+  "What people should know about this service, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce service, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this route, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur cette route, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this consumer, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce consumer, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
     "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",
@@ -191,6 +198,8 @@ export const frSchemas: Record<string, string> = {
   "Limits the plugin to a consumer. Can be combined with a service or a route.":
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
 
+  "HTTP methods that the route accepts. Without any, all of them.":
+    "Méthodes HTTP que la route accepte. Sans aucune, toutes.",
   "How the client must call, for instance `http` for a route that redirects to HTTPS. Without any, both.":
     "Comment le client doit appeler, par exemple `http` pour une route qui redirige vers HTTPS. Sans aucun, les deux.",
 
@@ -520,6 +529,33 @@ export const frSchemas: Record<string, string> = {
   "Per client": "Par client",
   "Vary headers": "En-têtes qui changent la réponse",
   Generation: "Génération",
+  Cache: "Mettre en cache",
+  "Ignore query names": "Paramètres d’URL à ignorer",
+  "Which answers to keep, and for how long. The first rule whose conditions are all true decides. A request without a rule is kept as the other options say.":
+    "Quelles réponses garder, et pour combien de temps. La première règle dont toutes les conditions sont vraies décide. Sans règle, une requête suit les autres options.",
+  "What the request has to be. The rule is for the requests that make all the conditions true, or for every request when there are none.":
+    "Ce que la requête doit être. La règle concerne les requêtes qui remplissent toutes les conditions, ou toutes les requêtes quand il n’y en a aucune.",
+  "Where to look. Without a name, any parameter, header or cookie counts.":
+    "Où chercher. Sans nom, n’importe quel paramètre, en-tête ou cookie compte.",
+  "URL parameter": "Paramètre d’URL",
+  "Request header": "En-tête de la requête",
+  Cookie: "Cookie",
+  "Name of the parameter": "Nom du paramètre",
+  "Name of the header": "Nom de l’en-tête",
+  "Name of the cookie": "Nom du cookie",
+  is: "est",
+  contains: "contient",
+  "starts with": "commence par",
+  "ends with": "se termine par",
+  "follows a pattern with *": "suit un motif avec *",
+  "How to compare the field with the values. Capital letters count. In a pattern, a * stands for any text, such as `/products/*/image`.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. Dans un motif, une * remplace n’importe quel texte, comme `/products/*/image`.",
+  "Keep the answers to these requests. Turn it off to always ask the service.":
+    "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service.",
+  "Seconds to keep these answers, in place of the `ttl` of the plugin.":
+    "Secondes pendant lesquelles garder ces réponses, à la place du `ttl` du plugin.",
+  "Parameters of the URL that never change the answer, such as `utm_source`, or `utm_*` for all the ones that start so. Requests that only differ by them share an answer. The service still receives them.":
+    "Paramètres de l’URL qui ne changent jamais la réponse, comme `utm_source`, ou `utm_*` pour tous ceux qui commencent ainsi. Les requêtes qui ne diffèrent que par eux partagent une réponse. Le service les reçoit toujours.",
   "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
     "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
   "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.":

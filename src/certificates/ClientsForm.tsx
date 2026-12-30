@@ -17,12 +17,16 @@ export function ClientsForm({ workspace, onSaved }: ClientsFormProps) {
   const { t } = useI18n();
   const api = useApi();
   const notify = useToast();
-  const { name, client_authorities: saved } = workspace;
+  const { name, client_authorities: saved, client_revocations: savedRevocations } = workspace;
   const [required, setRequired] = useState(saved !== null);
   const [authorities, setAuthorities] = useState(saved ?? "");
+  const [revocations, setRevocations] = useState(savedRevocations ?? "");
 
   const save = async () => {
-    await api.updateWorkspace(name, { client_authorities: required ? authorities : null });
+    await api.updateWorkspace(name, {
+      client_authorities: required ? authorities : null,
+      client_revocations: (required && revocations.trim()) || null,
+    });
     onSaved();
     notify(t("The certificates of {name} are saved.", { name }));
   };
@@ -48,13 +52,25 @@ export function ClientsForm({ workspace, onSaved }: ClientsFormProps) {
         ]}
       />
       {required && (
-        <PemField
-          label={t("Authorities of the clients")}
-          fileLabel={t("Authorities file")}
-          help={t("Who signs their certificates, in PEM, up to the root.")}
-          value={authorities}
-          onChange={setAuthorities}
-        />
+        <>
+          <PemField
+            label={t("Authorities of the clients")}
+            fileLabel={t("Authorities file")}
+            help={t("Who signs their certificates, in PEM, up to the root.")}
+            value={authorities}
+            onChange={setAuthorities}
+          />
+          <PemField
+            label={t("Revoked certificates")}
+            fileLabel={t("Revocation file")}
+            help={t(
+              "Optional: the revocation lists (CRL) of these authorities, in PEM. The gateways refuse these certificates at once. Send the new list each time an authority revokes one. Update every gateway to 0.12.0 first.",
+            )}
+            value={revocations}
+            onChange={setRevocations}
+            optional
+          />
+        </>
       )}
     </SettingForm>
   );
