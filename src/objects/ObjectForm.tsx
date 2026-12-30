@@ -17,6 +17,8 @@ interface ObjectFormProps {
   references: Record<string, Reference>;
   /** What the settings of a plugin may name. */
   entities?: Record<string, Reference>;
+  /** What applies to the fields that the document leaves empty. */
+  inheritedBy?(document: ObjectDocument): Record<string, unknown>;
   initial: ObjectDocument;
   submitLabel: string;
   /** Whether the form starts again after it was saved: its button takes back the focus. */
@@ -33,6 +35,7 @@ export function ObjectForm({
   schema,
   references,
   entities,
+  inheritedBy,
   initial,
   submitLabel,
   isSaved,
@@ -59,8 +62,9 @@ export function ObjectForm({
   }, [error]);
 
   const form = useMemo(() => {
-    return { problems: error instanceof ApiError ? error.problems : [], references, entities };
-  }, [error, references, entities]);
+    const problems = error instanceof ApiError ? error.problems : [];
+    return { problems, references, entities, inherited: inheritedBy?.(document) };
+  }, [error, references, entities, inheritedBy, document]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

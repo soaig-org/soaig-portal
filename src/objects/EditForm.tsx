@@ -58,6 +58,7 @@ export function EditForm({ kind, object, hidden, isHidden, onSaved }: EditFormPr
       schema={schema}
       references={formReferences(schema, resources.candidates)}
       entities={settingsReferences(resources.candidates, manifest)}
+      inheritedBy={resources.inheritedBy}
       initial={initial}
       submitLabel="Save"
       isSaved={object.updated_at !== openedAt}

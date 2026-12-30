@@ -13,6 +13,8 @@ export interface FormContextValue {
   references: Record<string, Reference>;
   /** The same for the settings of a plugin that name an object, by "x-soaig-entity". */
   entities?: Record<string, Reference>;
+  /** What applies to the fields left empty when their schema does not tell it, by path. */
+  inherited?: Record<string, unknown>;
 }
 
 export const FormContext = createContext<FormContextValue>({ problems: [], references: {} });
