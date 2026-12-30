@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type Tone = "good" | "warning" | "critical" | "neutral";
+export type Tone = "good" | "warning" | "critical" | "neutral" | "strong";
 
 interface BadgeProps {
   tone: Tone;

@@ -10,6 +10,7 @@ import { TextField } from "../ui/TextField";
 import { useToast } from "../ui/Toast";
 import { useSubmit } from "../ui/useSubmit";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { TypeBadge } from "../workspaces/WorkspaceType";
 
 export function ClusterForm({ cluster }: { cluster?: Cluster }) {
   const { t } = useI18n();
@@ -81,14 +82,14 @@ function WorkspaceChoice({ chosen, onChange }: WorkspaceChoiceProps) {
     <fieldset className="field">
       <legend>{t("Workspaces")}</legend>
       <div className="choices">
-        {workspaces.map(({ name }) => (
+        {workspaces.map(({ name, type }) => (
           <label key={name} className="check">
             <input
               type="checkbox"
               checked={chosen.includes(name)}
               onChange={(e) => toggle(name, e.target.checked)}
             />
-            {name}
+            {name} <TypeBadge type={type} />
           </label>
         ))}
       </div>

@@ -6,11 +6,13 @@ import { openPortal } from "../testing/openPortal";
 it("creates a workspace, and opens it", async () => {
   const { api, user } = openPortal("workspaces");
   await user.type(await screen.findByLabelText("New workspace"), "qa");
+  await user.selectOptions(screen.getByLabelText("Type"), "Non-production");
   await user.click(screen.getByRole("button", { name: "Create" }));
   expect(await screen.findByRole("heading", { name: "Services" })).toBeTruthy();
   expect(location.pathname).toBe("/portal/w/qa/services");
   expect(await screen.findByRole("option", { name: "qa" })).toBeTruthy();
   expect(api.workspaces).toContain("qa");
+  expect(api.types.qa).toBe("non-production");
 });
 
 it("counts the services of each workspace, and says when a count is unknown", async () => {
@@ -32,6 +34,7 @@ it("explains why a workspace is refused", async () => {
   const { api, user } = openPortal("workspaces");
   api.fail("POST /v1/workspaces", 409, "An object with this name already exists.");
   await user.type(await screen.findByLabelText("New workspace"), "staging");
+  await user.selectOptions(screen.getByLabelText("Type"), "Production");
   await user.click(screen.getByRole("button", { name: "Create" }));
   expect(await screen.findByText("An object with this name already exists.")).toBeTruthy();
 });

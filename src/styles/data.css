@@ -304,6 +304,12 @@ td code {
   --tone-background: light-dark(#e6e9ef, #171a33);
 }
 
+/* Stands out without telling a state, good or bad. */
+.strong {
+  --tone: var(--page);
+  --tone-background: var(--text);
+}
+
 .nowrap {
   white-space: nowrap;
 }

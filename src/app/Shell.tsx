@@ -7,7 +7,9 @@ import { useI18n } from "../i18n";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
 import { useEscape } from "../ui/useEscape";
+import { WorkspaceOptions } from "../workspaces/WorkspaceOptions";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { TypeBadge } from "../workspaces/WorkspaceType";
 import { CommandPalette } from "./CommandPalette";
 import { LeaveDialog } from "./LeaveDialog";
 import { ReleaseBanner } from "./ReleaseBanner";
@@ -195,6 +197,7 @@ function WorkspaceSelect() {
       <label htmlFor="workspace">
         <Icon name="workspaces" /> {t("Workspace")}
       </label>
+      <TypeBadge type={workspaces.find(({ name }) => name === current)?.type} />
       <Link
         to={{ page: "workspaces" }}
         title={t("Manage the workspaces")}
@@ -204,9 +207,7 @@ function WorkspaceSelect() {
       </Link>
       <select id="workspace" title={current} value={current} onChange={(e) => change(e.target.value)}>
         {!names.includes(current) && <option>{current}</option>}
-        {names.map((name) => (
-          <option key={name}>{name}</option>
-        ))}
+        <WorkspaceOptions names={names} />
       </select>
     </div>
   );

@@ -32,6 +32,7 @@ import {
   type TokenBudget,
   type ToolProposal,
   type User,
+  type WorkspaceType,
 } from "../api/types";
 import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
@@ -62,6 +63,8 @@ export class FakeAdminApi {
   hosts: Record<string, string[] | null> = {};
   /** Plugins of the workspaces that have a limit. */
   allowedPlugins: Record<string, string[] | null> = {};
+  /** Types of the workspaces that have one. */
+  types: Record<string, WorkspaceType | null> = {};
   /** Users who manage a workspace. */
   managers: Record<string, string | null> = {};
   objects: Record<Kind, StoredObject[]> = {
@@ -286,7 +289,11 @@ export class FakeAdminApi {
 
     const [, , , workspace = "", collection, name] = pathname.split("/").map(decodeURIComponent);
     if (!workspace) {
-      if (method === "POST") this.workspaces.push(JSON.parse(body).name);
+      if (method === "POST") {
+        const { name, type } = JSON.parse(body);
+        this.workspaces.push(name);
+        this.types[name] = type;
+      }
       return Response.json({
         items: this.workspaces.map((name) => this.describe(name)),
       });
@@ -301,6 +308,7 @@ export class FakeAdminApi {
       if (automatic !== undefined) this.automatic[workspace] = automatic;
       if (hosts !== undefined) this.hosts[workspace] = hosts;
       if (plugins !== undefined) this.allowedPlugins[workspace] = plugins;
+      if (settings.type !== undefined) this.types[workspace] = settings.type;
       if (manager !== undefined) this.managers[workspace] = manager;
       return Response.json(this.describe(workspace));
     }
@@ -333,6 +341,7 @@ export class FakeAdminApi {
     const { first_name, last_name, email } = this.users.find((user) => user.name === manager) ?? {};
     return {
       name,
+      type: this.types[name] ?? null,
       hosts: this.hosts[name] ?? null,
       plugins: this.allowedPlugins[name] ?? null,
       manager,

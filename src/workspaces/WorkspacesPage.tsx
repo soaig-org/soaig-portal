@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
+import type { WorkspaceType } from "../api/types";
 import { useResource } from "../api/useResource";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
@@ -8,6 +9,7 @@ import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { Manager } from "./Manager";
 import { useWorkspaces } from "./WorkspacesProvider";
+import { TypeBadge, typeLabel, WORKSPACE_TYPES } from "./WorkspaceType";
 
 export function WorkspacesPage() {
   const { t, date } = useI18n();
@@ -32,6 +34,7 @@ export function WorkspacesPage() {
             <thead>
               <tr>
                 <th>{t("Name")}</th>
+                <th>{t("Type")}</th>
                 <th>{t("Manager")}</th>
                 <th className="numeric">{t("Services")}</th>
                 <th>{t("Domains")}</th>
@@ -41,12 +44,13 @@ export function WorkspacesPage() {
             </thead>
             <tbody>
               {workspaces.map((workspace) => {
-                const { name, hosts, plugins, created_at } = workspace;
+                const { name, type, hosts, plugins, created_at } = workspace;
                 return (
                   <tr key={name}>
                     <th scope="row">
                       <Link to={{ page: "workspace", workspace: name }}>{name}</Link>
                     </th>
+                    <td>{type ? <TypeBadge type={type} /> : t("Without a type")}</td>
                     <td>
                       <Manager workspace={workspace} />
                     </td>
@@ -79,13 +83,14 @@ function CreateWorkspace({ onCreated }: { onCreated(name: string): void }) {
   const { t } = useI18n();
   const api = useApi();
   const [name, setName] = useState("");
+  const [type, setType] = useState<WorkspaceType | "">("");
   const [error, setError] = useState<Error>();
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
     setError(undefined);
     try {
-      await api.createWorkspace(name);
+      await api.createWorkspace(name, type as WorkspaceType); // the form requires one
       onCreated(name);
     } catch (failure) {
       setError(failure as Error);
@@ -105,6 +110,19 @@ function CreateWorkspace({ onCreated }: { onCreated(name: string): void }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+        <select
+          required
+          aria-label={t("Type")}
+          value={type}
+          onChange={(e) => setType(e.target.value as WorkspaceType)}
+        >
+          <option value="">{t("Choose a type")}</option>
+          {WORKSPACE_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {typeLabel(t, type)}
+            </option>
+          ))}
+        </select>
         <button type="submit" className="button primary">
           {t("Create")}
         </button>

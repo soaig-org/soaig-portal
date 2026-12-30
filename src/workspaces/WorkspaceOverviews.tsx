@@ -8,6 +8,7 @@ import { Badge, type Tone } from "../ui/Badge";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { overviewOf, type WorkspaceOverview, type WorkspaceState } from "./overview";
 import { useWorkspaces } from "./WorkspacesProvider";
+import { TypeBadge } from "./WorkspaceType";
 
 // The gateways, which come next on the page, stay close.
 const SHOWN = 8;
@@ -64,6 +65,7 @@ function FirstApi() {
 
 function OverviewTable({ overviews }: { overviews: WorkspaceOverview[] }) {
   const { t, number } = useI18n();
+  const { workspaces = [] } = useWorkspaces();
   return (
     <div className="table-scroll">
       <table>
@@ -85,7 +87,8 @@ function OverviewTable({ overviews }: { overviews: WorkspaceOverview[] }) {
             return (
               <tr key={name}>
                 <th scope="row">
-                  <Link to={{ page: "list", workspace: name, kind: "services" }}>{name}</Link>
+                  <Link to={{ page: "list", workspace: name, kind: "services" }}>{name}</Link>{" "}
+                  <TypeBadge type={workspaces.find((workspace) => workspace.name === name)?.type} />
                 </th>
                 <td>
                   <OverviewState overview={overview} />

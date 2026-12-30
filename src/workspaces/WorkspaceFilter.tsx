@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n";
+import { WorkspaceOptions } from "./WorkspaceOptions";
 import { useWorkspaces } from "./WorkspacesProvider";
 
 interface WorkspaceFilterProps {
@@ -17,9 +18,7 @@ export function WorkspaceFilter({ value, names, onChange }: WorkspaceFilterProps
   return (
     <select aria-label={t("Workspace")} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
       <option value="">{t("Every workspace")}</option>
-      {(names ?? workspaces.map(({ name }) => name)).map((name) => (
-        <option key={name}>{name}</option>
-      ))}
+      <WorkspaceOptions names={names ?? workspaces.map(({ name }) => name)} />
     </select>
   );
 }

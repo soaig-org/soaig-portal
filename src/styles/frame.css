@@ -185,7 +185,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 0.25rem;
   padding: 1rem 0.6rem 0;
@@ -197,7 +197,14 @@
   display: none;
 }
 
+.workspace .badge {
+  justify-self: start;
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+}
+
 .workspace a {
+  grid-column: 3;
   display: grid;
   place-items: center;
   width: 1.75rem;
