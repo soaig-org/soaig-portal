@@ -548,8 +548,16 @@ export const frSchemas: Record<string, string> = {
   "starts with": "commence par",
   "ends with": "se termine par",
   "follows a pattern with *": "suit un motif avec *",
+  "is not": "n’est pas",
+  "does not contain": "ne contient pas",
+  "does not start with": "ne commence pas par",
+  "does not end with": "ne se termine pas par",
+  "does not follow a pattern with *": "ne suit pas un motif avec *",
+  // Until compose.yaml names a version of soaig-core without it.
   "How to compare the field with the values. Capital letters count. In a pattern, a * stands for any text, such as `/products/*/image`.":
     "Comment comparer le champ aux valeurs. Les majuscules comptent. Dans un motif, une * remplace n’importe quel texte, comme `/products/*/image`.",
+  "Capital letters count. In a pattern, a * stands for any text, such as `/products/*/image`. A negative operator is also true when the field is absent.":
+    "Les majuscules comptent. Dans un motif, une * remplace n’importe quel texte, comme `/products/*/image`. Un opérateur négatif est vrai aussi quand le champ est absent.",
   "Keep the answers to these requests. Turn it off to always ask the service.":
     "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service.",
   "Seconds to keep these answers, in place of the `ttl` of the plugin.":
