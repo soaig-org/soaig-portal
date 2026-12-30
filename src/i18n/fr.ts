@@ -1414,6 +1414,8 @@ export const fr: Record<string, string> = {
     "Il faut une demande de certificat (CSR) en PEM, signée par sa propre clé.",
   "must have an ECDSA or Ed25519 key, or an RSA key of 2048 bits or more":
     "Il faut une clé ECDSA ou Ed25519, ou une clé RSA d’au moins 2048 bits.",
+  "holds an authority of Soaig that was replaced or deleted: read the current one again":
+    "Il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
   "must be between 1 and 365": "Il faut un nombre entre 1 et 365.",
   "A workspace asks its clients for a certificate of this authority. Remove it from client_authorities first.":
     "Un workspace demande à ses clients un certificat de cette autorité. Retirez-la d’abord de client_authorities.",
