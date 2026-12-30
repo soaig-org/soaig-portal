@@ -5,10 +5,10 @@ test("the missing plugins are announced on every page, then in the marketplace",
   // The control plane refuses to lose a plugin that is used: only an update of Soaig does it.
   await page.route("**/v1/installed-plugins", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), missing: ["mock", "waf"] } });
+    await route.fulfill({ response, json: { ...(await response.json()), missing: ["mock", "absent"] } });
   });
   await signIn(page);
-  await expect(page.getByText("Plugins are missing: mock, waf.")).toBeVisible();
+  await expect(page.getByText("Plugins are missing: mock, absent.")).toBeVisible();
   const expectAccessible = async () => {
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });

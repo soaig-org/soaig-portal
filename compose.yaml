@@ -15,9 +15,9 @@ services:
     command:
       - |
         [ -f /tls/gateway-1/tls.crt ] || soaigctl certs --dir /tls --host control-plane --data-plane gateway-1
-        /marketplace.sh /tls/market /tls/control-plane/signing.key
+        /marketplace.sh /tls/market /tls/control-plane/signing.key /plugins
         chown -R 65532:65532 /tls
-    volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro"]
+    volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro", "./.plugins:/plugins:ro"]
 
   postgres:
     image: postgres:19-alpine

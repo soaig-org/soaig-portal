@@ -115,7 +115,7 @@ function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
     <button
       type="button"
       className="button small"
-      aria-label={installed ? t("Change the version of {name}", { name }) : t("Install {name}", { name })}
+      aria-label={installed ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
       onClick={() => onInstall(entry)}
     >
       {installed ? t("Change version") : t("Install")}

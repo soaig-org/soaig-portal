@@ -118,7 +118,7 @@ it("changes the version, and shows what refuses it", async () => {
     { entity: "shop/plugin/french", path: "config", message: "missing property 'language'" },
   ]);
   const { user } = openPortal("marketplace", api);
-  await user.click(await screen.findByRole("button", { name: "Change the version of translator" }));
+  await user.click(await screen.findByRole("button", { name: "Change version of translator" }));
   const dialog = within(screen.getByRole("dialog"));
   const change = dialog.getByRole("button", { name: "Change version" }) as HTMLButtonElement;
   await user.click(change);

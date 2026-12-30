@@ -29,7 +29,7 @@ export function InstallDialog({ offer, current, onInstalled, onClose }: InstallD
 
   return (
     <Dialog
-      title={current ? t("Change the version of {name}", { name }) : t("Install {name}", { name })}
+      title={current ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
       onClose={onClose}
     >
       <form className="install-form" onSubmit={onSubmit}>
