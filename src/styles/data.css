@@ -164,6 +164,10 @@ td code {
   border-radius: 2rem;
 }
 
+.summary > .badge {
+  margin-right: 0.4rem;
+}
+
 .badge-link:not(:hover) {
   text-decoration: none;
 }
