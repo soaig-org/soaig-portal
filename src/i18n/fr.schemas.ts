@@ -182,8 +182,8 @@ export const frSchemas: Record<string, string> = {
   "Share of the traffic. 0 drains the target.": "Part du trafic. 0 vide la cible.",
   "Requests sent by each gateway to its targets. A target that fails them gets no traffic. When all of them fail, they all get traffic again.":
     "Requêtes envoyées par chaque gateway à ses cibles. Une cible qui échoue ne reçoit plus de trafic. Quand toutes échouent, elles en reçoivent toutes à nouveau.",
-  "Name for the Host header and the certificate. By default, the host of the target.":
-    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible.",
+  "Name for the Host header and the certificate. By default, the host of the service when it names its own authorities, with https, or the host of the target.":
+    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte du service quand il nomme ses propres autorités, avec https, ou l’hôte de la cible.",
   "Any status below 400 is a success.": "Tout statut inférieur à 400 est un succès.",
   "Seconds between two checks.": "Secondes entre deux contrôles.",
   "Seconds to connect, then to wait for the answer.":
