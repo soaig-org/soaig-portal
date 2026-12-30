@@ -19,7 +19,7 @@ import { McpPage } from "../mcp/McpPage";
 import { EditPage } from "../objects/EditPage";
 import { ListPage } from "../objects/ListPage";
 import { NewPage } from "../objects/NewPage";
-import { UploadedPluginsProvider } from "../plugins/UploadedPlugins";
+import { GatewayPluginsProvider } from "../plugins/GatewayPlugins";
 import { PublishPage } from "../publish/PublishPage";
 import { QuotasPage } from "../quotas/QuotasPage";
 import { SecondFactorPage } from "../secondFactor/SecondFactorPage";
@@ -60,7 +60,7 @@ function Portal() {
     <AccountProvider>
       <WorkspacesProvider>
         <FleetProvider>
-          <UploadedPluginsProvider>
+          <GatewayPluginsProvider>
             <ToastProvider>
               <Shell>
                 <PageActionsProvider>
@@ -68,7 +68,7 @@ function Portal() {
                 </PageActionsProvider>
               </Shell>
             </ToastProvider>
-          </UploadedPluginsProvider>
+          </GatewayPluginsProvider>
         </FleetProvider>
       </WorkspacesProvider>
     </AccountProvider>

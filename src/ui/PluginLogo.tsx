@@ -1,12 +1,12 @@
 import { useId } from "react";
 import { useI18n } from "../i18n";
-import { useUploadedPlugins } from "../plugins/UploadedPlugins";
+import { useGatewayPlugins } from "../plugins/GatewayPlugins";
 import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "./pluginDrawings";
 
 /** The logo of a plugin, in the colors of the site, with a warning when nobody certified it. */
 export function PluginLogo({ plugin }: { plugin: string }) {
   const { t } = useI18n();
-  const { uploaded } = useUploadedPlugins();
+  const { uploaded } = useGatewayPlugins();
   if (!uploaded.has(plugin)) return <Drawing plugin={plugin} />;
   return (
     <span className="uncertified-logo" title={t("Not certified")}>

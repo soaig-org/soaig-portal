@@ -4,6 +4,7 @@ import { KINDS } from "../api/types";
 import { useHasCosts } from "../costs/useCosts";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { MissingBanner } from "../marketplace/MissingBanner";
 import { KIND_DESCRIPTIONS } from "../objects/kinds";
 import { Icon, type IconName } from "../ui/Icon";
 import { useEscape } from "../ui/useEscape";
@@ -69,6 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       {/* On a small screen, the menu would hide what gets the focus. */}
       <main id="content" tabIndex={-1} onFocus={() => setMenuOpen(false)}>
+        <MissingBanner />
         <ReleaseBanner />
         {children}
       </main>
