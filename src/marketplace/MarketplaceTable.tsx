@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
-import { type Entry, problemOf, updateOf, usableVersions } from "./versions";
+import { aboutOf, type Entry, problemOf, updateOf, usableVersions } from "./versions";
 
 interface Actions {
   onInstall(entry: Entry): void;
@@ -62,9 +62,9 @@ interface PluginRowProps {
 
 function PluginRow({ entry, manifest, actions }: PluginRowProps) {
   const { t } = useI18n();
-  const { name, installed, offer } = entry;
+  const { name, installed } = entry;
   const isUploaded = Boolean(installed?.uploaded_by);
-  const about = isUploaded ? manifest : (offer ?? manifest);
+  const about = aboutOf(entry, manifest);
   return (
     <tr>
       <th scope="row">

@@ -106,6 +106,43 @@ it("shows what the catalog says of a plugin before its installation", async () =
   expect((await row("other")).queryByText("More about other")).toBeNull();
 });
 
+it("keeps the plugins of a category", async () => {
+  const api = marketplace(offer("translator"), offer("guard", { category: "security" }), offer("cache"));
+  install(api, "translator", "1.0.0");
+  const { user } = openPortal("marketplace", api);
+  await row("translator");
+  const filter = within(screen.getByRole("group", { name: "Category" }));
+  expect(filter.getAllByRole("button").map(({ textContent }) => textContent)).toEqual([
+    "All of them 3",
+    "security 1",
+    "traffic 2",
+  ]);
+  await user.click(filter.getByRole("button", { name: "security 1" }));
+  expect(filter.getByRole("button", { name: "security 1" }).getAttribute("aria-pressed")).toBe("true");
+  expect(await row("guard")).toBeTruthy();
+  expect(screen.queryByRole("rowheader", { name: /^(translator|cache|Installed)/ })).toBeNull();
+  await user.click(filter.getByRole("button", { name: "All of them 3" }));
+  expect(await row("translator")).toBeTruthy();
+});
+
+it("has no filter for a single category", async () => {
+  openPortal("marketplace", marketplace(translator));
+  await row("translator");
+  expect(screen.queryByRole("group", { name: "Category" })).toBeNull();
+});
+
+it("shows every plugin again once the category has none left", async () => {
+  const api = marketplace(offer("translator"));
+  install(api, "guard", "1.0.0");
+  const { user } = openPortal("marketplace", api);
+  await row("guard");
+  await user.click(screen.getByRole("button", { name: "other 1" }));
+  expect(screen.queryByRole("rowheader", { name: /^translator/ })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Uninstall guard" }));
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Uninstall" }));
+  expect(await row("translator")).toBeTruthy();
+});
+
 it("does not follow an address that could run a script", async () => {
   openPortal("marketplace", marketplace(offer("translator", { issues: "javascript:alert(1)" })));
   expect((await row("translator")).queryByRole("link", { name: /Report a problem/ })).toBeNull();

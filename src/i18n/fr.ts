@@ -854,6 +854,7 @@ export const fr: Record<string, string> = {
   "Uninstall {name}": "Désinstaller {name}",
   "Uninstall {name}?": "Désinstaller {name} ?",
   "Change version": "Changer de version",
+  Category: "Catégorie",
   "Change version of {name}": "Changer de version pour {name}",
   "This plugin comes from a third party. Soaig is not responsible for its code, which sees all the traffic of the gateway. Install it only if you trust its author.":
     "Ce plugin vient d’un tiers. Soaig n’est pas responsable de son code, qui voit tout le trafic de la gateway. Ne l’installez que si vous faites confiance à son auteur.",
