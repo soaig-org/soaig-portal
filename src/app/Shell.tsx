@@ -168,7 +168,7 @@ function Navigation({ open, narrow, onNavigate }: NavigationProps) {
           { page: "configuration", workspace },
           "configuration",
           "Configuration",
-          route.page === "configuration",
+          route.page === "configuration" || route.page === "compare",
         )}
       </ul>
       <ul className="administration">
@@ -191,7 +191,11 @@ function WorkspaceSelect() {
 
   const change = (workspace: string) => {
     if (route.page === "configuration") navigate({ page: "configuration", workspace });
-    else if (route.page === "workspace") navigate({ page: "workspace", workspace, tab: route.tab });
+    else if (route.page === "compare") {
+      // The one that was compared may become the current one: they change places.
+      const other = route.other === workspace ? route.workspace : route.other;
+      navigate({ page: "compare", workspace, other });
+    } else if (route.page === "workspace") navigate({ page: "workspace", workspace, tab: route.tab });
     else navigate({ page: "list", workspace, kind: "kind" in route ? route.kind : "services" });
   };
   return (

@@ -5,6 +5,7 @@ import { SessionProvider, useSession } from "../api/session";
 import { AuditPage } from "../audit/AuditPage";
 import { ClusterPage } from "../clusters/ClusterPage";
 import { ClustersPage } from "../clusters/ClustersPage";
+import { ComparePage } from "../configuration/ComparePage";
 import { ConfigurationPage } from "../configuration/ConfigurationPage";
 import { CostsPage } from "../costs/CostsPage";
 import { FleetPage } from "../fleet/FleetPage";
@@ -87,7 +88,11 @@ function CurrentPage({ route }: { route: Route }) {
  * the first tab keeps what is not saved.
  */
 function keyOf(route: Route): string {
-  if (["fleet", "infrastructure", "security", "bans", "quotas", "costs", "settings"].includes(route.page))
+  if (
+    ["fleet", "infrastructure", "security", "bans", "quotas", "costs", "settings", "compare"].includes(
+      route.page,
+    )
+  )
     return route.page;
   return pageOf(route);
 }
@@ -164,6 +169,8 @@ function Page({ route }: { route: Route }) {
       return <AuditPage filter={route.filter} />;
     case "configuration":
       return <ConfigurationPage workspace={route.workspace} />;
+    case "compare":
+      return <ComparePage workspace={route.workspace} other={route.other} />;
     case "publish":
       return <PublishPage workspace={route.workspace} />;
     case "list":

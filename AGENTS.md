@@ -17,7 +17,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/objects/` | Services, routes, upstreams, consumers, keys and plugins: lists and forms |
 | `src/plugins/` | Plugins of an object or of a workspace and their order, path of a request through them |
 | `src/forms/` | Form generated from a JSON Schema |
-| `src/configuration/` | A whole workspace as one file |
+| `src/configuration/` | A whole workspace as one file, and what differs between two of them |
 | `src/workspaces/` | Workspaces: list, plugins and limits of each one |
 | `src/alerts/`, `src/statusPage/` | Who receives the problems by email, public status page of a workspace |
 | `src/account/` | Who is signed in, their rights, password and tokens |

@@ -50,6 +50,8 @@ export type Route =
   | { page: "cluster"; name?: string }
   | { page: "audit"; filter?: AuditFilter }
   | { page: "configuration"; workspace: string }
+  /** other is absent until someone chooses it. */
+  | { page: "compare"; workspace: string; other?: string }
   /** Publishes an API in a few questions. */
   | { page: "publish"; workspace: string }
   | { page: "list"; workspace: string; kind: Kind }
@@ -64,6 +66,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 // Names never start with a "+": these segments cannot be mistaken for one.
 export const NEW = "+new";
 const CONFIGURATION = "+configuration";
+const COMPARE = "+compare";
 const MCP = "+mcp";
 const PUBLISH = "+publish";
 
@@ -123,6 +126,8 @@ export function parseRoute(url: string): Route {
 
   const workspace = first;
   if (second === CONFIGURATION && !third) return { page: "configuration", workspace };
+  if (second === COMPARE && !third)
+    return { page: "compare", workspace, other: searchParams.get("with") || undefined };
   if (second === PUBLISH && !third) return { page: "publish", workspace };
   const kind = KINDS.find((candidate) => candidate === second);
   if (!kind) return notFound;
@@ -182,6 +187,8 @@ export function urlOf(route: Route): string {
       return join("security", route.workspace, route.route);
     case "configuration":
       return `${join("w", route.workspace)}/${CONFIGURATION}`;
+    case "compare":
+      return `${join("w", route.workspace)}/${COMPARE}${queryOf(route.other ? { with: route.other } : {})}`;
     case "publish":
       return `${join("w", route.workspace)}/${PUBLISH}`;
     case "list":
