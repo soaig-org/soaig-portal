@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
@@ -6,10 +6,9 @@ import { ErrorNotice } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { useCountryNames } from "../ui/useCountryNames";
 import { type CountryRequests, requestsByCountry } from "./countries";
+import { useReports } from "./useReports";
 import { WorldMap } from "./WorldMap";
 
-// The gateways report every 10 seconds.
-const PERIOD = 10_000;
 /** As many as the height of the map can hold. */
 const SHOWN = 8;
 
@@ -20,10 +19,7 @@ export function CountryTraffic({ cluster }: { cluster?: string }) {
   const api = useApi();
   const [selected, setSelected] = useState<string>();
   const { data, error, reload } = useResource("countries", () => api.countries());
-  useEffect(() => {
-    const timer = setInterval(reload, PERIOD);
-    return () => clearInterval(timer);
-  }, [reload]);
+  useReports(reload);
 
   if (error) return <ErrorNotice error={error} />;
   const countries = requestsByCountry(data ?? [], cluster);

@@ -1,13 +1,11 @@
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { useApi } from "../api/session";
 import type { Ban, Findings, PluginManifest, StoredObject } from "../api/types";
 import { useResource } from "../api/useResource";
+import { useReports } from "../fleet/useReports";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import { WAF } from "./security";
 import { UNDER_ATTACK } from "./underAttack";
-
-// The gateways report every 10 seconds.
-const PERIOD = 10_000;
 
 interface Security {
   findings?: Findings;
@@ -33,13 +31,11 @@ export function useSecurity(): Security {
   const bans = useResource("bans", () => api.bans());
   const { reload: reloadFindings } = findings;
   const { reload: reloadBans } = bans;
-  useEffect(() => {
-    const timer = setInterval(() => {
-      reloadFindings();
-      reloadBans();
-    }, PERIOD);
-    return () => clearInterval(timer);
+  const reloadReports = useCallback(() => {
+    reloadFindings();
+    reloadBans();
   }, [reloadFindings, reloadBans]);
+  useReports(reloadReports);
 
   const settings = useResource(`plugins of ${names.join()}`, async () => {
     const [manifests, ...plugins] = await Promise.all([

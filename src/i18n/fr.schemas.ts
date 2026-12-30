@@ -897,6 +897,7 @@ export const frSchemas: Record<string, string> = {
 
   // Settings of the control plane and of the gateways
   "Address of the control plane.": "Adresse du control plane.",
+  "Time between two reports to the control plane.": "Durée entre deux rapports au control plane.",
   "Cluster of this gateway.": "Cluster de cette gateway.",
   "File with the token of the Kubernetes pod, presented to the control plane in place of a certificate.":
     "Fichier du jeton du pod Kubernetes, présenté au control plane à la place d’un certificat.",

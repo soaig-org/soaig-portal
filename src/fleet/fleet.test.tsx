@@ -87,6 +87,23 @@ describe("FleetPage", () => {
     expect(screen.getByRole("slider")).toBeTruthy();
   });
 
+  it("follows the gateway that reports most often, when it is online", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-21T12:00:00Z") });
+    const api = new FakeAdminApi();
+    api.gateways = [
+      gateway({ report_period: 2 }),
+      gateway({ name: "gone", state: "offline", report_period: 1 }),
+      gateway({ name: "slow", report_period: 60 }),
+    ];
+    openPortal("", api);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    api.gateways = [gateway({ name: "newcomer" })];
+    await act(() => vi.advanceTimersByTimeAsync(1_900));
+    expect(screen.queryByRole("rowheader", { name: /newcomer/ })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    expect(screen.getByRole("rowheader", { name: /newcomer/ })).toBeTruthy();
+  });
+
   it("explains how to start when there is no gateway", async () => {
     const api = new FakeAdminApi();
     api.gateways = [];

@@ -2,10 +2,9 @@ import { useEffect } from "react";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
 import { useFleet } from "../fleet/FleetProvider";
+import { useReports } from "../fleet/useReports";
 import { useWorkspaces } from "../workspaces/WorkspacesProvider";
 import type { Sources } from "./infrastructure";
-
-const PERIOD = 5_000;
 
 /** Follows what is deployed and its activity, while the page is open. */
 export function useInfrastructure(): { sources?: Sources; error?: Error } {
@@ -15,11 +14,7 @@ export function useInfrastructure(): { sources?: Sources; error?: Error } {
   const names = workspaces?.map(({ name }) => name);
 
   const activity = useResource("activity", () => api.activity());
-  const { reload: reloadActivity } = activity;
-  useEffect(() => {
-    const timer = setInterval(reloadActivity, PERIOD);
-    return () => clearInterval(timer);
-  }, [reloadActivity]);
+  useReports(activity.reload);
 
   const objects = useResource(`objects of ${names?.join()}`, async () => {
     const servicesOf = async (name: string) => {
