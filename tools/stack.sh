@@ -20,7 +20,7 @@ fi
 
 # The official plugins that the image of the gateway does not hold. Four of them have a
 # program, a library or a database, that their repository builds.
-commit=0a13a73ddceb1a29de93e8916c57f2d6e42f2f50
+commit=bd7228b78f4aa0dc2e5e55b20bd64095439d5fd6
 marketplace="https://github.com/soaig-org/soaig-marketplace.git#$commit"
 if [ "$(cat .plugins/.commit 2> /dev/null)" != "$commit" ]; then
   rm -rf .plugins
