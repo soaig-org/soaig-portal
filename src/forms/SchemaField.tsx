@@ -199,7 +199,15 @@ function InputField({ schema, value, onChange, path, label, required, alternativ
           />
         );
       case "json":
-        return <JsonInput {...attributes} value={value} onChange={onChange} required={required} />;
+        return (
+          <JsonInput
+            {...attributes}
+            value={value}
+            onChange={onChange}
+            required={required}
+            placeholder={schema.default === undefined ? undefined : JSON.stringify(schema.default)}
+          />
+        );
       default:
         return (
           <input
