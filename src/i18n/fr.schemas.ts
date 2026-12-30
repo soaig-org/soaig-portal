@@ -61,6 +61,7 @@ export const frSchemas: Record<string, string> = {
   "Max repeats": "Nombre maximal de répétitions",
   "Max tokens": "Nombre maximal de tokens",
   Methods: "Méthodes",
+  Notes: "Notes",
   Models: "Modèles",
   Origins: "Origines",
   Output: "Sortie",
@@ -105,6 +106,12 @@ export const frSchemas: Record<string, string> = {
   Schemes: "Schémas",
 
   // Descriptions of the objects
+  "What people should know about this service, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce service, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this route, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur cette route, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this consumer, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce consumer, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
     "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",

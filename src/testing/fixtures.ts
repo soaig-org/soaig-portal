@@ -16,6 +16,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       port: { type: "integer", minimum: 1, maximum: 65535 },
       upstream: { type: "string" },
       authorities: { type: "string", contentMediaType: "application/x-pem-file" },
+      notes: { type: "string", contentMediaType: "text/plain" },
     },
   },
   routes: {
