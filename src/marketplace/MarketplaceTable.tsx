@@ -111,6 +111,18 @@ function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
   const { t } = useI18n();
   const { name, installed, offer } = entry;
   if (usableVersions(offer).length === 0) return null;
+  // The window proposes the newest version first, and still lets one choose another.
+  if (updateOf(entry))
+    return (
+      <button
+        type="button"
+        className="button small primary"
+        aria-label={t("Update {name}", { name })}
+        onClick={() => onInstall(entry)}
+      >
+        {t("Update")}
+      </button>
+    );
   return (
     <button
       type="button"

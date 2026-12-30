@@ -831,6 +831,8 @@ export const fr: Record<string, string> = {
   Available: "Disponibles",
   Publisher: "Éditeur",
   "Third party": "Tiers",
+  Update: "Mettre à jour",
+  "Update {name}": "Mettre à jour {name}",
   "Update available: {version}": "Mise à jour disponible : {version}",
   "In the image of the gateways: {version}": "Dans l’image des gateways : {version}",
   "installed {time}": "installé {time}",

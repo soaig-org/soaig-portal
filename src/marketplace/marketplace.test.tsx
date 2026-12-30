@@ -148,6 +148,18 @@ it("does not follow an address that could run a script", async () => {
   expect((await row("translator")).queryByRole("link", { name: /Report a problem/ })).toBeNull();
 });
 
+it("updates a plugin to the newest version that works here", async () => {
+  const api = marketplace(translator);
+  install(api, "translator", "1.0.0");
+  const { user } = openPortal("marketplace", api);
+  await user.click(await screen.findByRole("button", { name: "Update translator" }));
+  const dialog = within(screen.getByRole("dialog"));
+  expect((dialog.getByLabelText("Version") as HTMLSelectElement).value).toBe("1.1.0");
+  await user.click(dialog.getByRole("button", { name: "Change version" }));
+  expect(await screen.findByRole("button", { name: "Change version of translator" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Update translator" })).toBeNull();
+});
+
 it("changes the version, and shows what refuses it", async () => {
   const api = marketplace(translator);
   install(api, "translator", "1.0.0");
@@ -155,7 +167,7 @@ it("changes the version, and shows what refuses it", async () => {
     { entity: "shop/plugin/french", path: "config", message: "missing property 'language'" },
   ]);
   const { user } = openPortal("marketplace", api);
-  await user.click(await screen.findByRole("button", { name: "Change version of translator" }));
+  await user.click(await screen.findByRole("button", { name: "Update translator" }));
   const dialog = within(screen.getByRole("dialog"));
   const change = dialog.getByRole("button", { name: "Change version" }) as HTMLButtonElement;
   await user.click(change);
