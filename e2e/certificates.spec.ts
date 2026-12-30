@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createPrivateKey, X509Certificate } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { adminApi, expect, signIn, test } from "./fixtures";
 
 /** A certificate that signs itself, and its private key. */
@@ -120,4 +123,39 @@ test("asks for a certificate on both sides of the gateways", async ({ page, work
   );
   expect(client_authorities).toBe(certificate);
   expect(client_revocations).toBe(list);
+});
+
+async function checkAccessibility(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+}
+
+test("signs the certificate of a client, asks for it, then revokes it", async ({ page, workspace }) => {
+  await adminApi("PUT", `/v1/workspaces/${workspace}`, { hosts: [`${workspace}.example.com`] });
+  await signIn(page);
+  await page.goto(`workspaces/${workspace}?tab=certificates`);
+  await page.getByRole("button", { name: "Create the authority" }).click();
+  await page.getByRole("button", { name: "Create a certificate for a client" }).click();
+  await page.getByRole("dialog").getByLabel("Name").fill("partner");
+  await page.getByRole("dialog").getByRole("button", { name: "Create", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download partner.pem" }).click();
+  const content = readFileSync(await (await download).path(), "utf8");
+  expect(new X509Certificate(content).checkPrivateKey(createPrivateKey(content))).toBe(true);
+  await checkAccessibility(page);
+  await page.getByRole("button", { name: "I have saved it" }).click();
+
+  await page.getByRole("button", { name: "Ask for a certificate" }).click();
+  await expect(page.getByText("The gateways do not ask for these certificates yet.")).toBeHidden();
+  await expect(page.getByLabel("Only the clients that have a certificate")).toBeChecked();
+  await page.getByRole("button", { name: /^Revoke partner/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText(/^Revoked on/)).toBeVisible();
+  await checkAccessibility(page);
+
+  // Every certificate goes with the authority that signed it.
+  await page.getByRole("button", { name: "Replace the authority" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Replace" }).click();
+  await expect(page.getByText(/^Revoked on/)).toBeHidden();
+  await expect(page.getByLabel("Only the clients that have a certificate")).toBeChecked();
 });
