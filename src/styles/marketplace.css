@@ -1,5 +1,32 @@
 /* The plugins of the marketplace. */
 
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.category-filter span::first-letter {
+  text-transform: uppercase;
+}
+
+.category-filter small {
+  color: var(--text-soft);
+}
+
+.category-filter [aria-pressed="true"],
+.category-filter [aria-pressed="true"] small {
+  color: var(--ink);
+}
+
+.category-filter [aria-pressed="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
 .marketplace small {
   display: block;
   max-width: 28rem;

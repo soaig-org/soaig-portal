@@ -880,6 +880,31 @@ export const frSchemas: Record<string, string> = {
   "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).":
     "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d’une réponse compressée pourrait alors révéler le secret (attaque BREACH).",
 
+  // scheduler
+  Timezone: "Fuseau horaire",
+  Closed: "Fermeture",
+  Days: "Jours",
+  From: "De",
+  To: "À",
+  Message: "Message",
+  monday: "lundi",
+  tuesday: "mardi",
+  wednesday: "mercredi",
+  thursday: "jeudi",
+  friday: "vendredi",
+  saturday: "samedi",
+  sunday: "dimanche",
+  "Closes an API at given hours of the week.": "Ferme une API à certaines heures de la semaine.",
+  "Time zone in which the hours are read, summer time included.":
+    "Fuseau horaire dans lequel les heures sont lues, heure d’été comprise.",
+  "When the API is closed, every week. Periods may overlap.":
+    "Quand l’API est fermée, chaque semaine. Les périodes peuvent se chevaucher.",
+  "Days on which the period starts.": "Jours où la période commence.",
+  "Start, such as `20:00`.": "Début, comme `20:00`.",
+  "End, such as `08:00`: the API opens at this time. When it is not after `from`, the period ends on the next day.":
+    "Fin, comme `08:00` : l’API ouvre à cette heure. Quand elle n’est pas après `from`, la période se termine le lendemain.",
+  "What the client reads while the API is closed.": "Ce que le client lit pendant que l’API est fermée.",
+
   // webhook-signature, from the version after 0.10.0
   "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.":
     "Vérifie qu’un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive.",

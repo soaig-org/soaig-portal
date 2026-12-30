@@ -1,4 +1,4 @@
-import type { InstalledPlugin, OfferedPlugin, OfferedVersion } from "../api/types";
+import type { InstalledPlugin, OfferedPlugin, OfferedVersion, PluginManifest } from "../api/types";
 
 /** A plugin of the page: installed, offered by the marketplace, or both. */
 export interface Entry {
@@ -19,6 +19,10 @@ export function entriesOf(installed: InstalledPlugin[], offers: OfferedPlugin[])
       .map((offer): Entry => ({ name: offer.name, offer })),
   };
 }
+
+/** What presents a plugin: the marketplace knows nothing of one that was sent as a file. */
+export const aboutOf = ({ installed, offer }: Entry, manifest?: PluginManifest) =>
+  installed?.uploaded_by ? manifest : (offer ?? manifest);
 
 export const usableVersions = (offer?: OfferedPlugin): OfferedVersion[] =>
   offer?.versions.filter(({ problem }) => !problem) ?? [];

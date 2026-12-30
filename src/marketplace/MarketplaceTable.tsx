@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
-import { type Entry, problemOf, updateOf, usableVersions } from "./versions";
+import { aboutOf, type Entry, problemOf, updateOf, usableVersions } from "./versions";
 
 interface Actions {
   onInstall(entry: Entry): void;
@@ -62,9 +62,9 @@ interface PluginRowProps {
 
 function PluginRow({ entry, manifest, actions }: PluginRowProps) {
   const { t } = useI18n();
-  const { name, installed, offer } = entry;
+  const { name, installed } = entry;
   const isUploaded = Boolean(installed?.uploaded_by);
-  const about = isUploaded ? manifest : (offer ?? manifest);
+  const about = aboutOf(entry, manifest);
   return (
     <tr>
       <th scope="row">
@@ -111,6 +111,18 @@ function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
   const { t } = useI18n();
   const { name, installed, offer } = entry;
   if (usableVersions(offer).length === 0) return null;
+  // The window proposes the newest version first, and still lets one choose another.
+  if (updateOf(entry))
+    return (
+      <button
+        type="button"
+        className="button small primary"
+        aria-label={t("Update {name}", { name })}
+        onClick={() => onInstall(entry)}
+      >
+        {t("Update")}
+      </button>
+    );
   return (
     <button
       type="button"
@@ -163,8 +175,7 @@ function Versions({ entry, bundled }: { entry: Entry; bundled?: string }) {
   const shown = installed?.version ?? (usableVersions(offer)[0] ?? offer?.versions[0])?.version;
   return (
     <>
-      {shown}{" "}
-      {update && <Badge tone="warning">{t("Update available: {version}", { version: update })}</Badge>}
+      {shown} {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
       {installed && <small>{t("installed {time}", { time: ago(installed.installed_at) })}</small>}
       {!installed && bundled && (
         <small>{t("In the image of the gateways: {version}", { version: bundled })}</small>
