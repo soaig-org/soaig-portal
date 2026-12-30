@@ -31,7 +31,7 @@ export function widgetOf(schema: JsonSchema): Widget {
       if (schema.format === "jq") return "filter";
       return hasSeveralLines(schema) ? "textarea" : "text";
     case "array":
-      if (schema.items?.enum) return "checkboxes";
+      if (choicesOf(schema)) return "checkboxes";
       if (schema.items?.format === "country") return "countries";
       if (schema.items?.type === "string") return "list";
       return schema.items?.type === "object" ? "rows" : "json";
@@ -43,6 +43,14 @@ export function widgetOf(schema: JsonSchema): Widget {
     default:
       return "json";
   }
+}
+
+/** The usual ones, from the most to the least common. */
+const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+/** What a list offers to check. Nothing when its items are free. */
+export function choicesOf({ items }: JsonSchema): string[] | undefined {
+  return items?.format === "http-method" ? HTTP_METHODS : items?.enum?.map(String);
 }
 
 /** A certificate, a key, or a string that the schema describes as a document. */
@@ -89,7 +97,7 @@ export function alternativeTo(
   return names.find((other) => other !== name && other in properties);
 }
 
-/** Corrects what is typed when only capital letters are accepted, such as the methods of a route. */
+/** Corrects what is typed when only capital letters are accepted, such as the methods of the plugin cors. */
 export function normalizerOf({ pattern }: JsonSchema = {}): ((text: string) => string) | undefined {
   return pattern === "^[A-Z]+$" ? (text) => text.toUpperCase() : undefined;
 }

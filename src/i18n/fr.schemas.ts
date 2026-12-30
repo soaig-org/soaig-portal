@@ -191,6 +191,8 @@ export const frSchemas: Record<string, string> = {
   "Limits the plugin to a consumer. Can be combined with a service or a route.":
     "Limite le plugin à un consumer. Se combine avec un service ou une route.",
 
+  "HTTP methods that the route accepts. Without any, all of them.":
+    "Méthodes HTTP que la route accepte. Sans aucune, toutes.",
   "How the client must call, for instance `http` for a route that redirects to HTTPS. Without any, both.":
     "Comment le client doit appeler, par exemple `http` pour une route qui redirige vers HTTPS. Sans aucun, les deux.",
 
