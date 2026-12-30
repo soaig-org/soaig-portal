@@ -20,11 +20,11 @@ services:
     volumes: ["tls:/tls", "./tools/marketplace.sh:/marketplace.sh:ro"]
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: soaig
       POSTGRES_PASSWORD: "${SOAIG_POSTGRES_PASSWORD:?run tools/stack.sh}"
-    volumes: [postgres:/var/lib/postgresql/data]
+    volumes: [postgres:/var/lib/postgresql]
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U soaig -h 127.0.0.1"]
       interval: 1s
