@@ -377,6 +377,12 @@ export interface PluginManifest {
   /** Absent when the plugin does not tell. */
   author?: string;
   summary?: string;
+  /** What it does, for whom, and what to know before turning it on. */
+  description?: string;
+  /** Where to report a problem. */
+  issues?: string;
+  /** An SVG image, that someone else may have drawn: only show it as an image. */
+  logo?: string;
   category?: string;
   /** Plugins run from the highest to the lowest. */
   priority?: number;
@@ -400,6 +406,12 @@ export interface OfferedVersion {
 export interface OfferedPlugin {
   name: string;
   summary: string;
+  /** Absent, like the two next ones, when its versions are older than them. What it does, for whom, and what to know before turning it on. */
+  description?: string;
+  /** Where to report a problem. */
+  issues?: string;
+  /** An SVG image, that someone else may have drawn: only show it as an image. */
+  logo?: string;
   category: string;
   author: string;
   license: string;

@@ -8,6 +8,8 @@ interface GatewayPlugins {
   uploaded: Map<string, InstalledPlugin>;
   /** Those that a configuration uses and that nothing brings any more. */
   missing: string[];
+  /** The SVG images of those that have one, by name. Absent until they are known. */
+  logos?: Map<string, string>;
   /** Tells whether the gateways have it, in their image or from the control plane. True until it is known. */
   has(plugin: string): boolean;
   reload(): void;
@@ -34,6 +36,7 @@ export function GatewayPluginsProvider({ children }: { children: ReactNode }) {
     return {
       uploaded: new Map(sent.map((plugin) => [plugin.name, plugin])),
       missing: installed?.missing ?? [],
+      logos: manifests && new Map(manifests.flatMap(({ name, logo }) => (logo ? [[name, logo]] : []))),
       has: (plugin: string) => manifests?.some(({ name }) => name === plugin) ?? true,
       reload() {
         reloadInstalled();

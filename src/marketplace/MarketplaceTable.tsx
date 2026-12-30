@@ -1,5 +1,6 @@
 import type { InstalledPlugin, PluginManifest } from "../api/types";
 import { useI18n } from "../i18n";
+import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
 import { type Entry, problemOf, updateOf, usableVersions } from "./versions";
@@ -63,15 +64,16 @@ function PluginRow({ entry, manifest, actions }: PluginRowProps) {
   const { t } = useI18n();
   const { name, installed, offer } = entry;
   const isUploaded = Boolean(installed?.uploaded_by);
-  const summary = isUploaded ? manifest?.summary : offer?.summary;
+  const about = isUploaded ? manifest : (offer ?? manifest);
   return (
     <tr>
       <th scope="row">
         <span className="plugin">
-          <PluginLogo plugin={name} />
+          <PluginLogo plugin={name} logo={about?.logo} />
           <span>
             {name}
-            {summary && <small>{t(summary)}</small>}
+            {about?.summary && <small>{t(about.summary)}</small>}
+            {about && <MoreAboutPlugin plugin={about} />}
             {isUploaded && <Workspaces names={installed?.workspaces ?? null} />}
           </span>
         </span>

@@ -3,6 +3,7 @@ import { useApi } from "../api/session";
 import type { Kind, ObjectDocument, StoredObject } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { AboutPlugin } from "../plugins/AboutPlugin";
 import { useGatewayPlugins } from "../plugins/GatewayPlugins";
 import { scopeOf } from "../plugins/requestPath";
 import { ErrorNotice, Loading } from "../ui/Feedback";
@@ -81,6 +82,7 @@ export function NewForm({ workspace, kind, preset, hidden, onChoosePlugin, onCre
   return (
     <>
       {manifest?.summary && <p className="summary">{t(manifest.summary)}</p>}
+      {manifest && <AboutPlugin plugin={manifest} />}
       {isPlaceable && <PlacementField value={placement} onChange={setPlacement} />}
       <ObjectForm
         // The settings are not the same: they start again.

@@ -32,7 +32,11 @@ test("the schemas of the control plane are translated", async () => {
   const texts = [
     ...settings.map(({ name, description = name }) => description),
     ...[...schemas, ...plugins.map(({ schema }) => schema)].flatMap(textsOf),
-    ...plugins.flatMap(({ summary = "", category = "" }) => [summary, category]),
+    ...plugins.flatMap(({ summary = "", description = "", category = "" }) => [
+      summary,
+      description,
+      category,
+    ]),
   ];
   // The settings of a plugin replace this description.
   const missing = new Set(

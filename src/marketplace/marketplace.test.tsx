@@ -88,6 +88,29 @@ it("tells which version the image already has, and does not warn about an offici
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
+it("shows what the catalog says of a plugin before its installation", async () => {
+  const logo = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+  const described = offer("translator", {
+    description: "Speaks French.",
+    issues: "https://example.com/issues",
+    logo,
+  });
+  const { user } = openPortal("marketplace", marketplace(described, offer("other")));
+  const translator = await row("translator");
+  await user.click(translator.getByText("More about translator"));
+  expect(translator.getByText("Speaks French.")).toBeTruthy();
+  expect(
+    translator.getByRole("link", { name: "Report a problem with translator" }).getAttribute("href"),
+  ).toBe("https://example.com/issues");
+  expect(document.querySelector("tr img.plugin-logo")?.getAttribute("src")).toContain("data:image/svg+xml,");
+  expect((await row("other")).queryByText("More about other")).toBeNull();
+});
+
+it("does not follow an address that could run a script", async () => {
+  openPortal("marketplace", marketplace(offer("translator", { issues: "javascript:alert(1)" })));
+  expect((await row("translator")).queryByRole("link", { name: /Report a problem/ })).toBeNull();
+});
+
 it("changes the version, and shows what refuses it", async () => {
   const api = marketplace(translator);
   install(api, "translator", "1.0.0");

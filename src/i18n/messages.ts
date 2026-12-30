@@ -56,6 +56,12 @@ const MESSAGES: [RegExp, string][] = [
     "The folder holds {found}, and is named {folder}. Give it the name of the plugin.",
   ],
   [
+    /^plugin\.yaml: issues must be an address that starts with https:/,
+    "In plugin.yaml, issues must be an address that starts with https://.",
+  ],
+  [/^logo\.svg is larger than (?<size>\d+ KiB)$/, "The file logo.svg is larger than {size}."],
+  [/^logo\.svg is not an SVG image/, "The file logo.svg is not an SVG image, or lacks its xmlns attribute."],
+  [
     /^the versions of Soaig that it supports are not given$/,
     "The versions of Soaig that it supports are missing: add the field soaig to plugin.yaml.",
   ],

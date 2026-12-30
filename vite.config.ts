@@ -6,7 +6,7 @@ const proxy = { "/v1": adminApi, "/schemas": adminApi };
 
 /** The one of the control plane, so that the end-to-end tests run under it. */
 const contentSecurityPolicy =
-  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
   "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export default defineConfig({
@@ -16,7 +16,7 @@ export default defineConfig({
   build: {
     // The licenses of the fonts and of the libraries go with each copy of them.
     license: { fileName: "licenses.md" },
-    // Fonts and images stay files: the Content-Security-Policy refuses data: URLs.
+    // Fonts and images stay files: the Content-Security-Policy only allows data: URLs for images.
     assetsInlineLimit: 0,
     // The first browsers with light-dark(). For older ones, the build would replace it by rules
     // that ignore the theme chosen in the portal.

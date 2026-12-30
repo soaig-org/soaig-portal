@@ -1,9 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
-import { stored } from "../testing/fixtures";
+import { MANIFESTS, stored } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
-import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
 const lastBody = (api: FakeAdminApi) => JSON.parse(api.bodies.at(-1) ?? "null");
 
@@ -258,12 +257,25 @@ describe("NewPage", () => {
     expect(screen.getByRole("button", { name: /ping.*1\.0\.0$/ })).toBeTruthy();
   });
 
-  it("gives each plugin a logo, and a plug to those that it does not know", async () => {
+  it("shows the logo of a plugin as an image, and a plug for those without one", async () => {
     openPortal("w/default/plugins/+new");
-    const drawing = async (name: RegExp) =>
-      (await screen.findByRole("button", { name })).querySelector("path")?.getAttribute("d");
-    expect(await drawing(/rate-limiting/)).toBe(PLUGIN_DRAWINGS.get("rate-limiting")?.tint);
-    expect(await drawing(/ping/)).toBe(DEFAULT_DRAWING.tint);
+    const card = async (name: RegExp) => await screen.findByRole("button", { name });
+    const logo = MANIFESTS.find(({ name }) => name === "rate-limiting")?.logo ?? "";
+    await waitFor(async () =>
+      expect((await card(/rate-limiting/)).querySelector("img")?.getAttribute("src")).toBe(
+        `data:image/svg+xml,${encodeURIComponent(logo)}`,
+      ),
+    );
+    expect((await card(/ping/)).querySelector("img")).toBeNull();
+    expect((await card(/ping/)).querySelector("svg.plugin-logo path")).toBeTruthy();
+  });
+
+  it("tells what a plugin is for, and where to report a problem", async () => {
+    const { user } = openPortal("w/default/plugins/+new");
+    await user.click(await screen.findByRole("button", { name: /rate-limiting/ }));
+    expect(await screen.findByText("Tells the client when to come back.")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Report a problem with rate-limiting" });
+    expect(link.getAttribute("href")).toBe("https://github.com/soaig-org/soaig-core/issues");
   });
 
   it("only shows the scopes and the settings that a plugin has", async () => {
