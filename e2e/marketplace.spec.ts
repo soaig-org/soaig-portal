@@ -46,6 +46,19 @@ test.afterEach(async () => {
   for (const { name } of added) await adminApi("DELETE", `/v1/installed-plugins/${name}`);
 });
 
+test("the plugins of one category are kept, on a phone too", async ({ page }) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("marketplace");
+  const filter = page.getByRole("group", { name: "Category" });
+  await filter.getByRole("button", { name: /^AI/ }).click();
+  await expect(page.getByRole("rowheader", { name: /^llm-proxy/ })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /^waf/ })).toBeHidden();
+  await expectAccessible(page);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test("a plugin is installed on the gateway, then uninstalled", async ({ page }) => {
   await gatewaysUpToDate();
   const bundled = await runningVersion();

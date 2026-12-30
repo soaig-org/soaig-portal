@@ -10,12 +10,13 @@ import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
+import { CategoryFilter } from "./CategoryFilter";
 import { InstallDialog } from "./InstallDialog";
 import { InstallMissing } from "./InstallMissing";
 import { MarketplaceTable } from "./MarketplaceTable";
 import { ShareDialog } from "./ShareDialog";
 import { UploadDialog } from "./UploadDialog";
-import { type Entry, entriesOf } from "./versions";
+import { aboutOf, type Entry, entriesOf } from "./versions";
 
 const NO_MARKETPLACE = 409;
 
@@ -34,6 +35,7 @@ export function MarketplacePage() {
   const { data: manifests = [], reload: reloadManifests } = useResource("manifests", () =>
     api.pluginManifests(),
   );
+  const [wanted, setWanted] = useState<string>();
   const [toInstall, setToInstall] = useState<Entry>();
   /** The name of the plugin to replace, or nothing for the one of the file. */
   const [toSend, setToSend] = useState<{ replaced?: string }>();
@@ -57,6 +59,12 @@ export function MarketplacePage() {
   const isLoading = !plugins.data || !(marketplace.data || marketplace.error);
   const missing = plugins.data?.missing ?? [];
   const { installed, available } = entriesOf(plugins.data?.items ?? [], marketplace.data ?? []);
+  const manifestOf = new Map(manifests.map((manifest) => [manifest.name, manifest]));
+  const categoryOf = (entry: Entry) => aboutOf(entry, manifestOf.get(entry.name))?.category || "other";
+  const categories = [...installed, ...available].map(categoryOf);
+  // Its last plugin may have gone.
+  const chosen = wanted && categories.includes(wanted) ? wanted : undefined;
+  const isShown = (entry: Entry) => !chosen || categoryOf(entry) === chosen;
 
   return (
     <>
@@ -86,21 +94,24 @@ export function MarketplacePage() {
         />
       )}
       {!isLoading && installed.length + available.length > 0 && (
-        <MarketplaceTable
-          installed={installed}
-          available={available}
-          manifests={new Map(manifests.map((manifest) => [manifest.name, manifest]))}
-          actions={
-            administrator
-              ? {
-                  onInstall: setToInstall,
-                  onReplace: (replaced) => setToSend({ replaced }),
-                  onShare: setToShare,
-                  onUninstall: setToUninstall,
-                }
-              : undefined
-          }
-        />
+        <>
+          <CategoryFilter categories={categories} chosen={chosen} onChoose={setWanted} />
+          <MarketplaceTable
+            installed={installed.filter(isShown)}
+            available={available.filter(isShown)}
+            manifests={manifestOf}
+            actions={
+              administrator
+                ? {
+                    onInstall: setToInstall,
+                    onReplace: (replaced) => setToSend({ replaced }),
+                    onShare: setToShare,
+                    onUninstall: setToUninstall,
+                  }
+                : undefined
+            }
+          />
+        </>
       )}
       {marketplace.data?.length === 0 && installed.length === 0 && (
         <div className="empty">
