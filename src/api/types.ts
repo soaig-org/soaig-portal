@@ -234,6 +234,8 @@ export const AUDITED_KINDS = [
   "status_page",
   "installed_plugin",
   "certificate",
+  "client_authority",
+  "client_certificate",
   "sign_up",
   "second_factor",
   "join_token",
@@ -359,6 +361,46 @@ export interface CertificateDocument {
   purpose: CertificatePurpose;
   certificate: string;
   private_key: string;
+}
+
+/** What signs the certificates of the clients of a workspace. */
+export interface ClientAuthority {
+  /** In PEM, for the authorities of a workspace. */
+  certificate: string;
+  not_after: string;
+  /** Whether a workspace asks its clients for a certificate of this authority. */
+  used: boolean;
+}
+
+export interface ClientCertificate {
+  serial: string;
+  name: string;
+  not_before: string;
+  not_after: string;
+  created_by: string;
+  /** Absent while the gateways accept it. */
+  revoked_at?: string;
+}
+
+export interface ClientCertificates {
+  /** False when the control plane has no key to encrypt the one of the authority. */
+  available: boolean;
+  authority: ClientAuthority | null;
+  items: ClientCertificate[];
+}
+
+export interface ClientCertificateDocument {
+  name: string;
+  days: number;
+  /** From a client that keeps its private key, in PEM. */
+  request?: string;
+}
+
+/** In PEM. This is the only time that the private key is shown. */
+export interface NewClientCertificate extends ClientCertificate {
+  certificate: string;
+  /** Absent when the client sent a request. */
+  private_key?: string;
 }
 
 export interface Snapshot {

@@ -66,13 +66,16 @@ function ObjectLink({ entry }: { entry: AuditEntry }) {
   return route ? <Link to={route}>{label}</Link> : label;
 }
 
+const CERTIFICATE_KINDS: AuditEntry["kind"][] = ["certificate", "client_authority", "client_certificate"];
+
 function routeOf({ kind, name, workspace }: AuditEntry): Route | undefined {
   if (kind === "user" || kind === "group" || kind === "cluster") return { page: kind, name };
   if (kind === "join_token") return { page: "new-gateway" };
   if (kind === "alerts")
     return workspace ? { page: "workspace", workspace, tab: "alerts" } : { page: "alerts" };
   if (kind === "status_page" && workspace) return { page: "workspace", workspace, tab: "status-page" };
-  if (kind === "certificate" && workspace) return { page: "workspace", workspace, tab: "certificates" };
+  if (CERTIFICATE_KINDS.includes(kind) && workspace)
+    return { page: "workspace", workspace, tab: "certificates" };
   if (kind === "sign_up") return { page: "sign-up" };
   if (kind === "second_factor") return { page: "second-factor" };
   if (kind === "installed_plugin") return { page: "marketplace" };

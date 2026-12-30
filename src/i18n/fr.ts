@@ -1359,6 +1359,71 @@ export const fr: Record<string, string> = {
   "Private key file": "Fichier de la clé privée",
   "In PEM, without a password. It is encrypted, and never shown again.":
     "En PEM, sans mot de passe. Elle est chiffrée, et plus jamais affichée.",
+  "Certificates signed by Soaig": "Certificats signés par Soaig",
+  "Soaig can sign the certificates of the clients of this workspace, so that you need no authority of your own. It keeps the key of its authority encrypted, and never the ones of the clients.":
+    "Soaig peut signer les certificats des clients de ce workspace, sans que vous ayez à gérer une autorité. Il garde la clé de son autorité chiffrée, et jamais celles des clients.",
+  "Create the authority": "Créer l’autorité",
+  "Nothing changes for the clients until you ask for the certificates.":
+    "Rien ne change pour les clients tant que vous ne demandez pas les certificats.",
+  "The certificate of {name} is not accepted any more.": "Le certificat de {name} n’est plus accepté.",
+  "Create a certificate for a client": "Créer un certificat pour un client",
+  "Revoke the certificate of {name}?": "Révoquer le certificat de {name} ?",
+  "It has expired: the gateways refuse it already.": "Il a expiré : les gateways le refusent déjà.",
+  "The gateways refuse it within 10 seconds, for good. Update every gateway to 0.12.0 first: an older one would keep its former configuration.":
+    "Les gateways le refusent dans les 10 secondes, définitivement. Mettez d’abord toutes les gateways à jour en 0.12.0 : une plus ancienne garderait sa configuration précédente.",
+  "The gateways do not ask for these certificates yet.":
+    "Les gateways ne demandent pas encore ces certificats.",
+  "They will accept them next to the ones of your authorities.":
+    "Elles les accepteront à côté de ceux de vos autorités.",
+  "They will refuse the clients without one, and the calls without HTTPS. Give a certificate to each client first.":
+    "Elles refuseront les clients qui n’en ont pas, et les appels sans HTTPS. Donnez d’abord un certificat à chaque client.",
+  "Accept these certificates": "Accepter ces certificats",
+  "Ask for a certificate": "Demander un certificat",
+  "The authority of this workspace expires on": "L’autorité de ce workspace expire le",
+  "Replace the authority": "Remplacer l’autorité",
+  "Delete the authority": "Supprimer l’autorité",
+  "Replace the authority?": "Remplacer l’autorité ?",
+  "Delete the authority?": "Supprimer l’autorité ?",
+  "The gateways refuse every certificate that it signed. Each client needs a new one. Do this if someone may have the key of the authority.":
+    "Les gateways refusent tous les certificats qu’elle a signés. Chaque client en a besoin d’un nouveau. Faites-le si quelqu’un a pu obtenir la clé de l’autorité.",
+  "The list of its certificates goes with it, the revoked ones included.":
+    "La liste de ses certificats part avec elle, y compris ceux qui sont révoqués.",
+  "Serial number": "Numéro de série",
+  "Created by": "Créé par",
+  "Revoked on {date}": "Révoqué le {date}",
+  "Who will use it. To renew a certificate, create another one with the same name.":
+    "Qui l’utilisera. Pour renouveler un certificat, créez-en un autre avec le même nom.",
+  "Valid for, in days": "Durée de validité, en jours",
+  "One year at most. A problem opens 14 days before the end.":
+    "Un an au plus. Un problème s’ouvre 14 jours avant la fin.",
+  "Created here": "Créée ici",
+  "You see it once, and give it to the client by a safe way.":
+    "Vous la voyez une seule fois, et la donnez au client par un moyen sûr.",
+  "Created by the client": "Créée par le client",
+  "Safer: the client keeps its key, and sends you a certificate request (CSR).":
+    "Plus sûr : le client garde sa clé, et vous envoie une demande de certificat (CSR).",
+  "Certificate request": "Demande de certificat",
+  "Request file": "Fichier de la demande",
+  "In PEM. Only its public key counts: the name is the one above.":
+    "En PEM. Seule sa clé publique compte : le nom est celui ci-dessus.",
+  "This file holds the certificate and its private key. Soaig does not keep the key: nobody will be able to read it again.":
+    "Ce fichier contient le certificat et sa clé privée. Soaig ne garde pas la clé : personne ne pourra la relire.",
+  "This file holds the certificate. The client uses it with its own private key.":
+    "Ce fichier contient le certificat. Le client l’utilise avec sa propre clé privée.",
+  "Download {name}": "Télécharger {name}",
+  "To try it:": "Pour l’essayer :",
+  "I have saved it": "Je l’ai gardé",
+  "must be a certificate request (CSR) in PEM, signed by its own key":
+    "Il faut une demande de certificat (CSR) en PEM, signée par sa propre clé.",
+  "must have an ECDSA or Ed25519 key, or an RSA key of 2048 bits or more":
+    "Il faut une clé ECDSA ou Ed25519, ou une clé RSA d’au moins 2048 bits.",
+  "holds an authority of Soaig that was replaced or deleted: read the current one again":
+    "Il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
+  "must be between 1 and 365": "Il faut un nombre entre 1 et 365.",
+  "A workspace asks its clients for a certificate of this authority. Remove it from client_authorities first.":
+    "Un workspace demande à ses clients un certificat de cette autorité. Retirez-la d’abord de client_authorities.",
+  "The encryption.key of the control plane does not open the key of this authority. Give the file back, or replace the authority.":
+    "Le fichier encryption.key du control plane n’ouvre pas la clé de cette autorité. Remettez le bon fichier, ou remplacez l’autorité.",
   "The certificates of {name} are saved.": "Les certificats de {name} sont enregistrés.",
   "Obtain and renew them automatically": "Les obtenir et les renouveler automatiquement",
   "For each domain without a certificate above, except those with a wildcard. The port 80 of each one must lead to the gateways. You accept the terms of {authority}, which publishes the names of these domains.":

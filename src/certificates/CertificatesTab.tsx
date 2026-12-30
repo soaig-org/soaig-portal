@@ -13,6 +13,7 @@ import { AutomaticTable } from "./AutomaticTable";
 import { CertificateDialog } from "./CertificateDialog";
 import { CertificateTable } from "./CertificateTable";
 import { ClientsForm } from "./ClientsForm";
+import { IssuedCertificates } from "./IssuedCertificates";
 
 interface CertificatesTabProps {
   workspace: Workspace;
@@ -73,8 +74,9 @@ export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
           </section>
           <section className="certificates">
             <h2>{t("Certificates of the clients")}</h2>
-            <ClientsForm workspace={workspace} onSaved={onSaved} />
+            <ClientsForm key={workspace.client_authorities} workspace={workspace} onSaved={onSaved} />
           </section>
+          <IssuedCertificates workspace={workspace} onSaved={onSaved} />
         </>
       )}
     </>

@@ -8,6 +8,7 @@ import {
   type Certificates,
   type Challenge,
   type Change,
+  type ClientCertificates,
   type Cluster,
   type Cost,
   type CostBudget,
@@ -34,7 +35,7 @@ import {
   type User,
   type WorkspaceType,
 } from "../api/types";
-import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import { certificate, clientCertificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
 
 export const TOKEN = "test-token";
 export const PASSWORD = "a long password";
@@ -135,6 +136,7 @@ export class FakeAdminApi {
     authority: "https://acme-v02.api.letsencrypt.org/directory",
     automatic: [],
   };
+  clientCertificates: ClientCertificates = { available: true, authority: null, items: [] };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Plugins that an update took out of the image. */
@@ -327,6 +329,8 @@ export class FakeAdminApi {
       return new Response(null, { status: 204 });
     }
     if (collection === "certificates") return this.answerCertificates(method, name, body);
+    if (collection === "client-authority") return this.answerClientAuthority(method);
+    if (collection === "client-certificates") return this.answerClientCertificates(method, name, body);
     if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
     const own = this.objectsOf[workspace]?.[collection as Kind];
@@ -423,6 +427,32 @@ export class FakeAdminApi {
     const saved = certificate(name, { purpose, ...(purpose === "client" && { hosts: [] }) });
     others.push(saved);
     return Response.json(saved);
+  }
+
+  private answerClientAuthority(method: string): Response {
+    const { items } = this.clientCertificates;
+    items.length = 0;
+    this.clientCertificates.authority =
+      method === "POST"
+        ? { certificate: "Soaig authority\n", not_after: "2036-12-24T00:00:00Z", used: false }
+        : null;
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    return Response.json(this.clientCertificates.authority, { status: 201 });
+  }
+
+  private answerClientCertificates(method: string, serial = "", body = ""): Response {
+    const { items } = this.clientCertificates;
+    if (method === "GET") return Response.json(this.clientCertificates);
+    if (method === "DELETE") {
+      const revoked = items.find((item) => item.serial === serial);
+      if (revoked) revoked.revoked_at = DATE;
+      return new Response(null, { status: 204 });
+    }
+    const { name, request } = JSON.parse(body);
+    const saved = clientCertificate(name, { serial: `${items.length + 1}` });
+    items.push(saved);
+    const secret = request ? {} : { private_key: "the private key\n" };
+    return Response.json({ ...saved, certificate: "the certificate\n", ...secret }, { status: 201 });
   }
 
   private answerInstalled(method: string, { pathname: path, searchParams }: URL, body: string): Response {

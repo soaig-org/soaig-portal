@@ -1,4 +1,12 @@
-import type { Certificate, Gateway, JsonSchema, Kind, PluginManifest, StoredObject } from "../api/types";
+import type {
+  Certificate,
+  ClientCertificate,
+  Gateway,
+  JsonSchema,
+  Kind,
+  PluginManifest,
+  StoredObject,
+} from "../api/types";
 
 /** Short versions of the schemas of soaig-core, with one field of each sort. */
 export const SCHEMAS: Record<Kind, JsonSchema> = {
@@ -266,4 +274,10 @@ export function certificate(name: string, change: Partial<Certificate> = {}): Ce
     updated_at: inDays(-1),
     ...change,
   };
+}
+
+/** The certificate of a client, good for 90 days. */
+export function clientCertificate(name: string, change: Partial<ClientCertificate> = {}): ClientCertificate {
+  const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  return { serial: "1", name, not_before: inDays(0), not_after: inDays(90), created_by: "ada", ...change };
 }
