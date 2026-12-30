@@ -295,6 +295,8 @@ export interface WorkspaceSettings {
   automatic_certificates: boolean;
   /** Who signs the certificates that its clients must show, in PEM. Null when it asks for none. */
   client_authorities: string | null;
+  /** The certificates that these authorities revoked, in PEM. Null without a list. */
+  client_revocations: string | null;
 }
 
 export interface Workspace extends WorkspaceSettings {
