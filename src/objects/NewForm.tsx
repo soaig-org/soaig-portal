@@ -90,6 +90,7 @@ export function NewForm({ workspace, kind, preset, hidden, onChoosePlugin, onCre
         schema={schema}
         references={formReferences(schema, resources.candidates)}
         entities={settingsReferences(resources.candidates, manifest)}
+        inheritedBy={resources.inheritedBy}
         initial={manifest ? { name: suggestedName(manifest.name, preset), ...preset } : preset}
         submitLabel="Create"
         onSave={save}

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
+import { stored } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
 import { DEFAULT_DRAWING, PLUGIN_DRAWINGS } from "../ui/pluginDrawings";
 
@@ -282,6 +283,21 @@ describe("NewPage", () => {
     const priority = screen.getByLabelText<HTMLInputElement>(/^Priority/);
     expect(priority.placeholder).toBe(placeholder);
     expect(priority.value).toBe("");
+  });
+
+  it("shows what a route takes from its service in the empty fields, without saving it", async () => {
+    const api = new FakeAdminApi();
+    api.objects.services = [stored("orders", { host: "orders.internal", retries: 0, read_timeout: 9000 })];
+    const { user } = openPortal("w/default/routes/+new", api);
+    const retries = await screen.findByLabelText<HTMLInputElement>(/^Retries/);
+    const readTimeout = screen.getByLabelText<HTMLInputElement>(/^Read timeout/);
+    expect([retries.placeholder, readTimeout.placeholder]).toEqual(["2", "60000"]);
+    await user.selectOptions(screen.getByLabelText("Service"), "orders");
+    expect([retries.placeholder, readTimeout.placeholder]).toEqual(["0", "9000"]);
+    await user.type(screen.getByLabelText("Name"), "patient");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await screen.findByRole("heading", { name: "patient" });
+    expect(lastBody(api)).toEqual({ name: "patient", service: "orders" });
   });
 });
 
