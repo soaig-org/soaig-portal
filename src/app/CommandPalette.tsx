@@ -122,6 +122,11 @@ function useCommands(): Command[] {
       return { label: t(title), icon, to: { page: "list", workspace, kind } };
     }),
     { label: t("Configuration"), icon: "configuration", to: { page: "configuration", workspace } },
+    {
+      label: t("Compare two workspaces"),
+      icon: "configuration",
+      to: { page: "compare", workspace },
+    },
     { label: t("Workspaces"), icon: "workspaces", to: { page: "workspaces" } },
     { label: t("Marketplace"), icon: "marketplace", to: { page: "marketplace" } },
     { label: t("Audit log"), icon: "audit", to: { page: "audit" } },

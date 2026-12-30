@@ -38,6 +38,8 @@ describe("routes", () => {
     ["/portal/audit?kind=route&name=a+b", { page: "audit", filter: { kind: "route", name: "a b" } }],
     ["/portal/gateways/eu%2F1", { page: "gateway", name: "eu/1" }],
     ["/portal/w/default/+configuration", { page: "configuration", workspace: "default" }],
+    ["/portal/w/default/+compare", { page: "compare", workspace: "default" }],
+    ["/portal/w/default/+compare?with=shop", { page: "compare", workspace: "default", other: "shop" }],
     ["/portal/w/default/services/orders/+mcp", { page: "mcp", workspace: "default", service: "orders" }],
     ["/portal/w/default/+publish", { page: "publish", workspace: "default" }],
     ["/portal/w/default/routes", { page: "list", workspace: "default", kind: "routes" }],

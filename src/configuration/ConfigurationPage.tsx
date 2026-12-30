@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { useApi } from "../api/session";
 import type { Change } from "../api/types";
 import { useResource } from "../api/useResource";
+import { Link } from "../app/router";
 import { useUnsaved } from "../app/useUnsaved";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
@@ -24,7 +25,11 @@ export function ConfigurationPage({ workspace }: { workspace: string }) {
   const { data: yaml, error, reload } = useResource(workspace, () => exportWorkspace(api, workspace));
   return (
     <>
-      <PageHeader title={t("Configuration")} />
+      <PageHeader title={t("Configuration")}>
+        <Link to={{ page: "compare", workspace }} className="button">
+          {t("Compare")}
+        </Link>
+      </PageHeader>
       <p className="summary">
         {t("The whole workspace in one file, the same as with soaigctl. Keep it in Git, or edit it here.")}
       </p>

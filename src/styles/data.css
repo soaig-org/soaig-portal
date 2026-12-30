@@ -327,6 +327,26 @@ td code {
   overflow-wrap: anywhere;
 }
 
+/* Two workspaces side by side: the same columns in every table. */
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.comparison > .field {
+  max-width: 20rem;
+}
+
+.comparison table {
+  min-width: 44rem;
+  table-layout: fixed;
+}
+
+.comparison :is(tbody th, td) {
+  overflow-wrap: anywhere;
+}
+
 /* The workspaces of the home page, above its gateways. */
 .overviews {
   display: grid;

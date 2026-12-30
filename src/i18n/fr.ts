@@ -632,6 +632,20 @@ export const fr: Record<string, string> = {
   "Errors to fix: {count}": "Erreurs à corriger : {count}",
   Errors: "Erreurs",
   "Line {line}": "Ligne {line}",
+  Compare: "Comparer",
+  "Compare two workspaces": "Comparer deux workspaces",
+  "What exists in only one of them, and the settings that differ. Nothing is changed.":
+    "Ce qui n’existe que dans l’un des deux, et les réglages qui diffèrent. Rien n’est modifié.",
+  "Compare {name} with": "Comparer {name} avec",
+  "Choose a workspace": "Choisir un workspace",
+  "One of these workspaces does not exist, or you may not read it.":
+    "L’un de ces workspaces n’existe pas, ou vous n’avez pas le droit de le lire.",
+  "No difference": "Aucune différence",
+  "These two workspaces have the same configuration.": "Ces deux workspaces ont la même configuration.",
+  "The type, the manager, the certificates that you added, the alerts and the status page are not compared.":
+    "Le type, le responsable, les certificats ajoutés, les alertes et la page de statut ne sont pas comparés.",
+  Present: "Présent",
+  Missing: "Absent",
   "Review the changes": "Voir les changements",
   "Apply these changes": "Appliquer ces changements",
   "The workspace changed since your review. Here are the changes now.":
