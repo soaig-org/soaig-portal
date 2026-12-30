@@ -89,14 +89,20 @@ it("asks the clients for a certificate, then stops", async () => {
   };
   await save();
   expect(api.clientAuthorities).toEqual({ staging: "our authority" });
+  expect(api.clientRevocations).toEqual({ staging: null });
+  await user.type(screen.getByLabelText("Revoked certificates"), "our list");
+  await save();
+  expect(api.clientRevocations).toEqual({ staging: "our list" });
   cleanup();
 
   const again = openPortal(TAB, api);
   const authorities = await screen.findByLabelText("Authorities of the clients");
   expect(authorities).toHaveProperty("value", "our authority");
+  expect(screen.getByLabelText("Revoked certificates")).toHaveProperty("value", "our list");
   await again.user.click(screen.getByRole("radio", { name: "Every client" }));
   await again.user.click(screen.getAllByRole("button", { name: "Save" }).at(-1) as HTMLElement);
   await waitFor(() => expect(api.clientAuthorities).toEqual({ staging: null }));
+  expect(api.clientRevocations).toEqual({ staging: null });
 });
 
 it("explains a refusal, and keeps what was typed", async () => {

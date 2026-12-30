@@ -12,6 +12,9 @@ import { REFERENCES } from "./kinds";
 /** Objects that a field may refer to, by kind. */
 export type Candidates = Partial<Record<Kind, Pick<StoredObject, "name">[]>>;
 
+/** What a route takes from its service when it does not tell it. */
+const INHERITED = ["retries", "connect_timeout", "write_timeout", "read_timeout"];
+
 /** Where a plugin runs: on paths of its own, or on the traffic of other objects. */
 export type Placement = "paths" | "objects";
 
@@ -92,6 +95,18 @@ export function settingsReferences(
 ): Record<string, Reference> {
   const names = [...Object.keys(manifest?.services ?? {}), ...services.map(({ name }) => name)];
   return { service: { options: [...new Set(names)] } };
+}
+
+/** The values that a route takes from its service. Before one is chosen, those of a new service. */
+export function inheritedValues(
+  { service: chosen }: ObjectDocument,
+  services: ObjectDocument[],
+  serviceSchema: JsonSchema,
+): Record<string, unknown> {
+  const service = services.find(({ name }) => name === chosen);
+  return Object.fromEntries(
+    INHERITED.map((field) => [field, service?.[field] ?? serviceSchema.properties?.[field]?.default]),
+  );
 }
 
 /** A name for a new plugin, such as "orders-key-auth". */

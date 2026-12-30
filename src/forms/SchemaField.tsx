@@ -128,7 +128,9 @@ function Label({ schema, required, alternative, id, children }: LabelProps) {
 function InputField({ schema, value, onChange, path, label, required, alternative }: FieldProps) {
   const { t } = useI18n();
   const { id, attributes } = useField({ path, schema });
-  const placeholder = schema.default === undefined ? undefined : String(schema.default);
+  const { inherited = {} } = useFormContext();
+  const whenEmpty = inherited[path] ?? schema.default;
+  const placeholder = whenEmpty === undefined ? undefined : String(whenEmpty);
   const text = (value ?? "") as string | number;
   const changeText = (next: string) => onChange(next === "" ? undefined : next);
 

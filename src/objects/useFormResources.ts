@@ -1,13 +1,15 @@
 import { useApi } from "../api/session";
-import type { JsonSchema, Kind, PluginManifest } from "../api/types";
+import type { JsonSchema, Kind, ObjectDocument, PluginManifest } from "../api/types";
 import { type Resource, useResource } from "../api/useResource";
-import { type Candidates, referencedKinds } from "./formSchema";
+import { type Candidates, inheritedValues, referencedKinds } from "./formSchema";
 
 export interface FormResources {
   schema: JsonSchema;
   candidates: Candidates;
   /** The available plugins, only for the forms of plugins. */
   manifests: PluginManifest[];
+  /** What applies to the fields that a route leaves empty. */
+  inheritedBy?(route: ObjectDocument): Record<string, unknown>;
 }
 
 /** Loads what the form of a kind needs. */
@@ -27,6 +29,10 @@ export function useFormResources(workspace: string, kind: Kind): Resource<FormRe
       const { routes } = await api.provided(workspace);
       candidates.routes = [...(candidates.routes ?? []), ...routes];
     }
-    return { schema, manifests, candidates };
+    if (kind !== "routes") return { schema, manifests, candidates };
+    const serviceSchema = await api.schema("services");
+    const inheritedBy = (route: ObjectDocument) =>
+      inheritedValues(route, candidates.services ?? [], serviceSchema);
+    return { schema, manifests, candidates, inheritedBy };
   });
 }

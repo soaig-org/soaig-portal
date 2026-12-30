@@ -522,6 +522,22 @@ export const frSchemas: Record<string, string> = {
   "Per client": "Par client",
   "Vary headers": "En-têtes qui changent la réponse",
   Generation: "Génération",
+  Cache: "Mettre en cache",
+  "Ignore query names": "Paramètres d’URL à ignorer",
+  "Which answers to keep, and for how long. The first rule whose conditions are all true decides. A request without a rule is kept as the other options say.":
+    "Quelles réponses garder, et pour combien de temps. La première règle dont toutes les conditions sont vraies décide. Sans règle, une requête suit les autres options.",
+  "What the request has to be. The rule is for the requests that make all the conditions true, or for every request when there are none.":
+    "Ce que la requête doit être. La règle concerne les requêtes qui remplissent toutes les conditions, ou toutes les requêtes quand il n’y en a aucune.",
+  "Where to look: `REQUEST_FILENAME` for the path, `ARGS:page` for a parameter of the URL, `REQUEST_HEADERS:accept` for a header or `REQUEST_COOKIES:session` for a cookie. Without a name, any of them.":
+    "Où chercher : `REQUEST_FILENAME` pour le chemin, `ARGS:page` pour un paramètre de l’URL, `REQUEST_HEADERS:accept` pour un en-tête ou `REQUEST_COOKIES:session` pour un cookie. Sans nom, n’importe lequel.",
+  "How to compare the field with the values. Capital letters count. With `wildcard`, a * stands for any text, such as `/products/*/image`.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. Avec `wildcard`, une * remplace n’importe quel texte, comme `/products/*/image`.",
+  "Keep the answers to these requests. Turn it off to always ask the service.":
+    "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service.",
+  "Seconds to keep these answers, in place of the `ttl` of the plugin.":
+    "Secondes pendant lesquelles garder ces réponses, à la place du `ttl` du plugin.",
+  "Parameters of the URL that never change the answer, such as `utm_source`, or `utm_*` for all the ones that start so. Requests that only differ by them share an answer. The service still receives them.":
+    "Paramètres de l’URL qui ne changent jamais la réponse, comme `utm_source`, ou `utm_*` pour tous ceux qui commencent ainsi. Les requêtes qui ne diffèrent que par eux partagent une réponse. Le service les reçoit toujours.",
   "Keeps the answers of a service in memory and gives them again, without mixing the clients.":
     "Garde en mémoire les réponses d’un service et les redonne, sans mélanger les clients.",
   "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.":
