@@ -798,4 +798,13 @@ export interface JsonSchema {
   "x-soaig-entity"?: string;
   /** Where a plugin must run for this setting to exist. Everywhere without it. */
   "x-soaig-scopes"?: string[];
+  /** The values of a text or of an enum, in plain words. */
+  "x-soaig-choices"?: Choice[];
+}
+
+export interface Choice {
+  value: string;
+  label: string;
+  /** What the name that may follow the value stands for, as in "ARGS:page". Without it, none can. */
+  name?: string;
 }
