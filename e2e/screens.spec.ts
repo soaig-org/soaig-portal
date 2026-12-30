@@ -101,6 +101,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       `w/${workspace}/plugins/orders-mcp`,
       `w/${workspace}/plugins/mapper`,
       `w/${workspace}/+configuration`,
+      `w/${workspace}/+compare?with=default`,
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

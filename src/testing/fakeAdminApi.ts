@@ -77,6 +77,8 @@ export class FakeAdminApi {
       stored("orders-quota", { plugin: "rate-limiting", enabled: true, route: "orders", config: {} }),
     ],
   };
+  /** Objects of the workspaces that do not hold the same ones. */
+  objectsOf: Record<string, Partial<Record<Kind, StoredObject[]>>> = {};
   changes: Change[] = [];
   me: Me = { name: "admin-token", administrator: true, roles: {} };
   users: User[] = [
@@ -327,6 +329,8 @@ export class FakeAdminApi {
     if (collection === "certificates") return this.answerCertificates(method, name, body);
     if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
+    const own = this.objectsOf[workspace]?.[collection as Kind];
+    if (own && !name) return Response.json({ items: own });
     return this.answerObjects(method, collection as Kind, name, body);
   }
 
