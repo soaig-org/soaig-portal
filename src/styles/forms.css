@@ -326,6 +326,27 @@ main .list-input input {
   min-width: 0;
 }
 
+/* Plain words need room: a field goes under the others when it has none, and the buttons stay in the corner. */
+.row:has(> .field > .choice) {
+  position: relative;
+  flex-wrap: wrap;
+  padding-right: 4.5rem;
+}
+
+.row + .row:has(> .field > .choice) {
+  margin-top: 1rem;
+}
+
+.row:has(> .field > .choice) > .field {
+  flex-basis: 13rem;
+}
+
+.row:has(> .field > .choice) > .row-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 /* Beside a text, such as a host, a number leaves it the room. */
 .row:has(input:not([type="number"])) .field:has(> input[type="number"]) {
   flex: 0 2 6.5rem;
