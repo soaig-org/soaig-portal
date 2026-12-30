@@ -5,12 +5,13 @@ import { useApi } from "../api/session";
 import type { InstalledPlugin } from "../api/types";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
-import { useUploadedPlugins } from "../plugins/UploadedPlugins";
+import { useGatewayPlugins } from "../plugins/GatewayPlugins";
 import { DeleteDialog } from "../ui/DeleteDialog";
 import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
 import { InstallDialog } from "./InstallDialog";
+import { InstallMissing } from "./InstallMissing";
 import { MarketplaceTable } from "./MarketplaceTable";
 import { ShareDialog } from "./ShareDialog";
 import { UploadDialog } from "./UploadDialog";
@@ -27,7 +28,7 @@ export function MarketplacePage() {
   const api = useApi();
   const { administrator } = useAccount();
   const notify = useToast();
-  const { reload: reloadUploaded } = useUploadedPlugins();
+  const { reload: reloadPlugins } = useGatewayPlugins();
   const marketplace = useResource("marketplace", () => api.marketplace());
   const plugins = useResource("installed", () => api.installedPlugins());
   const { data: manifests = [], reload: reloadManifests } = useResource("manifests", () =>
@@ -44,7 +45,7 @@ export function MarketplacePage() {
     marketplace.reload();
     plugins.reload();
     reloadManifests();
-    reloadUploaded();
+    reloadPlugins();
   };
   const uninstall = async (name: string) => {
     await api.uninstallPlugin(name);
@@ -54,7 +55,8 @@ export function MarketplacePage() {
 
   const isOff = marketplace.error instanceof ApiError && marketplace.error.status === NO_MARKETPLACE;
   const isLoading = !plugins.data || !(marketplace.data || marketplace.error);
-  const { installed, available } = entriesOf(plugins.data ?? [], marketplace.data ?? []);
+  const missing = plugins.data?.missing ?? [];
+  const { installed, available } = entriesOf(plugins.data?.items ?? [], marketplace.data ?? []);
 
   return (
     <>
@@ -75,6 +77,14 @@ export function MarketplacePage() {
       {marketplace.error && isOff && <Notice tone="neutral">{explain(marketplace.error.message)}</Notice>}
       {marketplace.error && !isOff && <ErrorNotice error={marketplace.error} />}
       {isLoading && !plugins.error && <Loading />}
+      {!isLoading && missing.length > 0 && (
+        <InstallMissing
+          missing={missing}
+          offers={marketplace.data ?? []}
+          editable={administrator}
+          onInstalled={(names) => refresh(t("Installed: {names}.", { names: names.join(", ") }))}
+        />
+      )}
       {!isLoading && installed.length + available.length > 0 && (
         <MarketplaceTable
           installed={installed}
@@ -95,7 +105,7 @@ export function MarketplacePage() {
       {marketplace.data?.length === 0 && installed.length === 0 && (
         <div className="empty">
           <h2>{t("The marketplace has no plugin yet")}</h2>
-          <p>{t("The image of the gateways already holds the official ones.")}</p>
+          <p>{t("The image of the gateways holds the essential ones.")}</p>
         </div>
       )}
       {toInstall?.offer && (

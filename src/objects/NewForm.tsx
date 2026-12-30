@@ -3,8 +3,8 @@ import { useApi } from "../api/session";
 import type { Kind, ObjectDocument, StoredObject } from "../api/types";
 import { useFleet } from "../fleet/FleetProvider";
 import { useI18n } from "../i18n";
+import { useGatewayPlugins } from "../plugins/GatewayPlugins";
 import { scopeOf } from "../plugins/requestPath";
-import { useUploadedPlugins } from "../plugins/UploadedPlugins";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
 import { useWorkspacePlugins } from "../workspaces/WorkspacesProvider";
@@ -40,7 +40,7 @@ export function NewForm({ workspace, kind, preset, hidden, onChoosePlugin, onCre
   const { refresh } = useFleet();
   const { data: resources, error } = useFormResources(workspace, kind);
   const allowed = useWorkspacePlugins(workspace);
-  const { uploaded } = useUploadedPlugins();
+  const { uploaded } = useGatewayPlugins();
   const [placement, setPlacement] = useState<Placement>("paths");
 
   const save = async (document: ObjectDocument) => {

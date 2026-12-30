@@ -2,6 +2,7 @@ import { useAccount } from "../account/AccountProvider";
 import { useApi } from "../api/session";
 import { useResource } from "../api/useResource";
 import { useI18n } from "../i18n";
+import { TurnOnPlugin } from "../plugins/TurnOnPlugin";
 import { ErrorNotice, Loading, ReadOnlyNotice } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { PluginLogo } from "../ui/PluginLogo";
@@ -45,12 +46,14 @@ export function McpPage({ workspace, service }: { workspace: string; service: st
       {exposure?.binding && <Connection exposure={exposure} binding={exposure.binding} reload={reload} />}
       {exposure && !editable && <ReadOnlyNotice />}
       {exposure && editable && (
-        <ToolImport
-          // Starts again once the tools are saved.
-          key={exposure.binding?.updated_at}
-          exposure={exposure}
-          onSaved={reload}
-        />
+        <TurnOnPlugin plugin="mcp">
+          <ToolImport
+            // Starts again once the tools are saved.
+            key={exposure.binding?.updated_at}
+            exposure={exposure}
+            onSaved={reload}
+          />
+        </TurnOnPlugin>
       )}
     </>
   );

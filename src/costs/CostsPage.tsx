@@ -4,6 +4,7 @@ import { useApi } from "../api/session";
 import type { Cost, Costs } from "../api/types";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
+import { TurnOnPlugin } from "../plugins/TurnOnPlugin";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
@@ -209,12 +210,14 @@ function Nothing({ workspace, hasCosts }: { workspace?: string; hasCosts: boolea
         )}
       </p>
       {mayEdit(target) && isAllowed && (
-        <Link
-          to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: PRICING } }}
-          className="button primary"
-        >
-          {t("Set a price")}
-        </Link>
+        <TurnOnPlugin plugin={PRICING}>
+          <Link
+            to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: PRICING } }}
+            className="button primary"
+          >
+            {t("Set a price")}
+          </Link>
+        </TurnOnPlugin>
       )}
     </div>
   );

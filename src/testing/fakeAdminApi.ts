@@ -132,6 +132,8 @@ export class FakeAdminApi {
   };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
+  /** Plugins that an update took out of the image. */
+  missing: string[] = [];
   /** What the control plane reads in the files that it receives. */
   package = { name: "greeter", version: "0.1.0" };
   /** Every request, as "METHOD path". */
@@ -275,7 +277,8 @@ export class FakeAdminApi {
     if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
-    if (pathname === "/v1/plugins") return Response.json({ items: MANIFESTS });
+    if (pathname === "/v1/plugins")
+      return Response.json({ items: MANIFESTS.filter(({ name }) => !this.missing.includes(name)) });
     if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
     if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, url, body);
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
@@ -429,7 +432,9 @@ export class FakeAdminApi {
       ...JSON.parse(body || "{}"),
     };
     this.installed = change(this.installed, method, path, JSON.stringify(document));
+    this.missing = this.missing.filter((name) => !this.installed.some((plugin) => plugin.name === name));
     if (method === "DELETE") return new Response(null, { status: 204 });
+    if (method === "GET") return Response.json({ items: this.installed, missing: this.missing });
     return answerCollection(this.installed, path);
   }
 

@@ -790,8 +790,21 @@ export const fr: Record<string, string> = {
     "Le control plane ne peut pas lire la marketplace. Son journal dit pourquoi.",
   "The marketplace has no plugin with this name.": "La marketplace n’a aucun plugin de ce nom.",
   "The marketplace has no plugin yet": "La marketplace n’a pas encore de plugin",
-  "The image of the gateways already holds the official ones.":
-    "L’image des gateways contient déjà les plugins officiels.",
+  "The image of the gateways holds the essential ones.":
+    "L’image des gateways contient les plugins essentiels.",
+  "Plugins are missing": "Des plugins manquent",
+  "Plugins are missing: {names}.": "Des plugins manquent : {names}.",
+  "The gateways receive no change until they are installed.":
+    "Les gateways ne reçoivent aucun changement tant qu’ils ne sont pas installés.",
+  "Install them": "Les installer",
+  "Ask an administrator to install them.": "Demandez à un administrateur de les installer.",
+  "The configuration uses them, and the image of the gateways no longer has them. The gateways receive no change until all of them are installed.":
+    "La configuration les utilise, et l’image des gateways ne les contient plus. Les gateways ne reçoivent aucun changement tant qu’ils ne sont pas tous installés.",
+  "not in the marketplace, send it as a file": "absent de la marketplace, envoyez-le en fichier",
+  "Installed: {names}.": "Installés : {names}.",
+  "Install the plugin {name}": "Installer le plugin {name}",
+  "Ask an administrator to install the plugin {name}.":
+    "Demandez à un administrateur d’installer le plugin {name}.",
   "the signature of the package is not valid": "La signature du paquet n’est pas valide.",
   "This version is withdrawn: {reason}": "Cette version est retirée : {reason}",
   "This version works with Soaig {range}, and the control plane runs Soaig {version}.":

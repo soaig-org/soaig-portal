@@ -192,6 +192,28 @@ export const MANIFESTS: PluginManifest[] = [
       },
     },
   },
+  {
+    name: "mcp",
+    version: "0.1.0",
+    author: "Soaig",
+    summary: "Offers an API to AI agents.",
+    category: "ai",
+    priority: 600,
+    phases: ["access"],
+    scopes: ["route"],
+    schema: { type: "object", properties: {} },
+  },
+  {
+    name: "pricing",
+    version: "0.1.0",
+    author: "Soaig",
+    summary: "Gives a price to the calls.",
+    category: "ai",
+    priority: 700,
+    phases: ["access"],
+    scopes: ["route"],
+    schema: { type: "object", properties: {} },
+  },
 ];
 
 export function stored(name: string, fields: Record<string, unknown> = {}): StoredObject {

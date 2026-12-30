@@ -22,6 +22,7 @@ import type {
   GatewayList,
   Group,
   InstalledPlugin,
+  InstalledPlugins,
   JoinToken,
   JsonSchema,
   Kind,
@@ -147,7 +148,7 @@ export interface AdminApi {
   pluginManifests(): Promise<PluginManifest[]>;
   /** What can be installed. Fails with status 409 when the control plane has no marketplace. */
   marketplace(): Promise<OfferedPlugin[]>;
-  installedPlugins(): Promise<InstalledPlugin[]>;
+  installedPlugins(): Promise<InstalledPlugins>;
   /** Installs a plugin, or changes its version. */
   installPlugin(name: string, version: string): Promise<InstalledPlugin>;
   uninstallPlugin(name: string): Promise<void>;
@@ -325,7 +326,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
       request("GET", `/v1/cost-budgets${workspace ? `?${new URLSearchParams({ workspace })}` : ""}`),
     pluginManifests: () => items("/v1/plugins"),
     marketplace: () => items("/v1/marketplace"),
-    installedPlugins: () => items("/v1/installed-plugins"),
+    installedPlugins: () => request("GET", "/v1/installed-plugins"),
     installPlugin: (name, version) => send("PUT", at("installed-plugins", name), { version }),
     uninstallPlugin: (name) => request("DELETE", at("installed-plugins", name)),
     uploadPlugin: (archive, options) => request("POST", uploadPath(options), archive, "application/gzip"),

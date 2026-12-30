@@ -421,6 +421,12 @@ export interface InstalledPlugin {
   workspaces: string[] | null;
 }
 
+export interface InstalledPlugins {
+  items: InstalledPlugin[];
+  /** Plugins that a configuration uses and that nothing brings any more, after an update. */
+  missing: string[];
+}
+
 /** What a plugin brings to its workspace. It follows the plugin, and nobody can change it. */
 export interface ProvidedObject extends NamedObject {
   /** Name of the plugin. */

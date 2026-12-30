@@ -3,6 +3,7 @@ import { useAccount } from "../account/AccountProvider";
 import type { Ban, Findings, PluginManifest, StoredObject } from "../api/types";
 import { Link, navigate } from "../app/router";
 import { useI18n } from "../i18n";
+import { TurnOnPlugin } from "../plugins/TurnOnPlugin";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
 import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
@@ -173,12 +174,14 @@ function Nothing({ isProtected, workspace }: { isProtected: boolean; workspace?:
         )}
       </p>
       {mayEdit(target) && isAllowed && (
-        <Link
-          to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: WAF } }}
-          className="button primary"
-        >
-          {t("Turn on the plugin waf")}
-        </Link>
+        <TurnOnPlugin plugin={WAF}>
+          <Link
+            to={{ page: "new", workspace: target, kind: "plugins", preset: { plugin: WAF } }}
+            className="button primary"
+          >
+            {t("Turn on the plugin waf")}
+          </Link>
+        </TurnOnPlugin>
       )}
     </div>
   );
