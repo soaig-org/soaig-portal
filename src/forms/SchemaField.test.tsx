@@ -328,6 +328,45 @@ describe("rows", () => {
   });
 });
 
+describe("choices", () => {
+  const field: JsonSchema = {
+    type: "string",
+    "x-soaig-choices": [
+      { value: "PATH", label: "Path" },
+      { value: "ARGS", label: "URL parameter", name: "Name of the parameter" },
+    ],
+  };
+
+  it("shows plain words, and asks for a name when there may be one", async () => {
+    const { user, current } = show(field, { required: true });
+    const list = screen.getByRole("combobox", { name: "Field" });
+    await user.selectOptions(list, "Path");
+    expect(current.value).toBe("PATH");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    await user.selectOptions(list, "URL parameter");
+    expect(current.value).toBe("ARGS");
+    await user.type(screen.getByRole("textbox", { name: "Name of the parameter" }), "a:b");
+    expect(current.value).toBe("ARGS:a:b");
+    await user.clear(screen.getByRole("textbox"));
+    expect(current.value).toBe("ARGS");
+    await user.selectOptions(list, "Choose…");
+    expect(current.value).toBeUndefined();
+  });
+
+  it("keeps a value that it does not know", () => {
+    show(field, { value: "OTHER:x" });
+    expect(screen.getByRole<HTMLSelectElement>("combobox").value).toBe("OTHER:x");
+  });
+
+  it("names the rows with the same words", () => {
+    const more = Object.fromEntries(["a", "b", "c"].map((name) => [name, { type: "string" }]));
+    const items = { type: "object", properties: { field, ...more } };
+    show({ type: "array", items }, { value: [{ field: "PATH" }, { field: "ARGS:page" }] });
+    const names = [...document.querySelectorAll("summary")].map(({ textContent }) => textContent);
+    expect(names).toEqual(["Path", "URL parameter page"]);
+  });
+});
+
 describe("pairs", () => {
   it("edits names and values", async () => {
     const { user, current } = show(
@@ -378,6 +417,11 @@ it("edits as JSON what has no control", () => {
   expect(current.value).toEqual({ b: 2 });
   fireEvent.change(input, { target: { value: " " } });
   expect(current.value).toBeUndefined();
+});
+
+it("shows the default JSON in the empty field", () => {
+  show({ type: "object", default: { type: "object" } });
+  expect(screen.getByLabelText<HTMLTextAreaElement>(/Field/).placeholder).toBe('{"type":"object"}');
 });
 
 describe("rows of many fields", () => {

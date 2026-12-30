@@ -7,7 +7,7 @@ interface JsonInputProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement
 }
 
 /** Edits a value that has no control of its own. */
-export function JsonInput({ value, onChange, ...attributes }: JsonInputProps) {
+export function JsonInput({ value, onChange, placeholder = "JSON", ...attributes }: JsonInputProps) {
   const { t } = useI18n();
   const [text, setText] = useState(value === undefined ? "" : JSON.stringify(value, null, 2));
   return (
@@ -15,7 +15,7 @@ export function JsonInput({ value, onChange, ...attributes }: JsonInputProps) {
       {...attributes}
       rows={5}
       spellCheck={false}
-      placeholder="JSON"
+      placeholder={placeholder}
       value={text}
       onChange={(e) => {
         const { value: next } = e.target;

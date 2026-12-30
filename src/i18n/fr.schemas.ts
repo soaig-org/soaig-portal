@@ -61,6 +61,7 @@ export const frSchemas: Record<string, string> = {
   "Max repeats": "Nombre maximal de répétitions",
   "Max tokens": "Nombre maximal de tokens",
   Methods: "Méthodes",
+  Notes: "Notes",
   Models: "Modèles",
   Origins: "Origines",
   Output: "Sortie",
@@ -105,6 +106,12 @@ export const frSchemas: Record<string, string> = {
   Schemes: "Schémas",
 
   // Descriptions of the objects
+  "What people should know about this service, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce service, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this route, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur cette route, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
+  "What people should know about this consumer, on several lines. Everyone who reads the workspace sees it, so write no secret there. The gateways never receive it.":
+    "Ce qu’il faut savoir sur ce consumer, sur plusieurs lignes. Tous ceux qui lisent le workspace le voient : n’y écrivez aucun secret. Les gateways ne le reçoivent jamais.",
   "Unique name in the workspace. It never changes.": "Nom unique dans le workspace. Il ne change jamais.",
   "Host name of the API. It is also the Host header and the TLS name.":
     "Nom d’hôte de l’API. C’est aussi l’en-tête Host et le nom TLS.",
@@ -528,10 +535,21 @@ export const frSchemas: Record<string, string> = {
     "Quelles réponses garder, et pour combien de temps. La première règle dont toutes les conditions sont vraies décide. Sans règle, une requête suit les autres options.",
   "What the request has to be. The rule is for the requests that make all the conditions true, or for every request when there are none.":
     "Ce que la requête doit être. La règle concerne les requêtes qui remplissent toutes les conditions, ou toutes les requêtes quand il n’y en a aucune.",
-  "Where to look: `REQUEST_FILENAME` for the path, `ARGS:page` for a parameter of the URL, `REQUEST_HEADERS:accept` for a header or `REQUEST_COOKIES:session` for a cookie. Without a name, any of them.":
-    "Où chercher : `REQUEST_FILENAME` pour le chemin, `ARGS:page` pour un paramètre de l’URL, `REQUEST_HEADERS:accept` pour un en-tête ou `REQUEST_COOKIES:session` pour un cookie. Sans nom, n’importe lequel.",
-  "How to compare the field with the values. Capital letters count. With `wildcard`, a * stands for any text, such as `/products/*/image`.":
-    "Comment comparer le champ aux valeurs. Les majuscules comptent. Avec `wildcard`, une * remplace n’importe quel texte, comme `/products/*/image`.",
+  "Where to look. Without a name, any parameter, header or cookie counts.":
+    "Où chercher. Sans nom, n’importe quel paramètre, en-tête ou cookie compte.",
+  "URL parameter": "Paramètre d’URL",
+  "Request header": "En-tête de la requête",
+  Cookie: "Cookie",
+  "Name of the parameter": "Nom du paramètre",
+  "Name of the header": "Nom de l’en-tête",
+  "Name of the cookie": "Nom du cookie",
+  is: "est",
+  contains: "contient",
+  "starts with": "commence par",
+  "ends with": "se termine par",
+  "follows a pattern with *": "suit un motif avec *",
+  "How to compare the field with the values. Capital letters count. In a pattern, a * stands for any text, such as `/products/*/image`.":
+    "Comment comparer le champ aux valeurs. Les majuscules comptent. Dans un motif, une * remplace n’importe quel texte, comme `/products/*/image`.",
   "Keep the answers to these requests. Turn it off to always ask the service.":
     "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service.",
   "Seconds to keep these answers, in place of the `ttl` of the plugin.":

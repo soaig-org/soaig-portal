@@ -1,6 +1,7 @@
 import { createElement, type ReactNode, useId, useState } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
+import { ChoiceInput } from "./ChoiceInput";
 import { CountriesInput } from "./CountriesInput";
 import { ExpiryField } from "./ExpiryField";
 import { FilterInput } from "./FilterInput";
@@ -199,8 +200,26 @@ function InputField({ schema, value, onChange, path, label, required, alternativ
             onChange={onChange}
           />
         );
+      case "choices":
+        return (
+          <ChoiceInput
+            {...attributes}
+            schema={schema}
+            value={String(value ?? schema.default ?? "")}
+            onChange={onChange}
+            required={required}
+          />
+        );
       case "json":
-        return <JsonInput {...attributes} value={value} onChange={onChange} required={required} />;
+        return (
+          <JsonInput
+            {...attributes}
+            value={value}
+            onChange={onChange}
+            required={required}
+            placeholder={schema.default === undefined ? undefined : JSON.stringify(schema.default)}
+          />
+        );
       default:
         return (
           <input

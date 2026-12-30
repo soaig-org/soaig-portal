@@ -15,6 +15,7 @@ import {
 describe("widgetOf", () => {
   it.each<[Widget, JsonSchema]>([
     ["select", { enum: ["a"] }],
+    ["choices", { enum: ["a"], "x-soaig-choices": [{ value: "a", label: "A" }] }],
     ["checkbox", { type: "boolean" }],
     ["number", { type: "integer" }],
     ["text", { type: "string", pattern: "^/" }],
