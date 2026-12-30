@@ -17,7 +17,8 @@ function textsOf(schema: JsonSchema): string[] {
       .map(String)
       .filter((option) => option.includes("_"))
       .map(choiceOf);
-    return [labelOf(name), description, ...choices, ...textsOf(property), ...textsOf(items)];
+    const words = (property["x-soaig-choices"] ?? []).flatMap(({ label, name = label }) => [label, name]);
+    return [labelOf(name), description, ...choices, ...words, ...textsOf(property), ...textsOf(items)];
   });
 }
 

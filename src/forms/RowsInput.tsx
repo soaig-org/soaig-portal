@@ -3,7 +3,7 @@ import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
 import { Icon } from "../ui/Icon";
 import { PropertyFields } from "./SchemaField";
-import { emptyValue, joinPath, widgetOf } from "./schema";
+import { emptyValue, joinPath, readChoice, widgetOf } from "./schema";
 
 const MAX_FIELDS_SIDE_BY_SIDE = 3;
 
@@ -84,7 +84,7 @@ interface RowProps {
 /** Fields side by side. When they need more room, one above the other, folded under the name of the row. */
 function Row({ items, row, number, onRemove, onMoveUp, children }: RowProps) {
   const { t } = useI18n();
-  const name = nameOf(items, row);
+  const name = nameOf(items, row, t);
   // Only a row that comes with a name starts folded: the others are to be filled in.
   const [open, setOpen] = useState(!name);
   const actions = (
@@ -139,10 +139,17 @@ function Row({ items, row, number, onRemove, onMoveUp, children }: RowProps) {
 }
 
 /** The first field of a row tells which one it is. */
-function nameOf({ properties = {} }: JsonSchema, row: unknown): string | undefined {
-  const [first = ""] = Object.keys(properties);
+function nameOf(
+  { properties = {} }: JsonSchema,
+  row: unknown,
+  t: (text: string) => string,
+): string | undefined {
+  const [[first, schema] = ["", {}]] = Object.entries(properties);
   const value = (row as Record<string, unknown> | undefined)?.[first];
-  return typeof value === "string" ? value : undefined;
+  if (typeof value !== "string") return undefined;
+  const { choice, name } = readChoice(schema, value);
+  if (!choice) return value;
+  return name ? `${t(choice.label)} ${name}` : t(choice.label);
 }
 
 /** Pairs are two fields in one. */

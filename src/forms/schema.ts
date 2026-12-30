@@ -1,9 +1,10 @@
-import type { JsonSchema, Problem } from "../api/types";
+import type { Choice, JsonSchema, Problem } from "../api/types";
 
 /** The controls that a form can show. */
 export type Widget =
   | "checkbox"
   | "checkboxes"
+  | "choices"
   | "countries"
   | "date"
   | "filter"
@@ -19,6 +20,7 @@ export type Widget =
 
 /** Chooses the control of a value. What no control can edit falls back to its JSON. */
 export function widgetOf(schema: JsonSchema): Widget {
+  if (schema["x-soaig-choices"]) return "choices";
   if (schema.enum) return "select";
   switch (schema.type) {
     case "boolean":
@@ -69,6 +71,14 @@ export function labelOf(property: string): string {
 /** Turns the choice "request_body" into "Request body". A name without "_", such as "ES256" or "http", stays as it is. */
 export function choiceOf(option: string): string {
   return option.includes("_") ? labelOf(option) : option;
+}
+
+/** Splits "ARGS:page" into the choice "ARGS" and the name "page". The choice is undefined when it is not known. */
+export function readChoice(schema: JsonSchema, value: string): { choice?: Choice; name: string } {
+  const choices = schema["x-soaig-choices"] ?? [];
+  const [start = "", ...rest] = value.split(":");
+  const choice = choices.find((one) => one.value === value || (one.name && one.value === start));
+  return { choice, name: choice ? rest.join(":") : "" };
 }
 
 /** Nothing at all is a choice of its own when the default value holds something, unless the schema asks for one. */
