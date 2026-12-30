@@ -588,6 +588,7 @@ export const fr: Record<string, string> = {
   "On a route": "Sur une route",
   "For a consumer": "Pour un consumer",
   "Path of a request": "Chemin d’une requête",
+  "Called service": "Service appelé",
   "Any other": "Tous les autres",
   "This route or its service is off: its requests get a 503 answer.":
     "Cette route ou son service est désactivé : ses requêtes reçoivent une réponse 503.",

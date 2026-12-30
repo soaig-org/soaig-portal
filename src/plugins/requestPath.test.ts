@@ -124,9 +124,21 @@ describe("layOut", () => {
     expect(line).toContain(`H${limit?.x}`);
   });
 
+  it("puts the service that is called under every plugin, those of a service included", () => {
+    const { service, request, response } = layOut(
+      pathOf(
+        [plugin("a", "limit", { service: "shop" }), plugin("b", "logs", { consumer: "app" })],
+        MANIFESTS,
+        route,
+        "app",
+      ),
+    );
+    for (const stop of [...request, ...response]) expect(service.y).toBeGreaterThan(stop.y);
+  });
+
   it("gives less room to the lanes where nothing stops", () => {
     const { lanes, endLine, finish } = layOut(pathOf([], MANIFESTS, route));
-    expect(lanes.map(({ isEmpty }) => isEmpty)).toEqual([false, false, true, true]);
+    expect(lanes.map(({ isEmpty }) => isEmpty)).toEqual([false, true, true, true, false]);
     expect(lanes[3]?.height).toBeLessThan(lanes[0]?.height ?? 0);
     expect(endLine).toBe(`M${finish.x} ${finish.y}`);
   });
