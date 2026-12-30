@@ -229,6 +229,31 @@ describe("choice", () => {
   });
 });
 
+describe("HTTP methods", () => {
+  const schema: JsonSchema = { type: "array", minItems: 1, items: { type: "string", format: "http-method" } };
+  const method = (name: string) => screen.getByRole<HTMLInputElement>("checkbox", { name });
+
+  it("checks the usual ones, and holds nothing when none is checked", async () => {
+    const { user, current } = show(schema);
+    await user.click(method("POST"));
+    await user.click(method("GET"));
+    expect(current.value).toEqual(["GET", "POST"]);
+    await user.click(method("GET"));
+    await user.click(method("POST"));
+    expect(current.value).toBeUndefined();
+  });
+
+  it("keeps a method that is not offered, even once unchecked", async () => {
+    const { user, current } = show(schema, { value: ["PROPFIND", "GET"] });
+    await user.click(method("POST"));
+    expect(current.value).toEqual(["GET", "POST", "PROPFIND"]);
+    await user.click(method("PROPFIND"));
+    expect(current.value).toEqual(["GET", "POST"]);
+    await user.click(method("PROPFIND"));
+    expect(current.value).toEqual(["GET", "POST", "PROPFIND"]);
+  });
+});
+
 describe("list of texts", () => {
   const schema: JsonSchema = { type: "array", items: { type: "string" } };
 

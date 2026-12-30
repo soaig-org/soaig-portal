@@ -1,4 +1,4 @@
-import { createElement, type ReactNode, useId } from "react";
+import { createElement, type ReactNode, useId, useState } from "react";
 import type { JsonSchema } from "../api/types";
 import { useI18n } from "../i18n";
 import { ChoiceInput } from "./ChoiceInput";
@@ -14,6 +14,7 @@ import {
   alternativeTo,
   canBeEmpty,
   choiceOf,
+  choicesOf,
   emptyValue,
   isSwitchable,
   joinPath,
@@ -323,8 +324,10 @@ function CheckboxField({ schema, value, onChange, path, label }: FieldProps) {
 function CheckboxesField({ schema, value, onChange, path, label }: FieldProps) {
   const { t } = useI18n();
   const { id } = useField({ path, schema });
-  const options = (schema.items?.enum ?? []).map(String);
   const selected = (value ?? schema.default ?? []) as string[];
+  // A value that is not offered, such as the method PROPFIND, stays visible even once unchecked.
+  const [initial] = useState(selected);
+  const options = [...new Set([...(choicesOf(schema) ?? []), ...initial])];
   const toggle = (option: string) => {
     const next = options.filter((o) => selected.includes(o) !== (o === option));
     onChange(next.length > 0 || canBeEmpty(schema) ? next : undefined);

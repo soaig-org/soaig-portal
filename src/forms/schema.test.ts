@@ -24,6 +24,7 @@ describe("widgetOf", () => {
     ["countries", { type: "array", items: { type: "string", format: "country" } }],
     ["date", { type: "string", format: "date-time" }],
     ["checkboxes", { type: "array", items: { enum: ["a"] } }],
+    ["checkboxes", { type: "array", items: { type: "string", format: "http-method" } }],
     ["list", { type: "array", items: { type: "string" } }],
     ["rows", { type: "array", items: { type: "object" } }],
     ["json", { type: "array" }],
