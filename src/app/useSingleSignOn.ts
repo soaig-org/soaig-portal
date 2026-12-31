@@ -50,7 +50,7 @@ export function useSingleSignOn(): SingleSignOn {
       return;
     }
     try {
-      signIn((await createAdminApi().redeemCode(answer.code, answer.verifier)).token);
+      await signIn((await createAdminApi().redeemCode(answer.code, answer.verifier)).token);
     } catch (failure) {
       setError(failure as Error);
     }

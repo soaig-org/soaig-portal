@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { adminApi, expect, signIn, signInAs, test } from "./fixtures";
 
 test("creates an account, which opens with the email address", async ({ page, workspace }) => {
-  const user = { name: `person-${workspace}`, password: `password of ${workspace}` };
+  const user = { name: `person-${workspace}`, password: randomUUID() };
   const email = `${user.name}@example.com`;
   await signIn(page);
   await page.goto("users/+new");

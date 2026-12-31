@@ -21,7 +21,7 @@ export function AdministratorForm({ code }: { code: string }) {
   const [repeated, setRepeated] = useState("");
   const { onSubmit, error, busy } = useSubmit(async () => {
     if (repeated !== password) throw new Error("The two passwords are different.");
-    signIn((await createAdminApi().useAdminLink({ code, name: name.trim(), password })).token);
+    await signIn((await createAdminApi().useAdminLink({ code, name: name.trim(), password })).token);
   });
 
   return (
@@ -39,7 +39,13 @@ export function AdministratorForm({ code }: { code: string }) {
         onChange={setName}
         help={t("If this account exists, it gets this password and becomes an administrator.")}
       />
-      <NewPasswordField label={t("Password")} required value={password} onChange={setPassword} />
+      <NewPasswordField
+        label={t("Password")}
+        forAdministrator
+        required
+        value={password}
+        onChange={setPassword}
+      />
       <TextField
         label={t("The same password again")}
         type="password"

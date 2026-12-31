@@ -98,6 +98,8 @@ export interface AdminApi {
   saveSecondFactor(methods: Factor[]): Promise<SecondFactor>;
   signUp(): Promise<SignUp>;
   saveSignUp(document: SignUpDocument): Promise<SignUp>;
+  /** Moves the token of this client to a cookie, and returns the key that goes with it. */
+  keepSession(): Promise<string>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
@@ -245,13 +247,16 @@ function uploadPath({ workspaces = [], dryRun }: { workspaces?: string[] | null;
   return `/v1/installed-plugins?${query}`;
 }
 
+/** Authorization of whoever has the whole token. */
+export const bearer = (token: string) => `Bearer ${token}`;
+
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
- * It needs no token to open a session. onUnauthorized is called when the token is refused.
+ * It needs no authorization to open a session. onUnauthorized is called when it is refused.
  */
-export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
+export function createAdminApi(authorization?: string, onUnauthorized: () => void = () => {}): AdminApi {
   async function call(method: string, path: string, body?: string | Blob, contentType = "application/json") {
-    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+    const headers: Record<string, string> = authorization ? { Authorization: authorization } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
     try {
@@ -312,6 +317,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
     secondFactor: () => request("GET", "/v1/second-factor"),
     saveSecondFactor: (methods) => send("PUT", "/v1/second-factor", { methods }),
+    keepSession: async () => (await request<{ key: string }>("PUT", "/v1/session")).key,
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),

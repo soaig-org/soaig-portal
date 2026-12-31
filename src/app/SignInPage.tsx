@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ApiError, createAdminApi } from "../api/client";
+import { ApiError, bearer, createAdminApi } from "../api/client";
 import { useSession } from "../api/session";
 import type { Challenge, SignInAnswer } from "../api/types";
 import { useI18n } from "../i18n";
@@ -10,6 +10,7 @@ import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
 import { AdministratorForm, FirstAdministratorHint } from "./AdministratorForm";
+import { ClearWarning } from "./ClearWarning";
 import { ProviderButton } from "./ProviderButton";
 import { useDoorTitle } from "./useDoorTitle";
 import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
@@ -28,7 +29,10 @@ export function SignInPage() {
         </h1>
         <p>{t("Sign in to run your gateways: routes, plugins, consumers, and the traffic as it happens.")}</p>
       </div>
-      <div className="door">{adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}</div>
+      <div className="door">
+        <ClearWarning />
+        {adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}
+      </div>
     </main>
   );
 }
@@ -131,7 +135,7 @@ type SignInProps = Pick<SingleSignOn, "provider" | "begin" | "hasAdminToken" | "
 
 interface AnswerProps {
   /** Receives the session, or what is still needed to open it. */
-  onAnswer(answer: SignInAnswer): void;
+  onAnswer(answer: SignInAnswer): void | Promise<void>;
 }
 
 function SignIn({ provider, begin, hasAdminToken, needsAdministrator, onAnswer }: SignInProps) {
@@ -189,7 +193,7 @@ function TokenForm({ onAnswer }: AnswerProps) {
   const check = async () => {
     const candidate = token.trim();
     try {
-      await createAdminApi(candidate).me();
+      await createAdminApi(bearer(candidate)).me();
     } catch (failure) {
       const refused = failure instanceof ApiError && failure.status === 401;
       throw refused ? new Error("This token is not the one of the control plane.") : failure;
@@ -220,7 +224,7 @@ interface SignInFormProps extends AnswerProps {
 function SignInForm({ open, onAnswer, children }: SignInFormProps) {
   const { t } = useI18n();
   const { expired } = useSession();
-  const { onSubmit, error, busy } = useSubmit(async () => onAnswer(await open()));
+  const { onSubmit, error, busy } = useSubmit(async () => await onAnswer(await open()));
   return (
     <form onSubmit={onSubmit}>
       {expired && !error && <Notice tone="warning">{t("The session has ended. Sign in again.")}</Notice>}

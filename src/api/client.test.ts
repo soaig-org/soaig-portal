@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, createAdminApi, objectPath } from "./client";
+import { ApiError, bearer, createAdminApi, objectPath } from "./client";
 
 function answerWith(...responses: Response[]) {
   const fetch = vi.fn(async (_path: string, _init: RequestInit) => responses.shift() as Response);
@@ -16,7 +16,7 @@ describe("objectPath", () => {
 describe("createAdminApi", () => {
   it("sends the token", async () => {
     const fetch = answerWith(Response.json({ version: 3 }));
-    expect(await createAdminApi("secret").snapshot()).toEqual({ version: 3 });
+    expect(await createAdminApi(bearer("secret")).snapshot()).toEqual({ version: 3 });
     expect(fetch.mock.calls[0]?.[1].headers).toEqual({ Authorization: "Bearer secret" });
   });
 
@@ -45,14 +45,14 @@ describe("createAdminApi", () => {
 
   it("explains an answer that does not come from the control plane", async () => {
     answerWith(new Response("<html>", { status: 502 }));
-    await expect(createAdminApi("secret").snapshot()).rejects.toThrow(
+    await expect(createAdminApi(bearer("secret")).snapshot()).rejects.toThrow(
       "The control plane answered with status 502.",
     );
   });
 
   it("explains the absence of answer", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
-    await expect(createAdminApi("secret").snapshot()).rejects.toMatchObject({
+    await expect(createAdminApi(bearer("secret")).snapshot()).rejects.toMatchObject({
       status: 0,
       message: "The control plane does not answer.",
     });
