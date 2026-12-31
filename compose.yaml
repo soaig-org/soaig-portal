@@ -8,7 +8,7 @@ services:
     # The portal needs the features of the next version, which no release has yet.
     image: &gateway soaig-portal-gateway
     build:
-      context: &core https://github.com/soaig-org/soaig-core.git#790193905168ddbc01d29ce1f24e046ce219c245
+      context: &core https://github.com/soaig-org/soaig-core.git#bb130772a34f613ea53ebb1b0584046c4233e118
       dockerfile: docker/gateway.Dockerfile
     user: root
     entrypoint: [sh, -c]
