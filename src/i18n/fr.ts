@@ -1102,8 +1102,8 @@ export const fr: Record<string, string> = {
   "The gateways keep these findings in memory for 24 hours, with the last 20 requests of each route. One that restarts forgets its own.":
     "Les gateways gardent ces résultats en mémoire pendant 24 heures, avec les 20 dernières requêtes de chaque route. Celle qui redémarre oublie les siens.",
   "Nothing suspicious in the last 24 hours": "Rien de suspect depuis 24 heures",
-  "The gateways report what the plugin waf finds within 10 seconds.":
-    "Les gateways remontent ce que le plugin waf trouve en 10 secondes au plus.",
+  "What the plugin waf finds appears here with the next report of the gateways.":
+    "Ce que le plugin waf trouve apparaît ici avec le prochain rapport des gateways.",
   "No route looks for attacks": "Aucune route ne cherche les attaques",
   "The plugin waf finds them with the rules of OWASP. It only detects at first, and refuses nothing.":
     "Le plugin waf les trouve avec les règles de l’OWASP. Au départ, il détecte seulement et ne refuse rien.",
@@ -1148,8 +1148,8 @@ export const fr: Record<string, string> = {
   "Lift the ban of {address}": "Lever le bannissement de {address}",
   "The ban of {address} is lifted. The gateways apply it within seconds.":
     "Le bannissement de {address} est levé. Les gateways l’appliquent en quelques secondes.",
-  "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.":
-    "Les gateways remontent un bannissement en 10 secondes au plus. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
+  "A ban appears here with the next report of its gateway. To never ban an address, add it to “never” in the plugin.":
+    "Un bannissement apparaît ici avec le prochain rapport de sa gateway. Pour ne jamais bannir une adresse, ajoutez-la à « Jamais » dans le plugin.",
   "No address is banned": "Aucune adresse n’est bannie",
   "An address appears here once enough of its requests were refused.":
     "Une adresse apparaît ici quand assez de ses requêtes ont été refusées.",
@@ -1232,8 +1232,8 @@ export const fr: Record<string, string> = {
   "Back to zero": "Remise à zéro",
   Budget: "Budget",
   "No consumer matches this search.": "Aucun consumer ne correspond à cette recherche.",
-  "A consumer appears after its first call of the day or of the month. The gateways report every 10 seconds.":
-    "Un consumer apparaît après son premier appel du jour ou du mois. Les gateways remontent leurs comptes toutes les 10 secondes.",
+  "A consumer appears after its first call of the day or of the month, with the next report of its gateway.":
+    "Un consumer apparaît après son premier appel du jour ou du mois, avec le prochain rapport de sa gateway.",
   "Some of these budgets are counted by each gateway alone: a consumer can use more than its limit. Turn on “shared” in the plugin to count together.":
     "Certains de ces budgets sont comptés par chaque gateway de son côté : un consumer peut dépasser sa limite. Activez « shared » dans le plugin pour compter ensemble.",
   "No token used yet": "Aucun token consommé pour l’instant",
@@ -1256,8 +1256,8 @@ export const fr: Record<string, string> = {
   "End of the month, at this pace": "Fin de mois, au même rythme",
   "Month before": "Mois précédent",
   "Calls counted": "Appels comptés",
-  "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.":
-    "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Les gateways envoient leurs comptes toutes les 10 secondes.",
+  "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. A call appears here with the next report of its gateway.":
+    "Un appel compte quand le service l’a reçu et n’a pas répondu par une erreur 5xx. Les mois sont en UTC. Un appel apparaît ici avec le prochain rapport de sa gateway.",
   "No cost this month": "Aucun coût ce mois-ci",
   "No call has a price yet": "Aucun appel n’a encore de prix",
   "The plugin pricing gives a price to the calls and to the tokens of the models. The costs appear with the first call.":

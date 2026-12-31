@@ -29,7 +29,7 @@ test("shows an attack, then ignores a false positive", async ({ page, workspace 
 
   await signIn(page);
   await page.goto(`security?workspace=${workspace}`);
-  // The gateway reports every 10 seconds, and the page reads as often.
+  // The page reads as often as the gateway reports.
   const route = page.getByRole("link", { name: "notes", exact: true });
   await expect(route).toBeVisible({ timeout: 30_000 });
 
