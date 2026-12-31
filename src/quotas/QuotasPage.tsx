@@ -87,7 +87,7 @@ function Consumers({ budgets, plugins, everyWorkspace }: ConsumersProps) {
       )}
       <p className="hint">
         {t(
-          "A consumer appears after its first call of the day or of the month. The gateways report every 10 seconds.",
+          "A consumer appears after its first call of the day or of the month, with the next report of its gateway.",
         )}
       </p>
     </div>
@@ -125,7 +125,7 @@ function Nothing({ isLimited }: { isLimited: boolean }) {
       <p>
         {isLimited
           ? t(
-              "A consumer appears after its first call of the day or of the month. The gateways report every 10 seconds.",
+              "A consumer appears after its first call of the day or of the month, with the next report of its gateway.",
             )
           : t(
               "The plugin token-budget gives each consumer an amount of tokens by day or by month, and refuses its calls once it is used up.",

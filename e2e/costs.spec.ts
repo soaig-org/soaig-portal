@@ -39,7 +39,7 @@ test("shows and exports what the calls of a consumer cost, and stops them over t
 
   await signIn(page);
   await page.goto(`costs?workspace=${workspace}`);
-  // The gateway reports every 10 seconds, and the page reads as often.
+  // The page reads as often as the gateway reports.
   const row = page.getByRole("row", { name: /^ann/ });
   await expect(row).toContainText("€1.50", { timeout: 30_000 });
   await expect(

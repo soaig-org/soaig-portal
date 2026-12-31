@@ -36,7 +36,7 @@ test("shows a banned address, then lets it in again", async ({ page, workspace }
 
   await page.reload();
   await page.getByRole("link", { name: "Banned addresses" }).click();
-  // The gateway reports every 10 seconds, and the page reads as often.
+  // The page reads as often as the gateway reports.
   const lift = page.getByRole("button", { name: /^Lift the ban of/ });
   await expect(lift).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("alert")).toHaveCount(0);

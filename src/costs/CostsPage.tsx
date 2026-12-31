@@ -142,7 +142,7 @@ function Month({ costs, workspace }: { costs: Costs; workspace?: string }) {
       )}
       <p className="hint">
         {t(
-          "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.",
+          "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. A call appears here with the next report of its gateway.",
         )}
       </p>
     </div>

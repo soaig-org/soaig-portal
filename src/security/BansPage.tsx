@@ -39,7 +39,7 @@ export function BansPage({ workspace }: { workspace?: string }) {
           <p className="hint">
             {t("Requests refused in 24 hours because of a ban: {count}.", { count: number(refused) })}{" "}
             {t(
-              "The gateways report a ban within 10 seconds. To never ban an address, add it to “never” in the plugin.",
+              "A ban appears here with the next report of its gateway. To never ban an address, add it to “never” in the plugin.",
             )}
           </p>
         </div>
