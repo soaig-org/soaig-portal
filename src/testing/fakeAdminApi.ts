@@ -25,6 +25,7 @@ import {
   type Provided,
   type Release,
   type SecondFactor,
+  type ServerCertificates,
   type Settings,
   type SignUp,
   type StatusPage,
@@ -35,7 +36,15 @@ import {
   type User,
   type WorkspaceType,
 } from "../api/types";
-import { certificate, clientCertificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import {
+  certificate,
+  clientCertificate,
+  gateway,
+  MANIFESTS,
+  SCHEMAS,
+  serverCertificate,
+  stored,
+} from "./fixtures";
 
 export const TOKEN = "test-token";
 /** What the tab keeps of the token. The cookie holds the rest. */
@@ -139,6 +148,14 @@ export class FakeAdminApi {
     automatic: [],
   };
   clientCertificates: ClientCertificates = { available: true, authority: null, items: [] };
+  serverCertificates: ServerCertificates = {
+    available: true,
+    authority: null,
+    former: null,
+    used: false,
+    renewals: [],
+    items: [],
+  };
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Plugins that an update took out of the image. */
@@ -335,6 +352,9 @@ export class FakeAdminApi {
     if (collection === "certificates") return this.answerCertificates(method, name, body);
     if (collection === "client-authority") return this.answerClientAuthority(method);
     if (collection === "client-certificates") return this.answerClientCertificates(method, name, body);
+    if (collection === "server-authority") return this.answerServerAuthority(method, name);
+    if (collection === "server-certificates") return this.answerServerCertificates(method, name, body);
+    if (collection === "server-renewals") return this.answerServerRenewals(method, name, body);
     if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
     const own = this.objectsOf[workspace]?.[collection as Kind];
@@ -457,6 +477,46 @@ export class FakeAdminApi {
     items.push(saved);
     const secret = request ? {} : { private_key: "the private key\n" };
     return Response.json({ ...saved, certificate: "the certificate\n", ...secret }, { status: 201 });
+  }
+
+  private answerServerAuthority(method: string, former?: string): Response {
+    const servers = this.serverCertificates;
+    if (method === "POST") {
+      servers.former = servers.authority;
+      servers.authority = { certificate: "Servers\n", not_after: "2036-12-24T00:00:00Z" };
+      return Response.json(servers.authority, { status: 201 });
+    }
+    servers.former = null;
+    if (!former) servers.authority = null;
+    return new Response(null, { status: 204 });
+  }
+
+  private answerServerCertificates(method: string, serial = "", body = ""): Response {
+    const { items } = this.serverCertificates;
+    if (method === "GET") return Response.json(this.serverCertificates);
+    if (method === "DELETE") {
+      const revoked = items.find((item) => item.serial === serial);
+      if (revoked) revoked.revoked_at = DATE;
+      return new Response(null, { status: 204 });
+    }
+    const { service, request } = JSON.parse(body);
+    const saved = serverCertificate(service, { serial: `${items.length + 1}` });
+    items.push(saved);
+    const secret = request ? {} : { private_key: "the private key\n" };
+    return Response.json({ ...saved, certificate: "the certificate\n", ...secret }, { status: 201 });
+  }
+
+  private answerServerRenewals(method: string, name = "", body = ""): Response {
+    const servers = this.serverCertificates;
+    if (method === "DELETE") {
+      servers.renewals = servers.renewals.filter(({ service }) => service !== name);
+      return new Response(null, { status: 204 });
+    }
+    const { service } = JSON.parse(body);
+    const saved = { service, key_id: "the-key", created_by: "ada", created_at: DATE };
+    servers.renewals.push(saved);
+    const access = { directory: `/acme/staging/${service}/directory`, secret: "the-secret" };
+    return Response.json({ ...saved, ...access }, { status: 201 });
   }
 
   private answerInstalled(method: string, { pathname: path, searchParams }: URL, body: string): Response {

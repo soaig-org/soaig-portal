@@ -66,7 +66,14 @@ function ObjectLink({ entry }: { entry: AuditEntry }) {
   return route ? <Link to={route}>{label}</Link> : label;
 }
 
-const CERTIFICATE_KINDS: AuditEntry["kind"][] = ["certificate", "client_authority", "client_certificate"];
+const CERTIFICATE_KINDS: AuditEntry["kind"][] = [
+  "certificate",
+  "client_authority",
+  "client_certificate",
+  "server_authority",
+  "server_certificate",
+  "server_renewal",
+];
 
 function routeOf({ kind, name, workspace }: AuditEntry): Route | undefined {
   if (kind === "user" || kind === "group" || kind === "cluster") return { page: kind, name };

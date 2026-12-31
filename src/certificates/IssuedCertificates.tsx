@@ -9,6 +9,7 @@ import { ErrorNotice, Loading, Notice } from "../ui/Feedback";
 import { useToast } from "../ui/Toast";
 import { useSubmit } from "../ui/useSubmit";
 import { AuthorityActions } from "./AuthorityActions";
+import { CreateAuthority } from "./CreateAuthority";
 import { IssueDialog } from "./IssueDialog";
 import { hasExpired, IssuedTable } from "./IssuedTable";
 
@@ -37,7 +38,13 @@ export function IssuedCertificates({ workspace, onSaved }: IssuedCertificatesPro
       {!data && !error && <Loading />}
       {data && !data.authority && !administrator && <p className="hint">{t("None yet.")}</p>}
       {data && !data.authority && administrator && data.available && (
-        <CreateAuthority workspace={name} onCreated={reload} />
+        <CreateAuthority
+          help={t("Nothing changes for the clients until you ask for the certificates.")}
+          onCreate={async () => {
+            await api.createClientAuthority(name, false);
+            reload();
+          }}
+        />
       )}
       {data?.authority && (
         <Issued
@@ -52,24 +59,6 @@ export function IssuedCertificates({ workspace, onSaved }: IssuedCertificatesPro
         />
       )}
     </section>
-  );
-}
-
-function CreateAuthority({ workspace, onCreated }: { workspace: string; onCreated(): void }) {
-  const { t } = useI18n();
-  const api = useApi();
-  const { onSubmit, error, busy } = useSubmit(async () => {
-    await api.createClientAuthority(workspace, false);
-    onCreated();
-  });
-  return (
-    <form className="small-form" onSubmit={onSubmit}>
-      {error && <ErrorNotice error={error} />}
-      <button type="submit" className="button" aria-disabled={busy}>
-        {t("Create the authority")}
-      </button>
-      <p className="hint">{t("Nothing changes for the clients until you ask for the certificates.")}</p>
-    </form>
   );
 }
 
@@ -99,7 +88,14 @@ function Issued({ workspace, authority, certificates, onChanged, onSaved }: Issu
     <>
       {!isRequired && <RequireCertificates workspace={workspace} authority={authority} onSaved={onSaved} />}
       {certificates.length > 0 ? (
-        <IssuedTable certificates={certificates} isEditor={isEditor} onRemove={setRemoved} />
+        <IssuedTable
+          label={t("Certificates signed by Soaig")}
+          ownerLabel={t("Client")}
+          ownerOf={({ name }) => name}
+          certificates={certificates}
+          isEditor={isEditor}
+          onRemove={setRemoved}
+        />
       ) : (
         <p className="hint">{t("None yet.")}</p>
       )}
@@ -109,7 +105,7 @@ function Issued({ workspace, authority, certificates, onChanged, onSaved }: Issu
         </button>
       )}
       {administrator && (
-        <AuthorityActions
+        <ClientAuthorityActions
           workspace={workspace.name}
           authority={authority}
           isRequired={isRequired}
@@ -173,5 +169,46 @@ function RequireCertificates({ workspace, authority, onSaved }: RequireCertifica
         </form>
       )}
     </Notice>
+  );
+}
+
+interface ClientAuthorityActionsProps {
+  workspace: string;
+  authority: ClientAuthority;
+  /** Whether the clients of the workspace need one of its certificates. */
+  isRequired: boolean;
+  onChanged(): void;
+}
+
+function ClientAuthorityActions({
+  workspace,
+  authority,
+  isRequired,
+  onChanged,
+}: ClientAuthorityActionsProps) {
+  const { t } = useI18n();
+  const api = useApi();
+  const replace = {
+    label: t("Replace the authority"),
+    title: t("Replace the authority?"),
+    confirm: t("Replace"),
+    consequence: t(
+      "The gateways refuse every certificate that it signed. Each client needs a new one. Do this if someone may have the key of the authority.",
+    ),
+    run: () => api.createClientAuthority(workspace, true),
+  };
+  const remove = {
+    label: t("Delete the authority"),
+    title: t("Delete the authority?"),
+    consequence: t("The list of its certificates goes with it, the revoked ones included."),
+    run: () => api.deleteClientAuthority(workspace),
+  };
+  return (
+    <AuthorityActions
+      name={workspace}
+      notAfter={authority.not_after}
+      actions={isRequired ? [replace] : [replace, remove]}
+      onChanged={onChanged}
+    />
   );
 }

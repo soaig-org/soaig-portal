@@ -14,6 +14,7 @@ import { CertificateDialog } from "./CertificateDialog";
 import { CertificateTable } from "./CertificateTable";
 import { ClientsForm } from "./ClientsForm";
 import { IssuedCertificates } from "./IssuedCertificates";
+import { ServerCertificates } from "./ServerCertificates";
 
 interface CertificatesTabProps {
   workspace: Workspace;
@@ -77,6 +78,7 @@ export function CertificatesTab({ workspace, onSaved }: CertificatesTabProps) {
             <ClientsForm key={workspace.client_authorities} workspace={workspace} onSaved={onSaved} />
           </section>
           <IssuedCertificates workspace={workspace} onSaved={onSaved} />
+          <ServerCertificates workspace={name} />
         </>
       )}
     </>

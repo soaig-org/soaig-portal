@@ -134,7 +134,7 @@ test("signs the certificate of a client, asks for it, then revokes it", async ({
   await adminApi("PUT", `/v1/workspaces/${workspace}`, { hosts: [`${workspace}.example.com`] });
   await signIn(page);
   await page.goto(`workspaces/${workspace}?tab=certificates`);
-  await page.getByRole("button", { name: "Create the authority" }).click();
+  await page.getByRole("button", { name: "Create the authority", exact: true }).click();
   await page.getByRole("button", { name: "Create a certificate for a client" }).click();
   await page.getByRole("dialog").getByLabel("Name").fill("partner");
   await page.getByRole("dialog").getByRole("button", { name: "Create", exact: true }).click();
@@ -158,4 +158,46 @@ test("signs the certificate of a client, asks for it, then revokes it", async ({
   await page.getByRole("dialog").getByRole("button", { name: "Replace" }).click();
   await expect(page.getByText(/^Revoked on/)).toBeHidden();
   await expect(page.getByLabel("Only the clients that have a certificate")).toBeChecked();
+});
+
+test("signs the certificate of a server, and lets it renew the next ones", async ({ page, workspace }) => {
+  const service = `/v1/workspaces/${workspace}/services/orders`;
+  await adminApi("PUT", service, { name: "orders", host: "orders.internal" });
+  await signIn(page);
+  await page.goto(`workspaces/${workspace}?tab=certificates`);
+  await page.getByRole("button", { name: "Create the authority of the servers" }).click();
+  const dialog = page.getByRole("dialog");
+
+  await page.getByRole("button", { name: "Create a certificate for a server" }).click();
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Download orders.pem" }).click();
+  const content = readFileSync(await (await download).path(), "utf8");
+  const certificate = new X509Certificate(content);
+  expect(certificate.checkPrivateKey(createPrivateKey(content))).toBe(true);
+  expect(certificate.checkHost("orders.internal")).toBe("orders.internal");
+  await checkAccessibility(page);
+  await dialog.getByRole("button", { name: "I have saved it" }).click();
+
+  await page.getByRole("button", { name: "Renew automatically" }).click();
+  await dialog.getByRole("button", { name: "Create the access" }).click();
+  const path = `/acme/${workspace}/orders/directory`;
+  await expect(dialog.getByRole("definition").first()).toContainText(path);
+  // The address leads to the ACME server of the control plane.
+  expect(await adminApi("GET", path)).toMatchObject({ meta: { externalAccountRequired: true } });
+  await checkAccessibility(page);
+  await dialog.getByRole("button", { name: "I have copied it" }).click();
+
+  await page.getByRole("link", { name: "orders", exact: true }).click();
+  await page.getByLabel("Protocol").selectOption("https");
+  await page.getByRole("checkbox", { name: "Workspace authority" }).check();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect.poll(async () => (await adminApi("GET", service)).workspace_authority).toBe(true);
+
+  await page.goto(`workspaces/${workspace}?tab=certificates`);
+  await page.getByRole("button", { name: /^Revoke orders/ }).click();
+  await dialog.getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText(/^Revoked on/)).toBeVisible();
+  await expect(page.getByText("These services do not accept")).toBeHidden();
+  await checkAccessibility(page);
 });

@@ -84,6 +84,12 @@ describe("layOut", () => {
     const last = clusters.at(-1);
     expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(layout.height);
   });
+
+  it("counts a gateway that refused something as one in trouble", () => {
+    const gateways = [gateway({ name: "up" }), gateway({ name: "stuck", last_error: "no" })];
+    const { clusters } = layOut(describeInfrastructure({ ...sources, gateways, clusters: [] }));
+    expect(clusters.groups.flatMap(({ problems }) => problems.map(({ name }) => name))).toEqual(["stuck"]);
+  });
 });
 
 describe("layOut of a large infrastructure", () => {

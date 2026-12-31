@@ -124,6 +124,9 @@ export const frSchemas: Record<string, string> = {
     "Préfixe ajouté au chemin de chaque requête. Un service gRPC n’en a pas.",
   "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST, a PATCH or a gRPC call that was already sent is never repeated.":
     "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST, un PATCH ou un appel gRPC déjà envoyé n’est jamais répété.",
+  "Also accepts the certificates that the control plane created for the servers of the workspace. The public authorities are then not accepted. With https.":
+    "Accepte aussi les certificats que le control plane a créés pour les serveurs du workspace. Les autorités publiques ne sont alors plus acceptées. Avec https.",
+  "Workspace authority": "Autorité du workspace",
   "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case. Not for gRPC, whose servers limit the size of the messages.":
     "Plus grand corps de requête, en octets. Sans lui, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas. Sans objet pour gRPC, dont les serveurs limitent la taille des messages.",
   "Milliseconds without any byte of the answer, for each attempt. Raise it for the gRPC streams and the WebSocket connections that stay silent.":
@@ -179,8 +182,8 @@ export const frSchemas: Record<string, string> = {
   "Share of the traffic. 0 drains the target.": "Part du trafic. 0 vide la cible.",
   "Requests sent by each gateway to its targets. A target that fails them gets no traffic. When all of them fail, they all get traffic again.":
     "Requêtes envoyées par chaque gateway à ses cibles. Une cible qui échoue ne reçoit plus de trafic. Quand toutes échouent, elles en reçoivent toutes à nouveau.",
-  "Name for the Host header and the certificate. By default, the host of the target.":
-    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible.",
+  "Name for the Host header and the certificate. By default, the host of the target. With https, when every service of the upstream names its own authorities, the host of the first of them by name.":
+    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible. Avec https, quand tous les services de l’upstream nomment leurs propres autorités, l’hôte du premier d’entre eux par nom.",
   "Any status below 400 is a success.": "Tout statut inférieur à 400 est un succès.",
   "Seconds between two checks.": "Secondes entre deux contrôles.",
   "Seconds to connect, then to wait for the answer.":

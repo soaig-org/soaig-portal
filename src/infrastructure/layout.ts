@@ -96,7 +96,7 @@ export const consumerId = (workspace: string, name = "") => `consumer/${workspac
 export const isOffline = ({ state }: Gateway) => state === "offline";
 export const isFailing = ({ activity }: Service) => activity?.state === "error";
 
-const isLate = ({ state }: Gateway) => state !== "healthy";
+const isLate = ({ state, last_error }: Gateway) => state !== "healthy" || Boolean(last_error);
 const isWeak = ({ activity }: Service) => activity !== undefined && activity.state !== "ok";
 
 export function layOut({ clusters, workspaces, consumers }: Infrastructure): Layout {

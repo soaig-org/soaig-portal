@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Kind, ObjectDocument } from "../api/types";
 import { useI18n } from "../i18n";
-import { CopyButton } from "../ui/CopyButton";
+import { CodeSamples } from "../ui/CodeSamples";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/Icon";
 import { PageActions } from "../ui/PageActions";
@@ -33,28 +33,15 @@ export function CodeButton(props: CodeProps) {
 /** To do the same from Git or from a script. */
 function CodeDialog({ workspace, kind, document, onClose }: CodeProps & { onClose(): void }) {
   const { t } = useI18n();
-  const [format, setFormat] = useState<"yaml" | "curl">("yaml");
-  const code = format === "yaml" ? toYaml(kind, document) : toCurl(workspace, kind, document);
+  const [yaml, curl] = [toYaml(kind, document), toCurl(workspace, kind, document)];
   return (
     <Dialog title={t("The same in code")} isBare onClose={onClose}>
-      <div className="code terminal">
-        <div className="code-header">
-          {(["yaml", "curl"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="tab"
-              aria-pressed={format === option}
-              onClick={() => setFormat(option)}
-            >
-              {option === "yaml" ? "YAML" : "curl"}
-            </button>
-          ))}
-          <CopyButton text={code} />
-        </div>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard must be able to scroll it */}
-        <pre tabIndex={0}>{highlight(code)}</pre>
-      </div>
+      <CodeSamples
+        samples={[
+          { label: "YAML", code: yaml, content: highlight(yaml) },
+          { label: "curl", code: curl, content: highlight(curl) },
+        ]}
+      />
     </Dialog>
   );
 }

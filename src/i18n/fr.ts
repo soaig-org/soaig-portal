@@ -1418,15 +1418,74 @@ export const fr: Record<string, string> = {
   "I have saved it": "Je l’ai gardé",
   "must be a certificate request (CSR) in PEM, signed by its own key":
     "Il faut une demande de certificat (CSR) en PEM, signée par sa propre clé.",
-  "must have an ECDSA or Ed25519 key, or an RSA key of 2048 bits or more":
-    "Il faut une clé ECDSA ou Ed25519, ou une clé RSA d’au moins 2048 bits.",
+  "must have an ECDSA or Ed25519 key, or an RSA key of 2048 to 8192 bits":
+    "Il faut une clé ECDSA ou Ed25519, ou une clé RSA de 2048 à 8192 bits.",
   "holds an authority of Soaig that was replaced or deleted: read the current one again":
     "Il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
+  "In the workspace {workspace}, holds an authority of Soaig that was replaced or deleted: read the current one again":
+    "Dans le workspace {workspace}, il contient une autorité de Soaig qui a été remplacée ou supprimée : relisez l’autorité actuelle.",
   "must be between 1 and 365": "Il faut un nombre entre 1 et 365.",
   "A workspace asks its clients for a certificate of this authority. Remove it from client_authorities first.":
     "Un workspace demande à ses clients un certificat de cette autorité. Retirez-la d’abord de client_authorities.",
   "The encryption.key of the control plane does not open the key of this authority. Give the file back, or replace the authority.":
     "Le fichier encryption.key du control plane n’ouvre pas la clé de cette autorité. Remettez le bon fichier, ou remplacez l’autorité.",
+  "Certificates of the servers": "Certificats des serveurs",
+  "The gateways can call your servers in HTTPS without a public certificate: Soaig signs the ones of the services of this workspace, and each server can renew its own alone.":
+    "Les gateways peuvent appeler vos serveurs en HTTPS sans certificat public : Soaig signe ceux des services de ce workspace, et chaque serveur peut renouveler le sien tout seul.",
+  "Create the authority of the servers": "Créer l’autorité des serveurs",
+  "Nothing changes for the services until they accept its certificates.":
+    "Rien ne change pour les services tant qu’ils n’acceptent pas ses certificats.",
+  "Former authority": "Ancienne autorité",
+  "Create a service first": "Créez d’abord un service",
+  "Renew automatically": "Renouveler automatiquement",
+  "Automatic renewal": "Renouvellement automatique",
+  "Stop the renewal of {name}": "Arrêter le renouvellement de {name}",
+  "Stop the renewal of {name}?": "Arrêter le renouvellement de {name} ?",
+  "The server cannot ask for a certificate any more. The one that it has stays good until it expires, or until you revoke it.":
+    "Le serveur ne peut plus demander de certificat. Celui qu’il a reste valable jusqu’à son expiration, ou jusqu’à ce que vous le révoquiez.",
+  "Create a certificate for a server": "Créer un certificat pour un serveur",
+  "These services do not accept the certificates of this authority yet.":
+    "Ces services n’acceptent pas encore les certificats de cette autorité.",
+  "Once the server has its certificate, choose the protocol https in the service, and turn on “Workspace authority”.":
+    "Une fois que le serveur a son certificat, choisissez le protocole https dans le service, et activez « Autorité du workspace ».",
+  "Replace the authority of the servers": "Remplacer l’autorité des serveurs",
+  "The gateways accept both authorities until you refuse the former one. Meanwhile, give a new certificate to each server.":
+    "Les gateways acceptent les deux autorités jusqu’à ce que vous refusiez l’ancienne. D’ici là, donnez un nouveau certificat à chaque serveur.",
+  "Refuse the former authority": "Refuser l’ancienne autorité",
+  "Refuse the former authority?": "Refuser l’ancienne autorité ?",
+  Refuse: "Refuser",
+  "The gateways do not call a server any more if its certificate still comes from the former authority.":
+    "Les gateways n’appellent plus un serveur dont le certificat vient encore de l’ancienne autorité.",
+  "Delete the authority of the servers": "Supprimer l’autorité des serveurs",
+  "The gateways refuse it within 10 seconds, for good: the service fails until its server has another one. Update every gateway to 0.13.0 first.":
+    "Les gateways le refusent dans les 10 secondes, définitivement : le service échoue tant que son serveur n’en a pas un autre. Mettez d’abord toutes les gateways à jour en 0.13.0.",
+  "The certificate is for its host: {host}": "Le certificat est pour son hôte : {host}",
+  "You see it once, and put it on the server by a safe way.":
+    "Vous la voyez une seule fois, et la mettez sur le serveur par un moyen sûr.",
+  "Created on the server": "Créée sur le serveur",
+  "Safer: the key stays on the server, and you give its certificate request (CSR).":
+    "Plus sûr : la clé reste sur le serveur, et vous donnez sa demande de certificat (CSR).",
+  "This file holds the certificate. The server uses it with its own private key.":
+    "Ce fichier contient le certificat. Le serveur l’utilise avec sa propre clé privée.",
+  "Put it on the server, readable by it alone, then:":
+    "Mettez-le sur le serveur, lisible par lui seul, puis :",
+  "The server asks the control plane for its certificate, then for the next ones, with the protocol ACME. Its private key never leaves it.":
+    "Le serveur demande son certificat au control plane, puis les suivants, avec le protocole ACME. Sa clé privée ne le quitte jamais.",
+  "Create the access": "Créer l’accès",
+  "ACME directory": "Annuaire ACME",
+  "Key identifier (EAB)": "Identifiant de la clé (EAB)",
+  "Secret (EAB)": "Secret (EAB)",
+  "Give these to the ACME client of the server. The secret is not shown again.":
+    "Donnez ceci au client ACME du serveur. Le secret ne sera plus affiché.",
+  "Write the HTTPS address of the control plane, with its port, in place of CONTROL_PLANE.":
+    "Écrivez l’adresse HTTPS du control plane, avec son port, à la place de CONTROL_PLANE.",
+  "The server must reach the control plane in HTTPS, at this address or at another of its names. ca.crt is who signs the certificate of the control plane: leave it out for a public authority.":
+    "Le serveur doit joindre le control plane en HTTPS, à cette adresse ou à un autre de ses noms. ca.crt est l’autorité qui signe le certificat du control plane : retirez-le si elle est publique.",
+  "A service trusts this authority. Turn its workspace_authority off first.":
+    "Un service fait confiance à cette autorité. Désactivez d’abord son champ workspace_authority.",
+  "The gateways still accept the authority before this one. Remove it first, once every server has a new certificate.":
+    "Les gateways acceptent encore l’autorité d’avant. Retirez-la d’abord, une fois que chaque serveur a un nouveau certificat.",
+  "the workspace has no authority for its servers": "Le workspace n’a pas d’autorité pour ses serveurs.",
   "The certificates of {name} are saved.": "Les certificats de {name} sont enregistrés.",
   "Obtain and renew them automatically": "Les obtenir et les renouveler automatiquement",
   "For each domain without a certificate above, except those with a wildcard. The port 80 of each one must lead to the gateways. You accept the terms of {authority}, which publishes the names of these domains.":

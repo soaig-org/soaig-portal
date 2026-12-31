@@ -13,12 +13,15 @@ interface DeleteDialogProps {
   title?: string;
   /** What deleting changes for the traffic. */
   consequence: string;
+  /** Shows the reasons of a refusal as they are: who uses it may be in another workspace. */
+  saysWhy?: boolean;
   onDelete(): Promise<void>;
   onClose(): void;
 }
 
 /** Asks before deleting. onDelete closes the dialog by moving on; its failure is shown here. */
-export function DeleteDialog({ name, action, title, consequence, onDelete, onClose }: DeleteDialogProps) {
+export function DeleteDialog(props: DeleteDialogProps) {
+  const { name, action, title, consequence, saysWhy, onDelete, onClose } = props;
   const { t } = useI18n();
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
@@ -48,7 +51,7 @@ export function DeleteDialog({ name, action, title, consequence, onDelete, onClo
   return (
     <Dialog title={title ?? t("Delete {name}?", { name })} onClose={onClose}>
       <p>{consequence}</p>
-      {error && <Refusal name={name} error={error} />}
+      {error && (saysWhy ? <ErrorNotice error={error} /> : <Refusal name={name} error={error} />)}
       <div className="actions">
         <button type="button" className="button" onClick={onClose}>
           {t("Cancel")}
