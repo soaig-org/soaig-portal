@@ -64,13 +64,15 @@ test("a plugin is installed on the gateway, then uninstalled", async ({ page }) 
   const bundled = await runningVersion();
   await signIn(page);
   await page.getByRole("link", { name: "Marketplace" }).click();
-  await expect(page.getByText(`In the image of the gateways: ${bundled}`)).toBeVisible();
+  const row = page.getByRole("row", { name: /^mock/ });
+  await expect(row.getByText("In the image of the gateways")).toBeVisible();
+  await expect(row).toContainText(`${bundled}`);
 
-  await page.getByRole("button", { name: "Install mock" }).click();
+  await page.getByRole("button", { name: "Change version of mock" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("This plugin comes from a third party.")).toBeVisible();
   await expectAccessible(page);
-  await dialog.getByRole("button", { name: "Install" }).click();
+  await dialog.getByRole("button", { name: "Change version" }).click();
   await expect(page.getByText("mock 9.0.0 is installed.")).toBeVisible();
   await expect.poll(runningVersion, { timeout: 30_000 }).toBe("9.0.0");
 

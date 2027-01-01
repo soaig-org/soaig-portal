@@ -851,7 +851,7 @@ export const fr: Record<string, string> = {
   Update: "Mettre à jour",
   "Update {name}": "Mettre à jour {name}",
   "{version} available": "{version} disponible",
-  "In the image of the gateways: {version}": "Dans l’image des gateways : {version}",
+  "In the image of the gateways": "Dans l’image des gateways",
   "installed {time}": "installé {time}",
   Install: "Installer",
   Uninstall: "Désinstaller",

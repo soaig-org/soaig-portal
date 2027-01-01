@@ -79,13 +79,41 @@ it("installs a plugin of a third party, after a warning", async () => {
 
 it("tells which version the image already has, and does not warn about an official plugin", async () => {
   const { user } = openPortal("marketplace", marketplace(offer("waf"), offer("other")));
-  expect(await (await row("waf")).findByText("In the image of the gateways: 0.1.0")).toBeTruthy();
+  expect((await row("waf")).getByText("In the image of the gateways")).toBeTruthy();
+  expect((await row("waf")).getByText("0.1.0")).toBeTruthy();
   expect((await row("other")).queryByText(/In the image/)).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Install waf" }));
-  expect(screen.getByRole("dialog", { name: "Install waf" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Change version of waf" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Change version of waf" }));
   expect(screen.queryByText(WARNING)).toBeNull();
+  expect((dialog.getByRole("button", { name: "Change version" }) as HTMLButtonElement).disabled).toBe(false);
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("lists the plugins of the image as installed, offered by the marketplace or not", async () => {
+  openPortal("marketplace", marketplace(offer("waf"), offer("other")));
+  await row("waf");
+  const group = (name: string) =>
+    within(screen.getByRole("rowheader", { name }).closest("tbody") as HTMLElement);
+  expect(group("Installed").getByRole("rowheader", { name: /^waf/ })).toBeTruthy();
+  expect(group("Available").getAllByRole("rowheader")).toHaveLength(2);
+  expect((await row("rate-limiting")).getByText("Soaig")).toBeTruthy();
+  expect((await row("rate-limiting")).queryByRole("button")).toBeNull();
+});
+
+it("proposes the update of a plugin of the image", async () => {
+  const versions = ["0.2.0", "0.1.0"].map((version) => ({ version, soaig: SOAIG }));
+  openPortal("marketplace", marketplace(offer("waf", { versions })));
+  expect((await row("waf")).getByText("0.2.0 available")).toBeTruthy();
+  expect((await row("waf")).getByRole("button", { name: "Update waf" })).toBeTruthy();
+});
+
+it("still shows the marketplace when the plugins of the image cannot be read", async () => {
+  const api = marketplace(translator);
+  api.fail("GET /v1/plugins", 500, "The control plane failed.");
+  openPortal("marketplace", api);
+  expect(await row("translator")).toBeTruthy();
+  expect(screen.getByText("The control plane failed.")).toBeTruthy();
 });
 
 it("shows what the catalog says of a plugin before its installation", async () => {
@@ -108,6 +136,7 @@ it("shows what the catalog says of a plugin before its installation", async () =
 
 it("keeps the plugins of a category", async () => {
   const api = marketplace(offer("translator"), offer("guard", { category: "security" }), offer("cache"));
+  api.manifests = [];
   install(api, "translator", "1.0.0");
   const { user } = openPortal("marketplace", api);
   await row("translator");
@@ -126,13 +155,16 @@ it("keeps the plugins of a category", async () => {
 });
 
 it("has no filter for a single category", async () => {
-  openPortal("marketplace", marketplace(translator));
+  const api = marketplace(translator);
+  api.manifests = [];
+  openPortal("marketplace", api);
   await row("translator");
   expect(screen.queryByRole("group", { name: "Category" })).toBeNull();
 });
 
 it("shows every plugin again once the category has none left", async () => {
   const api = marketplace(offer("translator"));
+  api.manifests = [];
   install(api, "guard", "1.0.0");
   const { user } = openPortal("marketplace", api);
   await row("guard");
