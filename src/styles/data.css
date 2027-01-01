@@ -60,6 +60,24 @@ tbody th a:hover {
   color: var(--accent);
 }
 
+/* The name of a row that opens its detail. */
+tbody th .link {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--text-soft);
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+tbody th .link:hover {
+  text-decoration-color: currentcolor;
+}
+
 /* A gateway, as the diagrams of the site draw it. */
 tbody th .gateway-node {
   display: inline-flex;
