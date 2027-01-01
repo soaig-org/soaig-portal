@@ -10,7 +10,7 @@ import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
 import { AdministratorForm, FirstAdministratorHint } from "./AdministratorForm";
-import { ClearWarning } from "./ClearWarning";
+import { ClearWarning, OnlyInHttps } from "./ClearWarning";
 import { ProviderButton } from "./ProviderButton";
 import { useDoorTitle } from "./useDoorTitle";
 import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
@@ -18,6 +18,7 @@ import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
 export function SignInPage() {
   const { t } = useI18n();
   const adminCode = useAdminCode();
+  const methods = useSingleSignOn();
   return (
     <main className="sign-in lights">
       <div className="welcome">
@@ -31,21 +32,22 @@ export function SignInPage() {
       </div>
       <div className="door">
         <ClearWarning />
-        {adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}
+        <OnlyInHttps required={methods.isHttpsOnly}>
+          {adminCode ? <AdministratorForm code={adminCode} /> : <Entrance methods={methods} />}
+        </OnlyInHttps>
       </div>
     </main>
   );
 }
 
 /** For those who have an account, or who create theirs. */
-function Entrance() {
+function Entrance({ methods }: { methods: SingleSignOn }) {
   const { t } = useI18n();
   const { signIn } = useSession();
   const [challenge, setChallenge] = useState<Challenge>();
   useFocusOnRestart(challenge);
   const [code, setCode] = useState(() => takeCode("sign-up"));
   const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
-  const methods = useSingleSignOn();
   const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
   const signingUp = asksToSignUp || newcomer !== undefined;
 

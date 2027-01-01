@@ -11,6 +11,7 @@ export const frSchemas: Record<string, string> = {
   Allow: "Autoriser",
   Audiences: "Audiences",
   Authorities: "Autorités",
+  Balancing: "Répartition",
   "Batch size": "Taille des lots",
   Body: "Corps",
   Budgets: "Budgets",
@@ -49,6 +50,7 @@ export const frSchemas: Record<string, string> = {
   Interval: "Intervalle",
   Issuer: "Émetteur",
   "Jwks uri": "Adresse JWKS",
+  "Keep sessions": "Garder les sessions",
   Leeway: "Tolérance",
   Limit: "Limite",
   Limits: "Limites",
@@ -180,6 +182,10 @@ export const frSchemas: Record<string, string> = {
     "Retire le préfixe reconnu avant d’appeler le service.",
   "Send the Host header of the client.": "Transmet l’en-tête Host du client.",
   "Share of the traffic. 0 drains the target.": "Part du trafic. 0 vide la cible.",
+  "With in_turn, each target gets its share of the requests. With least_requests, a request goes to the target that has the fewest in progress for its weight, which suits streams, WebSocket and requests of very different lengths. Each gateway only counts its own requests.":
+    "Avec in_turn, chaque cible reçoit sa part des requêtes. Avec least_requests, une requête va à la cible qui en a le moins en cours pour son poids, ce qui convient aux flux, à WebSocket et aux requêtes de durées très différentes. Chaque gateway ne compte que ses propres requêtes.",
+  "Sends the requests of a browser to the same target, with a cookie (sticky sessions). When this target fails, another one takes the session. A target of weight 0 keeps its sessions and gets no new one.":
+    "Envoie les requêtes d’un navigateur à la même cible, avec un cookie (sessions collantes). Quand cette cible échoue, une autre prend la session. Une cible de poids 0 garde ses sessions et n’en reçoit pas de nouvelle.",
   "Requests sent by each gateway to its targets. A target that fails them gets no traffic. When all of them fail, they all get traffic again.":
     "Requêtes envoyées par chaque gateway à ses cibles. Une cible qui échoue ne reçoit plus de trafic. Quand toutes échouent, elles en reçoivent toutes à nouveau.",
   "Name for the Host header and the certificate. By default, the host of the target. With https, when every service of the upstream names its own authorities, the host of the first of them by name.":
@@ -981,12 +987,14 @@ export const frSchemas: Record<string, string> = {
     "Seuls groupes que les clients peuvent utiliser pour l’échange de clés. Sans valeur, les hybrides avec ML-KEM et les courbes habituelles.",
   "Hours after which a session of the portal ends.":
     "Heures au bout desquelles une session du portail se termine.",
-  "Minutes without activity after which a session of the portal ends. Without a value, only its duration counts.":
-    "Minutes sans activité au bout desquelles une session du portail se termine. Sans valeur, seule sa durée compte.",
+  "Minutes without activity after which a session of the portal ends. With off, only its duration counts.":
+    "Minutes sans activité au bout desquelles une session du portail se termine. Avec off, seule sa durée compte.",
   "Tells the browsers that reach the Admin API and the portal in HTTPS to never use HTTP again for this host, whatever the port is.":
     "Dit aux navigateurs qui joignent l’API d’administration et le portail en HTTPS de ne plus jamais utiliser HTTP pour cet hôte, quel que soit le port.",
-  "Days that the audit log is kept. Without a value, forever.":
-    "Jours pendant lesquels le journal d’audit est gardé. Sans valeur, pour toujours.",
+  "Days that the audit log is kept. With off, forever.":
+    "Jours pendant lesquels le journal d’audit est gardé. Avec off, pour toujours.",
+  "Refuses the portal to the browsers of other machines that come in HTTP.":
+    "Refuse le portail aux navigateurs des autres machines qui arrivent en HTTP.",
   "Folder with the keys that plugins present to other services.":
     "Dossier des clés que les plugins présentent à d’autres services.",
   "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":

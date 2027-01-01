@@ -16,7 +16,7 @@ import { InstallMissing } from "./InstallMissing";
 import { MarketplaceTable } from "./MarketplaceTable";
 import { ShareDialog } from "./ShareDialog";
 import { UploadDialog } from "./UploadDialog";
-import { aboutOf, type Entry, entriesOf } from "./versions";
+import { aboutOf, currentOf, type Entry, entriesOf } from "./versions";
 
 const NO_MARKETPLACE = 409;
 
@@ -32,9 +32,7 @@ export function MarketplacePage() {
   const { reload: reloadPlugins } = useGatewayPlugins();
   const marketplace = useResource("marketplace", () => api.marketplace());
   const plugins = useResource("installed", () => api.installedPlugins());
-  const { data: manifests = [], reload: reloadManifests } = useResource("manifests", () =>
-    api.pluginManifests(),
-  );
+  const manifests = useResource("manifests", () => api.pluginManifests());
   const [wanted, setWanted] = useState<string>();
   const [toInstall, setToInstall] = useState<Entry>();
   /** The name of the plugin to replace, or nothing for the one of the file. */
@@ -46,7 +44,7 @@ export function MarketplacePage() {
     notify(text);
     marketplace.reload();
     plugins.reload();
-    reloadManifests();
+    manifests.reload();
     reloadPlugins();
   };
   const uninstall = async (name: string) => {
@@ -56,11 +54,15 @@ export function MarketplacePage() {
   };
 
   const isOff = marketplace.error instanceof ApiError && marketplace.error.status === NO_MARKETPLACE;
-  const isLoading = !plugins.data || !(marketplace.data || marketplace.error);
+  const isLoading =
+    !plugins.data || !(marketplace.data || marketplace.error) || !(manifests.data || manifests.error);
   const missing = plugins.data?.missing ?? [];
-  const { installed, available } = entriesOf(plugins.data?.items ?? [], marketplace.data ?? []);
-  const manifestOf = new Map(manifests.map((manifest) => [manifest.name, manifest]));
-  const categoryOf = (entry: Entry) => aboutOf(entry, manifestOf.get(entry.name))?.category || "other";
+  const { installed, available } = entriesOf(
+    plugins.data?.items ?? [],
+    marketplace.data ?? [],
+    manifests.data ?? [],
+  );
+  const categoryOf = (entry: Entry) => aboutOf(entry)?.category || "other";
   const categories = [...installed, ...available].map(categoryOf);
   // Its last plugin may have gone.
   const chosen = wanted && categories.includes(wanted) ? wanted : undefined;
@@ -82,6 +84,7 @@ export function MarketplacePage() {
       </p>
       {!administrator && <Notice tone="neutral">{t("Only an administrator installs plugins.")}</Notice>}
       {plugins.error && <ErrorNotice error={plugins.error} />}
+      {manifests.error && <ErrorNotice error={manifests.error} />}
       {marketplace.error && isOff && <Notice tone="neutral">{explain(marketplace.error.message)}</Notice>}
       {marketplace.error && !isOff && <ErrorNotice error={marketplace.error} />}
       {isLoading && !plugins.error && <Loading />}
@@ -99,7 +102,6 @@ export function MarketplacePage() {
           <MarketplaceTable
             installed={installed.filter(isShown)}
             available={available.filter(isShown)}
-            manifests={manifestOf}
             actions={
               administrator
                 ? {
@@ -113,7 +115,7 @@ export function MarketplacePage() {
           />
         </>
       )}
-      {marketplace.data?.length === 0 && installed.length === 0 && (
+      {marketplace.data?.length === 0 && plugins.data?.items.length === 0 && (
         <div className="empty">
           <h2>{t("The marketplace has no plugin yet")}</h2>
           <p>{t("The image of the gateways holds the essential ones.")}</p>
@@ -122,7 +124,8 @@ export function MarketplacePage() {
       {toInstall?.offer && (
         <InstallDialog
           offer={toInstall.offer}
-          current={toInstall.installed?.version}
+          installed={toInstall.installed?.version}
+          isPresent={Boolean(currentOf(toInstall))}
           onInstalled={({ name, version }) => {
             setToInstall(undefined);
             refresh(

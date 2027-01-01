@@ -375,6 +375,8 @@ export const fr: Record<string, string> = {
   "a plugin limited to a consumer cannot change the order, which is the same for every client":
     "un plugin limité à un consumer ne peut pas changer l’ordre, qui est le même pour tous les clients",
   "The database does not answer.": "La base de données ne répond pas.",
+  "Open the portal in HTTPS: in HTTP, anybody on the way reads the passwords.":
+    "Ouvrez le portail en HTTPS : en HTTP, n’importe qui sur le chemin lit les mots de passe.",
   "This address may not use the Admin API.": "Cette adresse n’a pas accès à l’Admin API.",
   "{name} is still used by:": "{name} est encore utilisé par :",
   "The workspace {name} does not exist.": "Le workspace {name} n’existe pas.",
@@ -742,6 +744,8 @@ export const fr: Record<string, string> = {
   "{count} characters or more.": "{count} caractères ou plus.",
   "This page is not in HTTPS: others on the network can read your password.":
     "Cette page n’est pas en HTTPS : d’autres personnes du réseau peuvent lire votre mot de passe.",
+  "This control plane only lets people sign in over HTTPS, or from its own machine on localhost.":
+    "Ce control plane n’accepte les connexions qu’en HTTPS, ou depuis sa propre machine sur localhost.",
   "Change my password": "Changer mon mot de passe",
   "Your password is changed. Your other sessions are closed.":
     "Votre mot de passe est changé. Vos autres sessions sont fermées.",
@@ -848,10 +852,12 @@ export const fr: Record<string, string> = {
   Available: "Disponibles",
   Publisher: "Éditeur",
   "Third party": "Tiers",
+  "Source code": "Code source",
+  "Source code of {name}": "Code source de {name}",
   Update: "Mettre à jour",
   "Update {name}": "Mettre à jour {name}",
   "{version} available": "{version} disponible",
-  "In the image of the gateways: {version}": "Dans l’image des gateways : {version}",
+  "In the image of the gateways": "Dans l’image des gateways",
   "installed {time}": "installé {time}",
   Install: "Installer",
   Uninstall: "Désinstaller",

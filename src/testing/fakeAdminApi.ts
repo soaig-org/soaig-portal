@@ -156,6 +156,8 @@ export class FakeAdminApi {
     renewals: [],
     items: [],
   };
+  /** What the gateways have. */
+  manifests = MANIFESTS;
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Plugins that an update took out of the image. */
@@ -194,6 +196,7 @@ export class FakeAdminApi {
         sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
         admin_token: this.adminToken,
         first_administrator: this.users.length === 0,
+        https_only: true,
       });
     }
     if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });
@@ -306,7 +309,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins")
-      return Response.json({ items: MANIFESTS.filter(({ name }) => !this.missing.includes(name)) });
+      return Response.json({ items: this.manifests.filter(({ name }) => !this.missing.includes(name)) });
     if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
     if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, url, body);
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
