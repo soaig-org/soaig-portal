@@ -3,7 +3,16 @@ import { useI18n } from "../i18n";
 import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
-import { aboutOf, currentOf, type Entry, problemOf, updateOf, usableVersions } from "./versions";
+import {
+  aboutOf,
+  currentOf,
+  type Entry,
+  problemOf,
+  shownOf,
+  sourceOf,
+  updateOf,
+  usableVersions,
+} from "./versions";
 
 interface Actions {
   onInstall(entry: Entry): void;
@@ -167,13 +176,13 @@ function Workspaces({ names }: { names: string[] | null }) {
 
 function Versions({ entry }: { entry: Entry }) {
   const { t, ago, explain } = useI18n();
-  const { installed, offer, manifest } = entry;
+  const { installed, manifest } = entry;
   const update = updateOf(entry);
   const problem = problemOf(entry);
-  const shown = currentOf(entry) ?? (usableVersions(offer)[0] ?? offer?.versions[0])?.version;
   return (
     <>
-      {shown} {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
+      {shownOf(entry)}{" "}
+      {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
       {installed && <small>{t("installed {time}", { time: ago(installed.installed_at) })}</small>}
       {!installed && manifest && <small>{t("In the image of the gateways")}</small>}
       {problem && <small className="problem">{explain(problem)}</small>}
@@ -181,26 +190,41 @@ function Versions({ entry }: { entry: Entry }) {
   );
 }
 
-function Publisher({ entry: { installed, offer, manifest } }: { entry: Entry }) {
+function Publisher({ entry }: { entry: Entry }) {
   const { t } = useI18n();
+  const { installed, offer, manifest } = entry;
   if (installed?.uploaded_by)
     return (
       <>
         <Badge tone="warning">{t("Not certified")}</Badge>
         <small>{t("sent by {name}", { name: installed.uploaded_by })}</small>
+        <SourceLink entry={entry} />
       </>
     );
-  const source = installed ?? offer;
-  // The image does not say where the code of its plugins is.
-  if (!source) return manifest?.author;
-  const { repository, third_party } = source;
   return (
     <>
-      <a href={repository} target="_blank" rel="noreferrer">
-        {offer?.author ?? repository.replace("https://", "")}
-      </a>{" "}
-      {third_party && <Badge tone="warning">{t("Third party")}</Badge>}
+      {offer?.author ?? manifest?.author ?? installed?.repository.replace("https://", "")}{" "}
+      {(installed ?? offer)?.third_party && <Badge tone="warning">{t("Third party")}</Badge>}
       {offer?.license && <small>{offer.license}</small>}
+      <SourceLink entry={entry} />
     </>
+  );
+}
+
+function SourceLink({ entry }: { entry: Entry }) {
+  const { t } = useI18n();
+  const source = sourceOf(entry);
+  if (!source) return null;
+  return (
+    <small>
+      <a
+        href={source}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("Source code of {name}", { name: entry.name })}
+      >
+        {t("Source code")}
+      </a>
+    </small>
   );
 }
