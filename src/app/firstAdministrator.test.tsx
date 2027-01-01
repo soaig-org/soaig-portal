@@ -1,8 +1,15 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { App } from "./App";
+
+/** The page cannot change its own host: only the simulated browser can. */
+const browseTo = (url: string) =>
+  (globalThis as unknown as { jsdom: { reconfigure(to: { url: string }): void } }).jsdom.reconfigure({ url });
+
+const home = location.href;
+afterEach(() => browseTo(home));
 
 function openDoor(fragment = "", api = new FakeAdminApi()) {
   history.replaceState(null, "", `/portal/${fragment}`);
@@ -61,4 +68,12 @@ it("only proposes the administrator token when the control plane has one", async
     expect(screen.queryByRole("button", { name: "Sign in with the administrator token" })).toBeNull(),
   );
   expect(screen.getByLabelText("Password")).toBeTruthy();
+});
+
+it("asks for nothing in HTTP from another machine, even with the link", async () => {
+  browseTo("http://soaig.example/portal/");
+  const { api } = openDoor("#admin-link=soaig_code");
+  expect(await screen.findByText(/only lets people sign in over HTTPS/)).toBeTruthy();
+  expect(screen.queryByLabelText("Password")).toBeNull();
+  expect(api.bodies).toEqual([]);
 });

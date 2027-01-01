@@ -18,6 +18,7 @@ import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
 export function SignInPage() {
   const { t } = useI18n();
   const adminCode = useAdminCode();
+  const methods = useSingleSignOn();
   return (
     <main className="sign-in lights">
       <div className="welcome">
@@ -31,22 +32,23 @@ export function SignInPage() {
       </div>
       <div className="door">
         <ClearWarning />
-        {adminCode ? <AdministratorForm code={adminCode} /> : <Entrance />}
+        <OnlyInHttps required={methods.isHttpsOnly}>
+          {adminCode ? <AdministratorForm code={adminCode} /> : <Entrance methods={methods} />}
+        </OnlyInHttps>
       </div>
     </main>
   );
 }
 
 /** For those who have an account, or who create theirs. */
-function Entrance() {
+function Entrance({ methods }: { methods: SingleSignOn }) {
   const { t } = useI18n();
   const { signIn } = useSession();
   const [challenge, setChallenge] = useState<Challenge>();
   useFocusOnRestart(challenge);
   const [code, setCode] = useState(() => takeCode("sign-up"));
   const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
-  const methods = useSingleSignOn();
-  const { provider, invitation, error, begin, newcomer, forgetNewcomer, isHttpsOnly } = methods;
+  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
   const signingUp = asksToSignUp || newcomer !== undefined;
 
   const leaveSignUp = () => {
@@ -64,7 +66,7 @@ function Entrance() {
 
   if (challenge) return <SecondFactorStep challenge={challenge} onRestart={() => setChallenge(undefined)} />;
   return (
-    <OnlyInHttps required={isHttpsOnly}>
+    <>
       <DoorTitle title={signingUp ? t("Create an account") : t("Sign in")} />
       {error && <ErrorNotice error={error} />}
       {signingUp ? (
@@ -89,7 +91,7 @@ function Entrance() {
           {t("Create an account")}
         </button>
       )}
-    </OnlyInHttps>
+    </>
   );
 }
 
