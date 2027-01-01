@@ -9,14 +9,16 @@ import { usableVersions } from "./versions";
 
 interface InstallDialogProps {
   offer: OfferedPlugin;
-  /** The installed version, if any. */
-  current?: string;
+  /** The installed version, if any. The one of the image can be installed too: an update may drop it. */
+  installed?: string;
+  /** Whether the gateways already have it, installed or in their image. */
+  isPresent: boolean;
   onInstalled(plugin: InstalledPlugin): void;
   onClose(): void;
 }
 
 /** Chooses a version among those that work here. What refuses it is shown, and nothing changes. */
-export function InstallDialog({ offer, current, onInstalled, onClose }: InstallDialogProps) {
+export function InstallDialog({ offer, installed, isPresent, onInstalled, onClose }: InstallDialogProps) {
   const { t } = useI18n();
   const api = useApi();
   const versionId = useId();
@@ -29,7 +31,7 @@ export function InstallDialog({ offer, current, onInstalled, onClose }: InstallD
 
   return (
     <Dialog
-      title={current ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
+      title={isPresent ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
       onClose={onClose}
     >
       <form className="install-form" onSubmit={onSubmit}>
@@ -41,7 +43,7 @@ export function InstallDialog({ offer, current, onInstalled, onClose }: InstallD
           </Notice>
         )}
         <p>
-          {current
+          {isPresent
             ? t("What already uses this plugin runs the chosen version within seconds.")
             : t(
                 "Every gateway receives it. It does nothing until a workspace, a service or a route uses it.",
@@ -64,9 +66,9 @@ export function InstallDialog({ offer, current, onInstalled, onClose }: InstallD
             type="submit"
             className="button primary"
             aria-disabled={busy}
-            disabled={version === current}
+            disabled={version === installed}
           >
-            {current ? t("Change version") : t("Install")}
+            {isPresent ? t("Change version") : t("Install")}
           </button>
         </div>
       </form>
