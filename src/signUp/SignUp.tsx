@@ -29,7 +29,7 @@ interface SignUpProps {
   /** Leaves for the identity provider. */
   begin(): void;
   /** Receives the session of the new account, or what is still needed to open it. */
-  onAnswer(answer: SignInAnswer): void;
+  onAnswer(answer: SignInAnswer): void | Promise<void>;
 }
 
 /** Creates an account: the person proves who they are first, then chooses its name. */
@@ -106,7 +106,7 @@ function AccountForm({ code, invitation, onAnswer }: AccountFormProps & { code: 
   const { onSubmit, error, busy } = useSubmit(async () => {
     if (repeated !== password) throw new Error("The two passwords are different.");
     const account = { code, name, password, first_name: firstName, last_name: lastName };
-    onAnswer(await createAdminApi().createAccount(account));
+    await onAnswer(await createAdminApi().createAccount(account));
   });
 
   return (
@@ -156,7 +156,7 @@ function WorkspaceForm({ proof, invitation, onAnswer }: AccountFormProps & { pro
   const [name, setName] = useState("");
   const { onSubmit, error, busy } = useSubmit(async () => {
     const { code, verifier } = proof;
-    onAnswer(await createAdminApi().createAccount({ code, verifier, name }));
+    await onAnswer(await createAdminApi().createAccount({ code, verifier, name }));
   });
   return (
     <form onSubmit={onSubmit}>

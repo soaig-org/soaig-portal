@@ -161,7 +161,7 @@ function Nothing({ isProtected, workspace }: { isProtected: boolean; workspace?:
     return (
       <div className="empty">
         <h2>{t("Nothing suspicious in the last 24 hours")}</h2>
-        <p>{t("The gateways report what the plugin waf finds within 10 seconds.")}</p>
+        <p>{t("What the plugin waf finds appears here with the next report of the gateways.")}</p>
       </div>
     );
   }

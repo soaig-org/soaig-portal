@@ -10,6 +10,9 @@ import type {
   Certificates,
   Challenge,
   Change,
+  ClientAuthority,
+  ClientCertificateDocument,
+  ClientCertificates,
   Cluster,
   ClusterDocument,
   CostBudgets,
@@ -28,6 +31,9 @@ import type {
   Kind,
   Me,
   NewAccount,
+  NewClientCertificate,
+  NewServerCertificate,
+  NewServerRenewal,
   ObjectDocument,
   OfferedPlugin,
   OpenedSession,
@@ -36,6 +42,9 @@ import type {
   Provided,
   Rights,
   SecondFactor,
+  ServerAuthority,
+  ServerCertificateDocument,
+  ServerCertificates,
   Settings,
   SignInAnswer,
   SignInMethods,
@@ -89,6 +98,8 @@ export interface AdminApi {
   saveSecondFactor(methods: Factor[]): Promise<SecondFactor>;
   signUp(): Promise<SignUp>;
   saveSignUp(document: SignUpDocument): Promise<SignUp>;
+  /** Moves the token of this client to a cookie, and returns the key that goes with it. */
+  keepSession(): Promise<string>;
   closeSession(): Promise<void>;
   me(): Promise<Me>;
   changePassword(current: string, next: string): Promise<void>;
@@ -181,6 +192,30 @@ export interface AdminApi {
   /** Adds a certificate, or replaces the one of this name. */
   saveCertificate(workspace: string, name: string, document: CertificateDocument): Promise<void>;
   deleteCertificate(workspace: string, name: string): Promise<void>;
+  clientCertificates(workspace: string): Promise<ClientCertificates>;
+  /** With replace, every certificate that the current authority signed is refused. */
+  createClientAuthority(workspace: string, replace: boolean): Promise<ClientAuthority>;
+  deleteClientAuthority(workspace: string): Promise<void>;
+  createClientCertificate(
+    workspace: string,
+    document: ClientCertificateDocument,
+  ): Promise<NewClientCertificate>;
+  /** The gateways refuse it from then on. */
+  revokeClientCertificate(workspace: string, serial: string): Promise<void>;
+  serverCertificates(workspace: string): Promise<ServerCertificates>;
+  /** With replace, the gateways accept the current authority too, until it is removed. */
+  createServerAuthority(workspace: string, replace: boolean): Promise<ServerAuthority>;
+  deleteServerAuthority(workspace: string): Promise<void>;
+  /** The gateways refuse what the authority before the current one signed. */
+  removeFormerServerAuthority(workspace: string): Promise<void>;
+  createServerCertificate(
+    workspace: string,
+    document: ServerCertificateDocument,
+  ): Promise<NewServerCertificate>;
+  revokeServerCertificate(workspace: string, serial: string): Promise<void>;
+  createServerRenewal(workspace: string, service: string): Promise<NewServerRenewal>;
+  /** The certificates that the server has stay good. */
+  deleteServerRenewal(workspace: string, service: string): Promise<void>;
   workspaces(): Promise<Workspace[]>;
   createWorkspace(name: string, type: WorkspaceType): Promise<Workspace>;
   /** Replaces the limits that are given, and keeps the others. Null removes a limit. */
@@ -212,13 +247,16 @@ function uploadPath({ workspaces = [], dryRun }: { workspaces?: string[] | null;
   return `/v1/installed-plugins?${query}`;
 }
 
+/** Authorization of whoever has the whole token. */
+export const bearer = (token: string) => `Bearer ${token}`;
+
 /**
  * Client of the Admin API, which is served on the same origin as the portal.
- * It needs no token to open a session. onUnauthorized is called when the token is refused.
+ * It needs no authorization to open a session. onUnauthorized is called when it is refused.
  */
-export function createAdminApi(token?: string, onUnauthorized: () => void = () => {}): AdminApi {
+export function createAdminApi(authorization?: string, onUnauthorized: () => void = () => {}): AdminApi {
   async function call(method: string, path: string, body?: string | Blob, contentType = "application/json") {
-    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+    const headers: Record<string, string> = authorization ? { Authorization: authorization } : {};
     if (body !== undefined) headers["Content-Type"] = contentType;
     let response: Response;
     try {
@@ -263,6 +301,8 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     workspace ? `${at("workspaces", workspace)}/alerts` : "/v1/alerts";
   const certificatesOf = (workspace: string, name = "") =>
     `${at("workspaces", workspace)}/certificates${name && `/${encodeURIComponent(name)}`}`;
+  const clientsOf = (workspace: string, what: string) => `${at("workspaces", workspace)}/client-${what}`;
+  const serversOf = (workspace: string, what: string) => `${at("workspaces", workspace)}/server-${what}`;
   const statusPageOf = (workspace: string) => `${at("workspaces", workspace)}/status-page`;
 
   return {
@@ -277,6 +317,7 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     saveSignUp: (document) => send("PUT", "/v1/sign-up", document),
     secondFactor: () => request("GET", "/v1/second-factor"),
     saveSecondFactor: (methods) => send("PUT", "/v1/second-factor", { methods }),
+    keepSession: async () => (await request<{ key: string }>("PUT", "/v1/session")).key,
     closeSession: () => request("DELETE", "/v1/session"),
     me: () => request("GET", "/v1/me"),
     changePassword: (current, next) => send("PUT", "/v1/me/password", { current, new: next }),
@@ -346,6 +387,26 @@ export function createAdminApi(token?: string, onUnauthorized: () => void = () =
     certificates: (workspace) => request("GET", certificatesOf(workspace)),
     saveCertificate: (workspace, name, document) => send("PUT", certificatesOf(workspace, name), document),
     deleteCertificate: (workspace, name) => request("DELETE", certificatesOf(workspace, name)),
+    clientCertificates: (workspace) => request("GET", clientsOf(workspace, "certificates")),
+    createClientAuthority: (workspace, replace) =>
+      send("POST", clientsOf(workspace, "authority"), { replace }),
+    deleteClientAuthority: (workspace) => request("DELETE", clientsOf(workspace, "authority")),
+    createClientCertificate: (workspace, document) =>
+      send("POST", clientsOf(workspace, "certificates"), document),
+    revokeClientCertificate: (workspace, serial) =>
+      request("DELETE", clientsOf(workspace, `certificates/${encodeURIComponent(serial)}`)),
+    serverCertificates: (workspace) => request("GET", serversOf(workspace, "certificates")),
+    createServerAuthority: (workspace, replace) =>
+      send("POST", serversOf(workspace, "authority"), { replace }),
+    deleteServerAuthority: (workspace) => request("DELETE", serversOf(workspace, "authority")),
+    removeFormerServerAuthority: (workspace) => request("DELETE", serversOf(workspace, "authority/former")),
+    createServerCertificate: (workspace, document) =>
+      send("POST", serversOf(workspace, "certificates"), document),
+    revokeServerCertificate: (workspace, serial) =>
+      request("DELETE", serversOf(workspace, `certificates/${encodeURIComponent(serial)}`)),
+    createServerRenewal: (workspace, service) => send("POST", serversOf(workspace, "renewals"), { service }),
+    deleteServerRenewal: (workspace, service) =>
+      request("DELETE", serversOf(workspace, `renewals/${encodeURIComponent(service)}`)),
     workspaces: () => items("/v1/workspaces"),
     createWorkspace: (name, type) => send("POST", "/v1/workspaces", { name, type }),
     updateWorkspace: (name, settings) => send("PUT", at("workspaces", name), settings),

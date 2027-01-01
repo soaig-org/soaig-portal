@@ -24,7 +24,7 @@ export function TopBar({ children }: { children: ReactNode }) {
         <Link to={{ page: "account" }} title={t("My account")} aria-label={t("My account, {name}", { name })}>
           <Icon name="consumers" /> <span>{name}</span>
         </Link>
-        <button type="button" aria-label={t("Sign out")} title={t("Sign out")} onClick={signOut}>
+        <button type="button" aria-label={t("Sign out")} title={t("Sign out")} onClick={() => signOut()}>
           <Icon name="leave" /> <span>{t("Sign out")}</span>
         </button>
       </div>

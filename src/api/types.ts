@@ -31,6 +31,8 @@ export interface Me extends Rights, Profile {
   external?: boolean;
   /** End of the session. Absent for SOAIG_ADMIN_TOKEN, which is not a user. */
   expires_at?: string;
+  /** Minutes without activity after which the session ends. Absent when only its end counts. */
+  idle_minutes?: number;
   /** Absent when no authenticator application can sign this person in. */
   authenticator?: Authenticator;
 }
@@ -234,6 +236,11 @@ export const AUDITED_KINDS = [
   "status_page",
   "installed_plugin",
   "certificate",
+  "client_authority",
+  "client_certificate",
+  "server_authority",
+  "server_certificate",
+  "server_renewal",
   "sign_up",
   "second_factor",
   "join_token",
@@ -361,6 +368,104 @@ export interface CertificateDocument {
   private_key: string;
 }
 
+/** What signs the certificates of the clients of a workspace. */
+export interface ClientAuthority {
+  /** In PEM, for the authorities of a workspace. */
+  certificate: string;
+  not_after: string;
+  /** Whether a workspace asks its clients for a certificate of this authority. */
+  used: boolean;
+}
+
+/** A certificate that an authority of a workspace signed. */
+export interface IssuedCertificate {
+  serial: string;
+  not_before: string;
+  not_after: string;
+  created_by: string;
+  /** Absent while the gateways accept it. */
+  revoked_at?: string;
+}
+
+export interface ClientCertificate extends IssuedCertificate {
+  name: string;
+}
+
+export interface ClientCertificates {
+  /** False when the control plane has no key to encrypt the one of the authority. */
+  available: boolean;
+  authority: ClientAuthority | null;
+  items: ClientCertificate[];
+}
+
+export interface CertificateLife {
+  days: number;
+  /** From an owner that keeps its private key, in PEM. */
+  request?: string;
+}
+
+export interface ClientCertificateDocument extends CertificateLife {
+  name: string;
+}
+
+/** In PEM. This is the only time that the private key is shown. */
+export interface NewKeyPair {
+  certificate: string;
+  /** Absent when the owner sent a request. */
+  private_key?: string;
+}
+
+export type NewClientCertificate = ClientCertificate & NewKeyPair;
+
+/** What signs the certificates of the servers behind the services of a workspace. */
+export interface ServerAuthority {
+  certificate: string;
+  not_after: string;
+}
+
+export interface ServerCertificate extends IssuedCertificate {
+  service: string;
+  /** The one of the service when it was signed. */
+  host: string;
+  /** Signed by the authority before the current one. */
+  former: boolean;
+}
+
+/** Lets the server of a service ask for its certificates itself, with ACME. */
+export interface ServerRenewal {
+  service: string;
+  key_id: string;
+  created_by: string;
+  created_at: string;
+  /** Absent before the first certificate. */
+  last_used_at?: string;
+}
+
+export interface ServerCertificates {
+  /** False when the control plane has no key to encrypt the one of the authority. */
+  available: boolean;
+  authority: ServerAuthority | null;
+  /** The one before, that the gateways accept until somebody removes it. */
+  former: ServerAuthority | null;
+  /** Whether a service trusts them. */
+  used: boolean;
+  renewals: ServerRenewal[];
+  items: ServerCertificate[];
+}
+
+export interface ServerCertificateDocument extends CertificateLife {
+  service: string;
+}
+
+export type NewServerCertificate = ServerCertificate & NewKeyPair;
+
+/** This is the only time that the secret is shown. */
+export interface NewServerRenewal extends ServerRenewal {
+  /** Path of the ACME directory, on the control plane. */
+  directory: string;
+  secret: string;
+}
+
 export interface Snapshot {
   version: number;
   created_at: string;
@@ -381,6 +486,8 @@ export interface PluginManifest {
   description?: string;
   /** Where to report a problem. */
   issues?: string;
+  /** Where its code is. */
+  source?: string;
   /** An SVG image, that someone else may have drawn: only show it as an image. */
   logo?: string;
   category?: string;
@@ -399,6 +506,8 @@ export interface OfferedVersion {
   version: string;
   /** The versions of Soaig that it works with, such as ">=0.6.0 <1.0.0". */
   soaig: string;
+  /** Where its code is, as it was published. */
+  source?: string;
   /** Why it cannot be installed here. */
   problem?: string;
 }

@@ -8,6 +8,7 @@ import { TurnOnPlugin } from "../plugins/TurnOnPlugin";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { FirstItems } from "../ui/FirstItems";
 import { PageHeader } from "../ui/PageHeader";
+import { saveFile } from "../ui/saveFile";
 import { useSubmit } from "../ui/useSubmit";
 import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
@@ -88,11 +89,8 @@ function Export({ month, workspace }: { month: string; workspace?: string }) {
   const { t } = useI18n();
   const api = useApi();
   const { onSubmit, busy, error } = useSubmit(async () => {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(await api.costsFile({ month, workspace }));
-    link.download = `costs-${month}${workspace ? `-${workspace}` : ""}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const name = `costs-${month}${workspace ? `-${workspace}` : ""}.csv`;
+    saveFile(name, await api.costsFile({ month, workspace }));
   });
   return (
     <form onSubmit={onSubmit}>
@@ -144,7 +142,7 @@ function Month({ costs, workspace }: { costs: Costs; workspace?: string }) {
       )}
       <p className="hint">
         {t(
-          "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. The gateways report every 10 seconds.",
+          "A call counts when the service received it and did not fail with a 5xx error. Months are in UTC. A call appears here with the next report of its gateway.",
         )}
       </p>
     </div>

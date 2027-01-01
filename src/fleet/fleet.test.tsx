@@ -11,9 +11,11 @@ describe("FleetPage", () => {
       gateway({ name: "up" }),
       gateway({ name: "late", state: "outdated", snapshot_version: 6 }),
       gateway({ name: "stuck", state: "outdated", snapshot_version: 6, last_error: "no" }),
+      gateway({ name: "without-the-new-key", last_error: "the signature is not valid" }),
       gateway({
         name: "gone",
         state: "offline",
+        last_error: "no",
         status: null,
         last_seen_at: new Date(Date.now() - 750_000).toISOString(),
       }),
@@ -25,6 +27,7 @@ describe("FleetPage", () => {
     expect(within(await row("late")).getByText("Synchronizing")).toBeTruthy();
     expect(within(await row("late")).getByText("version 6 / 7")).toBeTruthy();
     expect(within(await row("stuck")).getByText("Configuration refused")).toBeTruthy();
+    expect(within(await row("without-the-new-key")).getByText("Configuration refused")).toBeTruthy();
     const offline = within(await row("gone")).getByText("Offline for 12 min");
     expect(offline.title).toMatch(/^Last report: /);
     // A gateway that answers reports every few seconds: its last report tells nothing.

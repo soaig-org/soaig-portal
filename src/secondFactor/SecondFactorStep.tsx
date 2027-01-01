@@ -23,7 +23,7 @@ export function SecondFactorStep({ challenge, onRestart }: SecondFactorStepProps
   const [opened, setOpened] = useState<OpenedSession>();
 
   // The recovery codes come first: entering the portal would lose them.
-  const enter = (session: OpenedSession) =>
+  const enter = async (session: OpenedSession) =>
     session.recovery_codes ? setOpened(session) : signIn(session.token);
 
   if (opened?.recovery_codes)
@@ -38,8 +38,9 @@ function useFocusOnArrival<T extends HTMLElement>(): RefObject<T | null> {
   return ref;
 }
 
-function NewRecoveryCodes(props: { codes: string[]; onSaved(): void }) {
+function NewRecoveryCodes({ codes, onSaved }: { codes: string[]; onSaved(): Promise<void> }) {
   const { t } = useI18n();
+  const [error, setError] = useState<Error>();
   const title = t("Save your recovery codes");
   useDoorTitle(title);
   const heading = useFocusOnArrival<HTMLHeadingElement>();
@@ -48,7 +49,8 @@ function NewRecoveryCodes(props: { codes: string[]; onSaved(): void }) {
       <h2 ref={heading} tabIndex={-1}>
         {title}
       </h2>
-      <RecoveryCodes {...props} />
+      {error && <ErrorNotice error={error} />}
+      <RecoveryCodes codes={codes} onSaved={() => onSaved().catch(setError)} />
     </>
   );
 }
@@ -57,7 +59,7 @@ function ChallengeForm({
   challenge: { challenge, method, sent_to, setup },
   onRestart,
   onOpened,
-}: SecondFactorStepProps & { onOpened(session: OpenedSession): void }) {
+}: SecondFactorStepProps & { onOpened(session: OpenedSession): Promise<void> }) {
   const { t } = useI18n();
   const title = setup ? t("Add an authenticator application") : t("Confirm that it is you");
   useDoorTitle(title);

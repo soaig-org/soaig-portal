@@ -42,7 +42,7 @@ test("follows the tokens of a consumer until its quota is used up", async ({ pag
 
   await signIn(page);
   await page.goto(`quotas?workspace=${workspace}`);
-  // The gateway reports every 10 seconds, and the page reads as often.
+  // The page reads as often as the gateway reports.
   const row = page.getByRole("row", { name: /^ann/ });
   await expect(row).toContainText("Used up", { timeout: 30_000 });
   await expect(row).toContainText("of 1,000");

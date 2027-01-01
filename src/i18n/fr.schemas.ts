@@ -11,6 +11,7 @@ export const frSchemas: Record<string, string> = {
   Allow: "Autoriser",
   Audiences: "Audiences",
   Authorities: "Autorités",
+  Balancing: "Répartition",
   "Batch size": "Taille des lots",
   Body: "Corps",
   Budgets: "Budgets",
@@ -49,6 +50,7 @@ export const frSchemas: Record<string, string> = {
   Interval: "Intervalle",
   Issuer: "Émetteur",
   "Jwks uri": "Adresse JWKS",
+  "Keep sessions": "Garder les sessions",
   Leeway: "Tolérance",
   Limit: "Limite",
   Limits: "Limites",
@@ -124,6 +126,9 @@ export const frSchemas: Record<string, string> = {
     "Préfixe ajouté au chemin de chaque requête. Un service gRPC n’en a pas.",
   "Other attempts when the API cannot be reached, does not answer in time or answers 502, 503 or 504. A POST, a PATCH or a gRPC call that was already sent is never repeated.":
     "Autres tentatives quand l’API est injoignable, ne répond pas à temps ou répond 502, 503 ou 504. Un POST, un PATCH ou un appel gRPC déjà envoyé n’est jamais répété.",
+  "Also accepts the certificates that the control plane created for the servers of the workspace. The public authorities are then not accepted. With https.":
+    "Accepte aussi les certificats que le control plane a créés pour les serveurs du workspace. Les autorités publiques ne sont alors plus acceptées. Avec https.",
+  "Workspace authority": "Autorité du workspace",
   "Largest request body, in bytes. Without it, SOAIG_MAX_BODY_SIZE of the gateway applies. SOAIG_BODY_SIZE_CEILING applies in any case. Not for gRPC, whose servers limit the size of the messages.":
     "Plus grand corps de requête, en octets. Sans lui, SOAIG_MAX_BODY_SIZE de la gateway s’applique. SOAIG_BODY_SIZE_CEILING s’applique dans tous les cas. Sans objet pour gRPC, dont les serveurs limitent la taille des messages.",
   "Milliseconds without any byte of the answer, for each attempt. Raise it for the gRPC streams and the WebSocket connections that stay silent.":
@@ -177,10 +182,14 @@ export const frSchemas: Record<string, string> = {
     "Retire le préfixe reconnu avant d’appeler le service.",
   "Send the Host header of the client.": "Transmet l’en-tête Host du client.",
   "Share of the traffic. 0 drains the target.": "Part du trafic. 0 vide la cible.",
+  "With in_turn, each target gets its share of the requests. With least_requests, a request goes to the target that has the fewest in progress for its weight, which suits streams, WebSocket and requests of very different lengths. Each gateway only counts its own requests.":
+    "Avec in_turn, chaque cible reçoit sa part des requêtes. Avec least_requests, une requête va à la cible qui en a le moins en cours pour son poids, ce qui convient aux flux, à WebSocket et aux requêtes de durées très différentes. Chaque gateway ne compte que ses propres requêtes.",
+  "Sends the requests of a browser to the same target, with a cookie (sticky sessions). When this target fails, another one takes the session. A target of weight 0 keeps its sessions and gets no new one.":
+    "Envoie les requêtes d’un navigateur à la même cible, avec un cookie (sessions collantes). Quand cette cible échoue, une autre prend la session. Une cible de poids 0 garde ses sessions et n’en reçoit pas de nouvelle.",
   "Requests sent by each gateway to its targets. A target that fails them gets no traffic. When all of them fail, they all get traffic again.":
     "Requêtes envoyées par chaque gateway à ses cibles. Une cible qui échoue ne reçoit plus de trafic. Quand toutes échouent, elles en reçoivent toutes à nouveau.",
-  "Name for the Host header and the certificate. By default, the host of the target.":
-    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible.",
+  "Name for the Host header and the certificate. By default, the host of the target. With https, when every service of the upstream names its own authorities, the host of the first of them by name.":
+    "Nom pour l’en-tête Host et le certificat. Par défaut, l’hôte de la cible. Avec https, quand tous les services de l’upstream nomment leurs propres autorités, l’hôte du premier d’entre eux par nom.",
   "Any status below 400 is a success.": "Tout statut inférieur à 400 est un succès.",
   "Seconds between two checks.": "Secondes entre deux contrôles.",
   "Seconds to connect, then to wait for the answer.":
@@ -880,6 +889,31 @@ export const frSchemas: Record<string, string> = {
   "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).":
     "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d’une réponse compressée pourrait alors révéler le secret (attaque BREACH).",
 
+  // scheduler
+  Timezone: "Fuseau horaire",
+  Closed: "Fermeture",
+  Days: "Jours",
+  From: "De",
+  To: "À",
+  Message: "Message",
+  monday: "lundi",
+  tuesday: "mardi",
+  wednesday: "mercredi",
+  thursday: "jeudi",
+  friday: "vendredi",
+  saturday: "samedi",
+  sunday: "dimanche",
+  "Closes an API at given hours of the week.": "Ferme une API à certaines heures de la semaine.",
+  "Time zone in which the hours are read, summer time included.":
+    "Fuseau horaire dans lequel les heures sont lues, heure d’été comprise.",
+  "When the API is closed, every week. Periods may overlap.":
+    "Quand l’API est fermée, chaque semaine. Les périodes peuvent se chevaucher.",
+  "Days on which the period starts.": "Jours où la période commence.",
+  "Start, such as `20:00`.": "Début, comme `20:00`.",
+  "End, such as `08:00`: the API opens at this time. When it is not after `from`, the period ends on the next day.":
+    "Fin, comme `08:00` : l’API ouvre à cette heure. Quand elle n’est pas après `from`, la période se termine le lendemain.",
+  "What the client reads while the API is closed.": "Ce que le client lit pendant que l’API est fermée.",
+
   // webhook-signature, from the version after 0.10.0
   "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.":
     "Vérifie qu’un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive.",
@@ -947,6 +981,18 @@ export const frSchemas: Record<string, string> = {
     "Version de TLS la plus ancienne que les clients peuvent utiliser.",
   "Only ciphers that clients may use. Without a value, those of the “intermediate” configuration.":
     "Seuls chiffrements que les clients peuvent utiliser. Sans valeur, ceux de la configuration « intermediate ».",
+  "Only ciphers that clients may use, the preferred one first. Without a value, those of the “intermediate” configuration.":
+    "Seuls chiffrements que les clients peuvent utiliser, le préféré en premier. Sans valeur, ceux de la configuration « intermediate ».",
+  "Only groups that clients may use for the key exchange. Without a value, the hybrids with ML-KEM and the usual curves.":
+    "Seuls groupes que les clients peuvent utiliser pour l’échange de clés. Sans valeur, les hybrides avec ML-KEM et les courbes habituelles.",
+  "Hours after which a session of the portal ends.":
+    "Heures au bout desquelles une session du portail se termine.",
+  "Minutes without activity after which a session of the portal ends. Without a value, only its duration counts.":
+    "Minutes sans activité au bout desquelles une session du portail se termine. Sans valeur, seule sa durée compte.",
+  "Tells the browsers that reach the Admin API and the portal in HTTPS to never use HTTP again for this host, whatever the port is.":
+    "Dit aux navigateurs qui joignent l’API d’administration et le portail en HTTPS de ne plus jamais utiliser HTTP pour cet hôte, quel que soit le port.",
+  "Days that the audit log is kept. Without a value, forever.":
+    "Jours pendant lesquels le journal d’audit est gardé. Sans valeur, pour toujours.",
   "Folder with the keys that plugins present to other services.":
     "Dossier des clés que les plugins présentent à d’autres services.",
   "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":

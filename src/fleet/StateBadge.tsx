@@ -18,8 +18,9 @@ interface StateBadgeProps {
 
 export function StateBadge({ state, refused, lastSeenAt }: StateBadgeProps) {
   const { t, date, elapsed } = useI18n();
-  // A gateway that refused the last configuration keeps the previous one: it will not catch up alone.
-  if (state === "outdated" && refused) return <Badge tone="critical">{t("Configuration refused")}</Badge>;
+  // It will not catch up alone. It is "healthy" when it runs the last configuration and refused the
+  // signing keys that came after: it will refuse the next one.
+  if (state !== "offline" && refused) return <Badge tone="critical">{t("Configuration refused")}</Badge>;
   if (state === "offline" && lastSeenAt)
     return (
       <Badge tone="critical" title={t("Last report: {date}", { date: date(lastSeenAt) })}>

@@ -24,7 +24,7 @@ This repository holds the admin portal of [Soaig](https://github.com/soaig-org/s
 | `src/users/`, `src/groups/`, `src/audit/` | Users, groups of the identity provider and their rights, audit log |
 | `src/signUp/` | Accounts that people create themselves: their forms, and who may do it |
 | `src/secondFactor/` | Second factor: what the sign in asks after the password, the application of an account, the settings of the administrator |
-| `src/certificates/` | Certificates of the domains of a workspace |
+| `src/certificates/` | Certificates of a workspace: its domains, its clients, and the servers behind its services |
 | `src/clusters/` | Clusters of gateways and the workspaces that they serve |
 | `src/marketplace/` | Plugins to install on the gateways, those that an update took away, their versions, and those that an administrator sends as files |
 | `src/settings/` | Active settings of the control plane and of the gateways |
@@ -49,6 +49,7 @@ npm run build && npm run e2e    # needs the stack
 ## Rules of this repository
 
 - The portal only uses the public Admin API. What it needs and does not find there is first added to the contract, in soaig-core.
+- The tab only keeps half of the token of a session, a cookie holds the other one. Never store a whole token.
 - A form never knows a plugin: everything comes from its JSON Schema. Its logo comes with its manifest and is only shown as an image. Only the French of the official plugins is written here, in `src/i18n/fr.plugins.ts`: a new one comes with its translation.
 - The control plane serves the portal with a strict Content Security Policy: no inline script or `style` element, nothing loaded from another host.
 - A text is written in English in `t("…")`, with its French translation in the same commit. The tests find the missing ones.

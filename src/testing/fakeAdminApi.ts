@@ -8,6 +8,7 @@ import {
   type Certificates,
   type Challenge,
   type Change,
+  type ClientCertificates,
   type Cluster,
   type Cost,
   type CostBudget,
@@ -24,6 +25,7 @@ import {
   type Provided,
   type Release,
   type SecondFactor,
+  type ServerCertificates,
   type Settings,
   type SignUp,
   type StatusPage,
@@ -34,9 +36,19 @@ import {
   type User,
   type WorkspaceType,
 } from "../api/types";
-import { certificate, gateway, MANIFESTS, SCHEMAS, stored } from "./fixtures";
+import {
+  certificate,
+  clientCertificate,
+  gateway,
+  MANIFESTS,
+  SCHEMAS,
+  serverCertificate,
+  stored,
+} from "./fixtures";
 
 export const TOKEN = "test-token";
+/** What the tab keeps of the token. The cookie holds the rest. */
+export const KEY = "test-key";
 export const PASSWORD = "a long password";
 /** The code that the application, or the email, gives. */
 export const CODE = "123456";
@@ -135,6 +147,17 @@ export class FakeAdminApi {
     authority: "https://acme-v02.api.letsencrypt.org/directory",
     automatic: [],
   };
+  clientCertificates: ClientCertificates = { available: true, authority: null, items: [] };
+  serverCertificates: ServerCertificates = {
+    available: true,
+    authority: null,
+    former: null,
+    used: false,
+    renewals: [],
+    items: [],
+  };
+  /** What the gateways have. */
+  manifests = MANIFESTS;
   offers: OfferedPlugin[] = [];
   installed: InstalledPlugin[] = [];
   /** Plugins that an update took out of the image. */
@@ -186,10 +209,12 @@ export class FakeAdminApi {
     }
     if (request === "POST /v1/session/second-factor") return this.answerChallenge(JSON.parse(String(body)));
     if (request === "POST /v1/session") return this.openSession(JSON.parse(String(body)));
-    if (new Headers(headers).get("Authorization") !== `Bearer ${TOKEN}`) {
+    const authorization = new Headers(headers).get("Authorization") ?? "";
+    if (![`Bearer ${TOKEN}`, `Session ${KEY}`].includes(authorization)) {
       const message = "A valid administrator token is required.";
       return Response.json({ error: { code: "unauthorized", message } }, { status: 401 });
     }
+    if (request === "PUT /v1/session") return Response.json({ key: KEY });
     return this.answer(method, new URL(path, "http://admin"), String(body ?? ""));
   }
 
@@ -283,7 +308,7 @@ export class FakeAdminApi {
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins")
-      return Response.json({ items: MANIFESTS.filter(({ name }) => !this.missing.includes(name)) });
+      return Response.json({ items: this.manifests.filter(({ name }) => !this.missing.includes(name)) });
     if (pathname === "/v1/marketplace") return Response.json({ items: this.offers });
     if (pathname.startsWith("/v1/installed-plugins")) return this.answerInstalled(method, url, body);
     if (pathname === "/v1/mcp/tools") return Response.json(this.proposal);
@@ -327,6 +352,11 @@ export class FakeAdminApi {
       return new Response(null, { status: 204 });
     }
     if (collection === "certificates") return this.answerCertificates(method, name, body);
+    if (collection === "client-authority") return this.answerClientAuthority(method);
+    if (collection === "client-certificates") return this.answerClientCertificates(method, name, body);
+    if (collection === "server-authority") return this.answerServerAuthority(method, name);
+    if (collection === "server-certificates") return this.answerServerCertificates(method, name, body);
+    if (collection === "server-renewals") return this.answerServerRenewals(method, name, body);
     if (collection === "config" && !url.search && method === "PUT") return this.applyConfig(body);
     if (collection === "config") return Response.json({ changes: this.changes });
     const own = this.objectsOf[workspace]?.[collection as Kind];
@@ -423,6 +453,72 @@ export class FakeAdminApi {
     const saved = certificate(name, { purpose, ...(purpose === "client" && { hosts: [] }) });
     others.push(saved);
     return Response.json(saved);
+  }
+
+  private answerClientAuthority(method: string): Response {
+    const { items } = this.clientCertificates;
+    items.length = 0;
+    this.clientCertificates.authority =
+      method === "POST"
+        ? { certificate: "Soaig authority\n", not_after: "2036-12-24T00:00:00Z", used: false }
+        : null;
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    return Response.json(this.clientCertificates.authority, { status: 201 });
+  }
+
+  private answerClientCertificates(method: string, serial = "", body = ""): Response {
+    const { items } = this.clientCertificates;
+    if (method === "GET") return Response.json(this.clientCertificates);
+    if (method === "DELETE") {
+      const revoked = items.find((item) => item.serial === serial);
+      if (revoked) revoked.revoked_at = DATE;
+      return new Response(null, { status: 204 });
+    }
+    const { name, request } = JSON.parse(body);
+    const saved = clientCertificate(name, { serial: `${items.length + 1}` });
+    items.push(saved);
+    const secret = request ? {} : { private_key: "the private key\n" };
+    return Response.json({ ...saved, certificate: "the certificate\n", ...secret }, { status: 201 });
+  }
+
+  private answerServerAuthority(method: string, former?: string): Response {
+    const servers = this.serverCertificates;
+    if (method === "POST") {
+      servers.former = servers.authority;
+      servers.authority = { certificate: "Servers\n", not_after: "2036-12-24T00:00:00Z" };
+      return Response.json(servers.authority, { status: 201 });
+    }
+    servers.former = null;
+    if (!former) servers.authority = null;
+    return new Response(null, { status: 204 });
+  }
+
+  private answerServerCertificates(method: string, serial = "", body = ""): Response {
+    const { items } = this.serverCertificates;
+    if (method === "GET") return Response.json(this.serverCertificates);
+    if (method === "DELETE") {
+      const revoked = items.find((item) => item.serial === serial);
+      if (revoked) revoked.revoked_at = DATE;
+      return new Response(null, { status: 204 });
+    }
+    const { service, request } = JSON.parse(body);
+    const saved = serverCertificate(service, { serial: `${items.length + 1}` });
+    items.push(saved);
+    const secret = request ? {} : { private_key: "the private key\n" };
+    return Response.json({ ...saved, certificate: "the certificate\n", ...secret }, { status: 201 });
+  }
+
+  private answerServerRenewals(method: string, name = "", body = ""): Response {
+    const servers = this.serverCertificates;
+    if (method === "DELETE") {
+      servers.renewals = servers.renewals.filter(({ service }) => service !== name);
+      return new Response(null, { status: 204 });
+    }
+    const { service } = JSON.parse(body);
+    const saved = { service, key_id: "the-key", created_by: "ada", created_at: DATE };
+    servers.renewals.push(saved);
+    const access = { directory: `/acme/staging/${service}/directory`, secret: "the-secret" };
+    return Response.json({ ...saved, ...access }, { status: 201 });
   }
 
   private answerInstalled(method: string, { pathname: path, searchParams }: URL, body: string): Response {

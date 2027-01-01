@@ -1,4 +1,13 @@
-import type { Certificate, Gateway, JsonSchema, Kind, PluginManifest, StoredObject } from "../api/types";
+import type {
+  Certificate,
+  ClientCertificate,
+  Gateway,
+  JsonSchema,
+  Kind,
+  PluginManifest,
+  ServerCertificate,
+  StoredObject,
+} from "../api/types";
 
 /** Short versions of the schemas of soaig-core, with one field of each sort. */
 export const SCHEMAS: Record<Kind, JsonSchema> = {
@@ -19,6 +28,7 @@ export const SCHEMAS: Record<Kind, JsonSchema> = {
       retries: { type: "integer", minimum: 0, default: 2 },
       read_timeout: { type: "integer", minimum: 1, default: 60000 },
       authorities: { type: "string", contentMediaType: "application/x-pem-file" },
+      workspace_authority: { type: "boolean" },
       notes: { type: "string", contentMediaType: "text/plain" },
     },
   },
@@ -264,6 +274,30 @@ export function certificate(name: string, change: Partial<Certificate> = {}): Ce
     not_after: inDays(365),
     readable: true,
     updated_at: inDays(-1),
+    ...change,
+  };
+}
+
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+/** The certificate of a client, good for 90 days. */
+export function clientCertificate(name: string, change: Partial<ClientCertificate> = {}): ClientCertificate {
+  return { serial: "1", name, not_before: inDays(0), not_after: inDays(90), created_by: "ada", ...change };
+}
+
+/** The certificate of the server of a service, good for a year. */
+export function serverCertificate(
+  service: string,
+  change: Partial<ServerCertificate> = {},
+): ServerCertificate {
+  return {
+    serial: "1",
+    service,
+    host: `${service}.internal`,
+    not_before: inDays(0),
+    not_after: inDays(365),
+    created_by: "ada",
+    former: false,
     ...change,
   };
 }

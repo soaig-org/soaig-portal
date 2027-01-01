@@ -73,6 +73,10 @@ const MESSAGES: [RegExp, string][] = [
   ],
   [/^must have (?<count>\d+) characters at most/, "Characters allowed, at most: {count}."],
   [/^must go up to the root: "(?<name>.*)" is missing$/, "must go up to the root: {name} is missing"],
+  [
+    /^in the workspace "(?<workspace>.*)", holds an authority of Soaig that was replaced or deleted/,
+    "In the workspace {workspace}, holds an authority of Soaig that was replaced or deleted: read the current one again",
+  ],
   [/^minProperties: /, "Fill in at least one of these fields."],
   [/^minItems: got \d+, want (?<count>\d+)$/, "Items needed, at least: {count}."],
   [/^maxItems: got \d+, want (?<count>\d+)$/, "Items allowed, at most: {count}."],

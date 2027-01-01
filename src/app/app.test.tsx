@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FakeAdminApi, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
+import { I18nProvider } from "../i18n";
+import { FakeAdminApi, KEY, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { App } from "./App";
+import { ClearWarning } from "./ClearWarning";
 
 describe("session", () => {
   function openDoor() {
@@ -20,6 +22,8 @@ describe("session", () => {
     await user.clear(screen.getByLabelText("Password"));
     await user.type(screen.getByLabelText("Password"), `${PASSWORD}{Enter}`);
     expect(await screen.findByRole("link", { name: "My account, alice" })).toBeTruthy();
+    // A script of the page only finds the half of the token that means nothing.
+    expect(Object.entries(sessionStorage)).toEqual([["soaig.session", KEY]]);
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(screen.getByLabelText("Password")).toBeTruthy();
     expect(sessionStorage.length).toBe(0);
@@ -71,6 +75,75 @@ describe("session", () => {
     api.fail("GET /v1/data-planes", 401, "A valid administrator token is required.");
     openPortal("", api);
     expect(await screen.findByText("The session has ended. Sign in again.")).toBeTruthy();
+  });
+});
+
+describe("a session with a limit of inactivity", () => {
+  const MINUTE = 60_000;
+  const told = (api: FakeAdminApi) => api.requests.filter((request) => request === "GET /v1/me").length;
+  const pass = (minutes: number) => act(() => vi.advanceTimersByTimeAsync(minutes * MINUTE));
+  afterEach(() => void vi.useRealTimers());
+
+  async function openWithLimit(idle_minutes?: number) {
+    vi.useFakeTimers();
+    const api = new FakeAdminApi();
+    api.me.idle_minutes = idle_minutes;
+    openPortal("", api);
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(screen.getByRole("heading", { name: "Fleet" })).toBeTruthy();
+    return api;
+  }
+
+  it("ends when nobody touches the portal", async () => {
+    const api = await openWithLimit(10);
+    await pass(9);
+    expect(api.requests).not.toContain("DELETE /v1/session");
+    expect(told(api)).toBe(1);
+    await pass(1);
+    expect(screen.getByText("The session has ended. Sign in again.")).toBeTruthy();
+    expect(api.requests).toContain("DELETE /v1/session");
+  });
+
+  it("lasts as long as somebody uses it, and tells the control plane", async () => {
+    const api = await openWithLimit(10);
+    await pass(9);
+    fireEvent.keyDown(document.body);
+    await pass(9);
+    expect(screen.getByRole("heading", { name: "Fleet" })).toBeTruthy();
+    expect(told(api)).toBe(2);
+  });
+
+  it("does not start again when the machine wakes up", async () => {
+    await openWithLimit(10);
+    vi.setSystemTime(Date.now() + 60 * MINUTE);
+    fireEvent.pointerMove(document.body);
+    await pass(1);
+    expect(screen.getByText("The session has ended. Sign in again.")).toBeTruthy();
+  });
+
+  it("does not end without a limit", async () => {
+    await openWithLimit();
+    await pass(60);
+    expect(screen.getByRole("heading", { name: "Fleet" })).toBeTruthy();
+  });
+});
+
+describe("the sign in in HTTP", () => {
+  const warning = /This page is not in HTTPS/;
+
+  it.each([
+    ["http://soaig.example", true],
+    ["https://soaig.example", false],
+    ["http://localhost:8001", false],
+    ["http://127.0.0.1:8001", false],
+    ["http://[::1]:8001", false],
+  ])("at %s, warns: %s", (address, warns) => {
+    render(
+      <I18nProvider>
+        <ClearWarning address={new URL(address)} />
+      </I18nProvider>,
+    );
+    expect(screen.queryByText(warning) !== null).toBe(warns);
   });
 });
 

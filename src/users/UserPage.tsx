@@ -116,7 +116,12 @@ function ProfileForm({ user, onSaved }: { user: User; onSaved(): void }) {
     <form className="small-form" onSubmit={onSubmit} onChange={onChange}>
       {error && <ErrorNotice error={error} />}
       <ProfileFields profile={profile} onChange={setProfile} />
-      <NewPasswordField label={t("New password, if they lost it")} value={password} onChange={setPassword} />
+      <NewPasswordField
+        label={t("New password, if they lost it")}
+        forAdministrator={user.administrator}
+        value={password}
+        onChange={setPassword}
+      />
       <button type="submit" className="button primary" aria-disabled={busy}>
         {t("Save")}
       </button>
