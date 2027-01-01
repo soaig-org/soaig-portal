@@ -194,6 +194,7 @@ export class FakeAdminApi {
         sign_up: enabled ? { email_domains, host_domain, emails: this.sendsEmails } : null,
         admin_token: this.adminToken,
         first_administrator: this.users.length === 0,
+        https_only: true,
       });
     }
     if (request === "POST /v1/sign-up/requests") return new Response(null, { status: 204 });

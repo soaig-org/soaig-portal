@@ -111,6 +111,8 @@ export interface SignInMethods {
   admin_token: boolean;
   /** Whether nobody has an account yet. */
   first_administrator: boolean;
+  /** Whether a browser of another machine must come in HTTPS. */
+  https_only: boolean;
 }
 
 /** What someone who opened a link of `soaig-control-plane admin-link` chooses. */

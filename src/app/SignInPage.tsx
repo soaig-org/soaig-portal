@@ -10,7 +10,7 @@ import logo from "../ui/soaig-logo-dark.svg";
 import { TextField } from "../ui/TextField";
 import { useSubmit } from "../ui/useSubmit";
 import { AdministratorForm, FirstAdministratorHint } from "./AdministratorForm";
-import { ClearWarning } from "./ClearWarning";
+import { ClearWarning, OnlyInHttps } from "./ClearWarning";
 import { ProviderButton } from "./ProviderButton";
 import { useDoorTitle } from "./useDoorTitle";
 import { type SingleSignOn, useSingleSignOn } from "./useSingleSignOn";
@@ -46,7 +46,7 @@ function Entrance() {
   const [code, setCode] = useState(() => takeCode("sign-up"));
   const [asksToSignUp, setAsksToSignUp] = useState(code !== undefined);
   const methods = useSingleSignOn();
-  const { provider, invitation, error, begin, newcomer, forgetNewcomer } = methods;
+  const { provider, invitation, error, begin, newcomer, forgetNewcomer, isHttpsOnly } = methods;
   const signingUp = asksToSignUp || newcomer !== undefined;
 
   const leaveSignUp = () => {
@@ -64,7 +64,7 @@ function Entrance() {
 
   if (challenge) return <SecondFactorStep challenge={challenge} onRestart={() => setChallenge(undefined)} />;
   return (
-    <>
+    <OnlyInHttps required={isHttpsOnly}>
       <DoorTitle title={signingUp ? t("Create an account") : t("Sign in")} />
       {error && <ErrorNotice error={error} />}
       {signingUp ? (
@@ -89,7 +89,7 @@ function Entrance() {
           {t("Create an account")}
         </button>
       )}
-    </>
+    </OnlyInHttps>
   );
 }
 

@@ -5,7 +5,7 @@ import { I18nProvider } from "../i18n";
 import { FakeAdminApi, KEY, PASSWORD, TOKEN } from "../testing/fakeAdminApi";
 import { openPortal } from "../testing/openPortal";
 import { App } from "./App";
-import { ClearWarning } from "./ClearWarning";
+import { ClearWarning, OnlyInHttps } from "./ClearWarning";
 
 describe("session", () => {
   function openDoor() {
@@ -144,6 +144,23 @@ describe("the sign in in HTTP", () => {
       </I18nProvider>,
     );
     expect(screen.queryByText(warning) !== null).toBe(warns);
+  });
+
+  it.each([
+    ["http://soaig.example", true, false],
+    ["http://soaig.example", false, true],
+    ["https://soaig.example", true, true],
+    ["http://localhost:8001", true, true],
+  ])("at %s, when HTTPS is required: %s, asks for a password: %s", (address, required, asks) => {
+    render(
+      <I18nProvider>
+        <OnlyInHttps required={required} address={new URL(address)}>
+          the form
+        </OnlyInHttps>
+      </I18nProvider>,
+    );
+    expect(screen.queryByText("the form") !== null).toBe(asks);
+    expect(screen.queryByText(/only lets people sign in over HTTPS/) === null).toBe(asks);
   });
 });
 

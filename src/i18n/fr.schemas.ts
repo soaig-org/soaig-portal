@@ -981,12 +981,14 @@ export const frSchemas: Record<string, string> = {
     "Seuls groupes que les clients peuvent utiliser pour l’échange de clés. Sans valeur, les hybrides avec ML-KEM et les courbes habituelles.",
   "Hours after which a session of the portal ends.":
     "Heures au bout desquelles une session du portail se termine.",
-  "Minutes without activity after which a session of the portal ends. Without a value, only its duration counts.":
-    "Minutes sans activité au bout desquelles une session du portail se termine. Sans valeur, seule sa durée compte.",
+  "Minutes without activity after which a session of the portal ends. With off, only its duration counts.":
+    "Minutes sans activité au bout desquelles une session du portail se termine. Avec off, seule sa durée compte.",
   "Tells the browsers that reach the Admin API and the portal in HTTPS to never use HTTP again for this host, whatever the port is.":
     "Dit aux navigateurs qui joignent l’API d’administration et le portail en HTTPS de ne plus jamais utiliser HTTP pour cet hôte, quel que soit le port.",
-  "Days that the audit log is kept. Without a value, forever.":
-    "Jours pendant lesquels le journal d’audit est gardé. Sans valeur, pour toujours.",
+  "Days that the audit log is kept. With off, forever.":
+    "Jours pendant lesquels le journal d’audit est gardé. Avec off, pour toujours.",
+  "Refuses the portal to the browsers of other machines that come in HTTP.":
+    "Refuse le portail aux navigateurs des autres machines qui arrivent en HTTP.",
   "Folder with the keys that plugins present to other services.":
     "Dossier des clés que les plugins présentent à d’autres services.",
   "Countries of the addresses. Without a value, the database of the installed plugin, else of the image.":
