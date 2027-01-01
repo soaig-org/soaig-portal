@@ -1,9 +1,18 @@
-import type { InstalledPlugin, PluginManifest } from "../api/types";
+import type { InstalledPlugin } from "../api/types";
 import { useI18n } from "../i18n";
 import { MoreAboutPlugin } from "../plugins/AboutPlugin";
 import { Badge } from "../ui/Badge";
 import { PluginLogo } from "../ui/PluginLogo";
-import { aboutOf, type Entry, problemOf, updateOf, usableVersions } from "./versions";
+import {
+  aboutOf,
+  currentOf,
+  type Entry,
+  problemOf,
+  shownOf,
+  sourceOf,
+  updateOf,
+  usableVersions,
+} from "./versions";
 
 interface Actions {
   onInstall(entry: Entry): void;
@@ -15,13 +24,11 @@ interface Actions {
 interface MarketplaceTableProps {
   installed: Entry[];
   available: Entry[];
-  /** What the gateways have, by name. */
-  manifests: Map<string, PluginManifest>;
   /** Nothing for who may only look. */
   actions?: Actions;
 }
 
-export function MarketplaceTable({ installed, available, manifests, actions }: MarketplaceTableProps) {
+export function MarketplaceTable({ installed, available, actions }: MarketplaceTableProps) {
   const { t } = useI18n();
   const group = (title: string, entries: Entry[]) =>
     entries.length > 0 && (
@@ -32,7 +39,7 @@ export function MarketplaceTable({ installed, available, manifests, actions }: M
           </th>
         </tr>
         {entries.map((entry) => (
-          <PluginRow key={entry.name} entry={entry} manifest={manifests.get(entry.name)} actions={actions} />
+          <PluginRow key={entry.name} entry={entry} actions={actions} />
         ))}
       </tbody>
     );
@@ -56,15 +63,14 @@ export function MarketplaceTable({ installed, available, manifests, actions }: M
 
 interface PluginRowProps {
   entry: Entry;
-  manifest?: PluginManifest;
   actions?: Actions;
 }
 
-function PluginRow({ entry, manifest, actions }: PluginRowProps) {
+function PluginRow({ entry, actions }: PluginRowProps) {
   const { t } = useI18n();
   const { name, installed } = entry;
   const isUploaded = Boolean(installed?.uploaded_by);
-  const about = aboutOf(entry, manifest);
+  const about = aboutOf(entry);
   return (
     <tr>
       <th scope="row">
@@ -79,7 +85,7 @@ function PluginRow({ entry, manifest, actions }: PluginRowProps) {
         </span>
       </th>
       <td>
-        <Versions entry={entry} bundled={manifest?.version} />
+        <Versions entry={entry} />
       </td>
       <td>
         <Publisher entry={entry} />
@@ -109,7 +115,8 @@ function PluginRow({ entry, manifest, actions }: PluginRowProps) {
 
 function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
   const { t } = useI18n();
-  const { name, installed, offer } = entry;
+  const { name, offer } = entry;
+  const isPresent = Boolean(currentOf(entry));
   if (usableVersions(offer).length === 0) return null;
   // The window proposes the newest version first, and still lets one choose another.
   if (updateOf(entry))
@@ -127,10 +134,10 @@ function InstallAction({ entry, onInstall }: Actions & { entry: Entry }) {
     <button
       type="button"
       className="button small"
-      aria-label={installed ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
+      aria-label={isPresent ? t("Change version of {name}", { name }) : t("Install {name}", { name })}
       onClick={() => onInstall(entry)}
     >
-      {installed ? t("Change version") : t("Install")}
+      {isPresent ? t("Change version") : t("Install")}
     </button>
   );
 }
@@ -167,41 +174,57 @@ function Workspaces({ names }: { names: string[] | null }) {
   return <small>{t("Only for {names}", { names: names.join(", ") })}</small>;
 }
 
-function Versions({ entry, bundled }: { entry: Entry; bundled?: string }) {
+function Versions({ entry }: { entry: Entry }) {
   const { t, ago, explain } = useI18n();
-  const { installed, offer } = entry;
+  const { installed, manifest } = entry;
   const update = updateOf(entry);
   const problem = problemOf(entry);
-  const shown = installed?.version ?? (usableVersions(offer)[0] ?? offer?.versions[0])?.version;
   return (
     <>
-      {shown} {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
+      {shownOf(entry)}{" "}
+      {update && <Badge tone="warning">{t("{version} available", { version: update })}</Badge>}
       {installed && <small>{t("installed {time}", { time: ago(installed.installed_at) })}</small>}
-      {!installed && bundled && (
-        <small>{t("In the image of the gateways: {version}", { version: bundled })}</small>
-      )}
+      {!installed && manifest && <small>{t("In the image of the gateways")}</small>}
       {problem && <small className="problem">{explain(problem)}</small>}
     </>
   );
 }
 
-function Publisher({ entry: { installed, offer } }: { entry: Entry }) {
+function Publisher({ entry }: { entry: Entry }) {
   const { t } = useI18n();
+  const { installed, offer, manifest } = entry;
   if (installed?.uploaded_by)
     return (
       <>
         <Badge tone="warning">{t("Not certified")}</Badge>
         <small>{t("sent by {name}", { name: installed.uploaded_by })}</small>
+        <SourceLink entry={entry} />
       </>
     );
-  const { repository = "", third_party } = installed ?? offer ?? {};
   return (
     <>
-      <a href={repository} target="_blank" rel="noreferrer">
-        {offer?.author ?? repository.replace("https://", "")}
-      </a>{" "}
-      {third_party && <Badge tone="warning">{t("Third party")}</Badge>}
+      {offer?.author ?? manifest?.author ?? installed?.repository.replace("https://", "")}{" "}
+      {(installed ?? offer)?.third_party && <Badge tone="warning">{t("Third party")}</Badge>}
       {offer?.license && <small>{offer.license}</small>}
+      <SourceLink entry={entry} />
     </>
+  );
+}
+
+function SourceLink({ entry }: { entry: Entry }) {
+  const { t } = useI18n();
+  const source = sourceOf(entry);
+  if (!source) return null;
+  return (
+    <small>
+      <a
+        href={source}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("Source code of {name}", { name: entry.name })}
+      >
+        {t("Source code")}
+      </a>
+    </small>
   );
 }

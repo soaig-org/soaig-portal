@@ -38,7 +38,8 @@ entry() { # FOLDER
   cat <<EOF
 { "name": "$(field "$1" name)", "summary": "$(field "$1" summary)", "category": "$(field "$1" category)",
   "author": "Soaig", "license": "Apache-2.0", "repository": "https://github.com/soaig-org/soaig-marketplace",
-  "versions": [{"version": "$(field "$1" version)", "soaig": ">=0.6.0", "packages": [$(packages "$1")]}] },
+  "versions": [{"version": "$(field "$1" version)", "soaig": ">=0.6.0",
+    "commit": "$(cat "$official/.commit")", "path": "plugins/$(field "$1" name)", "packages": [$(packages "$1")]}] },
 EOF
 }
 

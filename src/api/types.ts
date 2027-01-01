@@ -488,6 +488,8 @@ export interface PluginManifest {
   description?: string;
   /** Where to report a problem. */
   issues?: string;
+  /** Where its code is. */
+  source?: string;
   /** An SVG image, that someone else may have drawn: only show it as an image. */
   logo?: string;
   category?: string;
@@ -506,6 +508,8 @@ export interface OfferedVersion {
   version: string;
   /** The versions of Soaig that it works with, such as ">=0.6.0 <1.0.0". */
   soaig: string;
+  /** Where its code is, as it was published. */
+  source?: string;
   /** Why it cannot be installed here. */
   problem?: string;
 }
