@@ -848,6 +848,8 @@ export const fr: Record<string, string> = {
   Available: "Disponibles",
   Publisher: "Éditeur",
   "Third party": "Tiers",
+  "Source code": "Code source",
+  "Source code of {name}": "Code source de {name}",
   Update: "Mettre à jour",
   "Update {name}": "Mettre à jour {name}",
   "{version} available": "{version} disponible",

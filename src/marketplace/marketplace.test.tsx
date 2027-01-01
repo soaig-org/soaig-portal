@@ -62,9 +62,7 @@ const row = async (name: string) =>
 it("installs a plugin of a third party, after a warning", async () => {
   const { api, user } = openPortal("marketplace", marketplace(translator));
   expect((await row("translator")).getByText("Third party")).toBeTruthy();
-  expect((await row("translator")).getByRole("link", { name: "Ada" }).getAttribute("href")).toBe(
-    "https://github.com/ada/translator",
-  );
+  expect((await row("translator")).getByText("Ada")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Install translator" }));
   const dialog = within(screen.getByRole("dialog"));
   expect(dialog.getByText(WARNING)).toBeTruthy();
@@ -259,7 +257,7 @@ it.each([
   api.fail("GET /v1/marketplace", status, message);
   openPortal("marketplace", api);
   expect(await screen.findByText(message)).toBeTruthy();
-  expect((await row("gone")).getByRole("link", { name: "github.com/ada/gone" })).toBeTruthy();
+  expect((await row("gone")).getByText("github.com/ada/gone")).toBeTruthy();
   expect((await row("gone")).getAllByRole("button")).toHaveLength(1);
 });
 
@@ -309,4 +307,31 @@ it("is linked from the audit log", async () => {
   openPortal("audit", api);
   const link = await screen.findByRole("link", { name: "installed_plugin/translator" });
   expect(link.getAttribute("href")).toBe("/portal/marketplace");
+});
+
+it("links each plugin to its source code, in the version that it shows", async () => {
+  const at = (commit: string) => `https://github.com/soaig-org/soaig-marketplace/tree/${commit}/plugins/ban`;
+  const ban = offer("ban", {
+    versions: [
+      { version: "1.1.0", soaig: SOAIG, source: at("new") },
+      { version: "1.0.0", soaig: SOAIG, source: at("old") },
+    ],
+  });
+  const api = marketplace(ban, offer("geoip", { versions: ban.versions }), translator);
+  install(api, "ban", "1.0.0");
+  install(api, "gone", "1.0.0");
+  const cors = "https://github.com/soaig-org/soaig-core/tree/main/plugins/cors";
+  api.manifests = [
+    { name: "cors", version: "0.2.2", source: cors, schema: {} },
+    { name: "odd", version: "1.0.0", source: "javascript:alert(1)", schema: {} },
+  ];
+  openPortal("marketplace", api);
+  const link = async (name: string) =>
+    (await row(name)).queryByRole("link", { name: `Source code of ${name}` })?.getAttribute("href");
+  expect(await link("ban")).toBe(at("old"));
+  expect(await link("geoip")).toBe(at("new"));
+  expect(await link("cors")).toBe(cors);
+  expect(await link("translator")).toBe("https://github.com/ada/translator");
+  expect(await link("gone")).toBe("https://github.com/ada/gone");
+  expect(await link("odd")).toBeUndefined();
 });

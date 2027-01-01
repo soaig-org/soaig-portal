@@ -46,6 +46,14 @@ test.afterEach(async () => {
   for (const { name } of added) await adminApi("DELETE", `/v1/installed-plugins/${name}`);
 });
 
+test("each official plugin has a link to its source code", async ({ page }) => {
+  await signIn(page);
+  await page.goto("marketplace");
+  const source = (name: string) => page.getByRole("link", { name: `Source code of ${name}`, exact: true });
+  await expect(source("waf")).toHaveAttribute("href", /soaig-marketplace\/tree\/[0-9a-f]{40}\/plugins\/waf$/);
+  await expect(source("cors")).toHaveAttribute("href", /soaig-core\/tree\/main\/plugins\/cors$/);
+});
+
 test("the plugins of one category are kept, on a phone too", async ({ page }) => {
   await signIn(page);
   await page.setViewportSize({ width: 375, height: 700 });

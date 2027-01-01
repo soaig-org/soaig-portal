@@ -43,6 +43,10 @@ export const currentOf = ({ installed, manifest }: Entry) => installed?.version 
 export const usableVersions = (offer?: OfferedPlugin): OfferedVersion[] =>
   offer?.versions.filter(({ problem }) => !problem) ?? [];
 
+/** The version that the page shows: the current one, or else the one to install. */
+export const shownOf = (entry: Entry) =>
+  currentOf(entry) ?? (usableVersions(entry.offer)[0] ?? entry.offer?.versions[0])?.version;
+
 /** The newest version that works here, when it is newer than the current one. */
 export function updateOf(entry: Entry): string | undefined {
   const { offer } = entry;
@@ -59,4 +63,19 @@ export function problemOf(entry: Entry): string | undefined {
   const current = currentOf(entry);
   if (current) return offer?.versions.find(({ version }) => version === current)?.problem;
   return usableVersions(offer).length === 0 ? offer?.versions[0]?.problem : undefined;
+}
+
+/** Where the code of a plugin is: of the version that runs here, or else of the one to install. */
+export function sourceOf(entry: Entry): string | undefined {
+  const { installed, offer, manifest } = entry;
+  // The marketplace may have another plugin with the name of one that was sent as a file.
+  const offered = installed?.uploaded_by ? undefined : offer;
+  const shown = shownOf(entry);
+  const address =
+    offered?.versions.find(({ version }) => version === shown)?.source ??
+    manifest?.source ??
+    offered?.repository ??
+    installed?.repository;
+  // Its author may have written this address: no other scheme may run in the portal.
+  return address?.startsWith("https://") ? address : undefined;
 }
