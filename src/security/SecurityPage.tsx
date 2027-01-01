@@ -6,20 +6,21 @@ import { useI18n } from "../i18n";
 import { TurnOnPlugin } from "../plugins/TurnOnPlugin";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PageHeader } from "../ui/PageHeader";
+import { useCountryNames } from "../ui/useCountryNames";
 import { WorkspaceFilter } from "../workspaces/WorkspaceFilter";
 import { useIsAllowed, useWorkspaces } from "../workspaces/WorkspacesProvider";
+import { AlertTable } from "./AlertTable";
 import { AttackChart } from "./AttackChart";
 import { AttacksByCountry } from "./AttacksByCountry";
-import { CountryAttacks } from "./CountryAttacks";
 import { IdleBans } from "./IdleBans";
-import { RouteTable } from "./SecurityTables";
-import { bansOf, hoursOf, inWorkspace, routesOf, WAF } from "./security";
+import { LastRequests } from "./LastRequests";
+import { bansOf, fromCountry, hoursOf, inWorkspace, routesOf, WAF } from "./security";
 import { UnderAttackDialog } from "./UnderAttackDialog";
 import { UnderAttackNotice } from "./UnderAttackNotice";
 import { isActive, modeOf, UNDER_ATTACK } from "./underAttack";
 import { useSecurity } from "./useSecurity";
 
-/** The attacks of the last 24 hours, and the routes that they target. */
+/** The attacks of the last 24 hours, the workspaces and routes that they target, and the last ones. */
 export function SecurityPage({ workspace }: { workspace?: string }) {
   const { t } = useI18n();
   const { findings, bans = [], plugins, attackManifest, error, reload } = useSecurity();
@@ -60,16 +61,42 @@ export function SecurityPage({ workspace }: { workspace?: string }) {
         <div className="security">
           <Summary findings={visible} bans={visibleBans} />
           <AttacksByCountry findings={visible} bans={visibleBans} chosen={country} onChoose={setCountry} />
-          {country ? (
-            <CountryAttacks findings={visible} country={country} onClose={() => setCountry(undefined)} />
-          ) : (
-            <RouteTable routes={routes} />
-          )}
+          {country && <ChosenCountry country={country} onClose={() => setCountry(undefined)} />}
+          <Alerts findings={country ? fromCountry(visible, country) : visible} showsWorkspace={!workspace} />
         </div>
       )}
       {routes?.length === 0 && present && (
         <Nothing isProtected={present.some(({ plugin }) => plugin === WAF)} workspace={workspace} />
       )}
+    </>
+  );
+}
+
+function ChosenCountry({ country, onClose }: { country: string; onClose(): void }) {
+  const { t } = useI18n();
+  const nameOf = useCountryNames();
+  return (
+    <div className="chosen-country">
+      <h2>{nameOf(country)}</h2>
+      <button type="button" className="button small" onClick={onClose}>
+        {t("Every country")}
+      </button>
+    </div>
+  );
+}
+
+interface AlertsProps {
+  findings: Parameters<typeof routesOf>[0] & Pick<Findings, "requests">;
+  showsWorkspace: boolean;
+}
+
+/** Where the attacks arrive, and the last ones. */
+function Alerts({ findings, showsWorkspace }: AlertsProps) {
+  const routes = routesOf(findings);
+  return (
+    <>
+      {routes.length > 0 && <AlertTable routes={routes} />}
+      <LastRequests requests={findings.requests} showsWorkspace={showsWorkspace} />
     </>
   );
 }

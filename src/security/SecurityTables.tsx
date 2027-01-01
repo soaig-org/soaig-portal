@@ -4,43 +4,6 @@ import { Link } from "../app/router";
 import { useI18n } from "../i18n";
 import { Badge } from "../ui/Badge";
 import { ScrollTable } from "../ui/ScrollTable";
-import type { RouteSummary } from "./security";
-
-/** The routes with something suspicious. Each one leads to what was found on it. */
-export function RouteTable({ routes }: { routes: RouteSummary[] }) {
-  const { t, number } = useI18n();
-  // Rare: the column only takes room when it says something.
-  const someNotInspected = routes.some(({ notInspected }) => notInspected > 0);
-  return (
-    <div className="table-scroll">
-      <table>
-        <caption>{t("Routes")}</caption>
-        <thead>
-          <tr>
-            <th>{t("Route")}</th>
-            <th>{t("Workspace")}</th>
-            <th className="numeric">{t("Let through")}</th>
-            <th className="numeric">{t("Refused")}</th>
-            {someNotInspected && <th className="numeric">{t("Not inspected")}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {routes.map(({ workspace, route, passed, refused, notInspected }) => (
-            <tr key={`${workspace}/${route}`}>
-              <th scope="row">
-                <Link to={{ page: "route-security", workspace, route }}>{route}</Link>
-              </th>
-              <td>{workspace}</td>
-              <td className="numeric">{number(passed)}</td>
-              <td className="numeric">{number(refused)}</td>
-              {someNotInspected && <td className="numeric">{number(notInspected)}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 interface RuleTableProps {
   rules: FindingRule[];
@@ -91,10 +54,11 @@ interface RequestTableProps {
   requests: FindingRequest[];
   /** Tells on which route each request arrived. */
   everyRoute?: boolean;
+  showsWorkspace?: boolean;
   onShow(request: FindingRequest): void;
 }
 
-export function RequestTable({ requests, everyRoute = false, onShow }: RequestTableProps) {
+export function RequestTable({ requests, everyRoute, showsWorkspace, onShow }: RequestTableProps) {
   const { t, date } = useI18n();
   return (
     <div className="table-scroll">
@@ -105,6 +69,7 @@ export function RequestTable({ requests, everyRoute = false, onShow }: RequestTa
             <th>{t("Date")}</th>
             <th>{t("Request")}</th>
             {everyRoute && <th>{t("Route")}</th>}
+            {showsWorkspace && <th>{t("Workspace")}</th>}
             <th>{t("Client")}</th>
             <th>{t("Result")}</th>
             <td />
@@ -127,6 +92,7 @@ export function RequestTable({ requests, everyRoute = false, onShow }: RequestTa
                   </Link>
                 </td>
               )}
+              {showsWorkspace && <td>{request.workspace}</td>}
               <td>{request.consumer ?? request.client}</td>
               <td>
                 {request.refused ? (

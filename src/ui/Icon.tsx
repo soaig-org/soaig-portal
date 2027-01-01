@@ -13,6 +13,7 @@ const PATHS = {
   costs: "M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6M9 12h6",
   email: "M3 6h18v12H3zM3 7l9 6 9-6",
   fleet: "M3 12h4l3-7 4 14 3-7h4",
+  forward: "M9 5l7 7-7 7",
   fullScreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
   infrastructure: "M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3M15 6h-3v12h3",
   keys: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h9M18 12v4M15 12v3",

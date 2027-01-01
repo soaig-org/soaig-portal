@@ -4,7 +4,15 @@ import type { Ban, FindingCount, FindingCountry, FindingRequest, Findings } from
 import { FakeAdminApi } from "../testing/fakeAdminApi";
 import { MANIFESTS, stored } from "../testing/fixtures";
 import { openPortal } from "../testing/openPortal";
-import { countriesOf, exceptionField, hoursOf, isIgnored, mayIgnore, routesOf } from "./security";
+import {
+  countriesOf,
+  exceptionField,
+  hoursOf,
+  isIgnored,
+  mayIgnore,
+  routesOf,
+  workspacesOf,
+} from "./security";
 
 const SINCE = "2026-12-20T13:00:00Z";
 const LAST_HOUR = "2026-12-21T12:00:00Z";
@@ -42,21 +50,41 @@ describe("hoursOf", () => {
 });
 
 describe("routesOf", () => {
-  it("starts with the routes that let attacks through", () => {
+  it("starts with the routes that have the most alerts", () => {
     const routes = routesOf(
       findings([
         count({ route: "blocked", refused: true, requests: 9 }),
         count({ route: "quiet", finding: "incomplete", requests: 3 }),
         count({ route: "quiet", finding: "failed", requests: 1 }),
         count({ route: "open", requests: 2 }),
+        count({ route: "both", requests: 1 }),
+        count({ route: "both", refused: true, requests: 1 }),
       ]),
     );
     expect(
       routes.map(({ route, passed, refused, notInspected }) => [route, passed, refused, notInspected]),
     ).toEqual([
-      ["open", 2, 0, 0],
       ["blocked", 0, 9, 0],
+      ["open", 2, 0, 0],
+      ["both", 1, 1, 0],
       ["quiet", 0, 0, 4],
+    ]);
+  });
+});
+
+describe("workspacesOf", () => {
+  it("adds the routes of each workspace, and starts with the most alerts", () => {
+    const routes = routesOf(
+      findings([
+        count({ workspace: "shop", route: "carts", requests: 5 }),
+        count({ route: "orders", requests: 4 }),
+        count({ route: "users", refused: true, requests: 3 }),
+        count({ route: "users", finding: "failed", requests: 2 }),
+      ]),
+    );
+    expect(workspacesOf(routes)).toMatchObject([
+      { workspace: "default", passed: 4, refused: 3, notInspected: 2, routes: [{}, {}] },
+      { workspace: "shop", passed: 5, refused: 0, notInspected: 0, routes: [{ route: "carts" }] },
     ]);
   });
 });
@@ -177,12 +205,22 @@ function attacked() {
   return api;
 }
 
+/** The figure of the summary, which the table repeats. */
+const FIGURE = { selector: "dd" };
+const ALERTS = "Alerts by workspace, in 24 hours";
+const alerts = () => within(screen.getByRole("table", { name: ALERTS }));
+const rowsOf = (table: Pick<typeof screen, "getAllByRole">) =>
+  table
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => row.textContent);
+
 describe("the page Security", () => {
   it("shows the attacks of the last day", async () => {
     const { user } = openPortal("security", attacked());
     const figure = await screen.findByText("Suspicious requests in 24 hours");
     expect(figure.nextElementSibling?.textContent).toBe("1,234");
-    expect(screen.getByRole("table", { name: "Routes" }).textContent).toContain("ordersdefault1,200347");
+    expect(rowsOf(alerts())).toEqual(["default1,2341,200347", "orders1,2341,200347"]);
 
     const chart = screen.getByRole("slider");
     expect(chart.getAttribute("aria-valuetext")).toMatch(/1,200 let through, 34 refused/);
@@ -204,21 +242,62 @@ describe("the page Security", () => {
     const api = attacked();
     api.findings.counts = [count()];
     openPortal("security", api);
-    await screen.findByRole("table", { name: "Routes" });
+    await screen.findByRole("table", { name: ALERTS });
     expect(screen.queryByText("Not inspected")).toBeNull();
   });
 
   it("leads to what was found on a route", async () => {
     const { user } = openPortal("security", attacked());
-    await user.click(await screen.findByRole("link", { name: "orders" }));
+    await screen.findByText("1,234", FIGURE);
+    await user.click(alerts().getByRole("link", { name: "orders" }));
     expect(location.pathname).toMatch(/security\/default\/orders$/);
     expect(await screen.findByRole("table", { name: "Rules that match the most" })).toBeTruthy();
+  });
+
+  it("compares the workspaces, and opens one on its routes", async () => {
+    const api = attacked();
+    api.workspaces = ["default", "staging"];
+    api.findings.counts = [
+      count({ requests: 2 }),
+      count({ workspace: "staging", route: "carts", requests: 3 }),
+    ];
+    const { user } = openPortal("security", api);
+    const staging = await screen.findByRole("button", { name: "staging" });
+    expect(rowsOf(alerts())).toEqual(["staging330", "default220"]);
+    await user.click(staging);
+    expect(staging.getAttribute("aria-expanded")).toBe("true");
+    expect(rowsOf(alerts())).toEqual(["staging330", "carts330", "default220"]);
+    await user.click(staging);
+    expect(rowsOf(alerts())).toEqual(["staging330", "default220"]);
+  });
+
+  it("shows the last suspicious requests of every workspace", async () => {
+    const api = attacked();
+    api.workspaces = ["default", "staging"];
+    api.findings.requests = [
+      request({ workspace: "staging", route: "carts", path: "/carts", request_id: "latest" }),
+      ...Array.from({ length: 11 }, (_, i) => request({ request_id: `request-${i}` })),
+    ];
+    const { user } = openPortal("security", api);
+    const requests = within(await screen.findByRole("table", { name: "Last suspicious requests" }));
+    expect(rowsOf(requests)).toHaveLength(10);
+    expect(rowsOf(requests)[0]).toContain("POST /cartscartsstaging");
+    await user.click(screen.getByRole("button", { name: "2 more" }));
+    expect(rowsOf(requests)).toHaveLength(12);
+
+    await user.selectOptions(
+      within(screen.getByRole("main")).getByRole("combobox", { name: "Workspace" }),
+      "default",
+    );
+    const own = within(screen.getByRole("table", { name: "Last suspicious requests" }));
+    expect(own.queryByRole("columnheader", { name: "Workspace" })).toBeNull();
+    expect(rowsOf(own).join()).not.toContain("/carts");
   });
 
   it("follows the gateways", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const { api } = openPortal("security", attacked());
-    await screen.findByText("1,234");
+    await screen.findByText("1,234", FIGURE);
     api.findings.counts = [count({ requests: 5000 })];
     act(() => void vi.advanceTimersByTime(10_000));
     expect((await screen.findAllByText("5,000")).length).toBeGreaterThan(0);
@@ -228,11 +307,11 @@ describe("the page Security", () => {
     const api = attacked();
     api.workspaces = ["default", "staging"];
     const { user } = openPortal("security", api);
-    await screen.findByText("1,234");
+    await screen.findByText("1,234", FIGURE);
     const main = within(screen.getByRole("main"));
     await user.selectOptions(main.getByLabelText("Workspace"), "staging");
     expect(location.search).toBe("?workspace=staging");
-    expect(main.queryByText("1,234")).toBeNull();
+    expect(main.queryByText("1,234", FIGURE)).toBeNull();
   });
 
   it("says that nothing was found", async () => {
@@ -273,7 +352,6 @@ describe("the attacks by country", () => {
     return api;
   }
   const world = async () => within((await screen.findByText(TITLE)).closest("section") as HTMLElement);
-  const routes = () => screen.getByRole("table", { name: "Routes" }).textContent;
 
   it("lists the countries, with their banned addresses", async () => {
     openPortal("security", attackedFromAbroad());
@@ -283,7 +361,7 @@ describe("the attacks by country", () => {
 
   it("stays away when no country is known", async () => {
     openPortal("security", attacked());
-    await screen.findByText("1,234");
+    await screen.findByText("1,234", FIGURE);
     expect(screen.queryByText(TITLE)).toBeNull();
   });
 
@@ -292,8 +370,7 @@ describe("the attacks by country", () => {
     const brazil = (await world()).getByRole("button", { name: "Brazil" });
     await user.click(brazil);
     expect(brazil.getAttribute("aria-pressed")).toBe("true");
-    expect(routes()).toContain("ordersdefault034");
-    expect(routes()).not.toContain("carts");
+    expect(rowsOf(alerts())).toEqual(["default34034", "orders34034"]);
     const requests = within(screen.getByRole("table", { name: "Last suspicious requests" }));
     expect(requests.getAllByRole("button")).toHaveLength(1);
     await user.click(requests.getByRole("button", { name: "Details of POST /brazil" }));
@@ -301,7 +378,7 @@ describe("the attacks by country", () => {
     await user.click(screen.getByRole("button", { name: "Close" }));
 
     await user.click(screen.getByRole("button", { name: "Every country" }));
-    expect(routes()).toContain("carts");
+    expect(alerts().getByRole("button", { name: "staging" })).toBeTruthy();
     expect(brazil.getAttribute("aria-pressed")).toBe("false");
   });
 

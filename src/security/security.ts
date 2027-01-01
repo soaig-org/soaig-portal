@@ -30,10 +30,19 @@ export interface Hour extends Outcome {
   at: number;
 }
 
-export interface RouteSummary extends Outcome {
+/** An alert is a request that looks like an attack, let through or refused. */
+export interface AlertCounts extends Outcome {
+  notInspected: number;
+}
+
+export interface RouteSummary extends AlertCounts {
   workspace: string;
   route: string;
-  notInspected: number;
+}
+
+export interface WorkspaceSummary extends AlertCounts {
+  workspace: string;
+  routes: RouteSummary[];
 }
 
 /** A rule to ignore, as the plugin stores it. Without field, it is ignored everywhere. */
@@ -112,7 +121,16 @@ export function hoursOf({ since, counts }: Findings): Hour[] {
   return hours;
 }
 
-/** The routes, the ones that let the most attacks through first. */
+export function alertsOf({ passed, refused }: Outcome): number {
+  return passed + refused;
+}
+
+/** The most alerts first, then the most attacks let through. */
+function byAlerts(a: AlertCounts, b: AlertCounts): number {
+  return alertsOf(b) - alertsOf(a) || b.passed - a.passed || b.notInspected - a.notInspected;
+}
+
+/** The routes, the ones with the most alerts first. */
 export function routesOf({ counts }: { counts: Omit<FindingCount, "at">[] }): RouteSummary[] {
   const routes = new Map<string, RouteSummary>();
   for (const { workspace, route, finding, refused, requests } of counts) {
@@ -124,9 +142,25 @@ export function routesOf({ counts }: { counts: Omit<FindingCount, "at">[] }): Ro
     if (!SUSPICIOUS.includes(finding)) known.notInspected += requests;
     else known[refused ? "refused" : "passed"] += requests;
   }
-  return [...routes.values()].sort(
-    (a, b) => b.passed - a.passed || b.refused - a.refused || b.notInspected - a.notInspected,
-  );
+  return [...routes.values()].sort(byAlerts);
+}
+
+/** The workspaces of these routes, the ones with the most alerts first. Each one keeps the order of its routes. */
+export function workspacesOf(routes: RouteSummary[]): WorkspaceSummary[] {
+  const workspaces = new Map<string, WorkspaceSummary>();
+  for (const route of routes) {
+    const { workspace, passed, refused, notInspected } = route;
+    const known = workspaces.get(workspace);
+    if (!known) {
+      workspaces.set(workspace, { workspace, routes: [route], passed, refused, notInspected });
+      continue;
+    }
+    known.routes.push(route);
+    known.passed += passed;
+    known.refused += refused;
+    known.notInspected += notInspected;
+  }
+  return [...workspaces.values()].sort(byAlerts);
 }
 
 /** How many requests have this finding. */
