@@ -34,6 +34,9 @@ fi
 
 docker compose up --detach --wait
 token=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' .env)
+# The tests sign in with a password alone, and choose a second factor when they need one.
+curl --silent --show-error --fail-with-body --output /dev/null --request PUT --header "Authorization: Bearer $token" \
+  --data '{"methods":[]}' http://127.0.0.1:8001/v1/second-factor
 for folder in .plugins/*; do
   curl --silent --show-error --fail-with-body --output /dev/null --request PUT --header "Authorization: Bearer $token" \
     --data '{}' "http://127.0.0.1:8001/v1/installed-plugins/${folder#.plugins/}"

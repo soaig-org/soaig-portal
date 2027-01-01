@@ -24,6 +24,8 @@ export interface SingleSignOn {
   hasAdminToken: boolean;
   /** Whether nobody has an account yet. */
   needsAdministrator: boolean;
+  /** Whether the control plane refuses the browsers of other machines in HTTP. */
+  isHttpsOnly: boolean;
   error?: Error;
   begin(): Promise<void>;
   /** Whoever comes back without any right, and may create a workspace. */
@@ -65,6 +67,7 @@ export function useSingleSignOn(): SingleSignOn {
     invitation: methods?.sign_up ?? undefined,
     hasAdminToken: methods?.admin_token ?? true,
     needsAdministrator: methods?.first_administrator ?? false,
+    isHttpsOnly: methods?.https_only ?? false,
     error,
     begin,
     newcomer,
