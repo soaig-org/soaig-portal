@@ -535,6 +535,9 @@ export const frSchemas: Record<string, string> = {
   // Cache of the answers
   Ttl: "Durée de conservation",
   "Force ttl": "Forcer la durée de conservation",
+  "Not found ttl": "Durée des erreurs 404 et 410",
+  "Server error ttl": "Durée des pannes du service",
+  "Options ttl": "Durée des réponses à OPTIONS",
   "Per client": "Par client",
   "Vary headers": "En-têtes qui changent la réponse",
   Generation: "Génération",
@@ -579,6 +582,12 @@ export const frSchemas: Record<string, string> = {
     "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d’abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées.",
   "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.":
     "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées.",
+  "Seconds to keep the errors 404 and 410 of the service, or less when the service asks for less. With 0, they are not kept.":
+    "Secondes pendant lesquelles garder les erreurs 404 et 410 du service, ou moins quand le service demande moins. Avec 0, elles ne sont pas gardées.",
+  "Seconds to keep the errors 500, 502, 503 and 504 of the service, or less when the service asks for less. A few seconds let a service in trouble breathe. With 0, they are not kept.":
+    "Secondes pendant lesquelles garder les erreurs 500, 502, 503 et 504 du service, ou moins quand le service demande moins. Quelques secondes laissent souffler un service en difficulté. Avec 0, elles ne sont pas gardées.",
+  "Seconds to keep the answers to the OPTIONS requests, which browsers send before a call to another site. The duration that the service gives comes first. With 0, they are not kept. The plugin `cors` answers them without the service, and does not need this.":
+    "Secondes pendant lesquelles garder les réponses aux requêtes OPTIONS, que les navigateurs envoient avant un appel à un autre site. La durée donnée par le service passe d’abord. Avec 0, elles ne sont pas gardées. Le plugin `cors` y répond sans le service, et n’en a pas besoin.",
   "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.":
     "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde.",
   "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.":
