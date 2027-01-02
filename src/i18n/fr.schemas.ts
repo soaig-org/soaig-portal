@@ -889,6 +889,15 @@ export const frSchemas: Record<string, string> = {
   "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).":
     "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d’une réponse compressée pourrait alors révéler le secret (attaque BREACH).",
 
+  // cloudflare
+  Ranges: "Plages d’adresses",
+  "Only lets Cloudflare in, and finds the address and the country of the visitor.":
+    "Ne laisse entrer que Cloudflare, et trouve l’adresse et le pays du visiteur.",
+  "Addresses that are never refused when they call the gateway without Cloudflare, such as 192.0.2.7 or 10.0.0.0/8: your offices, your monitoring. Their headers of Cloudflare are removed.":
+    "Adresses jamais refusées quand elles appellent la gateway sans passer par Cloudflare, comme 192.0.2.7 ou 10.0.0.0/8 : vos bureaux, votre supervision. Leurs en-têtes de Cloudflare sont retirés.",
+  "Addresses of Cloudflare, in place of the ones that the plugin knows. Only for the day when Cloudflare changes its list, until you update the plugin.":
+    "Adresses de Cloudflare, à la place de celles que le plugin connaît. Seulement pour le jour où Cloudflare change sa liste, en attendant de mettre le plugin à jour.",
+
   // scheduler
   Timezone: "Fuseau horaire",
   Closed: "Fermeture",
