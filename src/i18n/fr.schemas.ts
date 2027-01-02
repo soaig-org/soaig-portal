@@ -889,6 +889,59 @@ export const frSchemas: Record<string, string> = {
   "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).":
     "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d’une réponse compressée pourrait alors révéler le secret (attaque BREACH).",
 
+  // csp
+  Policy: "Politique",
+  Reports: "Rapports",
+  "Tells browsers what a page may load, and shows what this blocks before you enforce it.":
+    "Dit aux navigateurs ce qu’une page peut charger, et montre ce que cela bloque avant de l’appliquer.",
+  "`report` blocks nothing: browsers only say what the policy would block. `block` applies the policy. Start with the first, and look at the reports before you change.":
+    "`report` ne bloque rien : les navigateurs disent seulement ce que la politique bloquerait. `block` applique la politique. Commencez par le premier, et regardez les rapports avant de changer.",
+  "What the pages may load. A source is a word such as `self`, a site such as `https://cdn.example.com` or `*.example.com`, or a scheme such as `data:`.":
+    "Ce que les pages peuvent charger. Une source est un mot comme `self`, un site comme `https://cdn.example.com` ou `*.example.com`, ou un schéma comme `data:`.",
+  "Where everything may come from, when no other list below says more. `self` is your own site, `none` is nowhere. Start with `self`.":
+    "D’où tout peut venir, quand aucune autre liste ci-dessous n’en dit plus. `self` est votre propre site, `none` est nulle part. Commencez par `self`.",
+  "Scripts. Avoid `unsafe-inline` and `*`: with them, the policy does not stop an injected script. Allow one script written in a page with its hash, such as `sha256-...`, that the console of the browser gives.":
+    "Scripts. Évitez `unsafe-inline` et `*` : avec eux, la politique n’arrête pas un script injecté. Autorisez un script écrit dans une page avec son empreinte, comme `sha256-...`, que la console du navigateur donne.",
+  "Styles. `unsafe-inline` allows the ones written in the page, which many sites need.":
+    "Styles. `unsafe-inline` autorise ceux écrits dans la page, dont beaucoup de sites ont besoin.",
+  "Images. `data:` allows the ones written in the page.":
+    "Images. `data:` autorise celles écrites dans la page.",
+  "Fonts.": "Polices.",
+  "Addresses that the scripts may call, such as an API or a WebSocket.":
+    "Adresses que les scripts peuvent appeler, comme une API ou un WebSocket.",
+  "Audio and video.": "Audio et vidéo.",
+  "Sites that your pages may show in a frame, such as a video or a payment form.":
+    "Sites que vos pages peuvent montrer dans un cadre, comme une vidéo ou un formulaire de paiement.",
+  "Scripts that run in the background, such as a service worker.":
+    "Scripts qui tournent en arrière-plan, comme un service worker.",
+  "Frames and workers, for what `frame-src` and `worker-src` do not say.":
+    "Cadres et workers, pour ce que `frame-src` et `worker-src` ne disent pas.",
+  "Manifest of a web application.": "Manifeste d’une application web.",
+  "Plugins of the browser, which nobody needs any more. Choose `none`.":
+    "Plugins du navigateur, dont plus personne n’a besoin. Choisissez `none`.",
+  "Only the `script` elements, in place of `script-src`.":
+    "Seulement les éléments `script`, à la place de `script-src`.",
+  "Only the scripts in attributes such as `onclick`, in place of `script-src`.":
+    "Seulement les scripts dans des attributs comme `onclick`, à la place de `script-src`.",
+  "Only the `style` elements and the style sheets, in place of `style-src`.":
+    "Seulement les éléments `style` et les feuilles de style, à la place de `style-src`.",
+  "Only the `style` attributes, in place of `style-src`.":
+    "Seulement les attributs `style`, à la place de `style-src`.",
+  "Addresses that the `base` element of a page may have. `default-src` does not cover it: choose `self` or `none`.":
+    "Adresses que l’élément `base` d’une page peut avoir. `default-src` ne le couvre pas : choisissez `self` ou `none`.",
+  "Where the forms may send what people type. `default-src` does not cover it.":
+    "Où les formulaires peuvent envoyer ce que les personnes saisissent. `default-src` ne le couvre pas.",
+  "Sites that may show your pages in a frame. `none` protects from clickjacking. `default-src` does not cover it.":
+    "Sites qui peuvent montrer vos pages dans un cadre. `none` protège du détournement de clic. `default-src` ne le couvre pas.",
+  "Takes away what a page can do, except what this list gives back. For pages that other people write. It only works in the mode `block`.":
+    "Retire ce qu’une page peut faire, sauf ce que cette liste rend. Pour les pages que d’autres personnes écrivent. Ne marche que dans le mode `block`.",
+  "Load over HTTPS what the pages ask over HTTP. It only works in the mode `block`.":
+    "Charger en HTTPS ce que les pages demandent en HTTP. Ne marche que dans le mode `block`.",
+  "Remove the policy that the service sends. Without this, browsers apply both, and block what either one blocks. In the mode `report`, only a policy that the service sends for reports is removed.":
+    "Retirer la politique que le service envoie. Sinon, les navigateurs appliquent les deux, et bloquent ce que l’une ou l’autre bloque. Dans le mode `report`, seule une politique que le service envoie pour des rapports est retirée.",
+  "Receive the reports of the browsers on the path `/csp-reports` of each route. The gateway counts them, and writes in its logs each thing that is blocked. The route must accept the method POST.":
+    "Recevoir les rapports des navigateurs sur le chemin `/csp-reports` de chaque route. La gateway les compte, et écrit dans ses journaux chaque chose bloquée. La route doit accepter la méthode POST.",
+
   // scheduler
   Timezone: "Fuseau horaire",
   Closed: "Fermeture",
