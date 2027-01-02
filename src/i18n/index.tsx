@@ -20,6 +20,8 @@ export interface I18n {
   explain(message: string): string;
   number(value: number, options?: Intl.NumberFormatOptions): string;
   date(value: string): string;
+  /** The time of a day, with its seconds. */
+  time(value: string): string;
   /** Name of a month such as 2026-12. */
   month(value: string): string;
   /** Time since a date, such as "3 minutes ago". */
@@ -46,6 +48,7 @@ function since(value: string): { count: number; unit: Intl.RelativeTimeFormatUni
 export function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
   const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+  const times = new Intl.DateTimeFormat(language, { timeStyle: "medium" });
   const months = new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" });
   const t: I18n["t"] = (text, params = {}) =>
     (dictionaries[language][text] ?? text).replace(/\{(\w+)\}/g, (match, name) =>
@@ -58,6 +61,7 @@ export function createI18n(language: Language, setLanguage: (language: Language)
     explain: (message) => t(...explain(message)),
     number: (value, options) => new Intl.NumberFormat(language, options).format(value),
     date: (value) => dates.format(new Date(value)),
+    time: (value) => times.format(new Date(value)),
     month: (value) => months.format(new Date(`${value}-01T00:00:00Z`)),
     ago(value) {
       const { count, unit } = since(value);

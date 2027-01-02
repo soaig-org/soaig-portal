@@ -1,0 +1,38 @@
+/* Live requests. */
+
+.live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.live-controls,
+.live-controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* The buttons stay in place, whatever the names in the lists. */
+.live-controls select {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.live td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The path takes the room that is left, so that the columns do not move with each request. */
+.live tbody th {
+  width: 100%;
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.live small {
+  display: block;
+  color: var(--text-soft);
+  font-weight: 400;
+}

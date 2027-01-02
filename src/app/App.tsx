@@ -120,7 +120,7 @@ function Page({ route }: { route: Route }) {
   if (!administrator && needsAdministrator(route)) return <AdministratorsOnly />;
   switch (route.page) {
     case "fleet":
-      return <FleetPage cluster={route.cluster} />;
+      return <FleetPage cluster={route.cluster} tab={route.tab} />;
     case "infrastructure":
       return <InfrastructurePage workspace={route.workspace} />;
     case "security":

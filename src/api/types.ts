@@ -845,6 +845,45 @@ export interface CountryTraffic {
   requests: number;
 }
 
+/** Which requests to follow. A service or a route needs its workspace. */
+export interface LiveFilter {
+  cluster?: string;
+  workspace?: string;
+  service?: string;
+  route?: string;
+}
+
+/** A request that a gateway has just answered. */
+export interface LiveRequest {
+  at: string;
+  gateway: string;
+  cluster?: string;
+  request_id: string;
+  method: string;
+  host: string;
+  /** Without its query, which may hold secrets. */
+  path: string;
+  status: number;
+  client: string;
+  /** Two letters, with the plugin geoip. */
+  country?: string;
+  /** Absent, as the service and the route, when no route accepts the request. */
+  workspace?: string;
+  service?: string;
+  route?: string;
+  consumer?: string;
+  duration_ms: number;
+}
+
+export interface LiveRequests {
+  /** The oldest first. */
+  items: LiveRequest[];
+  /** How many others passed. */
+  skipped: number;
+  /** Where the next reading starts. */
+  next: number;
+}
+
 /** What the calls of a consumer to a route cost over a month, at one price. */
 export interface Cost {
   workspace: string;

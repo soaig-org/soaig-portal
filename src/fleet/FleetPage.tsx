@@ -5,15 +5,19 @@ import { useI18n } from "../i18n";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { Icon } from "../ui/Icon";
 import { PageHeader } from "../ui/PageHeader";
+import { Tabs } from "../ui/Tabs";
 import { WorkspaceOverviews } from "../workspaces/WorkspaceOverviews";
 import { CountryTraffic } from "./CountryTraffic";
 import { useFleet } from "./FleetProvider";
 import { GatewayTable } from "./GatewayTable";
+import { LiveRequests } from "./LiveRequests";
 import { TrafficChart } from "./TrafficChart";
 import { type Rate, rateOf } from "./traffic";
 import { countToUpgrade, UpgradeNotice } from "./UpgradeNotice";
 
-export function FleetPage({ cluster }: { cluster?: string }) {
+const LIVE = "requests";
+
+export function FleetPage({ cluster, tab }: { cluster?: string; tab?: string }) {
   const { t } = useI18n();
   const { administrator } = useAccount();
   const { gateways, traffic, error } = useFleet();
@@ -25,7 +29,7 @@ export function FleetPage({ cluster }: { cluster?: string }) {
   return (
     <>
       <PageHeader title={t("Fleet")}>
-        <ClusterSelect gateways={gateways?.items ?? []} cluster={cluster} />
+        <ClusterSelect gateways={gateways?.items ?? []} cluster={cluster} tab={tab} />
         {administrator && (
           <Link to={{ page: "new-gateway" }} className="button primary">
             <Icon name="plus" /> {t("Add a gateway")}
@@ -37,27 +41,49 @@ export function FleetPage({ cluster }: { cluster?: string }) {
       {items?.length === 0 && <NoGateway />}
       {gateways && items && items.length > 0 && (
         <>
+          <Tabs
+            tabs={[
+              { label: t("Overview"), to: { page: "fleet", cluster }, isCurrent: tab !== LIVE },
+              {
+                label: t("Live requests"),
+                to: { page: "fleet", cluster, tab: LIVE },
+                isCurrent: tab === LIVE,
+              },
+            ]}
+          />
           {toUpgrade > 0 && (
             <UpgradeNotice
               title={t("Gateways to upgrade: {count}", { count: toUpgrade })}
               version={gateways.control_plane_version}
             />
           )}
-          <section className="band lights">
-            <Figures gateways={items} rate={points.at(-1)} />
-            <TrafficChart points={points} />
-          </section>
-          <WorkspaceOverviews cluster={cluster} />
-          <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
-          <CountryTraffic cluster={cluster} />
+          {tab === LIVE ? (
+            <LiveRequests cluster={cluster} />
+          ) : (
+            <>
+              <section className="band lights">
+                <Figures gateways={items} rate={points.at(-1)} />
+                <TrafficChart points={points} />
+              </section>
+              <WorkspaceOverviews cluster={cluster} />
+              <GatewayTable gateways={items} rates={rates} version={gateways.snapshot_version} />
+              <CountryTraffic cluster={cluster} />
+            </>
+          )}
         </>
       )}
     </>
   );
 }
 
+interface ClusterSelectProps {
+  gateways: Gateway[];
+  cluster?: string;
+  tab?: string;
+}
+
 /** Appears with the first cluster: most fleets have none. */
-function ClusterSelect({ gateways, cluster }: { gateways: Gateway[]; cluster?: string }) {
+function ClusterSelect({ gateways, cluster, tab }: ClusterSelectProps) {
   const { t } = useI18n();
   const names = new Set([cluster, ...gateways.map((gateway) => gateway.cluster)].filter(Boolean));
   if (names.size === 0) return null;
@@ -65,7 +91,7 @@ function ClusterSelect({ gateways, cluster }: { gateways: Gateway[]; cluster?: s
     <select
       aria-label={t("Cluster")}
       value={cluster ?? ""}
-      onChange={(e) => navigate({ page: "fleet", cluster: e.target.value })}
+      onChange={(e) => navigate({ page: "fleet", cluster: e.target.value, tab })}
     >
       <option value="">{t("Every cluster")}</option>
       {[...names].map((name) => (

@@ -160,6 +160,7 @@ test("fits a phone", async ({ page, workspace }) => {
   await expect(page.getByRole("heading", { name: "Routes" })).toBeVisible();
   for (const path of [
     "",
+    "?tab=requests",
     `w/${workspace}/services/orders/+mcp`,
     "infrastructure",
     `w/${workspace}/plugins`,

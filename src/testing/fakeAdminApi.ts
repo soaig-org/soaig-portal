@@ -20,6 +20,7 @@ import {
   type JoinToken,
   KINDS,
   type Kind,
+  type LiveRequest,
   type Me,
   type OfferedPlugin,
   type Provided,
@@ -119,6 +120,10 @@ export class FakeAdminApi {
   bans: Ban[] = [];
   budgets: TokenBudget[] = [];
   countries: CountryTraffic[] = [];
+  /** What the gateways answered since the last reading, which takes it. */
+  live: LiveRequest[] = [];
+  /** How many others passed. */
+  skipped = 0;
   /** By month, the latest first. */
   costs: Record<string, Cost[]> = {};
   costBudgets: CostBudget[] = [];
@@ -306,6 +311,8 @@ export class FakeAdminApi {
     if (pathname === "/v1/bans") return Response.json({ items: this.bans });
     if (pathname === "/v1/token-budgets") return Response.json({ items: this.budgets });
     if (pathname === "/v1/traffic/countries") return Response.json({ items: this.countries });
+    if (pathname === "/v1/traffic/requests")
+      return Response.json({ items: this.live.splice(0), skipped: this.skipped, next: 5 });
     if (pathname === "/v1/costs") return this.answerCosts(url.searchParams);
     if (pathname === "/v1/cost-budgets") return this.answerCostBudgets(url.searchParams.get("workspace"));
     if (pathname === "/v1/plugins")

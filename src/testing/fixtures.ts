@@ -4,6 +4,7 @@ import type {
   Gateway,
   JsonSchema,
   Kind,
+  LiveRequest,
   PluginManifest,
   ServerCertificate,
   StoredObject,
@@ -232,6 +233,24 @@ export const MANIFESTS: PluginManifest[] = [
 export function stored(name: string, fields: Record<string, unknown> = {}): StoredObject {
   const date = "2026-12-21T12:00:00Z";
   return { id: `id-${name}`, workspace: "default", created_at: date, updated_at: date, name, ...fields };
+}
+
+export function liveRequest(fields: Partial<LiveRequest> = {}): LiveRequest {
+  return {
+    at: "2026-12-21T12:00:00.5Z",
+    gateway: "gateway-1",
+    request_id: crypto.randomUUID(),
+    method: "GET",
+    host: "api.example.com",
+    path: "/orders",
+    status: 200,
+    client: "192.0.2.1",
+    workspace: "default",
+    service: "orders",
+    route: "orders",
+    duration_ms: 12.4,
+    ...fields,
+  };
 }
 
 export function gateway(fields: Partial<Gateway> = {}): Gateway {

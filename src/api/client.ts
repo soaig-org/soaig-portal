@@ -29,6 +29,8 @@ import type {
   JoinToken,
   JsonSchema,
   Kind,
+  LiveFilter,
+  LiveRequests,
   Me,
   NewAccount,
   NewClientCertificate,
@@ -151,6 +153,8 @@ export interface AdminApi {
   tokenBudgets(): Promise<TokenBudget[]>;
   /** Where the requests come from, on the routes with the plugin geoip. */
   countries(): Promise<CountryTraffic[]>;
+  /** The requests since the last reading. Without after, those that come from now on. */
+  liveRequests(filter: LiveFilter, after?: number): Promise<LiveRequests>;
   /** What the calls that have a price cost. */
   costs(filter: CostFilter): Promise<Costs>;
   /** The same, for a spreadsheet. */
@@ -362,6 +366,11 @@ export function createAdminApi(authorization?: string, onUnauthorized: () => voi
       request("DELETE", `${at("workspaces", workspace)}/bans/${encodeURIComponent(address)}`),
     tokenBudgets: () => items("/v1/token-budgets"),
     countries: () => items("/v1/traffic/countries"),
+    liveRequests: (filter, after) =>
+      request(
+        "GET",
+        `/v1/traffic/requests?${new URLSearchParams({ ...filter, ...(after !== undefined && { after: String(after) }) })}`,
+      ),
     costs: (filter) => request("GET", costsPath(filter)),
     costsFile: async (filter) => (await call("GET", costsPath(filter, "csv"))).blob(),
     costBudgets: (workspace) =>
