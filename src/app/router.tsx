@@ -13,7 +13,7 @@ export interface Tab {
 /** Every screen of the portal. */
 export type Route =
   /** cluster only shows the gateways of this one. */
-  | { page: "fleet"; cluster?: string }
+  | ({ page: "fleet"; cluster?: string } & Tab)
   /** workspace only shows this one, and what surrounds it. */
   | { page: "infrastructure"; workspace?: string }
   /** workspace only shows the attacks on this one. */
@@ -93,7 +93,7 @@ export function parseRoute(url: string): Route {
   if (fourth) return notFound;
 
   const cluster = searchParams.get("cluster");
-  if (section === undefined) return cluster ? { page: "fleet", cluster } : { page: "fleet" };
+  if (section === undefined) return { page: "fleet", ...(cluster && { cluster }), ...tabOf(searchParams) };
   if (!first) {
     const page = PAGES.find((candidate) => candidate === section);
     if (page) return { page };
@@ -200,7 +200,7 @@ export function urlOf(route: Route): string {
     case "mcp":
       return `${join("w", route.workspace, "services", route.service)}/${MCP}`;
     case "fleet":
-      return `${BASE}/${queryOf(route.cluster ? { cluster: route.cluster } : {})}`;
+      return `${BASE}/${queryOf({ ...(route.cluster && { cluster: route.cluster }), ...(route.tab && { tab: route.tab }) })}`;
     default:
       return `${BASE}/`;
   }

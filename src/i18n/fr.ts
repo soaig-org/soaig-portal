@@ -979,6 +979,29 @@ export const fr: Record<string, string> = {
   "Exactly as the provider sends it, slashes included.":
     "Exactement comme le fournisseur l’envoie, barres obliques comprises.",
 
+  // Live requests
+  Overview: "Vue d’ensemble",
+  "Live requests": "Requêtes en direct",
+  Play: "Lecture",
+  Pause: "Pause",
+  Reset: "Remettre à zéro",
+  "Every service": "Tous les services",
+  "Every route": "Toutes les routes",
+  "Waiting for requests": "En attente de requêtes",
+  "Each request appears here within three seconds of its answer.":
+    "Chaque requête apparaît ici moins de trois secondes après sa réponse.",
+  Paused: "En pause",
+  "The requests that pass now will not be shown. Play starts again from that moment.":
+    "Les requêtes qui passent maintenant ne seront pas affichées. La lecture reprend à partir du moment où vous la relancez.",
+  "Requests not shown: {count}. With a lot of traffic, each gateway only sends some of them.":
+    "Requêtes non affichées : {count}. Quand le trafic est important, chaque gateway n’en envoie qu’une partie.",
+  Time: "Heure",
+  Duration: "Durée",
+  Gateway: "Gateway",
+  "No route": "Aucune route",
+  "The gateways never send the query, the headers nor the body of a request.":
+    "Les gateways n’envoient jamais les paramètres, les en-têtes ni le corps d’une requête.",
+
   // Clusters
   Clusters: "Clusters",
   Cluster: "Cluster",

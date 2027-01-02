@@ -23,9 +23,12 @@ const PATHS = {
   marketplace: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
   menu: "M4 7h16M4 12h16M4 17h16",
   narrowMenu: "M4 5h16v14H4zM9 5v14M16 9.5L13.5 12l2.5 2.5",
+  pause: "M8.5 5v14M15.5 5v14",
+  play: "M7 4.5v15l12-7.5z",
   plugins: "M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3",
   plus: "M12 5v14M5 12h14",
   quotas: "M4.5 18a9 9 0 1 1 15 0M12 13l4-4M12 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+  reset: "M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5",
   routes:
     "M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5",
