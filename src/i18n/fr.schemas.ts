@@ -942,6 +942,21 @@ export const frSchemas: Record<string, string> = {
   "Receive the reports of the browsers on the path `/csp-reports` of each route. The gateway counts them, and writes in its logs each thing that is blocked. The route must accept the method POST.":
     "Recevoir les rapports des navigateurs sur le chemin `/csp-reports` de chaque route. La gateway les compte, et écrit dans ses journaux chaque chose bloquée. La route doit accepter la méthode POST.",
 
+  // redirect-list
+  Redirects: "Redirections",
+  "Sends many former addresses to their new ones, from one list.":
+    "Envoie de nombreuses anciennes adresses vers les nouvelles, depuis une seule liste.",
+  "Status of the redirects that do not have their own. Browsers remember `301` and `308` for a long time: try with `302` first. With `307` and `308`, the client keeps its method and its body.":
+    "Statut des redirections qui n’ont pas le leur. Les navigateurs retiennent longtemps `301` et `308` : essayez d’abord avec `302`. Avec `307` et `308`, le client garde sa méthode et son corps.",
+  "Former addresses, each with its new one. An address that is not in the list goes on to the service. When one is there twice, the first counts.":
+    "Anciennes adresses, chacune avec la nouvelle. Une adresse absente de la liste continue vers le service. Quand une adresse y est deux fois, la première compte.",
+  "Former path, such as `/old-page`, without its query. Capital letters and a `/` at the end count.":
+    "Ancien chemin, comme `/old-page`, sans ses paramètres d’URL. Les majuscules et un `/` à la fin comptent.",
+  "New address: a path such as `/new-page`, or a whole address such as `https://www.example.com/new-page`. Leave it out with the status `410`.":
+    "Nouvelle adresse : un chemin comme `/new-page`, ou une adresse entière comme `https://www.example.com/new-page`. À laisser vide avec le statut `410`.",
+  "Status of this answer, in place of the one of the list. `410` says that the page is gone for good.":
+    "Statut de cette réponse, à la place de celui de la liste. `410` dit que la page a disparu pour de bon.",
+
   // scheduler
   Timezone: "Fuseau horaire",
   Closed: "Fermeture",
